@@ -10926,8 +10926,8 @@ html[data-theme="dark"] #btnBackup.badge-warn .bk-count{ background:#f2dfa4; col
 .item.active.zero .nm,.item.active.zero .cnt{ opacity:1; color:inherit; }
 
 /* Same nazwy ksiąg i etykiet ciut mocniejsze — na jasnym tle 13,5 px potrafiło się zlewać. */
-#bookList .item .nm,#tagList .item .nm{ color:var(--text); font-weight:450; }
-#bookList .item.active .nm,#tagList .item.active .nm{ color:#fff; font-weight:500; }
+#bookList .item .nm,#tagList .item .nm{ color:var(--text); font-weight:550; }
+#bookList .item.active .nm,#tagList .item.active .nm,#pubList .item.active .nm{ color:var(--accent); font-weight:800; }
 /* Liczniki zostają stonowane, ale nie bledsze niż to konieczne. */
 #bookList .item .cnt,#tagList .item .cnt,#pubList .item .cnt{ color:var(--muted); opacity:.9; }
 /* Kropka koloru etykiety: obwódka, żeby jasne kolory nie ginęły na białym tle. */
@@ -11008,9 +11008,9 @@ html[data-theme="dark"] .tgdot{ box-shadow:0 0 0 1px rgba(255,255,255,.22); }
 #pubList .item{
   background:var(--panel);
   border:1px solid var(--border);
-  border-radius:11px;
-  box-shadow:0 1px 2px rgba(16,24,20,.06);
-  margin:6px 4px;
+  border-radius:13px;
+  box-shadow:0 3px 8px rgba(16,24,20,.04), inset 0 1px 0 rgba(255,255,255,.85);
+  margin:5px 4px;
   transition:background var(--dur-szybko) var(--ease),
              border-color var(--dur-szybko) var(--ease),
              box-shadow var(--dur-szybko) var(--ease),
@@ -11020,23 +11020,37 @@ html[data-theme="dark"] .tgdot{ box-shadow:0 0 0 1px rgba(255,255,255,.22); }
 #tagList .item:hover,
 #pubList .item:hover{
   background:var(--panel);
-  border-color:var(--accent2);
-  box-shadow:0 2px 6px rgba(16,24,20,.10);
+  border-color:color-mix(in srgb,var(--accent) 40%,var(--border));
+  box-shadow:0 6px 14px rgba(16,24,20,.08);
+  transform:translateX(2px);
 }
 #bookList .item:active,#tagList .item:active,#pubList .item:active{ transform:scale(.99); }
 #bookList .item.active,
 #tagList .item.active,
 #pubList .item.active{
-  background:var(--accent);
-  border-color:var(--accent);
-  color:#fff;
-  box-shadow:0 2px 8px rgba(16,24,20,.16);
+  background:linear-gradient(135deg, color-mix(in srgb,var(--accent) 12%,var(--panel)), var(--panel));
+  border-color:color-mix(in srgb,var(--accent) 34%,var(--border));
+  border-left:4px solid var(--accent);
+  color:var(--accent);
+  box-shadow:0 8px 18px color-mix(in srgb,var(--accent) 14%,transparent), inset 0 1px 0 rgba(255,255,255,.85);
 }
-#bookList .item.active .nm,#tagList .item.active .nm,#pubList .item.active .nm{ color:#fff; }
-#bookList .item.active .cnt,#tagList .item.active .cnt,#pubList .item.active .cnt{ color:rgba(255,255,255,.85); }
+#bookList .item .cnt,#tagList .item .cnt,#pubList .item .cnt{
+  padding:2px 8px;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:750;
+  background:color-mix(in srgb,var(--text) 6%,transparent);
+  color:var(--muted);
+}
+#bookList .item.active .nm,#tagList .item.active .nm,#pubList .item.active .nm{ color:var(--accent); font-weight:800; }
+#bookList .item.active .cnt,#tagList .item.active .cnt,#pubList .item.active .cnt{
+  background:linear-gradient(135deg, #10b981, #059669);
+  color:#ffffff;
+  box-shadow:0 3px 8px rgba(5,150,105,.28);
+}
 html[data-theme="dark"] #bookList .item,
 html[data-theme="dark"] #tagList .item,
-html[data-theme="dark"] #pubList .item{ box-shadow:0 1px 2px rgba(0,0,0,.4); }
+html[data-theme="dark"] #pubList .item{ box-shadow:0 2px 6px rgba(0,0,0,.35); }
 
 /* Rozdziały pod rozwiniętą księgą — wcięte, żeby było widać, do czego należą. */
 #bookList .chwrap{ padding:2px 8px 8px 16px; }
@@ -20708,11 +20722,12 @@ header #search,
 
 .sidebar-seg-ctrl {
   display: flex !important;
-  background: rgba(0, 0, 0, 0.06) !important;
-  border-radius: 12px !important;
-  padding: 3px !important;
-  gap: 3px !important;
+  background: rgba(15, 23, 42, 0.06) !important;
+  border-radius: 14px !important;
+  padding: 4px !important;
+  gap: 4px !important;
   position: relative !important;
+  box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.07) !important;
 }
 html[data-theme="dark"] .sidebar-seg-ctrl {
   background: rgba(255, 255, 255, 0.08) !important;
@@ -20872,26 +20887,60 @@ html[data-theme="oled"] .sidebar-seg-ctrl .seg-btn.on {
 .secHead {
   display: flex !important;
   align-items: center !important;
-  gap: 8px !important;
-  margin: 6px 0 2px 0 !important;
-  padding: 8px 10px !important;
-  border-radius: 9px !important;
+  gap: 9px !important;
+  margin: 6px 0 3px 0 !important;
+  padding: 9px 11px !important;
+  border-radius: 13px !important;
   cursor: pointer !important;
   background: var(--secBg, var(--panel)) !important;
   color: var(--secFg, var(--text)) !important;
   border: 1px solid var(--border) !important;
-  font-size: 13.5px !important;
-  font-weight: 600 !important;
+  font-size: 13px !important;
+  font-weight: 650 !important;
   user-select: none !important;
-  transition: all .12s ease !important;
-  box-shadow: 0 1px 2px rgba(0,0,0,.03) !important;
+  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease !important;
+  box-shadow: 0 3px 8px rgba(15,23,42,.04), inset 0 1px 0 rgba(255,255,255,.85) !important;
   text-transform: none !important;
   letter-spacing: normal !important;
 }
 .folderHead:hover,
 .secHead:hover {
-  filter: brightness(0.97) !important;
-  border-color: var(--accent2) !important;
+  transform: translateX(2px);
+  border-color: color-mix(in srgb, var(--accent) 38%, var(--border)) !important;
+  box-shadow: 0 6px 14px rgba(15,23,42,.08) !important;
+}
+.miniFolder3d {
+  width: 18px;
+  height: 13px;
+  border-radius: 2px 4px 4px 4px;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--secLine, #3b82f6) 65%, #fff), var(--secLine, #2563eb));
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  margin-top: 2px;
+  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.18);
+}
+.miniFolder3d::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 0;
+  width: 8px;
+  height: 4px;
+  border-radius: 2px 2px 0 0;
+  background: color-mix(in srgb, var(--secLine, #3b82f6) 55%, #fff);
+}
+.miniFolder3d.is-emerald {
+  background: linear-gradient(155deg, #6ee7b7, #059669);
+}
+.miniFolder3d.is-emerald::before {
+  background: #6ee7b7;
+}
+.miniFolder3d.is-blue {
+  background: linear-gradient(155deg, #93c5fd, #2563eb);
+}
+.miniFolder3d.is-blue::before {
+  background: #93c5fd;
 }
 .folderArr,
 .secArr {
@@ -27554,13 +27603,13 @@ body.centrum-open #btnHeaderCentrum {
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-      <div class="sidebar-logo-box" title="JW-Study 5.0 (v693)">
+      <div class="sidebar-logo-box" title="JW-Study 5.0 (v694)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v693</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v694</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v693) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v693</small></span>
+        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v694) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v694</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -27641,7 +27690,7 @@ body.centrum-open #btnHeaderCentrum {
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v693</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v694</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -29973,9 +30022,9 @@ body.centrum-open #btnHeaderCentrum {
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v693";
+const APP_BUILD = "v694";
 const APP_BUILD_DATE = "2026-11-28";
-const APP_FULL_VERSION = "5.0 (v693)";
+const APP_FULL_VERSION = "5.0 (v694)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -33771,7 +33820,7 @@ function renderPubPanel(){
       return;
     }
     keys.forEach(id=>{
-      html+=`<div class="item pubCat pubMove" data-cat="${id}" data-ord="${id}" data-pubref="cat:${id}" data-pubreflabel="${esc(cats[id].name)}">${grip}<span class="nm">${esc(cats[id].name)}</span><span class="arr">›</span><span class="cnt">${cats[id].cnt}</span></div>`;
+      html+=`<div class="item pubCat pubMove" data-cat="${id}" data-ord="${id}" data-pubref="cat:${id}" data-pubreflabel="${esc(cats[id].name)}">${grip}<span class="miniFolder3d is-blue" style="margin-right:6px;" aria-hidden="true"></span><span class="nm">${esc(cats[id].name)}</span><span class="arr">›</span><span class="cnt">${cats[id].cnt}</span></div>`;
     });
   } else if(!pubView.year){
     // POZIOM 2: roczniki albo poszczególne publikacje
@@ -35332,7 +35381,7 @@ function renderTags(){
     // BRAK LICZNIKA NOTATEK (żadnych zer ani mylących cyfr)!
     html += `<div class="secHead folderHead${isOpen?"":" closed"}" data-sec="${s.id}"${sc}>
       <span class="secArr folderArr" data-sec-toggle="${s.id}" title="${isOpen?'Zwiń folder':'Rozwiń folder'}">${isOpen?"▾":"▸"}</span>
-      <span class="secFolderIco folderIco">📁</span>
+      <span class="secFolderIco folderIco"><span class="miniFolder3d" aria-hidden="true"></span></span>
       <span class="secName folderName">${esc(s.name)}</span>
       <span class="secMore folderMore" title="Opcje folderu">${IC_DOTS}</span>
     </div>`;
@@ -35353,7 +35402,7 @@ function renderTags(){
           branchHtml += `
             <div class="subfolderHead" data-stb-folder="${z.id}">
               <span class="subfolderArr" data-stb-toggle="${z.id}">${isZOpen?"▾":"▸"}</span>
-              <span class="subfolderIco">📁</span>
+              <span class="subfolderIco"><span class="miniFolder3d is-emerald" aria-hidden="true"></span></span>
               <span class="subfolderName" title="${esc(z.name)}">${esc(z.name)}</span>
               <span class="subfolderMore" data-stb-more="${z.id}" title="Opcje podfolderu">${IC_DOTS}</span>
             </div>
@@ -64426,8 +64475,19 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
-          <span class="cl-ver-num">v693</span>
+          <span class="cl-ver-num">v694</span>
           <span class="cl-ver-tag latest">Najnowsza</span>
+          <span class="cl-ver-date">28 listopada 2026</span>
+        </div>
+        <div class="cl-ver-title">Zakładki i Foldery (Etykiety, Biblia, Publikacje) w stylu Spatial Glass 3D</div>
+        <ul class="cl-ver-list">
+          <li><b>Spójny styl aktywnych kafelków:</b> w Etykietach, Biblii i Publikacjach aktywna pozycja ma teraz jasny wypukły kafelek ze szmaragdową krawędzią <code>4px</code> i zieloną pigułką licznika (jak w Centrum Studium).</li>
+          <li><b>Mini-teczki 3D w CSS:</b> zastąpiono płaskie emoji folderów przestrzennymi mini-teczkami z języczkiem w Etykietach oraz kategoriach Publikacji.</li>
+        </ul>
+      </div>
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v693</span>
           <span class="cl-ver-date">28 listopada 2026</span>
         </div>
         <div class="cl-ver-title">Płynniejsza motoryka przeciągania okien i kart (60/120 FPS)</div>
