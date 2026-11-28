@@ -24074,6 +24074,20 @@ body.mobile-sidebar-open .sidebar-close-btn,
   color: var(--accent) !important;
 }
 
+/* Wydajność przeciągania i zmiany rozmiaru okien/kolumn (v693) */
+body.wTrakcieChwytu *,
+body.przenoszenieNotatki * {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  transition: none !important;
+}
+.chwytDuszek,
+.chwytWskaznik {
+  left: 0 !important;
+  top: 0 !important;
+  will-change: transform;
+}
+
 /* =========================================================
    OSTATNIA PRACA (.cenSiatkaTrio) — TECZKI 3D (v691)
    ========================================================= */
@@ -27540,13 +27554,13 @@ body.centrum-open #btnHeaderCentrum {
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-      <div class="sidebar-logo-box" title="JW-Study 5.0 (v692)">
+      <div class="sidebar-logo-box" title="JW-Study 5.0 (v693)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v692</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v693</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v692) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v692</small></span>
+        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v693) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v693</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -27627,7 +27641,7 @@ body.centrum-open #btnHeaderCentrum {
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v692</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v693</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -29959,9 +29973,9 @@ body.centrum-open #btnHeaderCentrum {
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v692";
+const APP_BUILD = "v693";
 const APP_BUILD_DATE = "2026-11-28";
-const APP_FULL_VERSION = "5.0 (v692)";
+const APP_FULL_VERSION = "5.0 (v693)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -51288,17 +51302,27 @@ document.querySelectorAll(".colResizer").forEach(rz=>{
     if(!col || col.classList.contains("collapsed")) return;
     e.preventDefault();
     rz.classList.add("dragging");
+    document.body.classList.add("wTrakcieChwytu");
     document.body.style.userSelect="none"; document.body.style.cursor="col-resize";
     try{ rz.setPointerCapture(e.pointerId); }catch(_){}
     const startX = e.clientX, startW = col.offsetWidth;
     const min = 150, max = Math.min(560, innerWidth - 340);
+    let colRaf = 0, lastX = startX;
     const move = ev=>{
-      let w = startW + (ev.clientX - startX);
-      w = Math.max(min, Math.min(max, w));
-      col.style.minWidth="0"; col.style.width = w + "px";
+      lastX = ev.clientX;
+      if(!colRaf){
+        colRaf = requestAnimationFrame(()=>{
+          colRaf = 0;
+          let w = startW + (lastX - startX);
+          w = Math.max(min, Math.min(max, w));
+          col.style.minWidth="0"; col.style.width = w + "px";
+        });
+      }
     };
     const up = ()=>{
+      if(colRaf){ cancelAnimationFrame(colRaf); colRaf = 0; }
       rz.classList.remove("dragging");
+      document.body.classList.remove("wTrakcieChwytu");
       document.body.style.userSelect=""; document.body.style.cursor="";
       rz.removeEventListener("pointermove", move);
       rz.removeEventListener("pointerup", up);
@@ -54510,8 +54534,7 @@ function zrobDuszka(el, x, y){
   return d;
 }
 function przesunDuszka(d, x, y){
-  d.style.left = x + "px";
-  d.style.top  = y + "px";
+  d.style.transform = "translate3d(" + Math.round(x) + "px, " + Math.round(y) + "px, 0)";
 }
 /** Gruba linia pokazująca miejsce wstawienia. */
 function zrobWskaznik(){
@@ -54522,9 +54545,8 @@ function zrobWskaznik(){
 }
 function ustawWskaznik(w, cel, przed){
   const r = cel.getBoundingClientRect();
-  w.style.left  = r.left + "px";
   w.style.width = r.width + "px";
-  w.style.top   = (przed ? r.top - 2 : r.bottom - 2) + "px";
+  w.style.transform = "translate3d(" + Math.round(r.left) + "px, " + Math.round(przed ? r.top - 2 : r.bottom - 2) + "px, 0)";
   w.style.display = "block";
 }
 
@@ -54898,6 +54920,7 @@ document.addEventListener("pointerdown", ev=>{
   else licznik = setTimeout(odklej, CHWYT_PRZYTRZYMANIE);
 
 
+  let _przeliczRaf = 0;
   const ruch = e=>{
     if(!odklejone){
       if(Math.abs(e.clientX-startX) > CHWYT_PROG_RUCHU ||
@@ -54906,10 +54929,17 @@ document.addEventListener("pointerdown", ev=>{
     }
     e.preventDefault();
     _chwyt.x = e.clientX; _chwyt.y = e.clientY; _chwyt.ostatniRuch = Date.now();
-    przelicz(e.clientX, e.clientY);
+    przesunDuszka(_chwyt.duszek, e.clientX, e.clientY);
+    if(!_przeliczRaf){
+      _przeliczRaf = requestAnimationFrame(()=>{
+        _przeliczRaf = 0;
+        if(_chwyt) przelicz(_chwyt.x, _chwyt.y);
+      });
+    }
   };
   const koniec = e=>{
     clearTimeout(licznik);
+    if(_przeliczRaf){ cancelAnimationFrame(_przeliczRaf); _przeliczRaf = 0; }
     document.removeEventListener("pointermove", ruch, true);
     document.removeEventListener("pointerup", koniec, true);
     document.removeEventListener("pointercancel", przerwij, true);
@@ -64396,8 +64426,19 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
-          <span class="cl-ver-num">v692</span>
+          <span class="cl-ver-num">v693</span>
           <span class="cl-ver-tag latest">Najnowsza</span>
+          <span class="cl-ver-date">28 listopada 2026</span>
+        </div>
+        <div class="cl-ver-title">Płynniejsza motoryka przeciągania okien i kart (60/120 FPS)</div>
+        <ul class="cl-ver-list">
+          <li><b>Przeciąganie przez GPU (<code>translate3d</code> + <code>requestAnimationFrame</code>):</b> wyeliminowano synchroniczne przeliczanie układu przy każdym ruchu palca/myszy podczas przeciągania notatek i zmiany szerokości kolumn.</li>
+          <li><b>Wyłączanie ciężkiego rozmycia (<code>backdrop-filter</code>) w trakcie ruchu:</b> zapobiega zacięciom kompozytora Safari/iPadOS podczas przeciągania.</li>
+        </ul>
+      </div>
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v692</span>
           <span class="cl-ver-date">28 listopada 2026</span>
         </div>
         <div class="cl-ver-title">Karty „Ekranu powitalnego” w stylu Premium 3D</div>
