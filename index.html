@@ -26264,24 +26264,55 @@ body:not(.centrum-open) #noteList.v-tablica[style*="--kolTablicy:5"]:not([hidden
 @media (max-width: 768px) {
   html:not(.is-ipad) #noteList .ncard.ostatnie12-card,
   html.is-iphone #noteList .ncard.ostatnie12-card,
-  body.is-iphone #noteList .ncard.ostatnie12-card {
-    min-height: 120px !important;
-    padding: 13px 15px 15px !important;
-    margin-bottom: 13px !important;
-    border-radius: 16px !important;
+  body.is-iphone #noteList .ncard.ostatnie12-card,
+  html:not(.is-ipad) #noteList.v-compact .ncard,
+  html.is-iphone #noteList.v-compact .ncard,
+  body.is-iphone #noteList.v-compact .ncard {
+    position: relative !important;
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    padding: 0 0 13px 0 !important;
+    margin: 12px 0 14px 0 !important;
+    border-radius: 0 18px 18px 18px !important;
     display: flex !important;
     flex-direction: column !important;
-    gap: 6px !important;
-    border: 1px solid color-mix(in srgb, var(--border) 78%, var(--accent) 22%) !important;
-    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.03) !important;
+    gap: 0 !important;
+    border: 1px solid color-mix(in srgb, var(--border) 75%, var(--accent) 25%) !important;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
     background: var(--panel) !important;
-    transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+  }
+  html:not(.is-ipad) #noteList .ncard.ostatnie12-card::after,
+  html.is-iphone #noteList .ncard.ostatnie12-card::after,
+  body.is-iphone #noteList .ncard.ostatnie12-card::after,
+  html:not(.is-ipad) #noteList.v-compact .ncard::after,
+  html.is-iphone #noteList.v-compact .ncard::after,
+  body.is-iphone #noteList.v-compact .ncard::after {
+    content: "" !important;
+    position: absolute !important;
+    top: -10px !important;
+    left: -1px !important;
+    width: 92px !important;
+    height: 10px !important;
+    border-radius: 8px 8px 0 0 !important;
+    background: color-mix(in srgb, var(--accent) 18%, var(--panel)) !important;
+    border: 1px solid color-mix(in srgb, var(--border) 75%, var(--accent) 25%) !important;
+    border-bottom: none !important;
+    pointer-events: none !important;
   }
   html:not(.is-ipad) #noteList .ncard.ostatnie12-card .nhead,
   html.is-iphone #noteList .ncard.ostatnie12-card .nhead,
-  body.is-iphone #noteList .ncard.ostatnie12-card .nhead {
-    padding: 10px 34px 10px 12px !important;
-    margin: -13px -15px 6px -15px !important;
+  body.is-iphone #noteList .ncard.ostatnie12-card .nhead,
+  html:not(.is-ipad) #noteList.v-compact .ncard .nhead,
+  html.is-iphone #noteList.v-compact .ncard .nhead,
+  body.is-iphone #noteList.v-compact .ncard .nhead {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 18%, var(--panel)) 0%, color-mix(in srgb, var(--accent) 10%, var(--panel)) 100%) !important;
+    border-bottom: 1px solid color-mix(in srgb, var(--border) 72%, var(--accent) 28%) !important;
+    border-top-left-radius: 0 !important;
+    border-top-right-radius: 17px !important;
+    padding: 10px 34px 9px 12px !important;
+    margin: 0 !important;
     display: flex !important;
     align-items: flex-start !important;
     gap: 8px !important;
@@ -26291,42 +26322,52 @@ body:not(.centrum-open) #noteList.v-tablica[style*="--kolTablicy:5"]:not([hidden
   }
   html:not(.is-ipad) #noteList .ncard.ostatnie12-card .ntitle,
   html.is-iphone #noteList .ncard.ostatnie12-card .ntitle,
-  body.is-iphone #noteList .ncard.ostatnie12-card .ntitle {
-    font-size: 15.5px !important;
-    font-weight: 700 !important;
-    line-height: 1.35 !important;
+  body.is-iphone #noteList .ncard.ostatnie12-card .ntitle,
+  html:not(.is-ipad) #noteList.v-compact .ncard .ntitle,
+  html.is-iphone #noteList.v-compact .ncard .ntitle,
+  body.is-iphone #noteList.v-compact .ncard .ntitle {
+    color: var(--text) !important;
+    font-size: 14.5px !important;
+    font-weight: 800 !important;
+    line-height: 1.32 !important;
     display: block !important;
     flex: 1 1 auto !important;
     min-width: 0 !important;
     height: auto !important;
     max-height: none !important;
-    text-wrap: unset !important;
+    white-space: normal !important;
+    -webkit-line-clamp: unset !important;
     overflow: visible !important;
     word-break: break-word !important;
   }
   html:not(.is-ipad) #noteList .ncard.ostatnie12-card .nmeta2,
   html.is-iphone #noteList .ncard.ostatnie12-card .nmeta2,
-  body.is-iphone #noteList .ncard.ostatnie12-card .nmeta2 {
-    margin: 2px 0 0 0 !important;
-    padding: 0 !important;
-    display: flex !important;
-    flex-wrap: wrap !important;
-    gap: 6px !important;
+  body.is-iphone #noteList .ncard.ostatnie12-card .nmeta2,
+  html:not(.is-ipad) #noteList.v-compact .ncard:not(.wydobyta) .nmeta2,
+  html.is-iphone #noteList.v-compact .ncard:not(.wydobyta) .nmeta2,
+  body.is-iphone #noteList.v-compact .ncard:not(.wydobyta) .nmeta2 {
+    display: none !important;
   }
   html:not(.is-ipad) #noteList .ncard.ostatnie12-card .ncontent,
   html.is-iphone #noteList .ncard.ostatnie12-card .ncontent,
-  body.is-iphone #noteList .ncard.ostatnie12-card .ncontent {
-    display: block !important;
-    margin: 4px 0 0 0 !important;
+  body.is-iphone #noteList .ncard.ostatnie12-card .ncontent,
+  html:not(.is-ipad) #noteList.v-compact .ncard:not(.wydobyta) .ncontent,
+  html.is-iphone #noteList.v-compact .ncard:not(.wydobyta) .ncontent,
+  body.is-iphone #noteList.v-compact .ncard:not(.wydobyta) .ncontent {
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical !important;
+    -webkit-line-clamp: 6 !important;
+    margin: 10px 14px 0 14px !important;
     padding: 0 !important;
     font-size: 13.5px !important;
-    line-height: 1.55 !important;
+    line-height: 1.48 !important;
     color: var(--text) !important;
     opacity: 0.94 !important;
-    max-height: 23em !important; /* widoczne ok. 14-16 linii tekstu na karcie */
+    height: auto !important;
+    max-height: 9.2em !important;
     overflow: hidden !important;
     word-break: break-word !important;
-    white-space: pre-wrap !important;
+    white-space: normal !important;
     -webkit-mask-image: none !important;
     mask-image: none !important;
   }
@@ -27644,13 +27685,13 @@ body.centrum-open #btnHeaderCentrum {
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-      <div class="sidebar-logo-box" title="JW-Study 5.0 (v697)">
+      <div class="sidebar-logo-box" title="JW-Study 5.0 (v698)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v697</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v698</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v697) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v697</small></span>
+        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v698) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v698</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -27731,7 +27772,7 @@ body.centrum-open #btnHeaderCentrum {
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v697</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v698</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -30063,9 +30104,9 @@ body.centrum-open #btnHeaderCentrum {
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v697";
+const APP_BUILD = "v698";
 const APP_BUILD_DATE = "2026-11-29";
-const APP_FULL_VERSION = "5.0 (v697)";
+const APP_FULL_VERSION = "5.0 (v698)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -64516,8 +64557,19 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
-          <span class="cl-ver-num">v696</span>
+          <span class="cl-ver-num">v698</span>
           <span class="cl-ver-tag latest">Najnowsza</span>
+          <span class="cl-ver-date">29 listopada 2026</span>
+        </div>
+        <div class="cl-ver-title">Lepszy podgląd treści notatek na telefonie (Karty Teczki 3D)</div>
+        <ul class="cl-ver-list">
+          <li><b>Więcej treści notatki na iPhone:</b> ukryto zbędny pasek daty i metadanych na zwiniętych kartach w widoku listy i 12 ostatnich, dzięki czemu od razu widać ok. 6 linii treści notatki.</li>
+          <li><b>Spójne Teczki 3D na telefonie:</b> dopasowano górny języczek, pastelową belkę tytułu oraz pełne zawijanie długich tytułów bez ucinania.</li>
+        </ul>
+      </div>
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v696</span>
           <span class="cl-ver-date">29 listopada 2026</span>
         </div>
         <div class="cl-ver-title">Kolorowa belka tytułu w kolorze języczka + widok „12 ostatnich notatek”</div>
