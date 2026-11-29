@@ -19085,35 +19085,39 @@ main{
   border-radius:18px;
   box-shadow:0 10px 24px rgba(15,23,42,.06), inset 0 1px 0 rgba(255,255,255,.85);
 }
-#noteList .ncard:not(.ostatnie12-card){
+#noteList .ncard:not(.ostatnie12-card),
+html:not(.is-iphone) #noteList .ncard.ostatnie12-card{
   position:relative;
   overflow:visible !important;
   margin-top:12px !important;
   border-radius:0 18px 18px 18px !important;
+  border-color:color-mix(in srgb,var(--border) 75%,var(--accent) 25%);
 }
-#noteList .ncard:not(.ostatnie12-card)::after{
+#noteList .ncard:not(.ostatnie12-card)::after,
+html:not(.is-iphone) #noteList .ncard.ostatnie12-card::after{
   content:"";
   position:absolute;
   top:-10px;
   left:-1px;
-  width:96px;
+  width:98px;
   height:10px;
   border-radius:8px 8px 0 0;
-  background:linear-gradient(90deg, color-mix(in srgb, var(--accent) 26%, var(--panel)), color-mix(in srgb, var(--accent) 12%, var(--panel)));
-  border:1px solid color-mix(in srgb,var(--border) 82%,var(--accent) 18%);
+  background:linear-gradient(180deg, color-mix(in srgb, var(--accent) 12%, var(--panel)), color-mix(in srgb, var(--accent) 20%, var(--panel)));
+  border:1px solid color-mix(in srgb,var(--border) 75%,var(--accent) 25%);
   border-bottom:none;
   pointer-events:none;
 }
-#noteList .ncard:not(.ostatnie12-card) .nhead{
-  background:transparent !important;
-  border-bottom:1px solid color-mix(in srgb, var(--border) 68%, transparent) !important;
-  border-top-right-radius:18px;
-  padding-top:12px;
-  padding-bottom:10px;
+#noteList .ncard:not(.ostatnie12-card) .nhead,
+html:not(.is-iphone) #noteList .ncard.ostatnie12-card .nhead{
+  background:linear-gradient(180deg, color-mix(in srgb, var(--accent) 18%, var(--panel)) 0%, color-mix(in srgb, var(--accent) 10%, var(--panel)) 100%) !important;
+  border-bottom:1px solid color-mix(in srgb, var(--border) 72%, var(--accent) 28%) !important;
+  border-top-right-radius:17px;
+  padding:11px 14px 10px;
 }
-#noteList .ncard:not(.ostatnie12-card) .nhead .ntitle{
+#noteList .ncard:not(.ostatnie12-card) .nhead .ntitle,
+html:not(.is-iphone) #noteList .ncard.ostatnie12-card .nhead .ntitle{
   color:var(--text) !important;
-  font-weight:750 !important;
+  font-weight:800 !important;
 }
 .ncard:hover{border-color:color-mix(in srgb,var(--accent) 34%,var(--border));box-shadow:0 16px 34px rgba(15,23,42,.10)}
 .ncard::before{width:4px;border-radius:0 0 0 18px;opacity:.85}
@@ -21117,16 +21121,18 @@ html[data-theme="oled"] .sidebar-seg-ctrl .seg-btn.on {
 }
 #colTags .item.tagItem.active,
 #colTags .item.stbItem.active {
-  background: var(--accent) !important;
-  color: #fff !important;
-  font-weight: 600 !important;
-  border-color: transparent !important;
-  box-shadow: 0 2px 6px rgba(27,99,72,.3) !important;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 12%, var(--panel)), var(--panel)) !important;
+  color: var(--accent) !important;
+  font-weight: 800 !important;
+  border-color: color-mix(in srgb, var(--accent) 34%, var(--border)) !important;
+  border-left: 4px solid var(--accent) !important;
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--accent) 14%, transparent), inset 0 1px 0 rgba(255,255,255,0.85) !important;
 }
 #colTags .item.tagItem.active .cnt,
 #colTags .item.stbItem.active .cnt {
-  color: #e6f4ea !important;
-  background: rgba(255,255,255,0.25) !important;
+  color: #ffffff !important;
+  background: linear-gradient(135deg, #10b981, #059669) !important;
+  box-shadow: 0 3px 8px rgba(5,150,105,0.28) !important;
 }
 .tagIco {
   font-size: 13px !important;
@@ -26158,12 +26164,12 @@ body:not(.centrum-open) #noteList.v-tablica[style*="--kolTablicy:5"]:not([hidden
   align-items: center !important;
   justify-content: space-between !important;
   gap: 12px !important;
-  background: var(--panel) !important;
-  border: 1px solid var(--border) !important;
-  border-radius: 14px !important;
-  padding: 10px 14px !important;
-  margin: 2px 0 10px 0 !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
+  background: linear-gradient(135deg, var(--panel), color-mix(in srgb, var(--accent) 7%, var(--panel))) !important;
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--border)) !important;
+  border-radius: 18px !important;
+  padding: 12px 16px !important;
+  margin: 2px 0 12px 0 !important;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
   animation: bwPokaz 0.18s ease-out !important;
 }
 .ostatnie12-banner .o12-content {
@@ -27637,13 +27643,13 @@ body.centrum-open #btnHeaderCentrum {
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-      <div class="sidebar-logo-box" title="JW-Study 5.0 (v695)">
+      <div class="sidebar-logo-box" title="JW-Study 5.0 (v696)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v695</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v696</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v695) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v695</small></span>
+        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v696) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v696</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -27724,7 +27730,7 @@ body.centrum-open #btnHeaderCentrum {
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v695</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v696</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -30056,9 +30062,9 @@ body.centrum-open #btnHeaderCentrum {
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v695";
-const APP_BUILD_DATE = "2026-11-28";
-const APP_FULL_VERSION = "5.0 (v695)";
+const APP_BUILD = "v696";
+const APP_BUILD_DATE = "2026-11-29";
+const APP_FULL_VERSION = "5.0 (v696)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -64509,8 +64515,20 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
-          <span class="cl-ver-num">v695</span>
+          <span class="cl-ver-num">v696</span>
           <span class="cl-ver-tag latest">Najnowsza</span>
+          <span class="cl-ver-date">29 listopada 2026</span>
+        </div>
+        <div class="cl-ver-title">Kolorowa belka tytułu w kolorze języczka + widok „12 ostatnich notatek”</div>
+        <ul class="cl-ver-list">
+          <li><b>Wyraźna belka tytułu na kartach Teczki 3D:</b> górny języczek płynnie przechodzi w pastelową belkę tytułu w tym samym kolorze, dzięki czemu tytuły nie giną w siatce wielu notatek.</li>
+          <li><b>Spójny widok „12 ostatnich notatek”:</b> karty startowe oraz górny baner zyskały ten sam styl Teczek 3D.</li>
+          <li><b>Poprawiony kontrast aktywnych etykiet (np. w „Betel - 2026”):</b> przywrócono jasne tło Spatial Glass z wyraźnym tekstem.</li>
+        </ul>
+      </div>
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v695</span>
           <span class="cl-ver-date">28 listopada 2026</span>
         </div>
         <div class="cl-ver-title">Okna notatek jako Karty Teczki 3D + poprawa kontrastu „Wszystkie”</div>
