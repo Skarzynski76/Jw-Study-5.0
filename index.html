@@ -26270,6 +26270,8 @@ body:not(.centrum-open) #noteList.v-tablica[style*="--kolTablicy:5"]:not([hidden
   body.is-iphone #noteList.v-compact .ncard {
     position: relative !important;
     overflow: visible !important;
+    flex: 0 0 auto !important;
+    flex-shrink: 0 !important;
     height: auto !important;
     max-height: none !important;
     min-height: 0 !important;
@@ -26280,8 +26282,9 @@ body:not(.centrum-open) #noteList.v-tablica[style*="--kolTablicy:5"]:not([hidden
     flex-direction: column !important;
     gap: 0 !important;
     border: 1px solid color-mix(in srgb, var(--border) 75%, var(--accent) 25%) !important;
-    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06) !important;
     background: var(--panel) !important;
+    background-clip: padding-box !important;
   }
   html:not(.is-ipad) #noteList .ncard.ostatnie12-card::after,
   html.is-iphone #noteList .ncard.ostatnie12-card::after,
@@ -26311,6 +26314,8 @@ body:not(.centrum-open) #noteList.v-tablica[style*="--kolTablicy:5"]:not([hidden
     border-bottom: 1px solid color-mix(in srgb, var(--border) 72%, var(--accent) 28%) !important;
     border-top-left-radius: 0 !important;
     border-top-right-radius: 17px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
     padding: 10px 34px 9px 12px !important;
     margin: 0 !important;
     display: flex !important;
@@ -26318,6 +26323,7 @@ body:not(.centrum-open) #noteList.v-tablica[style*="--kolTablicy:5"]:not([hidden
     gap: 8px !important;
     height: auto !important;
     max-height: none !important;
+    flex-shrink: 0 !important;
     overflow: visible !important;
   }
   html:not(.is-ipad) #noteList .ncard.ostatnie12-card .ntitle,
@@ -26354,9 +26360,9 @@ body:not(.centrum-open) #noteList.v-tablica[style*="--kolTablicy:5"]:not([hidden
   html:not(.is-ipad) #noteList.v-compact .ncard:not(.wydobyta) .ncontent,
   html.is-iphone #noteList.v-compact .ncard:not(.wydobyta) .ncontent,
   body.is-iphone #noteList.v-compact .ncard:not(.wydobyta) .ncontent {
-    display: -webkit-box !important;
-    -webkit-box-orient: vertical !important;
-    -webkit-line-clamp: 6 !important;
+    display: block !important;
+    flex: 0 0 auto !important;
+    flex-shrink: 0 !important;
     margin: 10px 14px 0 14px !important;
     padding: 0 !important;
     font-size: 13.5px !important;
@@ -26364,12 +26370,12 @@ body:not(.centrum-open) #noteList.v-tablica[style*="--kolTablicy:5"]:not([hidden
     color: var(--text) !important;
     opacity: 0.94 !important;
     height: auto !important;
-    max-height: 9.2em !important;
+    max-height: 9.0em !important;
     overflow: hidden !important;
     word-break: break-word !important;
     white-space: normal !important;
-    -webkit-mask-image: none !important;
-    mask-image: none !important;
+    -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%) !important;
+    mask-image: linear-gradient(180deg, #000 72%, transparent 100%) !important;
   }
   html:not(.is-ipad) #noteList .ncard.ostatnie12-card .ncontent img,
   html.is-iphone #noteList .ncard.ostatnie12-card .ncontent img,
@@ -27685,13 +27691,13 @@ body.centrum-open #btnHeaderCentrum {
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-      <div class="sidebar-logo-box" title="JW-Study 5.0 (v698)">
+      <div class="sidebar-logo-box" title="JW-Study 5.0 (v699)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v698</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v699</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v698) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v698</small></span>
+        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v699) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v699</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -27772,7 +27778,7 @@ body.centrum-open #btnHeaderCentrum {
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v698</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v699</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -30104,9 +30110,9 @@ body.centrum-open #btnHeaderCentrum {
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v698";
+const APP_BUILD = "v699";
 const APP_BUILD_DATE = "2026-11-29";
-const APP_FULL_VERSION = "5.0 (v698)";
+const APP_FULL_VERSION = "5.0 (v699)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
