@@ -18863,6 +18863,10 @@ html[data-theme="dark"] mark.szukajTrafieniePuls, html[data-theme="oled"] mark.s
   border-left:4px solid #10b981;
   box-shadow:0 8px 20px rgba(15,23,42,0.08), inset 0 1px 0 rgba(255,255,255,0.85);
 }
+html[data-theme="dark"] .cenBoczPoz.on,
+html[data-theme="oled"] .cenBoczPoz.on{
+  box-shadow:0 8px 20px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.08);
+}
 .cenBoczPoz.on>span{ font-weight:800; color:var(--accent); }
 .cenBoczPoz .ic{ width:17px; height:17px; }
 .cenBoczPoz>span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; font-weight:620; }
@@ -27691,13 +27695,13 @@ body.centrum-open #btnHeaderCentrum {
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-      <div class="sidebar-logo-box" title="JW-Study 5.0 (v699)">
+      <div class="sidebar-logo-box" title="JW-Study 5.0 (v700)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v699</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v700</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v699) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v699</small></span>
+        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v700) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v700</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -27778,7 +27782,7 @@ body.centrum-open #btnHeaderCentrum {
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v699</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v700</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -30110,9 +30114,9 @@ body.centrum-open #btnHeaderCentrum {
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v699";
+const APP_BUILD = "v700";
 const APP_BUILD_DATE = "2026-11-29";
-const APP_FULL_VERSION = "5.0 (v699)";
+const APP_FULL_VERSION = "5.0 (v700)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -64563,8 +64567,19 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
-          <span class="cl-ver-num">v698</span>
+          <span class="cl-ver-num">v700</span>
           <span class="cl-ver-tag latest">Najnowsza</span>
+          <span class="cl-ver-date">29 listopada 2026</span>
+        </div>
+        <div class="cl-ver-title">Rozdzielenie „Pulpitu Studium” od „Ekranu powitalnego”</div>
+        <ul class="cl-ver-list">
+          <li><b>Własny nagłówek Pulpitu Studium:</b> zamiast powtarzać okno powitania z imieniem i datą, Pulpit Studium wyświetla teraz dedykowany nagłówek „Przegląd modułów” z panelem podsumowania postępów.</li>
+          <li><b>Dopracowany tryb ciemny w menu STUDIUM:</b> usunięto ostrą jasną linię na aktywnej pozycji w ciemnym motywie.</li>
+        </ul>
+      </div>
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v698</span>
           <span class="cl-ver-date">29 listopada 2026</span>
         </div>
         <div class="cl-ver-title">Lepszy podgląd treści notatek na telefonie (Karty Teczki 3D)</div>
@@ -66216,40 +66231,21 @@ function renderCentrumWidok(){
     + '<div class="cenExecHeroTrack"><div class="cenExecHeroFill" style="width:' + Math.min(100, Math.max(doneCount > 0 ? 3 : 0, pctNum)) + '%;"></div></div>'
     + '</div>';
 
-  let userBannerHtml = '';
-  if(userName || userAvatar){
-    userBannerHtml = '<div class="cenExecHero">'
-      + '<div class="cenExecHeroLeft">'
-      + '<div class="cenHeroDateChip" style="display:inline-flex;align-items:center;gap:8px;margin-bottom:14px;">📅 ' + dzisiajCap + '</div>'
-      + '<div class="cenExecHeroTopRow">'
-      + '<div class="cenExecAvatar3d"><div class="' + avatarClass + '"' + avatarInlineStyle + ' title="Twój profil' + (userName ? (': ' + nameEsc) : '') + '">' + avatarHtmlContent + '</div></div>'
-      + '<div class="cenUserGreetingWrap">'
-      + '<div class="cenUserGreeting" style="font-size:24px;">' + greeting + (userName ? (', <b>' + nameEsc + '</b>!') : '!') + ' 👋</div>'
-      + '<div class="cenUserSub">Centrum Twojego osobistego studium, czytania Biblii i rozwoju duchowego.</div>'
-      + '</div></div>'
-      + '<div class="cenExecActionsRow">'
-      + '<button type="button" class="cenExecGoldBtn" data-cwidok="powitanie">Otwórz Ekran powitalny ↗</button>'
-      + '<button type="button" class="cenExecGhostBtn" data-act="otworzProfil" title="Zarządzaj profilem użytkownika">✎ ' + (nameEsc || 'Profil') + '</button>'
-      + '</div></div>'
-      + rightSummaryPanel
-      + '</div>';
-  } else {
-    userBannerHtml = '<div class="cenExecHero cenExecHeroPrompt">'
-      + '<div class="cenExecHeroLeft">'
-      + '<div class="cenHeroDateChip" style="display:inline-flex;align-items:center;gap:8px;margin-bottom:14px;">📅 ' + dzisiajCap + '</div>'
-      + '<div class="cenExecHeroTopRow">'
-      + '<div class="cenExecAvatar3d"><div class="cenUserAvatar cenUserAvatarPrompt">👋</div></div>'
-      + '<div class="cenUserGreetingWrap">'
-      + '<div class="cenUserGreeting" style="font-size:24px;">Witaj w <b>JW-Study</b>!</div>'
-      + '<div class="cenUserSub">Wpisz swoje imię, aby spersonalizować powiadomienia, plany i gratulacje.</div>'
-      + '</div></div>'
-      + '<div class="cenUserPromptForm" style="margin-top:14px;">'
-      + '<input type="text" id="cenQuickNameInp" class="cenQuickNameInp" placeholder="Wpisz swoje imię…" maxlength="40" aria-label="Twoje imię">'
-      + '<button type="button" class="btn primary" id="cenQuickNameSaveBtn">Zapisz</button>'
-      + '</div></div>'
-      + rightSummaryPanel
-      + '</div>';
-  }
+  let userBannerHtml = '<div class="cenExecHero">'
+    + '<div class="cenExecHeroLeft">'
+    + '<div class="cenHeroDateChip" style="display:inline-flex;align-items:center;gap:8px;margin-bottom:14px;"><span style="width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399;display:inline-block;"></span> Pulpit studium • Przegląd modułów</div>'
+    + '<div class="cenExecHeroTopRow">'
+    + '<div class="cenExecPed ped-emerald"><div class="cenExecBars3d"><span></span><span></span><span></span></div></div>'
+    + '<div class="cenUserGreetingWrap">'
+    + '<div class="cenUserGreeting" style="font-size:23px;"><b>Pulpit Studium</b></div>'
+    + '<div class="cenUserSub">Szybki dostęp do planu czytania Biblii, tematów studium, celów oraz statystyk.</div>'
+    + '</div></div>'
+    + '<div class="cenExecActionsRow">'
+    + '<button type="button" class="cenExecGoldBtn" data-cwidok="powitanie">Ekran powitalny ↗</button>'
+    + '<button type="button" class="cenExecGhostBtn" data-act="otworzProfil" title="Zarządzaj profilem użytkownika">✎ ' + (nameEsc || 'Ustaw imię') + '</button>'
+    + '</div></div>'
+    + rightSummaryPanel
+    + '</div>';
 
   const ringGrad = 'conic-gradient(#2563eb 0% ' + Math.min(100, pctNum).toFixed(1) + '%, rgba(148,163,184,0.28) ' + Math.min(100, pctNum).toFixed(1) + '% 100%)';
 
