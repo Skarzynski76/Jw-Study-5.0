@@ -957,6 +957,10 @@ html[data-theme="sepia"] {
   color: #1e40af;
   box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.08);
 }
+html[data-theme="dark"] .cenExecRing3dInner,
+html[data-theme="oled"] .cenExecRing3dInner {
+  color: #93c5fd;
+}
 @media (max-width: 780px) {
   .cenExecHero,
   .cenExecHero.cenExecHeroPrompt,
@@ -27695,13 +27699,13 @@ body.centrum-open #btnHeaderCentrum {
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-      <div class="sidebar-logo-box" title="JW-Study 5.0 (v700)">
+      <div class="sidebar-logo-box" title="JW-Study 5.0 (v701)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v700</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v701</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v700) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v700</small></span>
+        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v701) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v701</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -27782,7 +27786,7 @@ body.centrum-open #btnHeaderCentrum {
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v700</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v701</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -30114,9 +30118,9 @@ body.centrum-open #btnHeaderCentrum {
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v700";
+const APP_BUILD = "v701";
 const APP_BUILD_DATE = "2026-11-29";
-const APP_FULL_VERSION = "5.0 (v700)";
+const APP_FULL_VERSION = "5.0 (v701)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -66234,16 +66238,13 @@ function renderCentrumWidok(){
   let userBannerHtml = '<div class="cenExecHero">'
     + '<div class="cenExecHeroLeft">'
     + '<div class="cenHeroDateChip" style="display:inline-flex;align-items:center;gap:8px;margin-bottom:14px;"><span style="width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399;display:inline-block;"></span> Pulpit studium • Przegląd modułów</div>'
-    + '<div class="cenExecHeroTopRow">'
+    + '<div class="cenExecHeroTopRow" style="margin-bottom:0;">'
     + '<div class="cenExecPed ped-emerald"><div class="cenExecBars3d"><span></span><span></span><span></span></div></div>'
     + '<div class="cenUserGreetingWrap">'
     + '<div class="cenUserGreeting" style="font-size:23px;"><b>Pulpit Studium</b></div>'
     + '<div class="cenUserSub">Szybki dostęp do planu czytania Biblii, tematów studium, celów oraz statystyk.</div>'
     + '</div></div>'
-    + '<div class="cenExecActionsRow">'
-    + '<button type="button" class="cenExecGoldBtn" data-cwidok="powitanie">Ekran powitalny ↗</button>'
-    + '<button type="button" class="cenExecGhostBtn" data-act="otworzProfil" title="Zarządzaj profilem użytkownika">✎ ' + (nameEsc || 'Ustaw imię') + '</button>'
-    + '</div></div>'
+    + '</div>'
     + rightSummaryPanel
     + '</div>';
 
