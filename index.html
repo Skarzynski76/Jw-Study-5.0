@@ -945,6 +945,63 @@ html[data-theme="sepia"] {
   box-shadow: 0 6px 14px rgba(37, 99, 235, 0.18), inset 0 1px 2px rgba(255, 255, 255, 0.7);
   flex-shrink: 0;
 }
+.cenCompactLightHero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  padding: 13px 18px;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, var(--cen-card-bg, #ffffff) 0%, color-mix(in srgb, #10b981 6%, var(--cen-card-bg, #ffffff)) 100%);
+  border: 1px solid color-mix(in srgb, #10b981 24%, var(--cen-card-border, rgba(15, 23, 42, 0.08)));
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.cenCompactLightHero::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 4px;
+  background: linear-gradient(180deg, #10b981, #fbbf24);
+}
+.cenCompactLightLeft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cenCompactLightPills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.cenCompactLightPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: var(--cen-card-bg, #ffffff);
+  border: 1px solid var(--cen-card-border, rgba(15, 23, 42, 0.08));
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.04);
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--cen-text-muted, #475569);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.cenCompactLightPill:hover {
+  transform: translateY(-1px);
+}
+html[data-theme="dark"] .cenCompactLightHero,
+html[data-theme="oled"] .cenCompactLightHero {
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
 .cenExecRing3dInner {
   width: 35px;
   height: 35px;
@@ -27699,13 +27756,13 @@ body.centrum-open #btnHeaderCentrum {
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-      <div class="sidebar-logo-box" title="JW-Study 5.0 (v703)">
+      <div class="sidebar-logo-box" title="JW-Study 5.0 (v704)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v703</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v704</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v703) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v703</small></span>
+        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v704) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v704</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -27786,7 +27843,7 @@ body.centrum-open #btnHeaderCentrum {
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v703</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v704</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -30118,9 +30175,9 @@ body.centrum-open #btnHeaderCentrum {
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v703";
+const APP_BUILD = "v704";
 const APP_BUILD_DATE = "2026-11-29";
-const APP_FULL_VERSION = "5.0 (v703)";
+const APP_FULL_VERSION = "5.0 (v704)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -66444,36 +66501,18 @@ function renderCentrumWidok(){
     avatarHtmlContent = esc(userAvatar.slice(6));
   }
 
-  const rightSummaryPanel = '<div class="cenExecHeroRight">'
-    + '<div class="cenExecStatRow" data-cwidok="duchowe-cele" style="cursor:pointer;">'
-    + '<span class="cenExecStatLabel">Dzisiejsze zadanie</span>'
-    + '<span class="cenExecGoldBadge">' + doneHabitsToday + ' z ' + Math.max(activeHabits.length, celeAktywneCount) + ' dziś</span>'
-    + '</div>'
-    + '<div class="cenExecStatRow" data-cwidok="czytanie-chronologiczne" style="cursor:pointer;">'
-    + '<span class="cenExecStatLabel">Czytanie Biblii</span>'
-    + (czyDzisCzytano
-      ? '<strong style="color:#6ee7b7;">✓ Dzisiaj wykonano</strong>'
-      : '<strong style="color:#fde68a;">Oczekuje na dziś</strong>')
-    + '</div>'
-    + '<div class="cenExecStatRow">'
-    + '<span class="cenExecStatLabel">Plan ' + totalDni + ' dni</span>'
-    + '<strong style="color:#ffffff;">' + doneCount + ' / ' + totalDni + ' (' + pct + '%)</strong>'
-    + '</div>'
-    + '<div class="cenExecHeroTrack"><div class="cenExecHeroFill" style="width:' + Math.min(100, Math.max(doneCount > 0 ? 3 : 0, pctNum)) + '%;"></div></div>'
-    + '</div>';
-
-  let userBannerHtml = '<div class="cenExecHero">'
-    + '<div class="cenExecHeroLeft">'
-    + '<div class="cenHeroDateChip" style="display:inline-flex;align-items:center;gap:8px;margin-bottom:14px;"><span style="width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399;display:inline-block;"></span> Pulpit studium • Przegląd modułów</div>'
-    + '<div class="cenExecHeroTopRow" style="margin-bottom:0;">'
-    + '<div class="cenExecPed ped-emerald"><div class="cenExecBars3d"><span></span><span></span><span></span></div></div>'
-    + '<div class="cenUserGreetingWrap">'
-    + '<div class="cenUserGreeting" style="font-size:23px;"><b>Pulpit Studium</b></div>'
-    + '<div class="cenUserSub">Szybki dostęp do planu czytania Biblii, tematów studium, celów oraz statystyk.</div>'
+  const userBannerHtml = '<div class="cenCompactLightHero">'
+    + '<div class="cenCompactLightLeft">'
+    + '<div class="cenExecPed ped-emerald" style="width:42px;height:42px;border-radius:13px;"><div class="cenExecBars3d" style="height:18px;"><span></span><span></span><span></span></div></div>'
+    + '<div>'
+    + '<div style="font-size:17px;font-weight:800;color:var(--text,#0f172a);letter-spacing:-0.015em;">Pulpit Studium</div>'
+    + '<div style="font-size:12px;color:var(--cen-text-muted,#64748b);margin-top:1px;">Przegląd postępów i modułów</div>'
     + '</div></div>'
-    + '</div>'
-    + rightSummaryPanel
-    + '</div>';
+    + '<div class="cenCompactLightPills">'
+    + '<div class="cenCompactLightPill" data-cwidok="duchowe-cele">Zadania <strong style="color:#7c3aed;">' + doneHabitsToday + ' z ' + Math.max(activeHabits.length, celeAktywneCount) + ' dziś</strong></div>'
+    + '<div class="cenCompactLightPill" data-cwidok="czytanie-chronologiczne">Czytanie ' + (czyDzisCzytano ? '<strong style="color:#059669;">✓ Wykonano</strong>' : '<strong style="color:#d97706;">Oczekuje</strong>') + '</div>'
+    + '<div class="cenCompactLightPill" data-cwidok="czytanie-chronologiczne">Plan <strong style="color:#059669;">' + doneCount + '/' + totalDni + ' (' + pctRound + '%)</strong></div>'
+    + '</div></div>';
 
   const ringGrad = 'conic-gradient(#2563eb 0% ' + Math.min(100, pctNum).toFixed(1) + '%, rgba(148,163,184,0.28) ' + Math.min(100, pctNum).toFixed(1) + '% 100%)';
 
