@@ -22234,29 +22234,29 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
   border-radius: 22px;
   color: #ffffff;
   background:
-    radial-gradient(circle at 88% 18%, rgba(251, 191, 36, 0.32) 0%, rgba(251, 191, 36, 0) 46%),
-    radial-gradient(circle at 14% 92%, rgba(16, 185, 129, 0.35) 0%, transparent 52%),
-    linear-gradient(128deg, #0b4f3e 0%, #167356 54%, #9c742b 125%);
+    radial-gradient(circle at 88% 18%, rgba(251, 191, 36, 0.28) 0%, rgba(251, 191, 36, 0) 46%),
+    radial-gradient(circle at 14% 92%, color-mix(in srgb, var(--accent2, var(--accent)) 34%, transparent) 0%, transparent 52%),
+    linear-gradient(128deg, color-mix(in srgb, var(--accent) 84%, #06130f) 0%, var(--accent) 54%, color-mix(in srgb, var(--accent2, var(--accent)) 72%, #b58932) 125%);
   border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 16px 38px rgba(10, 40, 28, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 16px 38px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 .cenUserHeroBanner.is-scene-day {
   background:
-    radial-gradient(circle at 86% 16%, rgba(254, 240, 138, 0.28) 0%, transparent 45%),
-    radial-gradient(circle at 18% 85%, rgba(45, 212, 191, 0.28) 0%, transparent 50%),
-    linear-gradient(128deg, #0b5d45 0%, #19826b 55%, #3f9b8c 118%);
+    radial-gradient(circle at 86% 16%, rgba(254, 240, 138, 0.26) 0%, transparent 45%),
+    radial-gradient(circle at 18% 85%, color-mix(in srgb, var(--accent2, var(--accent)) 30%, transparent) 0%, transparent 50%),
+    linear-gradient(128deg, color-mix(in srgb, var(--accent) 88%, #071510) 0%, var(--accent) 55%, color-mix(in srgb, var(--accent2, var(--accent)) 82%, #ffffff) 118%);
 }
 .cenUserHeroBanner.is-scene-evening {
   background:
     radial-gradient(circle at 88% 18%, rgba(147, 197, 253, 0.18) 0%, transparent 42%),
-    radial-gradient(circle at 16% 88%, rgba(16, 185, 129, 0.22) 0%, transparent 50%),
-    linear-gradient(130deg, #0b1624 0%, #143042 54%, #0d4a3d 115%);
+    radial-gradient(circle at 16% 88%, color-mix(in srgb, var(--accent) 26%, transparent) 0%, transparent 50%),
+    linear-gradient(130deg, #0b1624 0%, color-mix(in srgb, var(--accent) 44%, #102033) 54%, color-mix(in srgb, var(--accent) 78%, #091612) 115%);
 }
 .cenUserHeroBanner.is-scene-weekend {
   background:
-    radial-gradient(circle at 86% 20%, rgba(251, 191, 36, 0.26) 0%, transparent 46%),
-    radial-gradient(circle at 15% 85%, rgba(56, 189, 248, 0.20) 0%, transparent 50%),
-    linear-gradient(130deg, #13314f 0%, #0e5e4b 58%, #9e7730 128%);
+    radial-gradient(circle at 86% 20%, rgba(251, 191, 36, 0.24) 0%, transparent 46%),
+    radial-gradient(circle at 15% 85%, color-mix(in srgb, var(--accent2, var(--accent)) 24%, transparent) 0%, transparent 50%),
+    linear-gradient(130deg, color-mix(in srgb, var(--accent) 68%, #132844) 0%, var(--accent) 58%, color-mix(in srgb, var(--accent2, var(--accent)) 68%, #9e7730) 128%);
 }
 .cenHeroCssScene {
   position: absolute;
@@ -22443,7 +22443,7 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: #0b4737;
+  background: color-mix(in srgb, var(--accent) 82%, #08120e);
   display: grid;
   place-items: center;
   font-size: 11px;
@@ -27824,13 +27824,13 @@ body.centrum-open #btnHeaderCentrum {
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-      <div class="sidebar-logo-box" title="JW-Study 5.0 (v706)">
+      <div class="sidebar-logo-box" title="JW-Study 5.0 (v707)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v706</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v707</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v706) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v706</small></span>
+        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v707) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v707</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -27911,7 +27911,7 @@ body.centrum-open #btnHeaderCentrum {
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v706</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v707</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -30243,9 +30243,9 @@ body.centrum-open #btnHeaderCentrum {
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v706";
+const APP_BUILD = "v707";
 const APP_BUILD_DATE = "2026-11-30";
-const APP_FULL_VERSION = "5.0 (v706)";
+const APP_FULL_VERSION = "5.0 (v707)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
