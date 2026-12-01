@@ -27584,6 +27584,111 @@ html[data-theme="oled"] .wm-adv-content .cm-sw {
 .wm-adv-content .cm-sw:hover {
   transform: scale(1.15);
 }
+.wm-custom-box {
+  background: var(--sel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 8px;
+}
+.wm-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.wm-color-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.wm-color-input {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.wm-color-input::-webkit-color-swatch-wrapper { padding: 0; }
+.wm-color-input::-webkit-color-swatch { border: none; border-radius: 6px; }
+.wm-hex-input {
+  width: 78px;
+  height: 30px;
+  padding: 0 7px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+.wm-duo-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  margin-left: auto;
+  user-select: none;
+}
+.wm-slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.wm-slider-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.wm-slider-val {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.wm-range {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  margin: 0;
+}
+.wm-seg-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+.wm-seg-btn {
+  padding: 6px 6px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+  text-align: center;
+}
+.wm-seg-btn:hover {
+  border-color: var(--accent);
+}
+.wm-seg-btn.on {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
 .wm-adv-content .cm-sw.sel {
   box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--accent) !important;
 }
@@ -36422,7 +36527,18 @@ const PASTELS = THEMES_KOMPOZYCJE.map(t => [t.name, t.accent]);
 function applyPreset(c){
   let cfg;
   if(c==="reset") cfg={};
-  else cfg={colBooks:c, colTags:c, colPubs:c, colNotes:c, nhead:c, ui:c};
+  else {
+    const prev = (typeof loadColorCfg === "function") ? loadColorCfg() : {};
+    cfg={colBooks:c, colTags:c, colPubs:c, colNotes:c, nhead:c, ui:c};
+    if(prev.uiHeader) cfg.uiHeader = prev.uiHeader;
+    if(prev.uiTint) cfg.uiTint = prev.uiTint;
+  }
+  try{ localStorage.setItem(KP+"Colors", JSON.stringify(cfg)); }catch(e){}
+  applyColors();
+}
+function zapiszOpcjeKompozycji(patch){
+  const cfg = (typeof loadColorCfg === "function") ? loadColorCfg() : {};
+  Object.assign(cfg, patch || {});
   try{ localStorage.setItem(KP+"Colors", JSON.stringify(cfg)); }catch(e){}
   applyColors();
 }
@@ -36530,73 +36646,134 @@ function buildColorCSS(){
     css += `.pinmark .mic,.favmark .mic{color:${tekst}!important;opacity:.9}`;
   }
 
-  if(cfg.ui){
-    const motyw = (typeof pobierzMotyw === "function") ? pobierzMotyw(cfg.ui) : null;
-    let akcent, akcent2, grad, dark, light;
-    if(motyw){
-      akcent = motyw.accent;
-      grad = motyw.gradient;
-      dark = motyw.dark;
-      light = motyw.light;
-      akcent2 = shade(akcent, -.2);
+function obliczPaleteKompozycji(cfg, th){
+  const domyslny = { sepia:"#846231", sage:"#275a37", dark:"#174a37", oled:"#174a37", light:"#174a37" }[th] || "#174a37";
+  const rawUi = (cfg && cfg.ui && cfg.ui !== "reset") ? String(cfg.ui).trim() : "";
+  const vivid = (cfg && cfg.uiVivid !== undefined && cfg.uiVivid !== "") ? Math.max(0, Math.min(100, Number(cfg.uiVivid))) : 50;
+  const ui2Raw = (cfg && cfg.ui2 && /^#[0-9a-f]{6}$/i.test(cfg.ui2)) ? cfg.ui2 : "";
+  const headerStyle = (cfg && cfg.uiHeader) ? cfg.uiHeader : "solid";
+  const tint = (cfg && cfg.uiTint !== undefined) ? Math.max(0, Math.min(100, Number(cfg.uiTint) || 0)) : 0;
+
+  const motyw = (rawUi && typeof pobierzMotyw === "function") ? pobierzMotyw(rawUi) : null;
+  let akcent, akcent2, grad, dark, light;
+
+  if(motyw && vivid === 50 && !ui2Raw){
+    akcent = motyw.accent;
+    grad = motyw.gradient;
+    dark = motyw.dark;
+    light = motyw.light;
+    akcent2 = shade(akcent, -.2);
+  } else {
+    const hexSrc = (motyw ? motyw.accent : (rawUi && /^#[0-9a-f]{6}$/i.test(rawUi) ? rawUi : domyslny));
+    const mixDesat = Math.max(0, (75 - vivid) * 0.0055);
+    const baza = desat(hexSrc, mixDesat);
+    akcent = (vivid >= 65) ? baza : akcentCzytelny(baza);
+    if(ui2Raw){
+      akcent2 = desat(ui2Raw, mixDesat);
+      grad = `linear-gradient(135deg, ${akcent} 0%, ${akcent2} 100%)`;
     } else {
-      const baza = desat(cfg.ui, .18);
-      akcent = akcentCzytelny(baza);
       akcent2 = shade(baza, -.22);
       grad = `linear-gradient(135deg, ${shade(akcent,-.18)} 0%, ${akcent} 55%, ${shade(akcent,.14)} 100%)`;
-      dark = shade(akcent, -.3);
-      light = hexA(akcent, 0.1);
     }
+    dark = shade(akcent, -.3);
+    light = hexA(akcent, 0.1);
+  }
+  return { akcent, akcent2, grad, dark, light, vivid, ui2: ui2Raw, headerStyle, tint, hasCustom: !!(rawUi || ui2Raw || vivid !== 50 || headerStyle !== "solid" || tint > 0) };
+}
+
+  const pal = obliczPaleteKompozycji(cfg, th);
+  if(pal.hasCustom){
+    const { akcent, akcent2, grad, dark, light, headerStyle, tint } = pal;
     const tekst = czytelnyTekst(akcent);
     const slaby = czytelnyTekstSlaby(akcent);
+    const btnTxt = czytelnyTekst(akcent);
 
     css += `:root{--accent:${akcent}!important;--accent2:${akcent2}!important;--th-accent:${akcent}!important;--th-accent-dark:${dark}!important;--th-accent-light:${light}!important;--th-accent-gradient:${grad}!important}`;
 
-    /* 1. GÓRNY PASEK APLIKACJI (HEADER) — Szlachetny gradient z miękkim cieniem */
-    css += `header, html[data-theme="dark"] header, html[data-theme="oled"] header, html[data-theme="sepia"] header, html[data-theme="sage"] header{`+
-           `background:${akcent}!important;background:${grad}!important;`+
-           `box-shadow:0 4px 18px -2px ${hexA(akcent,.38)}!important}`;
-    css += `.brand-name{color:${tekst}!important}`;
-    css += `.brand-name .ver,.brand-sub{color:${slaby}!important}`;
-    css += `header .btn{color:${tekst}!important;border-color:${hexA(tekst,.25)}!important;background:${hexA(tekst,.12)}!important}`;
-    css += `header .btn:hover{background:${hexA(tekst,.22)}!important}`;
-    css += `header .btn.primary{background:${tekst}!important;color:${akcent}!important;font-weight:700!important}`;
-    css += `header .fontctl button{color:${tekst}!important}`;
-    css += `#mobileTabs button.on{background:${akcent}!important;border-color:${akcent}!important;color:${tekst}!important}`;
+    /* 0. TŁO ZABARWIONE KOLOREM KOMPOZYCJI (TINTED UI) */
+    if(tint > 0){
+      const bgMix = isDarkish ? (th === "oled" ? Math.round(tint * 0.05) : Math.round(tint * 0.16)) : Math.round(tint * 0.14);
+      const panMix = isDarkish ? (th === "oled" ? Math.round(tint * 0.07) : Math.round(tint * 0.09)) : Math.round(tint * 0.06);
+      const selMix = isDarkish ? (th === "oled" ? Math.round(tint * 0.14) : Math.round(tint * 0.22)) : Math.round(tint * 0.22);
+      const baseBg = { light:"#f4f5f8", sepia:"#f2ebd9", sage:"#eaf1ec", dark:"#11171e", oled:"#000000" }[th] || "#f4f5f8";
+      const basePan = { light:"#ffffff", sepia:"#faf4e6", sage:"#f4f8f5", dark:"#18202a", oled:"#0a0a0c" }[th] || "#ffffff";
+      const baseSel = { light:"#f1f5f9", sepia:"#ebdcc2", sage:"#d7e4d9", dark:"#232d3b", oled:"#141418" }[th] || "#f1f5f9";
+      const tintBg = `color-mix(in srgb, ${baseBg} ${100 - bgMix}%, ${akcent} ${bgMix}%)`;
+      const tintPan = `color-mix(in srgb, ${basePan} ${100 - panMix}%, ${akcent} ${panMix}%)`;
+      const tintSel = `color-mix(in srgb, ${baseSel} ${100 - selMix}%, ${akcent} ${selMix}%)`;
+      css += `:root, html[data-theme="${th}"]{--bg:${tintBg}!important;--panel:${tintPan}!important;--sel:${tintSel}!important}`;
+      css += `body, main, html[data-theme="sepia"] main{background:${tintBg}!important}`;
+    }
+
+    /* 1. GÓRNY PASEK APLIKACJI (HEADER) — Pełny / Szkło / Minimalistyczny */
+    if(headerStyle === "minimal"){
+      css += `header, html[data-theme="dark"] header, html[data-theme="oled"] header, html[data-theme="sepia"] header, html[data-theme="sage"] header{`+
+             `background:var(--panel)!important;border-bottom:2px solid ${hexA(akcent,.38)}!important;`+
+             `box-shadow:0 2px 12px rgba(0,0,0,.06)!important}`;
+      css += `.brand-name{color:var(--text)!important}`;
+      css += `.brand-name .ver,.brand-sub{color:var(--muted)!important}`;
+      css += `header .btn{color:var(--text)!important;border-color:var(--border)!important;background:var(--sel)!important}`;
+      css += `header .btn:hover{border-color:${akcent}!important;color:${akcent}!important}`;
+      css += `header .btn.primary{background:${grad}!important;color:${btnTxt}!important;border-color:transparent!important;font-weight:700!important}`;
+      css += `header .fontctl button{color:var(--text)!important}`;
+      css += `#mobileTabs button.on{background:${akcent}!important;border-color:${akcent}!important;color:${btnTxt}!important}`;
+    } else if(headerStyle === "glass"){
+      css += `header, html[data-theme="dark"] header, html[data-theme="oled"] header, html[data-theme="sepia"] header, html[data-theme="sage"] header{`+
+             `background:color-mix(in srgb, ${akcent} 74%, transparent)!important;backdrop-filter:blur(14px) saturate(145%)!important;-webkit-backdrop-filter:blur(14px) saturate(145%)!important;`+
+             `border-bottom:1px solid ${hexA(tekst,.18)}!important;box-shadow:0 6px 24px -4px ${hexA(akcent,.30)}!important}`;
+      css += `.brand-name{color:${tekst}!important}`;
+      css += `.brand-name .ver,.brand-sub{color:${slaby}!important}`;
+      css += `header .btn{color:${tekst}!important;border-color:${hexA(tekst,.25)}!important;background:${hexA(tekst,.14)}!important}`;
+      css += `header .btn:hover{background:${hexA(tekst,.24)}!important}`;
+      css += `header .btn.primary{background:${tekst}!important;color:${akcent}!important;font-weight:700!important}`;
+      css += `header .fontctl button{color:${tekst}!important}`;
+      css += `#mobileTabs button.on{background:${akcent}!important;border-color:${akcent}!important;color:${btnTxt}!important}`;
+    } else {
+      css += `header, html[data-theme="dark"] header, html[data-theme="oled"] header, html[data-theme="sepia"] header, html[data-theme="sage"] header{`+
+             `background:${akcent}!important;background:${grad}!important;`+
+             `box-shadow:0 4px 18px -2px ${hexA(akcent,.38)}!important}`;
+      css += `.brand-name{color:${tekst}!important}`;
+      css += `.brand-name .ver,.brand-sub{color:${slaby}!important}`;
+      css += `header .btn{color:${tekst}!important;border-color:${hexA(tekst,.25)}!important;background:${hexA(tekst,.12)}!important}`;
+      css += `header .btn:hover{background:${hexA(tekst,.22)}!important}`;
+      css += `header .btn.primary{background:${tekst}!important;color:${akcent}!important;font-weight:700!important}`;
+      css += `header .fontctl button{color:${tekst}!important}`;
+      css += `#mobileTabs button.on{background:${akcent}!important;border-color:${akcent}!important;color:${btnTxt}!important}`;
+    }
 
     /* 2. PANEL BOCZNY (SIDEBAR) */
-    css += `.sidebar-new-btn{background:${grad}!important;box-shadow:0 3px 12px ${hexA(akcent,.38)}!important}`;
+    css += `.sidebar-new-btn{background:${grad}!important;color:${btnTxt}!important;box-shadow:0 3px 12px ${hexA(akcent,.38)}!important}`;
     css += `.sidebar-nav-item.active{color:${akcent}!important;background:${hexA(akcent,.12)}!important;font-weight:700!important}`;
     css += `.sidebar-nav-item.active .s-icon{color:${akcent}!important}`;
     css += `.sidebar-icon-btn.active{color:${akcent}!important;background:${hexA(akcent,.12)}!important}`;
-    css += `.sidebar-nav-pill{background:${akcent}!important;color:#ffffff!important}`;
+    css += `.sidebar-nav-pill{background:${akcent}!important;color:${btnTxt}!important}`;
 
     /* 3. PULPIT STUDIUM & CENTRUM */
     css += `.cenWelcomeTag.tag-blue{background:${hexA(akcent,.12)}!important;color:${akcent}!important;border:1px solid ${hexA(akcent,.25)}!important}`;
-    css += `.cenBtnOpenGem{background:${grad}!important;color:#ffffff!important;box-shadow:0 3px 10px ${hexA(akcent,.32)}!important;border:none!important}`;
+    css += `.cenBtnOpenGem{background:${grad}!important;color:${btnTxt}!important;box-shadow:0 3px 10px ${hexA(akcent,.32)}!important;border:none!important}`;
     css += `.cenBtnOpenGem:hover{box-shadow:0 5px 15px ${hexA(akcent,.45)}!important;transform:translateY(-1px)}`;
     css += `.cenGemTagFolder{color:${akcent}!important;background:${hexA(akcent,.10)}!important}`;
     css += `.cenPortionRow:hover{border-color:${hexA(akcent,.4)}!important}`;
     css += `.cenHabitRingCircle.today{border-color:${akcent}!important;color:${akcent}!important;box-shadow:0 0 0 2.5px ${hexA(akcent,.2)}!important}`;
-    css += `.cenHabitDayBtn.done .cenHabitRingCircle{background:${akcent}!important;color:#ffffff!important;box-shadow:0 3px 10px ${hexA(akcent,.35)}!important}`;
+    css += `.cenHabitDayBtn.done .cenHabitRingCircle{background:${akcent}!important;color:${btnTxt}!important;box-shadow:0 3px 10px ${hexA(akcent,.35)}!important}`;
     css += `.cenHabitDayBtn.today .cenHabitDayLbl{color:${akcent}!important;font-weight:700!important}`;
     css += `.cenHabitDayBtn.today .cenHabitDayNum{color:${akcent}!important;font-weight:700!important}`;
 
     /* 3a. PRZYCISKI CZYTANIA I UKOŃCZENIA DNIA */
-    css += `.cenZadanieBtn{background:${grad}!important;color:#ffffff!important;box-shadow:0 4px 14px ${hexA(akcent,.35)}!important;border:none!important}`;
-    css += `.cenBtnCompleteDay:not(.is-past-due){background:${grad}!important;color:#ffffff!important;box-shadow:0 4px 14px ${hexA(akcent,.32)}!important;border:none!important}`;
-    css += `.cenDzienUkonczBtn:not(.done){background:${grad}!important;color:#ffffff!important;box-shadow:0 4px 14px ${hexA(akcent,.32)}!important;border:none!important}`;
+    css += `.cenZadanieBtn{background:${grad}!important;color:${btnTxt}!important;box-shadow:0 4px 14px ${hexA(akcent,.35)}!important;border:none!important}`;
+    css += `.cenBtnCompleteDay:not(.is-past-due){background:${grad}!important;color:${btnTxt}!important;box-shadow:0 4px 14px ${hexA(akcent,.32)}!important;border:none!important}`;
+    css += `.cenDzienUkonczBtn:not(.done){background:${grad}!important;color:${btnTxt}!important;box-shadow:0 4px 14px ${hexA(akcent,.32)}!important;border:none!important}`;
     css += `.cenTrackLantern.is-lit{background:${hexA(akcent,.16)}!important;border-color:${hexA(akcent,.5)}!important;box-shadow:0 2px 8px ${hexA(akcent,.25)}!important}`;
     if(isDarkish){
       css += `html[data-theme="dark"] .cenZadanieCard, html[data-theme="oled"] .cenZadanieCard{background:linear-gradient(135deg, color-mix(in srgb, #0e131b 90%, ${akcent} 10%) 0%, #05080c 100%)!important;border-color:color-mix(in srgb, rgba(255,255,255,0.12) 80%, ${akcent} 20%)!important}`;
     }
 
     /* 4. DUCHOWE CELE I NAWYKI */
-    css += `.cenCeleFilterPill.active, .cenTabBtn.active{background:${akcent}!important;color:#ffffff!important;border-color:${akcent}!important}`;
-    css += `.cenCeleActionBtn.primary, .cenBtnNewGoal, .cenBtnSzablony{background:${grad}!important;color:#ffffff!important;box-shadow:0 3px 10px ${hexA(akcent,.32)}!important;border:none!important}`;
+    css += `.cenCeleFilterPill.active, .cenTabBtn.active{background:${akcent}!important;color:${btnTxt}!important;border-color:${akcent}!important}`;
+    css += `.cenCeleActionBtn.primary, .cenBtnNewGoal, .cenBtnSzablony{background:${grad}!important;color:${btnTxt}!important;box-shadow:0 3px 10px ${hexA(akcent,.32)}!important;border:none!important}`;
 
-    /* 5. PRZYCISKI I FORMULARZE W CAŁEJ APLIKACJI */
-    css += `.btn.primary{background:${akcent}!important;color:#ffffff!important;border-color:transparent!important}`;
+    /* 5. PRZYCISKI I FORMULARZE W CAŁEJ APLIKJI */
+    css += `.btn.primary{background:${akcent}!important;color:${btnTxt}!important;border-color:transparent!important}`;
     css += `.btn.primary:hover{background:${shade(akcent,-.12)}!important}`;
     css += `:focus-visible{outline-color:${akcent}!important}`;
     css += `::selection{background:${hexA(akcent,.28)}}`;
@@ -36614,12 +36791,14 @@ function applyColors(){
     const cfg = loadColorCfg();
     const th = document.documentElement.dataset.theme || (typeof themeMode !== "undefined" ? themeMode : "light");
     const isDarkish = th === "dark" || th === "oled";
-    if(!isDarkish && cfg.ui){
-      const motyw = (typeof pobierzMotyw === "function") ? pobierzMotyw(cfg.ui) : null;
-      const akcent = motyw ? motyw.accent : akcentCzytelny(desat(cfg.ui, .18));
-      document.documentElement.style.backgroundColor = akcent;
+    const pal = obliczPaleteKompozycji(cfg, th);
+    if(!isDarkish && (cfg.ui || pal.headerStyle === "minimal")){
+      const metaColor = (pal.headerStyle === "minimal")
+        ? ({ sepia:"#faf4e6", sage:"#f4f8f5", light:"#ffffff" }[th] || "#ffffff")
+        : pal.akcent;
+      document.documentElement.style.backgroundColor = metaColor;
       if(!document.body.classList.contains("fs-open") && typeof updateMetaThemeColor === "function"){
-        updateMetaThemeColor(akcent);
+        updateMetaThemeColor(metaColor);
       }
     } else {
       const defBg = {dark:"#11171e", oled:"#000000", sepia:"#75552b", sage:"#225734", light:"#174a37"}[th] || "#174a37";
@@ -40013,6 +40192,46 @@ function otworzPanelWygladu(triggerEl){
       <div class="wm-komp-grid">
         ${kompGridHtml}
       </div>
+      ${(()=>{
+        const thCur = document.documentElement.dataset.theme || "light";
+        const pal = (typeof obliczPaleteKompozycji === "function") ? obliczPaleteKompozycji(cfg, thCur) : { akcent:"#174a37", vivid:50, ui2:"", headerStyle:"solid", tint:0 };
+        const aktHex = /^#[0-9a-f]{6}$/i.test(cfg.ui || "") ? cfg.ui.toUpperCase() : pal.akcent.toUpperCase();
+        const maDuo = !!(cfg.ui2 && /^#[0-9a-f]{6}$/i.test(cfg.ui2));
+        const aktHex2 = maDuo ? cfg.ui2.toUpperCase() : shade(aktHex, .18).toUpperCase();
+        const hdr = cfg.uiHeader || "solid";
+        const vivid = (cfg.uiVivid !== undefined && cfg.uiVivid !== "") ? Number(cfg.uiVivid) : 50;
+        const tint = Number(cfg.uiTint) || 0;
+        return `
+        <div class="wm-custom-box">
+          <div class="wm-picker-row">
+            <label class="wm-color-wrap" title="Wybierz dowolny kolor główny">
+              <input type="color" id="wmPick1" class="wm-color-input" value="${aktHex}">
+              <input type="text" id="wmHex1" class="wm-hex-input" value="${aktHex}" maxlength="7" aria-label="Kod koloru HEX">
+            </label>
+            <label class="wm-duo-toggle" title="Własny drugi kolor gradientu">
+              <input type="checkbox" id="wmDuoChk" ${maDuo ? "checked" : ""}>
+              <span>2. kolor</span>
+            </label>
+            <input type="color" id="wmPick2" class="wm-color-input" value="${aktHex2}" style="${maDuo ? "" : "display:none"}" title="Drugi kolor gradientu">
+          </div>
+          <div class="wm-slider-row">
+            <div class="wm-slider-head"><span>Wyrazistość koloru</span><span class="wm-slider-val" id="wmVividVal">${vivid}%</span></div>
+            <input type="range" id="wmVividRange" class="wm-range" min="0" max="100" step="5" value="${vivid}">
+          </div>
+          <div class="wm-slider-row">
+            <div class="wm-slider-head"><span>Zabarwienie tła i kart</span><span class="wm-slider-val" id="wmTintVal">${tint}%</span></div>
+            <input type="range" id="wmTintRange" class="wm-range" min="0" max="100" step="5" value="${tint}">
+          </div>
+          <div class="wm-slider-row">
+            <div class="wm-slider-head"><span>Styl górnego paska</span></div>
+            <div class="wm-seg-row">
+              <button type="button" class="wm-seg-btn${hdr==="solid"?" on":""}" data-hdr="solid">Pełny</button>
+              <button type="button" class="wm-seg-btn${hdr==="glass"?" on":""}" data-hdr="glass">Szkło</button>
+              <button type="button" class="wm-seg-btn${hdr==="minimal"?" on":""}" data-hdr="minimal">Minimalny</button>
+            </div>
+          </div>
+        </div>`;
+      })()}
     </div>
 
     <details class="wm-adv-details">
@@ -40023,10 +40242,67 @@ function otworzPanelWygladu(triggerEl){
     </details>
   `;
 
+  // Obsługa kontrolek na żywo (kolor własny, gradient, nasycenie, zabarwienie tła)
+  const pick1 = cm.querySelector("#wmPick1");
+  const hex1 = cm.querySelector("#wmHex1");
+  const duoChk = cm.querySelector("#wmDuoChk");
+  const pick2 = cm.querySelector("#wmPick2");
+  const vividR = cm.querySelector("#wmVividRange");
+  const vividV = cm.querySelector("#wmVividVal");
+  const tintR = cm.querySelector("#wmTintRange");
+  const tintV = cm.querySelector("#wmTintVal");
+
+  const ustawGlowny = (hex) => {
+    if(!/^#[0-9a-f]{6}$/i.test(hex)) return;
+    if(pick1) pick1.value = hex;
+    if(hex1) hex1.value = hex.toUpperCase();
+    cm.querySelectorAll(".wm-komp-btn.on").forEach(b => b.classList.remove("on"));
+    zapiszOpcjeKompozycji({ ui: hex, colBooks: hex, colTags: hex, colPubs: hex, colNotes: hex, nhead: hex });
+  };
+  if(pick1) pick1.oninput = (ev) => ustawGlowny(ev.target.value);
+  if(hex1){
+    hex1.oninput = (ev) => {
+      let v = ev.target.value.trim();
+      if(v && v[0] !== "#") v = "#" + v;
+      if(/^#[0-9a-f]{6}$/i.test(v)) ustawGlowny(v);
+    };
+  }
+  if(duoChk && pick2){
+    duoChk.onchange = () => {
+      pick2.style.display = duoChk.checked ? "" : "none";
+      zapiszOpcjeKompozycji({ ui2: duoChk.checked ? pick2.value : "" });
+    };
+    pick2.oninput = (ev) => {
+      if(!duoChk.checked) duoChk.checked = true;
+      zapiszOpcjeKompozycji({ ui2: ev.target.value });
+    };
+  }
+  if(vividR){
+    vividR.oninput = (ev) => {
+      const val = Number(ev.target.value);
+      if(vividV) vividV.textContent = val + "%";
+      zapiszOpcjeKompozycji({ uiVivid: val });
+    };
+  }
+  if(tintR){
+    tintR.oninput = (ev) => {
+      const val = Number(ev.target.value);
+      if(tintV) tintV.textContent = val + "%";
+      zapiszOpcjeKompozycji({ uiTint: val });
+    };
+  }
+
   cm.onclick = (e) => {
     if(e.target.closest("#btnZamknijWyglad")){
       cm.style.display = "none";
       cm._lastTrigger = null;
+      return;
+    }
+    const hdrBtn = e.target.closest(".wm-seg-btn[data-hdr]");
+    if(hdrBtn){
+      const styleVal = hdrBtn.dataset.hdr;
+      cm.querySelectorAll(".wm-seg-btn[data-hdr]").forEach(b => b.classList.toggle("on", b === hdrBtn));
+      zapiszOpcjeKompozycji({ uiHeader: styleVal });
       return;
     }
     const tBtn = e.target.closest(".wm-theme-btn");
