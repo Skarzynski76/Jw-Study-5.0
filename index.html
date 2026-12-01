@@ -951,8 +951,8 @@ html[data-theme="sepia"] {
   border-radius: 18px;
   padding: 13px 18px;
   margin-bottom: 16px;
-  background: linear-gradient(135deg, var(--cen-card-bg, #ffffff) 0%, color-mix(in srgb, #10b981 6%, var(--cen-card-bg, #ffffff)) 100%);
-  border: 1px solid color-mix(in srgb, #10b981 24%, var(--cen-card-border, rgba(15, 23, 42, 0.08)));
+  background: linear-gradient(135deg, var(--cen-card-bg, #ffffff) 0%, color-mix(in srgb, var(--accent, #10b981) 7%, var(--cen-card-bg, #ffffff)) 100%);
+  border: 1px solid color-mix(in srgb, var(--accent, #10b981) 24%, var(--cen-card-border, rgba(15, 23, 42, 0.08)));
   box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85);
   display: flex;
   align-items: center;
@@ -967,7 +967,7 @@ html[data-theme="sepia"] {
   left: 0;
   bottom: 0;
   width: 4px;
-  background: linear-gradient(180deg, #10b981, #fbbf24);
+  background: linear-gradient(180deg, var(--accent, #10b981), var(--accent2, #fbbf24));
 }
 .cenCompactLightLeft {
   display: flex;
@@ -18921,7 +18921,7 @@ html[data-theme="dark"] mark.szukajTrafieniePuls, html[data-theme="oled"] mark.s
 .cenBoczPoz:hover{ background:var(--sel); transform:translateX(2px); }
 .cenBoczPoz.on{
   background:var(--panel); color:var(--text);
-  border-left:4px solid #10b981;
+  border-left:4px solid var(--accent, #10b981);
   box-shadow:0 8px 20px rgba(15,23,42,0.08), inset 0 1px 0 rgba(255,255,255,0.85);
 }
 html[data-theme="dark"] .cenBoczPoz.on,
@@ -27824,13 +27824,13 @@ body.centrum-open #btnHeaderCentrum {
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-      <div class="sidebar-logo-box" title="JW-Study 5.0 (v707)">
+      <div class="sidebar-logo-box" title="JW-Study 5.0 (v708)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v707</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v708</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v707) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v707</small></span>
+        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v708) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v708</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -27911,7 +27911,7 @@ body.centrum-open #btnHeaderCentrum {
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v707</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v708</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -30243,9 +30243,9 @@ body.centrum-open #btnHeaderCentrum {
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v707";
-const APP_BUILD_DATE = "2026-11-30";
-const APP_FULL_VERSION = "5.0 (v707)";
+const APP_BUILD = "v708";
+const APP_BUILD_DATE = "2026-12-01";
+const APP_FULL_VERSION = "5.0 (v708)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -52504,6 +52504,9 @@ function openSettings(){
            <svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
            Wgraj zdjęcie z urządzenia
          </button>
+         <button type="button" class="btn" id="stAvatarCropBtn" style="height:38px;${(userAvatar && userAvatar.startsWith('data:image/')) ? '' : 'display:none;'}">
+           ✂️ Kadruj / Przesuń
+         </button>
          <button type="button" class="btn" id="stAvatarRemoveBtn" style="height:38px;${userAvatar ? '' : 'display:none;'}">
            Usuń grafikę
          </button>
@@ -52785,28 +52788,136 @@ function openSettings(){
     };
   }
 
-  // Obsługa wgrywania zdjęcia, usuwania i presetów graficznych
+  // Obsługa wgrywania zdjęcia, kadrowania (przesuwanie + skala), usuwania i presetów
   const btnAvatarUpload = $("stAvatarUploadBtn");
+  const btnAvatarCrop = $("stAvatarCropBtn");
   const fileAvatarInput = $("stAvatarFileInput");
   const btnAvatarRemove = $("stAvatarRemoveBtn");
   const presetsBox = $("stAvatarPresets");
 
+  function otworzKadrowaczAwatara(srcUrl){
+    if(!srcUrl) return;
+    let m = document.getElementById("modalAvatarCrop");
+    if(m) m.remove();
+    m = document.createElement("div");
+    m.id = "modalAvatarCrop";
+    m.className = "overlay show";
+    m.style.zIndex = "200020";
+    m.innerHTML = '<div class="modal" style="width:min(420px,92vw);padding:22px 24px;text-align:center;">'
+      + '<h3 style="margin:0 0 6px;font-size:17px;">✂️ Dopasuj zdjęcie profilu</h3>'
+      + '<div style="font-size:12.5px;color:var(--muted);margin-bottom:16px;">Przeciągnij palcem lub myszką, aby przesunąć, i użyj suwaka skali poniżej.</div>'
+      + '<div style="display:flex;justify-content:center;margin-bottom:14px;">'
+      + '<div id="avCropViewport" style="width:240px;height:240px;border-radius:50%;overflow:hidden;border:3px solid var(--accent);box-shadow:0 12px 28px rgba(0,0,0,0.22);touch-action:none;cursor:grab;background:#0f172a;position:relative;">'
+      + '<canvas id="avCropCanvas" width="480" height="480" style="width:240px;height:240px;display:block;"></canvas>'
+      + '</div></div>'
+      + '<div style="display:flex;align-items:center;gap:10px;margin:0 auto 16px;max-width:280px;">'
+      + '<span style="font-size:12px;font-weight:700;color:var(--muted);">Skala</span>'
+      + '<input type="range" id="avCropZoom" min="1" max="3.5" step="0.05" value="1" style="flex:1;accent-color:var(--accent);">'
+      + '<span id="avCropZoomVal" style="font-size:12px;font-weight:750;min-width:36px;color:var(--text);">1.0×</span>'
+      + '</div>'
+      + '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">'
+      + '<button type="button" class="btn" id="avCropReset">Wyśrodkuj</button>'
+      + '<div style="display:flex;gap:8px;">'
+      + '<button type="button" class="btn" id="avCropCancel">Anuluj</button>'
+      + '<button type="button" class="btn primary" id="avCropSave">Zapisz kadr ✓</button>'
+      + '</div></div></div>';
+    document.body.appendChild(m);
+
+    const vp = m.querySelector("#avCropViewport");
+    const cvs = m.querySelector("#avCropCanvas");
+    const ctx = cvs.getContext("2d");
+    const zoomInp = m.querySelector("#avCropZoom");
+    const zoomLbl = m.querySelector("#avCropZoomVal");
+
+    const img = new Image();
+    let zoom = 1, offX = 0, offY = 0, baseScale = 1;
+    let dragging = false, lastX = 0, lastY = 0;
+
+    const rysujKadr = (targetCtx, size) => {
+      if(!img.naturalWidth || !img.naturalHeight) return;
+      const s = (size / 240) * baseScale * zoom;
+      const dw = img.naturalWidth * s;
+      const dh = img.naturalHeight * s;
+      const maxDx = Math.max(0, (dw - size) / 2);
+      const maxDy = Math.max(0, (dh - size) / 2);
+      const cx = Math.max(-maxDx, Math.min(maxDx, offX * (size / 240)));
+      const cy = Math.max(-maxDy, Math.min(maxDy, offY * (size / 240)));
+      offX = cx / (size / 240);
+      offY = cy / (size / 240);
+      targetCtx.fillStyle = "#0f172a";
+      targetCtx.fillRect(0, 0, size, size);
+      targetCtx.drawImage(img, (size - dw) / 2 + cx, (size - dh) / 2 + cy, dw, dh);
+    };
+
+    img.onload = () => {
+      baseScale = Math.max(240 / img.naturalWidth, 240 / img.naturalHeight);
+      rysujKadr(ctx, 480);
+    };
+    img.src = srcUrl;
+
+    vp.addEventListener("pointerdown", ev => {
+      dragging = true;
+      lastX = ev.clientX; lastY = ev.clientY;
+      vp.style.cursor = "grabbing";
+      try { vp.setPointerCapture(ev.pointerId); } catch(_){}
+    });
+    vp.addEventListener("pointermove", ev => {
+      if(!dragging) return;
+      offX += ev.clientX - lastX;
+      offY += ev.clientY - lastY;
+      lastX = ev.clientX; lastY = ev.clientY;
+      rysujKadr(ctx, 480);
+    });
+    const stopDrag = () => { dragging = false; vp.style.cursor = "grab"; };
+    vp.addEventListener("pointerup", stopDrag);
+    vp.addEventListener("pointercancel", stopDrag);
+
+    zoomInp.addEventListener("input", () => {
+      zoom = parseFloat(zoomInp.value) || 1;
+      zoomLbl.textContent = zoom.toFixed(1) + "×";
+      rysujKadr(ctx, 480);
+    });
+
+    const zamknij = () => m.remove();
+    m.onclick = ev => { if(ev.target === m) zamknij(); };
+    m.querySelector("#avCropCancel").onclick = zamknij;
+    m.querySelector("#avCropReset").onclick = () => {
+      zoom = 1; offX = 0; offY = 0;
+      zoomInp.value = "1"; zoomLbl.textContent = "1.0×";
+      rysujKadr(ctx, 480);
+    };
+    m.querySelector("#avCropSave").onclick = () => {
+      const out = document.createElement("canvas");
+      out.width = 320; out.height = 320;
+      rysujKadr(out.getContext("2d"), 320);
+      const dataUrl = out.toDataURL("image/jpeg", 0.90);
+      ustawZdjecieUzytkownika(dataUrl);
+      if(btnAvatarRemove) btnAvatarRemove.style.display = "";
+      if(btnAvatarCrop) btnAvatarCrop.style.display = "";
+      if(presetsBox) presetsBox.querySelectorAll(".st-avatar-preset-btn").forEach(b => b.classList.remove("active"));
+      if(typeof rysujCentrum === "function" && document.body.classList.contains("centrum-open")) rysujCentrum();
+      if(typeof toastOk === "function") toastOk("Zapisano wykadrowane zdjęcie!");
+      zamknij();
+    };
+  }
+
+  if(btnAvatarCrop){
+    btnAvatarCrop.onclick = () => {
+      const cur = pobierzZdjecieUzytkownika();
+      if(cur && cur.startsWith("data:image/")) otworzKadrowaczAwatara(cur);
+    };
+  }
+
   if(btnAvatarUpload && fileAvatarInput){
     btnAvatarUpload.onclick = () => fileAvatarInput.click();
-    fileAvatarInput.onchange = async () => {
+    fileAvatarInput.onchange = () => {
       const file = fileAvatarInput.files && fileAvatarInput.files[0];
       if(!file) return;
-      try {
-        if(typeof toast === "function") toast("Optymalizowanie zdjęcia…", "info");
-        const dataUrl = await kompresujAwatar(file);
-        ustawZdjecieUzytkownika(dataUrl);
-        if(btnAvatarRemove) btnAvatarRemove.style.display = "";
-        if(presetsBox) presetsBox.querySelectorAll(".st-avatar-preset-btn").forEach(b => b.classList.remove("active"));
-        if(typeof rysujCentrum === "function" && document.body.classList.contains("centrum-open")) rysujCentrum();
-      } catch(err){
-        console.error("Błąd kompresji awatara:", err);
-        if(typeof toastErr === "function") toastErr("Nie udało się załadować zdjęcia");
-      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        if(reader.result) otworzKadrowaczAwatara(reader.result);
+      };
+      reader.readAsDataURL(file);
       fileAvatarInput.value = "";
     };
   }
@@ -52815,6 +52926,7 @@ function openSettings(){
     btnAvatarRemove.onclick = () => {
       ustawZdjecieUzytkownika("");
       btnAvatarRemove.style.display = "none";
+      if(btnAvatarCrop) btnAvatarCrop.style.display = "none";
       if(presetsBox) presetsBox.querySelectorAll(".st-avatar-preset-btn").forEach(b => b.classList.remove("active"));
       if(typeof rysujCentrum === "function" && document.body.classList.contains("centrum-open")) rysujCentrum();
     };
@@ -64912,8 +65024,19 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
-          <span class="cl-ver-num">v702</span>
+          <span class="cl-ver-num">v708</span>
           <span class="cl-ver-tag latest">Najnowsza</span>
+          <span class="cl-ver-date">1 grudnia 2026</span>
+        </div>
+        <div class="cl-ver-title">Kadrowanie zdjęcia profilowego (przesuwanie + skala) i spójność motywów</div>
+        <ul class="cl-ver-list">
+          <li><b>Interaktywne kadrowanie zdjęcia:</b> w profilu (<code>Ustawienia → Profil</code>) można teraz przesuwać zdjęcie palcem lub myszką oraz powiększać suwakiem (1.0× – 3.5×) na okrągłym podglądzie przed zapisem.</li>
+          <li><b>Spójność okien z kompozycją wyglądu:</b> nagłówek Pulpitu Studium oraz aktywne elementy menu bocznego automatycznie dopasowują kolory do wybranego motywu (<code>--accent</code>).</li>
+        </ul>
+      </div>
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v702</span>
           <span class="cl-ver-date">29 listopada 2026</span>
         </div>
         <div class="cl-ver-title">Nowa funkcja: „Udostępnij / Wyślij ze stylem…” dla SMS i E-mail</div>
