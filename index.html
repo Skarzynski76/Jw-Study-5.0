@@ -51,8 +51,12 @@
         var rawCfg = localStorage.getItem("jwsColors");
         if(rawCfg){
           var cfg = JSON.parse(rawCfg);
-          if(cfg && cfg.ui && (t === "light" || t === "sage" || t === "sepia")){
-            c = cfg.ui;
+          if(cfg && (t === "light" || t === "sage" || t === "sepia")){
+            if(cfg.uiHeader === "minimal"){
+              c = { sepia:"#faf4e6", sage:"#f4f8f5", light:"#ffffff" }[t] || "#ffffff";
+            } else if(cfg.ui && cfg.ui !== "reset" && /^#[0-9a-f]{6}$/i.test(cfg.ui)){
+              c = cfg.ui;
+            }
           }
         }
       }catch(err){}
@@ -156,7 +160,7 @@ header #sortSel option{color:#1e293b;background:#fff}
 .ikony-grupa .btn{border:none;border-radius:0;background:transparent}
 .ikony-grupa .btn+.btn{border-left:1px solid rgba(255,255,255,.18)}
 .ikony-grupa .btn:hover{background:rgba(255,255,255,.2)}
-.bk-count{background:#fff;color:#134e38;font-weight:700}
+.bk-count{background:#fff;color:var(--accent,#134e38);font-weight:700}
 .brand{display:flex;align-items:center;gap:10px;flex-shrink:0}
 .brand-txt{display:flex;flex-direction:column;line-height:1.15}
 .brand-name{font-size:16px;font-weight:700;color:var(--accent);white-space:nowrap;letter-spacing:-.01em}
@@ -36715,6 +36719,9 @@ function obliczPaleteKompozycji(cfg, th){
       css += `header .btn{color:var(--text)!important;border-color:var(--border)!important;background:var(--sel)!important}`;
       css += `header .btn:hover{border-color:${akcent}!important;color:${akcent}!important}`;
       css += `header .btn.primary{background:${grad}!important;color:${btnTxt}!important;border-color:transparent!important;font-weight:700!important}`;
+      css += `header .ikony-grupa{border-color:var(--border)!important;background:var(--sel)!important}`;
+      css += `header .ikony-grupa .btn+.btn{border-left-color:var(--border)!important}`;
+      css += `header .bk-count{background:${akcent}!important;color:${btnTxt}!important}`;
       css += `header .fontctl button{color:var(--text)!important}`;
       css += `#mobileTabs button.on{background:${akcent}!important;border-color:${akcent}!important;color:${btnTxt}!important}`;
     } else if(headerStyle === "glass"){
@@ -36726,6 +36733,7 @@ function obliczPaleteKompozycji(cfg, th){
       css += `header .btn{color:${tekst}!important;border-color:${hexA(tekst,.25)}!important;background:${hexA(tekst,.14)}!important}`;
       css += `header .btn:hover{background:${hexA(tekst,.24)}!important}`;
       css += `header .btn.primary{background:${tekst}!important;color:${akcent}!important;font-weight:700!important}`;
+      css += `header .bk-count{background:${tekst}!important;color:${akcent}!important}`;
       css += `header .fontctl button{color:${tekst}!important}`;
       css += `#mobileTabs button.on{background:${akcent}!important;border-color:${akcent}!important;color:${btnTxt}!important}`;
     } else {
@@ -36737,6 +36745,7 @@ function obliczPaleteKompozycji(cfg, th){
       css += `header .btn{color:${tekst}!important;border-color:${hexA(tekst,.25)}!important;background:${hexA(tekst,.12)}!important}`;
       css += `header .btn:hover{background:${hexA(tekst,.22)}!important}`;
       css += `header .btn.primary{background:${tekst}!important;color:${akcent}!important;font-weight:700!important}`;
+      css += `header .bk-count{background:${tekst}!important;color:${akcent}!important}`;
       css += `header .fontctl button{color:${tekst}!important}`;
       css += `#mobileTabs button.on{background:${akcent}!important;border-color:${akcent}!important;color:${btnTxt}!important}`;
     }
@@ -40052,10 +40061,13 @@ function applyTheme(){
   };
   try {
     const cfg = (typeof loadColorCfg === "function") ? loadColorCfg() : {};
-    if(cfg.ui && (resolved === "light" || resolved === "sage" || resolved === "sepia")){
-      const baza = desat(cfg.ui, .18);
-      const akcent = akcentCzytelny(baza);
-      if(!document.body.classList.contains("fs-open")) updateMetaThemeColor(akcent);
+    const isDarkish = (resolved === "dark" || resolved === "oled");
+    if(!isDarkish && typeof obliczPaleteKompozycji === "function" && (cfg.ui || cfg.uiHeader === "minimal")){
+      const pal = obliczPaleteKompozycji(cfg, resolved);
+      const metaColor = (pal.headerStyle === "minimal")
+        ? ({ sepia:"#faf4e6", sage:"#f4f8f5", light:"#ffffff" }[resolved] || "#ffffff")
+        : pal.akcent;
+      if(!document.body.classList.contains("fs-open")) updateMetaThemeColor(metaColor);
     } else if(!document.body.classList.contains("fs-open")){
       updateMetaThemeColor(appMetaColors[resolved] || "#134e38");
     }
@@ -40082,6 +40094,110 @@ const MOTYWY = [
   ["sage",  "Szałwia (Kojąca Zieleń)","leaf"],
   ["auto",  "Jak w systemie",         "monitor"]
 ];
+function budujKontrolkiKompozycjiHtml(cfg){
+  cfg = cfg || (typeof loadColorCfg === "function" ? loadColorCfg() : {});
+  const thCur = document.documentElement.dataset.theme || "light";
+  const pal = (typeof obliczPaleteKompozycji === "function") ? obliczPaleteKompozycji(cfg, thCur) : { akcent:"#174a37", vivid:50, ui2:"", headerStyle:"solid", tint:0 };
+  const aktHex = /^#[0-9a-f]{6}$/i.test(cfg.ui || "") ? cfg.ui.toUpperCase() : pal.akcent.toUpperCase();
+  const maDuo = !!(cfg.ui2 && /^#[0-9a-f]{6}$/i.test(cfg.ui2));
+  const aktHex2 = maDuo ? cfg.ui2.toUpperCase() : shade(aktHex, .18).toUpperCase();
+  const hdr = cfg.uiHeader || "solid";
+  const vivid = (cfg.uiVivid !== undefined && cfg.uiVivid !== "") ? Number(cfg.uiVivid) : 50;
+  const tint = Number(cfg.uiTint) || 0;
+  return `
+  <div class="wm-custom-box">
+    <div class="wm-picker-row">
+      <label class="wm-color-wrap" title="Wybierz dowolny kolor główny">
+        <input type="color" class="wm-color-input wm-pick1" value="${aktHex}">
+        <input type="text" class="wm-hex-input wm-hex1" value="${aktHex}" maxlength="7" aria-label="Kod koloru HEX">
+      </label>
+      <label class="wm-duo-toggle" title="Własny drugi kolor gradientu">
+        <input type="checkbox" class="wm-duo-chk" ${maDuo ? "checked" : ""}>
+        <span>2. kolor</span>
+      </label>
+      <input type="color" class="wm-color-input wm-pick2" value="${aktHex2}" style="${maDuo ? "" : "display:none"}" title="Drugi kolor gradientu">
+    </div>
+    <div class="wm-slider-row">
+      <div class="wm-slider-head"><span>Wyrazistość koloru</span><span class="wm-slider-val wm-vivid-val">${vivid}%</span></div>
+      <input type="range" class="wm-range wm-vivid-range" min="0" max="100" step="5" value="${vivid}">
+    </div>
+    <div class="wm-slider-row">
+      <div class="wm-slider-head"><span>Zabarwienie tła i kart</span><span class="wm-slider-val wm-tint-val">${tint}%</span></div>
+      <input type="range" class="wm-range wm-tint-range" min="0" max="100" step="5" value="${tint}">
+    </div>
+    <div class="wm-slider-row">
+      <div class="wm-slider-head"><span>Styl górnego paska</span></div>
+      <div class="wm-seg-row">
+        <button type="button" class="wm-seg-btn${hdr==="solid"?" on":""}" data-hdr="solid">Pełny</button>
+        <button type="button" class="wm-seg-btn${hdr==="glass"?" on":""}" data-hdr="glass">Szkło</button>
+        <button type="button" class="wm-seg-btn${hdr==="minimal"?" on":""}" data-hdr="minimal">Minimalny</button>
+      </div>
+    </div>
+  </div>`;
+}
+window.budujKontrolkiKompozycjiHtml = budujKontrolkiKompozycjiHtml;
+
+function podepnijKontrolkiKompozycji(rootEl, activeTileSelector){
+  if(!rootEl) return;
+  const pick1 = rootEl.querySelector(".wm-pick1");
+  const hex1 = rootEl.querySelector(".wm-hex1");
+  const duoChk = rootEl.querySelector(".wm-duo-chk");
+  const pick2 = rootEl.querySelector(".wm-pick2");
+  const vividR = rootEl.querySelector(".wm-vivid-range");
+  const vividV = rootEl.querySelector(".wm-vivid-val");
+  const tintR = rootEl.querySelector(".wm-tint-range");
+  const tintV = rootEl.querySelector(".wm-tint-val");
+
+  const ustawGlowny = (hex) => {
+    if(!/^#[0-9a-f]{6}$/i.test(hex)) return;
+    if(pick1) pick1.value = hex;
+    if(hex1) hex1.value = hex.toUpperCase();
+    if(activeTileSelector) rootEl.querySelectorAll(activeTileSelector).forEach(b => b.classList.remove("on"));
+    zapiszOpcjeKompozycji({ ui: hex, colBooks: hex, colTags: hex, colPubs: hex, colNotes: hex, nhead: hex });
+  };
+  if(pick1) pick1.oninput = (ev) => ustawGlowny(ev.target.value);
+  if(hex1){
+    hex1.oninput = (ev) => {
+      let v = ev.target.value.trim();
+      if(v && v[0] !== "#") v = "#" + v;
+      if(/^#[0-9a-f]{6}$/i.test(v)) ustawGlowny(v);
+    };
+  }
+  if(duoChk && pick2){
+    duoChk.onchange = () => {
+      pick2.style.display = duoChk.checked ? "" : "none";
+      zapiszOpcjeKompozycji({ ui2: duoChk.checked ? pick2.value : "" });
+    };
+    pick2.oninput = (ev) => {
+      if(!duoChk.checked) duoChk.checked = true;
+      zapiszOpcjeKompozycji({ ui2: ev.target.value });
+    };
+  }
+  if(vividR){
+    vividR.oninput = (ev) => {
+      const val = Number(ev.target.value);
+      if(vividV) vividV.textContent = val + "%";
+      zapiszOpcjeKompozycji({ uiVivid: val });
+    };
+  }
+  if(tintR){
+    tintR.oninput = (ev) => {
+      const val = Number(ev.target.value);
+      if(tintV) tintV.textContent = val + "%";
+      zapiszOpcjeKompozycji({ uiTint: val });
+    };
+  }
+  rootEl.querySelectorAll(".wm-seg-btn[data-hdr]").forEach(btn => {
+    btn.onclick = (ev) => {
+      ev.stopPropagation();
+      const styleVal = btn.dataset.hdr;
+      rootEl.querySelectorAll(".wm-seg-btn[data-hdr]").forEach(b => b.classList.toggle("on", b === btn));
+      zapiszOpcjeKompozycji({ uiHeader: styleVal });
+    };
+  });
+}
+window.podepnijKontrolkiKompozycji = podepnijKontrolkiKompozycji;
+
 function otworzPanelWygladu(triggerEl){
   const cm = $("colorMenu"); if(!cm) return;
   const mm = $("motywMenu"); if(mm) mm.style.display = "none";
@@ -40192,46 +40308,7 @@ function otworzPanelWygladu(triggerEl){
       <div class="wm-komp-grid">
         ${kompGridHtml}
       </div>
-      ${(()=>{
-        const thCur = document.documentElement.dataset.theme || "light";
-        const pal = (typeof obliczPaleteKompozycji === "function") ? obliczPaleteKompozycji(cfg, thCur) : { akcent:"#174a37", vivid:50, ui2:"", headerStyle:"solid", tint:0 };
-        const aktHex = /^#[0-9a-f]{6}$/i.test(cfg.ui || "") ? cfg.ui.toUpperCase() : pal.akcent.toUpperCase();
-        const maDuo = !!(cfg.ui2 && /^#[0-9a-f]{6}$/i.test(cfg.ui2));
-        const aktHex2 = maDuo ? cfg.ui2.toUpperCase() : shade(aktHex, .18).toUpperCase();
-        const hdr = cfg.uiHeader || "solid";
-        const vivid = (cfg.uiVivid !== undefined && cfg.uiVivid !== "") ? Number(cfg.uiVivid) : 50;
-        const tint = Number(cfg.uiTint) || 0;
-        return `
-        <div class="wm-custom-box">
-          <div class="wm-picker-row">
-            <label class="wm-color-wrap" title="Wybierz dowolny kolor główny">
-              <input type="color" id="wmPick1" class="wm-color-input" value="${aktHex}">
-              <input type="text" id="wmHex1" class="wm-hex-input" value="${aktHex}" maxlength="7" aria-label="Kod koloru HEX">
-            </label>
-            <label class="wm-duo-toggle" title="Własny drugi kolor gradientu">
-              <input type="checkbox" id="wmDuoChk" ${maDuo ? "checked" : ""}>
-              <span>2. kolor</span>
-            </label>
-            <input type="color" id="wmPick2" class="wm-color-input" value="${aktHex2}" style="${maDuo ? "" : "display:none"}" title="Drugi kolor gradientu">
-          </div>
-          <div class="wm-slider-row">
-            <div class="wm-slider-head"><span>Wyrazistość koloru</span><span class="wm-slider-val" id="wmVividVal">${vivid}%</span></div>
-            <input type="range" id="wmVividRange" class="wm-range" min="0" max="100" step="5" value="${vivid}">
-          </div>
-          <div class="wm-slider-row">
-            <div class="wm-slider-head"><span>Zabarwienie tła i kart</span><span class="wm-slider-val" id="wmTintVal">${tint}%</span></div>
-            <input type="range" id="wmTintRange" class="wm-range" min="0" max="100" step="5" value="${tint}">
-          </div>
-          <div class="wm-slider-row">
-            <div class="wm-slider-head"><span>Styl górnego paska</span></div>
-            <div class="wm-seg-row">
-              <button type="button" class="wm-seg-btn${hdr==="solid"?" on":""}" data-hdr="solid">Pełny</button>
-              <button type="button" class="wm-seg-btn${hdr==="glass"?" on":""}" data-hdr="glass">Szkło</button>
-              <button type="button" class="wm-seg-btn${hdr==="minimal"?" on":""}" data-hdr="minimal">Minimalny</button>
-            </div>
-          </div>
-        </div>`;
-      })()}
+      ${budujKontrolkiKompozycjiHtml(cfg)}
     </div>
 
     <details class="wm-adv-details">
@@ -40242,67 +40319,12 @@ function otworzPanelWygladu(triggerEl){
     </details>
   `;
 
-  // Obsługa kontrolek na żywo (kolor własny, gradient, nasycenie, zabarwienie tła)
-  const pick1 = cm.querySelector("#wmPick1");
-  const hex1 = cm.querySelector("#wmHex1");
-  const duoChk = cm.querySelector("#wmDuoChk");
-  const pick2 = cm.querySelector("#wmPick2");
-  const vividR = cm.querySelector("#wmVividRange");
-  const vividV = cm.querySelector("#wmVividVal");
-  const tintR = cm.querySelector("#wmTintRange");
-  const tintV = cm.querySelector("#wmTintVal");
-
-  const ustawGlowny = (hex) => {
-    if(!/^#[0-9a-f]{6}$/i.test(hex)) return;
-    if(pick1) pick1.value = hex;
-    if(hex1) hex1.value = hex.toUpperCase();
-    cm.querySelectorAll(".wm-komp-btn.on").forEach(b => b.classList.remove("on"));
-    zapiszOpcjeKompozycji({ ui: hex, colBooks: hex, colTags: hex, colPubs: hex, colNotes: hex, nhead: hex });
-  };
-  if(pick1) pick1.oninput = (ev) => ustawGlowny(ev.target.value);
-  if(hex1){
-    hex1.oninput = (ev) => {
-      let v = ev.target.value.trim();
-      if(v && v[0] !== "#") v = "#" + v;
-      if(/^#[0-9a-f]{6}$/i.test(v)) ustawGlowny(v);
-    };
-  }
-  if(duoChk && pick2){
-    duoChk.onchange = () => {
-      pick2.style.display = duoChk.checked ? "" : "none";
-      zapiszOpcjeKompozycji({ ui2: duoChk.checked ? pick2.value : "" });
-    };
-    pick2.oninput = (ev) => {
-      if(!duoChk.checked) duoChk.checked = true;
-      zapiszOpcjeKompozycji({ ui2: ev.target.value });
-    };
-  }
-  if(vividR){
-    vividR.oninput = (ev) => {
-      const val = Number(ev.target.value);
-      if(vividV) vividV.textContent = val + "%";
-      zapiszOpcjeKompozycji({ uiVivid: val });
-    };
-  }
-  if(tintR){
-    tintR.oninput = (ev) => {
-      const val = Number(ev.target.value);
-      if(tintV) tintV.textContent = val + "%";
-      zapiszOpcjeKompozycji({ uiTint: val });
-    };
-  }
+  podepnijKontrolkiKompozycji(cm, ".wm-komp-btn.on");
 
   cm.onclick = (e) => {
     if(e.target.closest("#btnZamknijWyglad")){
       cm.style.display = "none";
       cm._lastTrigger = null;
-      return;
-    }
-    const hdrBtn = e.target.closest(".wm-seg-btn[data-hdr]");
-    if(hdrBtn){
-      const styleVal = hdrBtn.dataset.hdr;
-      cm.querySelectorAll(".wm-seg-btn[data-hdr]").forEach(b => b.classList.toggle("on", b === hdrBtn));
-      zapiszOpcjeKompozycji({ uiHeader: styleVal });
       return;
     }
     const tBtn = e.target.closest(".wm-theme-btn");
@@ -52953,6 +52975,7 @@ function openSettings(){
      <div class="st-sec">
        <div class="st-lbl">Gotowa kompozycja</div>
        <div class="st-komp">${kompozycjeHtml()}</div>
+       <div id="stCustomKomp">${typeof budujKontrolkiKompozycjiHtml==="function" ? budujKontrolkiKompozycjiHtml(typeof loadColorCfg==="function"?loadColorCfg():{}) : ""}</div>
        <div class="st-hint">Jeden kolor na <b>cały interfejs</b>: pasek górny, kolumny, belki notatek i podświetlenia. Kolory poszczególnych kolumn osobno ustawisz pod ikoną palety w pasku górnym.</div>
      </div>
      <div class="st-sec">
@@ -53337,6 +53360,8 @@ function openSettings(){
     };
   }
 
+  if(typeof podepnijKontrolkiKompozycji === "function") podepnijKontrolkiKompozycji(box, ".st-kafel.on");
+
   box.onclick = e=>{
     if(e.target.closest("#stBledy")){
       if(typeof HistoriaBledow !== "undefined" && typeof HistoriaBledow.otworzModal === "function"){
@@ -53367,6 +53392,11 @@ function openSettings(){
       applyPreset(komp.dataset.komp);
       const siatka = box.querySelector(".st-komp");
       if(siatka) siatka.innerHTML = kompozycjeHtml();   // odhacz nowo wybraną
+      const cust = box.querySelector("#stCustomKomp");
+      if(cust && typeof budujKontrolkiKompozycjiHtml === "function"){
+        cust.innerHTML = budujKontrolkiKompozycjiHtml(typeof loadColorCfg==="function"?loadColorCfg():{});
+        if(typeof podepnijKontrolkiKompozycji === "function") podepnijKontrolkiKompozycji(box, ".st-kafel.on");
+      }
       return;
     }
     const act = e.target.closest("[data-act]");
