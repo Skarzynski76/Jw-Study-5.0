@@ -24363,6 +24363,67 @@ body.przenoszenieNotatki * {
   color: var(--accent);
   border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
 }
+/* =========================================================
+   STATYSTYKI, KALENDARZ I MOJE PLANY — SPATIAL GLASS 3D (v710)
+   ========================================================= */
+.cenStatRing3d {
+  width: 184px;
+  height: 184px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  margin: 4px auto;
+  box-shadow: 0 14px 32px color-mix(in srgb, var(--accent, #10b981) 24%, transparent), inset 0 2px 4px rgba(255, 255, 255, 0.55);
+}
+.cenStatRing3dInner {
+  width: 142px;
+  height: 142px;
+  border-radius: 50%;
+  background: var(--cen-card-bg, var(--panel, #ffffff));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-shadow: inset 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+.cenStatCard {
+  border-radius: 18px !important;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+}
+.cenDzienTile {
+  border-radius: 16px !important;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+  transition: transform 0.16s ease, box-shadow 0.16s ease !important;
+}
+.cenDzienTile:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.09) !important;
+}
+.cenPlanCard {
+  border-radius: 20px !important;
+  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+  transition: transform 0.18s ease, box-shadow 0.18s ease !important;
+}
+.cenPlanCard:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 34px rgba(15, 23, 42, 0.10) !important;
+}
+html[data-theme="dark"] .cenStatCard,
+html[data-theme="oled"] .cenStatCard,
+html[data-theme="dark"] .cenDzienTile,
+html[data-theme="oled"] .cenDzienTile,
+html[data-theme="dark"] .cenPlanCard,
+html[data-theme="oled"] .cenPlanCard,
+html[data-theme="dark"] #centrum .cenPodstrona.cenSpatialPod,
+html[data-theme="oled"] #centrum .cenPodstrona.cenSpatialPod {
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+html[data-theme="dark"] .cenStatRing3dInner,
+html[data-theme="oled"] .cenStatRing3dInner {
+  box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.55);
+}
+
 #centrum .cenSiatkaTrio {
   gap: 16px;
 }
@@ -27873,13 +27934,13 @@ body.centrum-open #btnHeaderCentrum {
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-      <div class="sidebar-logo-box" title="JW-Study 5.0 (v709)">
+      <div class="sidebar-logo-box" title="JW-Study 5.0 (v710)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v709</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v710</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v709) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v709</small></span>
+        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v710) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v710</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -27960,7 +28021,7 @@ body.centrum-open #btnHeaderCentrum {
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v709</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v710</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -30292,9 +30353,9 @@ body.centrum-open #btnHeaderCentrum {
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v709";
+const APP_BUILD = "v710";
 const APP_BUILD_DATE = "2026-12-01";
-const APP_FULL_VERSION = "5.0 (v709)";
+const APP_FULL_VERSION = "5.0 (v710)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -65073,8 +65134,19 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
-          <span class="cl-ver-num">v709</span>
+          <span class="cl-ver-num">v710</span>
           <span class="cl-ver-tag latest">Najnowsza</span>
+          <span class="cl-ver-date">1 grudnia 2026</span>
+        </div>
+        <div class="cl-ver-title">Podwidoki „Statystyki”, „Kalendarz” i „Moje plany” w Spatial Glass 3D + tryb ciemny</div>
+        <ul class="cl-ver-list">
+          <li><b>Pierścień statystyk 3D w CSS (<code>conic-gradient</code>):</b> zastąpiono płaski pierścień SVG wypukłym pierścieniem 3D dopasowującym się do koloru motywu.</li>
+          <li><b>Karty Kalendarza i Wyboru planów:</b> ujednolicono głębię 3D oraz dopracowano cienie i kontrast w trybie ciemnym i OLED.</li>
+        </ul>
+      </div>
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v709</span>
           <span class="cl-ver-date">1 grudnia 2026</span>
         </div>
         <div class="cl-ver-title">Pakiet po audycie: Spatial Glass 3D w pozostałych zakładkach + 120 FPS</div>
@@ -67310,22 +67382,19 @@ function centrWidokStatystyki(tab){
       + '<div class="cenStatsGrid">' + _serHtml + '</div>';
   }
 
+  const ringGrad = 'conic-gradient(var(--accent, #10b981) 0% ' + Math.min(100, pctNum).toFixed(1) + '%, color-mix(in srgb, var(--border, #cbd5e1) 55%, transparent) ' + Math.min(100, pctNum).toFixed(1) + '% 100%)';
   return _nagl
     + '<div class="cenStatsShell">'
-    + '<div class="cenRadialContainer">'
-    + '<svg viewBox="0 0 200 200">'
-    + '<circle class="cenRadialBg" cx="100" cy="100" r="80"></circle>'
-    + '<circle class="cenRadialFill" cx="100" cy="100" r="80" style="stroke-dasharray:' + circumference + ';stroke-dashoffset:' + strokeOffset + ';"></circle>'
-    + '</svg>'
-    + '<div class="cenRadialCenter">'
+    + '<div class="cenStatRing3d" style="background:' + ringGrad + ';">'
+    + '<div class="cenStatRing3dInner">'
     + '<span class="cenRadialPct">' + pctStr + '%</span>'
     + '<span class="cenRadialSub">' + doneCount + ' / ' + totalDni + ' dni<br>uko\u0144czone</span>'
     + '</div></div></div>'
     + '<div class="cenStatsGrid">'
-    + '<div class="cenStatCard"><span class="cenStatLabel">Uko\u0144czone dni</span><span class="cenStatVal">' + doneCount + ' / ' + totalDni + '</span></div>'
+    + '<div class="cenStatCard"><span class="cenStatLabel">Uko\u0144czone dni</span><span class="cenStatVal" style="color:var(--accent,#10b981);">' + doneCount + ' / ' + totalDni + '</span></div>'
     + '<div class="cenStatCard"><span class="cenStatLabel">Uko\u0144czone fragmenty</span><span class="cenStatVal">' + _fragiDone + ' / ' + _totalFragy + '</span></div>'
-    + '<div class="cenStatCard"><span class="cenStatLabel">Obecna seria</span><span class="cenStatVal" style="color:var(--cen-text-muted);">' + (_curSer > 0 ? _curSer + ' dni \U0001f525' : 'Zacznij dzi\u015b!') + '</span></div>'
-    + '<div class="cenStatCard"><span class="cenStatLabel">Najd\u0142u\u017csza seria</span><span class="cenStatVal" style="color:var(--cen-text-muted);">' + (_bestSer > 0 ? _bestSer + ' dni \U0001f3c6' : '\u2014') + '</span></div>'
+    + '<div class="cenStatCard"><span class="cenStatLabel">Obecna seria</span><span class="cenStatVal" style="color:#f59e0b;">' + (_curSer > 0 ? _curSer + ' dni' : 'Zacznij dzi\u015b!') + '</span></div>'
+    + '<div class="cenStatCard"><span class="cenStatLabel">Najd\u0142u\u017csza seria</span><span class="cenStatVal" style="color:#10b981;">' + (_bestSer > 0 ? _bestSer + ' dni' : '\u2014') + '</span></div>'
     + '</div>';
 }
 
