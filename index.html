@@ -7287,9 +7287,7 @@ html[data-theme="dark"] .pill.par{background:rgba(72,192,141,.12);color:var(--ac
   gap:8px;
   max-width:var(--fsMax,760px);
   margin:0 auto 12px;
-  background:color-mix(in srgb, var(--panel) 88%, transparent);
-  -webkit-backdrop-filter:blur(24px) saturate(180%);
-  backdrop-filter:blur(24px) saturate(180%);
+  background:color-mix(in srgb, var(--panel) 96%, transparent);
   border:1px solid color-mix(in srgb, var(--border) 70%, rgba(255,255,255,.18));
   border-radius:14px;
   padding:7px 10px;
@@ -7350,9 +7348,7 @@ html[data-theme="dark"] .pill.par{background:rgba(72,192,141,.12);color:var(--ac
 .fsToc{
   max-width:var(--fsMax,760px);
   margin:0 auto 14px;
-  background:color-mix(in srgb, var(--panel) 90%, transparent);
-  -webkit-backdrop-filter:blur(26px) saturate(180%);
-  backdrop-filter:blur(26px) saturate(180%);
+  background:color-mix(in srgb, var(--panel) 96%, transparent);
   border:1px solid color-mix(in srgb, var(--border) 70%, rgba(255,255,255,.18));
   border-radius:18px;
   padding:12px 14px;
@@ -7439,9 +7435,7 @@ html[data-theme="dark"] .pill.par{background:rgba(72,192,141,.12);color:var(--ac
 .fsMarks{
   max-width:var(--fsMax,760px);
   margin:0 auto 14px;
-  background:color-mix(in srgb, var(--panel) 90%, transparent);
-  -webkit-backdrop-filter:blur(26px) saturate(180%);
-  backdrop-filter:blur(26px) saturate(180%);
+  background:color-mix(in srgb, var(--panel) 96%, transparent);
   border:1px solid color-mix(in srgb, var(--border) 70%, rgba(255,255,255,.18));
   border-radius:18px;
   padding:12px 14px;
@@ -22485,9 +22479,7 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
   position: relative;
   z-index: 1;
   padding: 9px 14px;
-  background: rgba(8, 24, 18, 0.24);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(8, 24, 18, 0.34);
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 14px;
   display: flex;
@@ -24314,6 +24306,63 @@ body.przenoszenieNotatki * {
 /* =========================================================
    OSTATNIA PRACA (.cenSiatkaTrio) — TECZKI 3D (v691)
    ========================================================= */
+.cenCssShield3d {
+  width: 22px;
+  height: 25px;
+  background: linear-gradient(155deg, #ffffff, #d1fae5);
+  clip-path: polygon(50% 0%, 100% 18%, 88% 72%, 50% 100%, 12% 72%, 0% 18%);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+}
+#centrum .cenPodstrona.cenSpatialPod {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px !important;
+  padding: 20px 22px !important;
+  background: var(--cen-card-bg, var(--panel, #ffffff)) !important;
+  border: 1px solid var(--cen-card-border, var(--border)) !important;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+}
+#centrum .cenPodstrona.cenSpatialPod::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--pod-c1, #2563eb), var(--pod-c2, #60a5fa));
+}
+#centrum .cenPodHeroRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 16px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--border, rgba(15, 23, 42, 0.08));
+  flex-wrap: wrap;
+}
+#centrum .cenPodLista .cenPoz {
+  border-radius: 14px !important;
+  padding: 11px 14px !important;
+  margin-bottom: 8px !important;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--sel, #f8fafc) 65%, transparent), var(--cen-card-bg, #ffffff)) !important;
+  border: 1px solid var(--cen-card-border, rgba(15, 23, 42, 0.06)) !important;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.04) !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+}
+#centrum .cenPodLista .cenPoz:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(15, 23, 42, 0.08) !important;
+}
+.cenPodCountPill {
+  padding: 5px 13px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+}
 #centrum .cenSiatkaTrio {
   gap: 16px;
 }
@@ -27824,13 +27873,13 @@ body.centrum-open #btnHeaderCentrum {
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-      <div class="sidebar-logo-box" title="JW-Study 5.0 (v708)">
+      <div class="sidebar-logo-box" title="JW-Study 5.0 (v709)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v708</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v709</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v708) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v708</small></span>
+        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v709) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v709</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -27911,7 +27960,7 @@ body.centrum-open #btnHeaderCentrum {
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v708</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v709</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -30243,9 +30292,9 @@ body.centrum-open #btnHeaderCentrum {
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v708";
+const APP_BUILD = "v709";
 const APP_BUILD_DATE = "2026-12-01";
-const APP_FULL_VERSION = "5.0 (v708)";
+const APP_FULL_VERSION = "5.0 (v709)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -65024,8 +65073,19 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
-          <span class="cl-ver-num">v708</span>
+          <span class="cl-ver-num">v709</span>
           <span class="cl-ver-tag latest">Najnowsza</span>
+          <span class="cl-ver-date">1 grudnia 2026</span>
+        </div>
+        <div class="cl-ver-title">Pakiet po audycie: Spatial Glass 3D w pozostałych zakładkach + 120 FPS</div>
+        <ul class="cl-ver-list">
+          <li><b>Widoki „Do przeczytania”, „Do opracowania” i „Bezpieczeństwo”:</b> ujednolicono nagłówki i listy ze stylem Spatial Glass + rzeźbionymi ikonami 3D (książka, notatki, tarcza).</li>
+          <li><b>Odchudzenie <code>backdrop-filter</code> na listach i w czytniku:</b> płynniejsze przewijanie na iPadOS i iPhone bez zbędnego obciążania GPU.</li>
+        </ul>
+      </div>
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v708</span>
           <span class="cl-ver-date">1 grudnia 2026</span>
         </div>
         <div class="cl-ver-title">Kadrowanie zdjęcia profilowego (przesuwanie + skala) i spójność motywów</div>
@@ -69189,16 +69249,35 @@ function centrPodstronaKolejki(pole){
   const lista=centrKolejka(pole), jestKolejka=pole==="cenq";
   const wiersze=lista.slice(0,80).map(n=>centrWierszNotatki(n,centrKiedy(n[pole]||n.mo||n.cr))).join('');
   const pusto='<div class="cenPodPusto">Dodasz tu notatkę przez <b>Więcej → Centrum Studium</b>.</div>';
-  return '<section class="cenPodstrona"><div class="cenPodAkcje"><span>'+lista.length+' '
-    +esc(centrOdmiana(lista.length,"notatka","notatki","notatek"))+'</span></div>'
+  const pedCls = jestKolejka ? "ped-blue" : "ped-amber";
+  const ikoHtml = jestKolejka ? '<div class="cenExecBook3d"></div>' : '<div class="cenExecNotes3d"></div>';
+  const podStyle = jestKolejka ? '--pod-c1:#2563eb;--pod-c2:#60a5fa;' : '--pod-c1:#d97706;--pod-c2:#fbbf24;';
+  const tyt = jestKolejka ? "Do przeczytania" : "Do opracowania";
+  const opis = jestKolejka ? "Materiały odłożone do spokojnego przeczytania." : "Pomysły i szkice czekające na rozwinięcie.";
+  return '<section class="cenPodstrona cenSpatialPod" style="' + podStyle + '">'
+    +'<div class="cenPodHeroRow">'
+    +'<div style="display:flex;align-items:center;gap:14px;">'
+    +'<div class="cenExecPed ' + pedCls + '">' + ikoHtml + '</div>'
+    +'<div><div style="font-size:17px;font-weight:800;color:var(--text);">' + tyt + '</div>'
+    +'<div style="font-size:12.5px;color:var(--cen-text-muted,var(--muted));margin-top:2px;">' + opis + '</div></div>'
+    +'</div>'
+    +'<span class="cenPodCountPill">' + lista.length + ' ' + esc(centrOdmiana(lista.length,"notatka","notatki","notatek")) + '</span>'
+    +'</div>'
     +'<div class="cenPodLista">'+(wiersze||pusto)+'</div>'
     +(lista.length>80?'<div class="cenPodStop"><button type="button" class="btn" data-cszyb="'+(jestKolejka?'kolejka':'inbox')+'">Pokaż pełną listę</button></div>':'')
     +'</section>';
 }
 
 function centrPodstronaBezpieczenstwa(){
-  return '<section class="cenPodstrona"><div class="cenPodPusto">Tutaj szybko sprawdzisz, czy notatki są zabezpieczone. '
-    +'Pełna kontrola nie zmienia danych.</div><div class="cenBezPelne">'+centrBezpieczenstwoMini()+'</div></section>';
+  return '<section class="cenPodstrona cenSpatialPod" style="--pod-c1:#059669;--pod-c2:#34d399;">'
+    +'<div class="cenPodHeroRow">'
+    +'<div style="display:flex;align-items:center;gap:14px;">'
+    +'<div class="cenExecPed ped-emerald"><div class="cenCssShield3d"></div></div>'
+    +'<div><div style="font-size:17px;font-weight:800;color:var(--text);">Ochrona i kopie zapasowe</div>'
+    +'<div style="font-size:12.5px;color:var(--cen-text-muted,var(--muted));margin-top:2px;">Szybka weryfikacja stanu bazy notatek bez zmiany danych.</div></div>'
+    +'</div>'
+    +'</div>'
+    +'<div class="cenBezPelne">'+centrBezpieczenstwoMini()+'</div></section>';
 }
 
 /** Kompozycja 3.06 rozwinięta o boczną nawigację w 3.08. Każdy duży blok powstaje dopiero wtedy, gdy jest widoczny,
