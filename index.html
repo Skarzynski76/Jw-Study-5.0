@@ -28058,13 +28058,13 @@ body.centrum-open #btnHeaderCentrum {
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-      <div class="sidebar-logo-box" title="JW-Study 5.0 (v716)">
+      <div class="sidebar-logo-box" title="JW-Study 5.0 (v717)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v716</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v717</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v716) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v716</small></span>
+        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v717) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v717</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28145,7 +28145,7 @@ body.centrum-open #btnHeaderCentrum {
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v716</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v717</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -30477,9 +30477,9 @@ body.centrum-open #btnHeaderCentrum {
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v716";
+const APP_BUILD = "v717";
 const APP_BUILD_DATE = "2026-12-02";
-const APP_FULL_VERSION = "5.0 (v716)";
+const APP_FULL_VERSION = "5.0 (v717)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -36621,6 +36621,41 @@ function akcentCzytelny(baza){
   }
   return kolor;
 }
+function obliczPaleteKompozycji(cfg, th){
+  const domyslny = { sepia:"#846231", sage:"#275a37", dark:"#174a37", oled:"#174a37", light:"#174a37" }[th] || "#174a37";
+  const rawUi = (cfg && cfg.ui && cfg.ui !== "reset") ? String(cfg.ui).trim() : "";
+  const vivid = (cfg && cfg.uiVivid !== undefined && cfg.uiVivid !== "") ? Math.max(0, Math.min(100, Number(cfg.uiVivid))) : 50;
+  const ui2Raw = (cfg && cfg.ui2 && /^#[0-9a-f]{6}$/i.test(cfg.ui2)) ? cfg.ui2 : "";
+  const headerStyle = (cfg && cfg.uiHeader) ? cfg.uiHeader : "solid";
+  const tint = (cfg && cfg.uiTint !== undefined) ? Math.max(0, Math.min(100, Number(cfg.uiTint) || 0)) : 0;
+
+  const motyw = (rawUi && typeof pobierzMotyw === "function") ? pobierzMotyw(rawUi) : null;
+  let akcent, akcent2, grad, dark, light;
+
+  if(motyw && vivid === 50 && !ui2Raw){
+    akcent = motyw.accent;
+    grad = motyw.gradient;
+    dark = motyw.dark;
+    light = motyw.light;
+    akcent2 = shade(akcent, -.2);
+  } else {
+    const hexSrc = (motyw ? motyw.accent : (rawUi && /^#[0-9a-f]{6}$/i.test(rawUi) ? rawUi : domyslny));
+    const mixDesat = Math.max(0, (75 - vivid) * 0.0055);
+    const baza = desat(hexSrc, mixDesat);
+    akcent = (vivid >= 65) ? baza : akcentCzytelny(baza);
+    if(ui2Raw){
+      akcent2 = desat(ui2Raw, mixDesat);
+      grad = `linear-gradient(135deg, ${akcent} 0%, ${akcent2} 100%)`;
+    } else {
+      akcent2 = shade(baza, -.22);
+      grad = `linear-gradient(135deg, ${shade(akcent,-.18)} 0%, ${akcent} 55%, ${shade(akcent,.14)} 100%)`;
+    }
+    dark = shade(akcent, -.3);
+    light = hexA(akcent, 0.1);
+  }
+  return { akcent, akcent2, grad, dark, light, vivid, ui2: ui2Raw, headerStyle, tint, hasCustom: !!(rawUi || ui2Raw || vivid !== 50 || headerStyle !== "solid" || tint > 0) };
+}
+
 function buildColorCSS(){
   const cfg = loadColorCfg(); let css="";
   const th = document.documentElement.dataset.theme || "";
@@ -36664,41 +36699,6 @@ function buildColorCSS(){
     css += `.nhead .drag{color:${czytelnyTekstSlaby(tlo)}!important}`;
     css += `.pinmark .mic,.favmark .mic{color:${tekst}!important;opacity:.9}`;
   }
-
-function obliczPaleteKompozycji(cfg, th){
-  const domyslny = { sepia:"#846231", sage:"#275a37", dark:"#174a37", oled:"#174a37", light:"#174a37" }[th] || "#174a37";
-  const rawUi = (cfg && cfg.ui && cfg.ui !== "reset") ? String(cfg.ui).trim() : "";
-  const vivid = (cfg && cfg.uiVivid !== undefined && cfg.uiVivid !== "") ? Math.max(0, Math.min(100, Number(cfg.uiVivid))) : 50;
-  const ui2Raw = (cfg && cfg.ui2 && /^#[0-9a-f]{6}$/i.test(cfg.ui2)) ? cfg.ui2 : "";
-  const headerStyle = (cfg && cfg.uiHeader) ? cfg.uiHeader : "solid";
-  const tint = (cfg && cfg.uiTint !== undefined) ? Math.max(0, Math.min(100, Number(cfg.uiTint) || 0)) : 0;
-
-  const motyw = (rawUi && typeof pobierzMotyw === "function") ? pobierzMotyw(rawUi) : null;
-  let akcent, akcent2, grad, dark, light;
-
-  if(motyw && vivid === 50 && !ui2Raw){
-    akcent = motyw.accent;
-    grad = motyw.gradient;
-    dark = motyw.dark;
-    light = motyw.light;
-    akcent2 = shade(akcent, -.2);
-  } else {
-    const hexSrc = (motyw ? motyw.accent : (rawUi && /^#[0-9a-f]{6}$/i.test(rawUi) ? rawUi : domyslny));
-    const mixDesat = Math.max(0, (75 - vivid) * 0.0055);
-    const baza = desat(hexSrc, mixDesat);
-    akcent = (vivid >= 65) ? baza : akcentCzytelny(baza);
-    if(ui2Raw){
-      akcent2 = desat(ui2Raw, mixDesat);
-      grad = `linear-gradient(135deg, ${akcent} 0%, ${akcent2} 100%)`;
-    } else {
-      akcent2 = shade(baza, -.22);
-      grad = `linear-gradient(135deg, ${shade(akcent,-.18)} 0%, ${akcent} 55%, ${shade(akcent,.14)} 100%)`;
-    }
-    dark = shade(akcent, -.3);
-    light = hexA(akcent, 0.1);
-  }
-  return { akcent, akcent2, grad, dark, light, vivid, ui2: ui2Raw, headerStyle, tint, hasCustom: !!(rawUi || ui2Raw || vivid !== 50 || headerStyle !== "solid" || tint > 0) };
-}
 
   const pal = obliczPaleteKompozycji(cfg, th);
   if(pal.hasCustom){
@@ -65453,7 +65453,7 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
-          <span class="cl-ver-num">v716</span>
+          <span class="cl-ver-num">v717</span>
           <span class="cl-ver-tag latest">Najnowsza</span>
           <span class="cl-ver-date">2 grudnia 2026</span>
         </div>
