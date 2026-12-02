@@ -38,6 +38,7 @@
 <script>
 (function(){
   try{
+    if(!(navigator.maxTouchPoints > 0)) document.documentElement.classList.add("is-desktop");
     var t = localStorage.getItem("jwsTheme") || "auto";
     if(t === "auto"){
       t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
@@ -15656,6 +15657,21 @@ html[data-theme="dark"] #noteList.v-tablica .ncard.wydUbrana .wydDzialanie:hover
   align-items: stretch !important;
   border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent) !important;
   min-height: 0 !important;
+}
+/* Na komputerze (Mac/PC) nie rezerwujemy dużego odstępu pod systemowy pasek iPadOS */
+html.is-desktop #modalFs #fsWrap .ncard:not(.editing) .nhead {
+  padding-top: 22px !important;
+}
+html.is-desktop #fsWrap .ncard.editing .nhead,
+html.is-desktop #modalFs #fsWrap .ncard.editing .nhead {
+  padding-top: 20px !important;
+}
+@media (max-width: 1180px) {
+  html.is-desktop #modalFs #fsWrap .ncard:not(.editing) .nhead,
+  html.is-desktop #fsWrap .ncard.editing .nhead,
+  html.is-desktop #modalFs #fsWrap .ncard.editing .nhead {
+    padding-right: clamp(120px, 16vw, 175px) !important;
+  }
 }
 
 #fsWrap .ncard.editing .nhead .nsel,
