@@ -27900,9 +27900,72 @@ html[data-theme="dark"] .mm-canvas-box { background: #141c18; }
 }
 .mm-side h4 { margin: 0; font-size: 13px; color: var(--accent); }
 .mm-side label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 3px; text-transform: uppercase; }
-.mm-side input[type="text"] {
+.mm-side input[type="text"], .mm-side select {
   width: 100%; border: 1px solid var(--border); border-radius: 9px;
   padding: 7px 9px; background: var(--panel); color: var(--text); font-size: 12.5px;
+}
+.mm-sub-row { display: flex; gap: 5px; align-items: center; margin-top: 4px; }
+.mm-sub-row input { flex: 1; min-width: 0; }
+.mm-sub-list { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.mm-sub-chip {
+  font-size: 11.5px; padding: 3px 8px; border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, var(--panel));
+  color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+  cursor: pointer; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.mm-sub-chip:hover { background: var(--accent); color: #fff; }
+.mmc-modal {
+  width: min(740px, 95vw) !important; max-width: 740px !important;
+  max-height: 90dvh !important; display: flex !important; flex-direction: column !important;
+  gap: 12px !important; padding: 18px !important;
+}
+.mmc-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px; background: var(--sel); border: 1px solid var(--border);
+  border-radius: 12px; padding: 10px 12px;
+}
+.mmc-field label {
+  display: flex; justify-content: space-between; font-size: 11px; font-weight: 700;
+  color: var(--muted); text-transform: uppercase; margin-bottom: 4px;
+}
+.mmc-field select, .mmc-field input[type="range"] {
+  width: 100%; accent-color: var(--accent);
+}
+.mmc-field select {
+  padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--panel); color: var(--text); font-size: 12.5px;
+}
+.mmc-list {
+  flex: 1; min-height: 180px; max-height: 44dvh; overflow-y: auto;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--bg);
+  padding: 8px; display: flex; flex-direction: column; gap: 6px;
+}
+.mmc-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 7px 9px; border-radius: 9px; background: var(--panel);
+  border: 1px solid var(--border); transition: opacity .14s ease;
+}
+.mmc-row.is-skip { opacity: 0.48; }
+.mmc-row-txt {
+  flex: 1; min-width: 0; font-size: 12.5px; color: var(--text);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.mmc-row.is-branch .mmc-row-txt { font-weight: 700; color: var(--accent); }
+.mmc-row.is-subbranch .mmc-row-txt { font-weight: 600; padding-left: 12px; }
+.mmc-row.is-item .mmc-row-txt { padding-left: 20px; color: var(--muted); }
+.mmc-roles { display: flex; gap: 4px; flex-shrink: 0; }
+.mmc-role-btn {
+  border: 1px solid var(--border); background: var(--sel); color: var(--text);
+  border-radius: 7px; padding: 4px 7px; font-size: 11px; font-weight: 600; cursor: pointer;
+}
+.mmc-role-btn.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.mmc-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+}
+.mmc-stats { font-size: 12px; color: var(--muted); font-weight: 600; }
+@media (max-width: 620px) {
+  .mmc-row { flex-direction: column; align-items: stretch; }
+  .mmc-roles { justify-content: space-between; }
 }
 .mm-swatches { display: flex; gap: 6px; flex-wrap: wrap; }
 .mm-sw {
@@ -28058,13 +28121,13 @@ body.centrum-open #btnHeaderCentrum {
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-      <div class="sidebar-logo-box" title="JW-Study 5.0 (v717)">
+      <div class="sidebar-logo-box" title="JW-Study 5.0 (v718)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v717</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v718</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v717) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v717</small></span>
+        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v718) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v718</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28145,7 +28208,7 @@ body.centrum-open #btnHeaderCentrum {
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v717</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v718</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -29338,16 +29401,79 @@ body.centrum-open #btnHeaderCentrum {
           <input type="text" id="mmNodeSubInp" placeholder="np. Mateusza 8:16">
         </div>
         <div id="mmBranchEditWrap">
+          <div style="margin-bottom:8px;">
+            <label for="mmParentSel">Podpięta pod (poziom)</label>
+            <select id="mmParentSel"></select>
+          </div>
           <label>Kolor karty</label>
           <div class="mm-swatches" id="mmSwatches" style="margin-bottom:8px;"></div>
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
-            <label style="margin:0;">Podpunkty</label>
+            <label style="margin:0;">Podpunkty w karcie</label>
             <button type="button" class="btn small" id="mmAddItemBtn">＋ Punkt</button>
           </div>
           <div class="mm-items-list" id="mmItemsList"></div>
+          <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border);">
+            <label>Podgałęzie tej karty</label>
+            <div class="mm-sub-list" id="mmSubBranchesList"></div>
+            <div class="mm-sub-row">
+              <input type="text" id="mmQuickSubInp" placeholder="Nazwa nowej podgałęzi…">
+              <button type="button" class="btn small primary" id="mmQuickSubBtn" title="Dodaj podgałąź do tej karty">＋ Dodaj</button>
+            </div>
+          </div>
           <button type="button" class="btn primary" id="mmSideAddChildBtn" style="margin-top:8px;width:100%;">＋ Dodaj odgałęzienie od tej karty</button>
           <button type="button" class="btn" id="mmDelBranchBtn" style="margin-top:6px;color:#b91c1c;width:100%;">🗑️ Usuń tę kartę</button>
         </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="modalMindMapCfg" aria-hidden="true" style="z-index:10060;">
+  <div class="modal mmc-modal" role="dialog" aria-modal="true" aria-labelledby="mmcTitle">
+    <div class="mm-head">
+      <div>
+        <h3 id="mmcTitle" style="margin:0;font-size:16px;">🧠 Konfiguruj Mapę Myśli z notatki</h3>
+        <div style="font-size:12px;color:var(--muted);">Zdecyduj, ile ma być głównych gałęzi, które myśli to podgałęzie, a które podpunkty</div>
+      </div>
+      <button class="modal-close" type="button" data-zamknij="modalMindMapCfg" aria-label="Zamknij">✕</button>
+    </div>
+    <div class="mmc-grid">
+      <div class="mmc-field">
+        <label for="mmcStrategySel">Podział tekstu</label>
+        <select id="mmcStrategySel">
+          <option value="headings">Nagłówki i pogrubienia</option>
+          <option value="paragraphs">Każdy akapit = gałąź</option>
+          <option value="lists">Listy i wcięcia (2 poziomy)</option>
+        </select>
+      </div>
+      <div class="mmc-field">
+        <label for="mmcMaxBranches"><span>Maks. gałęzi głównych</span><span id="mmcMaxBranchesVal">8</span></label>
+        <input type="range" id="mmcMaxBranches" min="2" max="15" step="1" value="8">
+      </div>
+      <div class="mmc-field">
+        <label for="mmcItemLenSel">Długość podpunktów</label>
+        <select id="mmcItemLenSel">
+          <option value="55">Hasłowo (~55 zn.)</option>
+          <option value="110">Średnio (~110 zn.)</option>
+          <option value="0">Pełny tekst</option>
+        </select>
+      </div>
+      <div class="mmc-field">
+        <label for="mmcMaxItemsSel">Podpunktów w karcie</label>
+        <select id="mmcMaxItemsSel">
+          <option value="4">Maks. 4</option>
+          <option value="6" selected>Maks. 6</option>
+          <option value="10">Maks. 10</option>
+          <option value="99">Wszystkie</option>
+        </select>
+      </div>
+    </div>
+    <div class="mmc-list" id="mmcBlocksList"></div>
+    <div class="mmc-foot">
+      <div class="mmc-stats" id="mmcStats">—</div>
+      <div class="mm-btn-row">
+        <button type="button" class="btn" data-zamknij="modalMindMapCfg">Anuluj</button>
+        <button type="button" class="btn primary" id="mmcApplyBtn">✨ Utwórz Mapę Myśli</button>
       </div>
     </div>
   </div>
@@ -30477,9 +30603,9 @@ body.centrum-open #btnHeaderCentrum {
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v717";
+const APP_BUILD = "v718";
 const APP_BUILD_DATE = "2026-12-02";
-const APP_FULL_VERSION = "5.0 (v717)";
+const APP_FULL_VERSION = "5.0 (v718)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -65453,7 +65579,7 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
-          <span class="cl-ver-num">v717</span>
+          <span class="cl-ver-num">v718</span>
           <span class="cl-ver-tag latest">Najnowsza</span>
           <span class="cl-ver-date">2 grudnia 2026</span>
         </div>
@@ -77016,70 +77142,137 @@ window.GranularSync = (function() {
     return JSON.parse(JSON.stringify(obj));
   }
 
-  function mindmapZNotatki(n){
-    const title = (n && n.t ? n.t : "").trim() || (typeof refLabel === "function" && n ? refLabel(n) : "") || "Mapa myśli";
-    const sub = (typeof refLabel === "function" && n ? refLabel(n) : "") || "";
+  function _mmWyodrebnijBlokiZNotatki(n, strategia){
+    const strat = strategia || "headings";
     const tmp = document.createElement("div");
     tmp.innerHTML = (n && n.c) ? n.c : "";
-
-    const branches = [];
-    let cur = null;
-    const pushBranch = (bTitle) => {
-      const idx = branches.length;
-      cur = {
-        id: "b_" + Date.now() + "_" + idx,
-        letter: MM_LETTERS[idx % MM_LETTERS.length],
-        title: (bTitle || ("Wątek " + (idx + 1))).slice(0, 48),
-        color: MM_COLORS[idx % MM_COLORS.length],
-        items: [],
-        x: 0,
-        y: 0
-      };
-      branches.push(cur);
-    };
-
-    const addItem = (txt) => {
-      const clean = String(txt || "").replace(/\s+/g, " ").trim();
+    const out = [];
+    const pushBlk = (text, role) => {
+      const clean = String(text || "").replace(/\s+/g, " ").trim();
       if(!clean) return;
-      if(!cur) pushBranch("Główne myśli");
-      const parts = clean.length > 90 ? clean.split(/(?<=[.!?])\s+/).filter(Boolean) : [clean];
-      parts.forEach(p => {
-        if(cur.items.length < 6){
-          cur.items.push(p.length > 52 ? p.slice(0, 50) + "…" : p);
-        }
-      });
+      out.push({ id: "blk_" + out.length, text: clean, role });
     };
 
-    const blocks = Array.from(tmp.children);
-    if(blocks.length){
-      blocks.forEach(el => {
+    const children = Array.from(tmp.children);
+    if(children.length){
+      children.forEach(el => {
         const tag = el.tagName;
         const txt = (el.textContent || "").replace(/\s+/g, " ").trim();
         if(!txt) return;
         const isBoldOnly = (tag === "P" || tag === "DIV") && el.children.length === 1 && (el.children[0].tagName === "B" || el.children[0].tagName === "STRONG");
-        if(/^H[1-4]$/.test(tag) || isBoldOnly || /:$/.test(txt) || (txt.length <= 28 && !/[.!?]$/.test(txt))){
-          pushBranch(txt.replace(/:$/, ""));
-        } else if(tag === "UL" || tag === "OL"){
-          Array.from(el.querySelectorAll("li")).forEach(li => addItem(li.textContent));
+        const isHead = /^H[1-2]$/.test(tag) || isBoldOnly || /:$/.test(txt) || (txt.length <= 28 && !/[.!?]$/.test(txt));
+        const isSubHead = /^H[3-4]$/.test(tag);
+
+        if(tag === "UL" || tag === "OL"){
+          Array.from(el.querySelectorAll("li")).forEach((li, liIdx) => {
+            const liTxt = (li.textContent || "").replace(/\s+/g, " ").trim();
+            if(!liTxt) return;
+            const nested = li.closest("ul ul, ol ol, ul ol, ol ul");
+            if(strat === "paragraphs") pushBlk(liTxt, liIdx === 0 && !out.length ? "branch" : "item");
+            else if(strat === "lists") pushBlk(liTxt, nested ? "item" : "subbranch");
+            else pushBlk(liTxt, "item");
+          });
+        } else if(strat === "paragraphs"){
+          pushBlk(txt.replace(/:$/, ""), "branch");
+        } else if(strat === "lists"){
+          if(isHead) pushBlk(txt.replace(/:$/, ""), "branch");
+          else if(isSubHead) pushBlk(txt.replace(/:$/, ""), "subbranch");
+          else pushBlk(txt, "item");
         } else {
-          addItem(txt);
+          if(isHead || isSubHead) pushBlk(txt.replace(/:$/, ""), isSubHead ? "subbranch" : "branch");
+          else pushBlk(txt, "item");
         }
       });
     } else {
       const rawLines = (tmp.textContent || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       rawLines.forEach(line => {
-        if(/:$/.test(line) || (line.length <= 28 && !/[.!?]$/.test(line))){
-          pushBranch(line.replace(/:$/, ""));
-        } else {
-          addItem(line.replace(/^[-•*]\s*/, ""));
-        }
+        const isHead = /:$/.test(line) || (line.length <= 28 && !/[.!?]$/.test(line));
+        if(strat === "paragraphs") pushBlk(line.replace(/:$/, ""), "branch");
+        else if(isHead) pushBlk(line.replace(/:$/, ""), "branch");
+        else pushBlk(line.replace(/^[-•*]\s*/, ""), "item");
       });
     }
+    if(out.length && !out.some(b => b.role === "branch")){
+      out[0].role = "branch";
+    }
+    return out;
+  }
+
+  function mindmapZNotatki(n, opcje){
+    const opt = opcje || {};
+    const title = (n && n.t ? n.t : "").trim() || (typeof refLabel === "function" && n ? refLabel(n) : "") || "Mapa myśli";
+    const sub = (typeof refLabel === "function" && n ? refLabel(n) : "") || "";
+    const maxBranches = Number(opt.maxBranches) > 0 ? Number(opt.maxBranches) : 99;
+    const maxItems = Number(opt.maxItems) > 0 ? Number(opt.maxItems) : 6;
+    const maxItemLen = (opt.maxItemLen !== undefined) ? Number(opt.maxItemLen) : 55;
+    const bloki = Array.isArray(opt.blocks) ? opt.blocks : _mmWyodrebnijBlokiZNotatki(n, opt.strategia || "headings");
+
+    const branches = [];
+    let curMain = null;
+    let cur = null;
+    let mainCount = 0;
+
+    const pushBranch = (bTitle, asSub) => {
+      const cleanTitle = (bTitle || ("Wątek " + (branches.length + 1))).replace(/:$/, "").slice(0, 56);
+      const isSub = !!(asSub && curMain) || (mainCount >= maxBranches && curMain);
+      const idx = branches.length;
+      if(!isSub){
+        const b = {
+          id: "b_" + Date.now() + "_" + idx,
+          parentId: "root",
+          letter: MM_LETTERS[mainCount % MM_LETTERS.length],
+          title: cleanTitle,
+          color: MM_COLORS[mainCount % MM_COLORS.length],
+          items: [],
+          x: 0,
+          y: 0
+        };
+        mainCount++;
+        curMain = b;
+        cur = b;
+        branches.push(b);
+      } else {
+        const subIdx = branches.filter(x => x.parentId === curMain.id).length;
+        const b = {
+          id: "b_" + Date.now() + "_" + idx,
+          parentId: curMain.id,
+          letter: (curMain.letter || "A") + "." + (subIdx + 1),
+          title: cleanTitle,
+          color: curMain.color,
+          items: [],
+          x: 0,
+          y: 0
+        };
+        cur = b;
+        branches.push(b);
+      }
+    };
+
+    const addItem = (txt) => {
+      const clean = String(txt || "").replace(/\s+/g, " ").trim();
+      if(!clean) return;
+      if(!cur) pushBranch("Główne myśli", false);
+      const parts = (maxItemLen > 0 && clean.length > maxItemLen * 1.7)
+        ? clean.split(/(?<=[.!?])\s+/).filter(Boolean)
+        : [clean];
+      parts.forEach(p => {
+        if(cur.items.length < maxItems){
+          cur.items.push(maxItemLen > 0 && p.length > maxItemLen ? p.slice(0, maxItemLen - 2) + "…" : p);
+        }
+      });
+    };
+
+    bloki.forEach(blk => {
+      if(!blk || blk.role === "skip") return;
+      if(blk.role === "branch") pushBranch(blk.text, false);
+      else if(blk.role === "subbranch") pushBranch(blk.text, true);
+      else addItem(blk.text);
+    });
 
     if(!branches.length){
-      pushBranch("Główna myśl A");
+      pushBranch("Główna myśl A", false);
       cur.items.push("Dodaj pierwszy podpunkt");
-      pushBranch("Główna myśl B");
+      pushBranch("Główna myśl B", false);
       cur.items.push("Rozwiń zagadnienie");
     }
 
@@ -77296,6 +77489,19 @@ window.GranularSync = (function() {
     ctx.restore();
   }
 
+  function _mmIsDescendant(candidateId, ancestorId){
+    if(!_mmData || !candidateId || !ancestorId) return false;
+    let cur = (_mmData.branches || []).find(x => x.id === candidateId);
+    const seen = new Set();
+    while(cur && cur.parentId && cur.parentId !== "root"){
+      if(cur.parentId === ancestorId) return true;
+      if(seen.has(cur.parentId)) break;
+      seen.add(cur.parentId);
+      cur = (_mmData.branches || []).find(x => x.id === cur.parentId);
+    }
+    return false;
+  }
+
   function _mmSyncSidePanel(){
     const roleEl = document.getElementById("mmSelRole");
     const tInp = document.getElementById("mmNodeTitleInp");
@@ -77303,6 +77509,8 @@ window.GranularSync = (function() {
     const subInp = document.getElementById("mmNodeSubInp");
     const bWrap = document.getElementById("mmBranchEditWrap");
     const listEl = document.getElementById("mmItemsList");
+    const parentSel = document.getElementById("mmParentSel");
+    const subListEl = document.getElementById("mmSubBranchesList");
     if(!_mmData || !tInp) return;
 
     if(_mmSelId === "root"){
@@ -77314,10 +77522,45 @@ window.GranularSync = (function() {
     } else {
       const b = (_mmData.branches || []).find(x => x.id === _mmSelId);
       if(!b){ _mmSelId = "root"; return _mmSyncSidePanel(); }
-      roleEl.textContent = "Karta " + (b.letter || "");
+      const isMain = (!b.parentId || b.parentId === "root");
+      roleEl.textContent = (isMain ? "Gałąź główna " : "Podgałąź ") + (b.letter || "");
       tInp.value = b.title || "";
       subWrap.style.display = "none";
       bWrap.style.display = "block";
+
+      if(parentSel){
+        parentSel.innerHTML = `<option value="root">Środek mapy (gałąź główna)</option>` +
+          (_mmData.branches || [])
+            .filter(x => x.id !== b.id && !_mmIsDescendant(x.id, b.id))
+            .map(x => `<option value="${x.id}">${esc((x.letter ? x.letter + " · " : "") + (x.title || "Karta"))}</option>`)
+            .join("");
+        parentSel.value = b.parentId || "root";
+        parentSel.onchange = () => {
+          b.parentId = parentSel.value || "root";
+          _mmAutoLayout(_mmData);
+          _mmSyncSidePanel();
+          _mmDraw();
+        };
+      }
+
+      if(subListEl){
+        const kids = (_mmData.branches || []).filter(x => x.parentId === b.id);
+        subListEl.innerHTML = "";
+        if(!kids.length){
+          subListEl.innerHTML = `<span style="font-size:11.5px;color:var(--muted);">Brak podgałęzi — dodaj poniżej</span>`;
+        } else {
+          kids.forEach(k => {
+            const chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = "mm-sub-chip";
+            chip.textContent = (k.letter ? k.letter + " " : "") + (k.title || "Podgałąź");
+            chip.title = "Kliknij, aby edytować tę podgałąź";
+            chip.onclick = () => { _mmSelId = k.id; _mmSyncSidePanel(); _mmDraw(); };
+            subListEl.appendChild(chip);
+          });
+        }
+      }
+
       listEl.innerHTML = "";
       (b.items || []).forEach((it, idx) => {
         const row = document.createElement("div");
@@ -77465,7 +77708,7 @@ window.GranularSync = (function() {
       _mmDraw();
     };
 
-    const _mmCreateCard = (parentId) => {
+    const _mmCreateCard = (parentId, customTitle, keepParentSelected) => {
       if(!_mmData) return;
       const pid = parentId || "root";
       const parent = (pid !== "root") ? _mmData.branches.find(x => x.id === pid) : null;
@@ -77475,7 +77718,7 @@ window.GranularSync = (function() {
         id: "b_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
         parentId: parent ? parent.id : "root",
         letter: parent ? ((parent.letter || "") + "." + (idx + 1)) : MM_LETTERS[idx % MM_LETTERS.length],
-        title: parent ? "Nowe odgałęzienie" : "Nowy wątek",
+        title: (customTitle && customTitle.trim()) ? customTitle.trim().slice(0, 56) : (parent ? "Nowe odgałęzienie" : "Nowy wątek"),
         color: parent ? parent.color : MM_COLORS[idx % MM_COLORS.length],
         items: ["Pierwsza myśl"],
         side,
@@ -77483,7 +77726,7 @@ window.GranularSync = (function() {
         y: parent ? parent.y : 0
       };
       _mmData.branches.push(b);
-      _mmSelId = b.id;
+      if(!keepParentSelected) _mmSelId = b.id;
       _mmAutoLayout(_mmData);
       _mmSyncSidePanel();
       _mmDraw();
@@ -77492,6 +77735,16 @@ window.GranularSync = (function() {
     document.getElementById("mmAddBranchBtn").onclick = () => _mmCreateCard("root");
     document.getElementById("mmAddChildBtn").onclick = () => _mmCreateCard(_mmSelId || "root");
     document.getElementById("mmSideAddChildBtn").onclick = () => _mmCreateCard(_mmSelId || "root");
+    const quickSubInp = document.getElementById("mmQuickSubInp");
+    const quickSubBtn = document.getElementById("mmQuickSubBtn");
+    const dodajSzybkaPodgalaz = () => {
+      if(!_mmSelId || _mmSelId === "root") return;
+      const txt = quickSubInp ? quickSubInp.value.trim() : "";
+      _mmCreateCard(_mmSelId, txt || "Nowa podgałąź", true);
+      if(quickSubInp) quickSubInp.value = "";
+    };
+    if(quickSubBtn) quickSubBtn.onclick = dodajSzybkaPodgalaz;
+    if(quickSubInp) quickSubInp.onkeydown = (ev) => { if(ev.key === "Enter"){ ev.preventDefault(); dodajSzybkaPodgalaz(); } };
 
     document.getElementById("mmAutoLayoutBtn").onclick = () => { _mmAutoLayout(_mmData); _mmDraw(); };
     document.getElementById("mmZoomInBtn").onclick = () => { _mmZoom = Math.min(2.2, _mmZoom * 1.15); _mmDraw(); };
@@ -77500,11 +77753,14 @@ window.GranularSync = (function() {
 
     document.getElementById("mmFromNoteBtn").onclick = () => {
       if(!_mmNote) return;
-      _mmData = mindmapZNotatki(_mmNote);
-      _mmSelId = "root";
-      _mmSyncSidePanel();
-      _mmDraw();
-      if(typeof toastOk === "function") toastOk("Wygenerowano mapę z treści notatki");
+      otworzKreatorMapyZNotatki(_mmNote, (data) => {
+        _mmData = data;
+        _mmSelId = "root";
+        _mmFitPending = true;
+        _mmSyncSidePanel();
+        _mmResize();
+        if(typeof toastOk === "function") toastOk("Wygenerowano mapę z treści notatki");
+      });
     };
 
     document.getElementById("mmExportPngBtn").onclick = () => {
@@ -77603,18 +77859,121 @@ window.GranularSync = (function() {
     });
   }
 
-  function otworzMapeMysli(n){
+  function otworzKreatorMapyZNotatki(n, onApply){
+    const stratSel = document.getElementById("mmcStrategySel");
+    const maxBrInp = document.getElementById("mmcMaxBranches");
+    const maxBrVal = document.getElementById("mmcMaxBranchesVal");
+    const lenSel = document.getElementById("mmcItemLenSel");
+    const maxItSel = document.getElementById("mmcMaxItemsSel");
+    const listEl = document.getElementById("mmcBlocksList");
+    const statsEl = document.getElementById("mmcStats");
+    const applyBtn = document.getElementById("mmcApplyBtn");
+    if(!listEl || !applyBtn){
+      if(typeof onApply === "function") onApply(mindmapZNotatki(n));
+      return;
+    }
+
+    let bloki = _mmWyodrebnijBlokiZNotatki(n, stratSel ? stratSel.value : "headings");
+
+    const aktualizujStat = () => {
+      const maxBr = Number(maxBrInp ? maxBrInp.value : 8) || 8;
+      if(maxBrVal) maxBrVal.textContent = String(maxBr);
+      let bCnt = 0, sCnt = 0, iCnt = 0;
+      bloki.forEach(b => {
+        if(b.role === "branch"){
+          if(bCnt < maxBr) bCnt++; else sCnt++;
+        } else if(b.role === "subbranch") sCnt++;
+        else if(b.role === "item") iCnt++;
+      });
+      if(statsEl) statsEl.textContent = `Wybrane: ${bCnt} gałęzi głównych • ${sCnt} podgałęzi • ${iCnt} podpunktów`;
+    };
+
+    const rysujListe = () => {
+      listEl.innerHTML = "";
+      if(!bloki.length){
+        listEl.innerHTML = `<div style="padding:16px;text-align:center;color:var(--muted);font-size:12.5px;">Notatka jest pusta — utworzona zostanie domyślna mapa z 2 gałęziami, do których możesz dopisywać myśli.</div>`;
+        aktualizujStat();
+        return;
+      }
+      const roles = [
+        ["branch", "Gałąź"],
+        ["subbranch", "Podgałąź"],
+        ["item", "Podpunkt"],
+        ["skip", "Pomiń"]
+      ];
+      bloki.forEach(blk => {
+        const row = document.createElement("div");
+        row.className = "mmc-row is-" + blk.role;
+        const txt = document.createElement("div");
+        txt.className = "mmc-row-txt";
+        txt.textContent = blk.text;
+        txt.title = blk.text;
+        const btns = document.createElement("div");
+        btns.className = "mmc-roles";
+        roles.forEach(([rVal, rLbl]) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "mmc-role-btn" + (blk.role === rVal ? " on" : "");
+          btn.textContent = rLbl;
+          btn.onclick = () => {
+            blk.role = rVal;
+            row.className = "mmc-row is-" + rVal;
+            btns.querySelectorAll(".mmc-role-btn").forEach(b => b.classList.remove("on"));
+            btn.classList.add("on");
+            aktualizujStat();
+          };
+          btns.appendChild(btn);
+        });
+        row.appendChild(txt);
+        row.appendChild(btns);
+        listEl.appendChild(row);
+      });
+      aktualizujStat();
+    };
+
+    if(stratSel){
+      stratSel.onchange = () => {
+        bloki = _mmWyodrebnijBlokiZNotatki(n, stratSel.value);
+        rysujListe();
+      };
+    }
+    if(maxBrInp) maxBrInp.oninput = aktualizujStat;
+
+    rysujListe();
+    applyBtn.onclick = () => {
+      const data = mindmapZNotatki(n, {
+        blocks: bloki,
+        maxBranches: Number(maxBrInp ? maxBrInp.value : 8),
+        maxItemLen: Number(lenSel ? lenSel.value : 55),
+        maxItems: Number(maxItSel ? maxItSel.value : 6)
+      });
+      if(typeof closeModal === "function") closeModal("modalMindMapCfg");
+      if(typeof onApply === "function") onApply(data);
+    };
+    if(typeof openModal === "function") openModal("modalMindMapCfg");
+  }
+
+  function otworzMapeMysli(n, bezKreatora){
     if(!n) return;
     _mmNote = n;
-    _mmData = (n.mindmap && Array.isArray(n.mindmap.branches)) ? _mmClone(n.mindmap) : mindmapZNotatki(n);
-    _mmSelId = "root";
-    _mmZoom = 1; _mmPanX = 0; _mmPanY = 0;
-    _mmFitPending = true;
-    document.getElementById("modalMindMap")?.classList.remove("mm-present-mode");
-    _mmBindOnce();
-    if(typeof openModal === "function") openModal("modalMindMap");
-    _mmSyncSidePanel();
-    setTimeout(_mmResize, 50);
+    const pokazMape = (data) => {
+      _mmData = data;
+      _mmSelId = "root";
+      _mmZoom = 1; _mmPanX = 0; _mmPanY = 0;
+      _mmFitPending = true;
+      document.getElementById("modalMindMap")?.classList.remove("mm-present-mode");
+      _mmBindOnce();
+      if(typeof openModal === "function") openModal("modalMindMap");
+      _mmSyncSidePanel();
+      setTimeout(_mmResize, 50);
+    };
+    if(n.mindmap && Array.isArray(n.mindmap.branches)){
+      pokazMape(_mmClone(n.mindmap));
+    } else if(bezKreatora){
+      pokazMape(mindmapZNotatki(n));
+    } else {
+      otworzKreatorMapyZNotatki(n, pokazMape);
+    }
   }
 
   window.mindmapZNotatki = mindmapZNotatki;
