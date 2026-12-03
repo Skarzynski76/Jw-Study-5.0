@@ -28164,13 +28164,13 @@ body.centrum-open #btnHeaderCentrum {
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-      <div class="sidebar-logo-box" title="JW-Study 5.0 (v721)">
+      <div class="sidebar-logo-box" title="JW-Study 5.0 (v722)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v721</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v722</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v721) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v721</small></span>
+        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v722) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v722</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28251,7 +28251,7 @@ body.centrum-open #btnHeaderCentrum {
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v721</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v722</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -30665,9 +30665,9 @@ body.centrum-open #btnHeaderCentrum {
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v721";
+const APP_BUILD = "v722";
 const APP_BUILD_DATE = "2026-12-03";
-const APP_FULL_VERSION = "5.0 (v721)";
+const APP_FULL_VERSION = "5.0 (v722)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -65641,7 +65641,7 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
-          <span class="cl-ver-num">v721</span>
+          <span class="cl-ver-num">v722</span>
           <span class="cl-ver-tag latest">Najnowsza</span>
           <span class="cl-ver-date">3 grudnia 2026</span>
         </div>
@@ -77355,9 +77355,48 @@ window.GranularSync = (function() {
     return data;
   }
 
+  function _mmWrapWords(str, maxChars, maxLines){
+    const words = String(str || "").trim().split(/\s+/).filter(Boolean);
+    if(!words.length) return [""];
+    const lines = [];
+    let cur = "";
+    for(let i = 0; i < words.length; i++){
+      const w = words[i];
+      if(!cur){
+        cur = w.length > maxChars ? (w.slice(0, maxChars - 1) + "…") : w;
+      } else if(cur.length + 1 + w.length <= maxChars){
+        cur += " " + w;
+      } else {
+        lines.push(cur);
+        if(lines.length >= maxLines){
+          lines[lines.length - 1] = lines[lines.length - 1].replace(/…?$/, "…");
+          return lines;
+        }
+        cur = w.length > maxChars ? (w.slice(0, maxChars - 1) + "…") : w;
+      }
+    }
+    if(cur) lines.push(cur);
+    return lines.slice(0, maxLines);
+  }
+
+  function _mmCardMetrics(b){
+    const tLines = _mmWrapWords((b && b.title) || "Bez nazwy", 25, 2);
+    const items = (b && Array.isArray(b.items) && b.items.length) ? b.items : [];
+    const itemBlocks = items.map(it => {
+      const maWerset = _mmZnajdzWersety(it).length > 0;
+      return {
+        maWerset,
+        lines: _mmWrapWords(it, 30, 2)
+      };
+    });
+    const headerH = tLines.length > 1 ? 54 : 38;
+    const totalItemLines = itemBlocks.reduce((s, ib) => s + ib.lines.length, 0);
+    const bodyH = items.length ? (10 + totalItemLines * 18 + Math.max(0, items.length - 1) * 5 + 12) : 14;
+    return { tLines, itemBlocks, headerH, height: Math.max(54, headerH + bodyH) };
+  }
+
   function _mmCardHeight(b){
-    const rows = Math.max(1, (b.items && b.items.length) || 0);
-    return 50 + rows * 21;
+    return _mmCardMetrics(b).height;
   }
 
   let _mmUndo = [];
@@ -77542,15 +77581,15 @@ window.GranularSync = (function() {
   }
   let _mmFitPending = false;
 
-  function _mmDraw(){
-    const c = _mmCanvas();
-    if(!c || !_mmData) return;
-    const r = c.getBoundingClientRect();
-    const w = r.width, h = r.height;
-    if(!w || !h) return;
-    const ctx = c.getContext("2d");
+  function _mmRenderScene(ctx, w, h, opts){
+    if(!ctx || !_mmData) return;
+    const o = opts || {};
+    const panX = o.panX || 0;
+    const panY = o.panY || 0;
+    const zoom = o.zoom || 1;
     const th = document.documentElement.getAttribute("data-theme") || "";
     const isDark = th === "dark" || th === "oled";
+    const isOled = th === "oled";
     const layout = _mmData.layout || "tree";
     const hidden = _mmHiddenIds(_mmData);
     const visibleBranches = (_mmData.branches || []).filter(b => !hidden.has(b.id));
@@ -77559,97 +77598,203 @@ window.GranularSync = (function() {
       const p = x.parentId || "root";
       childCountMap.set(p, (childCountMap.get(p) || 0) + 1);
     });
-    _mmToggleBadges = [];
+    if(o.collectBadges) _mmToggleBadges = [];
 
-    ctx.clearRect(0, 0, w, h);
+    const accentRaw = (typeof getComputedStyle === "function" ? getComputedStyle(document.documentElement).getPropertyValue("--accent") : "").trim();
+    const rootBg = /^#[0-9a-f]{6}$/i.test(accentRaw) ? accentRaw : "#0f7653";
+    const rootBgDark = (typeof shade === "function") ? shade(rootBg, -.22) : rootBg;
+    const rootTxt = (typeof czytelnyTekst === "function") ? czytelnyTekst(rootBg) : "#ffffff";
+    const rootSubTxt = rootTxt === "#ffffff" ? "rgba(255,255,255,0.84)" : "rgba(28,43,36,0.74)";
 
-    // Siatka kropek
-    ctx.save();
-    ctx.fillStyle = isDark ? "rgba(255,255,255,0.06)" : "rgba(15,118,83,0.07)";
-    const step = 26 * _mmZoom;
-    const ox = (w / 2 + _mmPanX) % step;
-    const oy = (h / 2 + _mmPanY) % step;
-    for(let gx = ox; gx < w; gx += step){
-      for(let gy = oy; gy < h; gy += step){
-        ctx.fillRect(gx, gy, 1.4, 1.4);
+    // Aktywna ścieżka od wybranej karty do środka
+    const activePath = new Set();
+    if(_mmSelId && _mmSelId !== "root"){
+      let curId = _mmSelId;
+      const seen = new Set();
+      while(curId && curId !== "root" && !seen.has(curId)){
+        seen.add(curId);
+        activePath.add(curId);
+        const node = (_mmData.branches || []).find(x => x.id === curId);
+        curId = node ? (node.parentId || "root") : "root";
       }
     }
-    ctx.restore();
+
+    if(o.grid){
+      ctx.save();
+      ctx.fillStyle = isDark ? "rgba(255,255,255,0.06)" : (typeof hexA === "function" ? hexA(rootBg, 0.11) : "rgba(15,118,83,0.07)");
+      const step = 26 * zoom;
+      const ox = (w / 2 + panX) % step;
+      const oy = (h / 2 + panY) % step;
+      for(let gx = ox; gx < w; gx += step){
+        for(let gy = oy; gy < h; gy += step){
+          ctx.fillRect(gx, gy, 1.5, 1.5);
+        }
+      }
+      ctx.restore();
+    }
 
     ctx.save();
-    ctx.translate(w / 2 + _mmPanX, h / 2 + _mmPanY);
-    ctx.scale(_mmZoom, _mmZoom);
+    ctx.translate(w / 2 + panX, h / 2 + panY);
+    ctx.scale(zoom, zoom);
 
     const cw = 236;
     const byId = new Map(visibleBranches.map(x => [x.id, x]));
-    // Łączniki Beziera (wielopoziomowe: poziome lub pionowe zależnie od układu)
+
+    // Organiczne gałęzie z gradientem i zwężaniem
     visibleBranches.forEach(b => {
       const parent = (b.parentId && b.parentId !== "root") ? byId.get(b.parentId) : null;
       const px = parent ? parent.x : 0;
       const py = parent ? parent.y : 0;
-      ctx.beginPath();
-      ctx.strokeStyle = parent ? b.color : (isDark ? "rgba(148,163,184,0.45)" : "#94a3b8");
-      ctx.lineWidth = (_mmSelId === b.id) ? 2.6 : 2;
+      const startColor = parent ? parent.color : rootBg;
+      const endColor = b.color || rootBg;
+      const onPath = activePath.has(b.id);
+
+      let sx, sy, c1x, c1y, c2x, c2y, ex, ey;
       if(layout === "topdown"){
         const pH = parent ? _mmCardHeight(parent) : 88;
         const bH = _mmCardHeight(b);
-        const sy = py + pH / 2;
-        const ey = b.y - bH / 2;
-        ctx.moveTo(px, sy);
-        ctx.bezierCurveTo(px, (sy + ey) / 2, b.x, (sy + ey) / 2, b.x, ey);
+        sx = px; sy = py + pH / 2;
+        ex = b.x; ey = b.y - bH / 2;
+        c1x = px; c1y = (sy + ey) / 2;
+        c2x = b.x; c2y = (sy + ey) / 2;
       } else {
         const side = (b.x - px) < 0 ? -1 : 1;
-        const startX = px + side * (parent ? (cw / 2) : 102);
-        const endX = b.x - side * (cw / 2);
-        ctx.moveTo(startX, py);
-        ctx.bezierCurveTo((startX + endX) / 2, py, (startX + endX) / 2, b.y, endX, b.y);
+        sx = px + side * (parent ? (cw / 2) : 102);
+        sy = py;
+        ex = b.x - side * (cw / 2);
+        ey = b.y;
+        c1x = (sx + ex) / 2; c1y = sy;
+        c2x = (sx + ex) / 2; c2y = ey;
       }
-      ctx.stroke();
-    });
 
-    // Karty Flow (Propozycja 3)
-    visibleBranches.forEach(b => {
-      const ch = _mmCardHeight(b);
-      const rx = b.x - cw / 2, ry = b.y - ch / 2;
-      const isSel = (_mmSelId === b.id);
+      const grad = ctx.createLinearGradient(sx, sy, ex, ey);
+      grad.addColorStop(0, startColor);
+      grad.addColorStop(1, endColor);
 
       ctx.save();
-      ctx.shadowColor = isSel ? b.color : "rgba(15, 23, 42, 0.10)";
-      ctx.shadowBlur = isSel ? 18 : 14;
+      if(onPath){
+        ctx.shadowColor = (typeof hexA === "function") ? hexA(endColor, 0.45) : endColor;
+        ctx.shadowBlur = 10;
+      }
+      // Delikatne zwężanie: 2 nakładające się krzywe (grubsza baza + smukła główna linia)
       ctx.beginPath();
-      ctx.roundRect(rx, ry, cw, ch, 14);
-      ctx.fillStyle = (th === "oled") ? "#121318" : (isDark ? "#1e2923" : "#ffffff");
+      ctx.moveTo(sx, sy);
+      ctx.bezierCurveTo(c1x, c1y, c2x, c2y, ex, ey);
+      ctx.strokeStyle = grad;
+      ctx.lineCap = "round";
+      ctx.lineWidth = onPath ? 3.4 : (parent ? 2.2 : 2.8);
+      ctx.stroke();
+
+      // Półprzezroczysta poświata u nasady gałęzi
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.quadraticCurveTo(c1x, c1y, (sx + ex) / 2, (sy + ey) / 2);
+      ctx.strokeStyle = (typeof hexA === "function") ? hexA(startColor, onPath ? 0.35 : 0.20) : startColor;
+      ctx.lineWidth = parent ? 4.5 : 6.5;
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    // Karty 3D z głębią, gradientowym nagłówkiem, pigułką i szklanym refleksem
+    visibleBranches.forEach(b => {
+      const m = _mmCardMetrics(b);
+      const ch = m.height;
+      const rx = b.x - cw / 2, ry = b.y - ch / 2;
+      const isSel = (_mmSelId === b.id);
+      const bDark = (typeof shade === "function") ? shade(b.color, -.22) : b.color;
+
+      ctx.save();
+      ctx.shadowColor = isSel
+        ? ((typeof hexA === "function") ? hexA(b.color, 0.38) : b.color)
+        : (isDark ? "rgba(0, 0, 0, 0.42)" : "rgba(15, 23, 42, 0.12)");
+      ctx.shadowBlur = isSel ? 22 : 16;
+      ctx.shadowOffsetY = isSel ? 8 : 5;
+      ctx.beginPath();
+      ctx.roundRect(rx, ry, cw, ch, 15);
+      const cardGrad = ctx.createLinearGradient(rx, ry, rx, ry + ch);
+      if(isOled){
+        cardGrad.addColorStop(0, "#171820");
+        cardGrad.addColorStop(1, "#0f1015");
+      } else if(isDark){
+        cardGrad.addColorStop(0, "#212e27");
+        cardGrad.addColorStop(1, "#18221d");
+      } else {
+        cardGrad.addColorStop(0, "#ffffff");
+        cardGrad.addColorStop(1, "#f7f9fb");
+      }
+      ctx.fillStyle = cardGrad;
       ctx.fill();
       ctx.restore();
 
+      // Obramowanie + górny szklany refleks
       ctx.beginPath();
-      ctx.roundRect(rx, ry, cw, ch, 14);
-      ctx.strokeStyle = isSel ? b.color : (isDark ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.08)");
-      ctx.lineWidth = isSel ? 2 : 1;
+      ctx.roundRect(rx, ry, cw, ch, 15);
+      ctx.strokeStyle = isSel ? b.color : (isDark ? "rgba(255,255,255,0.13)" : "rgba(15,23,42,0.09)");
+      ctx.lineWidth = isSel ? 2.2 : 1;
       ctx.stroke();
 
-      // Górny pasek koloru
+      // Gradientowy pasek nagłówka karty
+      const hdrGrad = ctx.createLinearGradient(rx, ry, rx + cw, ry + m.headerH);
+      hdrGrad.addColorStop(0, (typeof hexA === "function") ? hexA(b.color, isDark ? 0.24 : 0.14) : b.color);
+      hdrGrad.addColorStop(1, (typeof hexA === "function") ? hexA(bDark, isDark ? 0.10 : 0.05) : b.color);
       ctx.beginPath();
-      ctx.roundRect(rx, ry, cw, 6, [14, 14, 0, 0]);
-      ctx.fillStyle = b.color;
+      ctx.roundRect(rx, ry, cw, m.headerH, [15, 15, 0, 0]);
+      ctx.fillStyle = hdrGrad;
       ctx.fill();
 
-      // Tytuł gałęzi
-      ctx.fillStyle = b.color;
-      ctx.font = "750 13px -apple-system, BlinkMacSystemFont, sans-serif";
+      // Górny kolorowy akcent 4px
+      const topBarGrad = ctx.createLinearGradient(rx, ry, rx + cw, ry);
+      topBarGrad.addColorStop(0, b.color);
+      topBarGrad.addColorStop(1, bDark);
+      ctx.beginPath();
+      ctx.roundRect(rx, ry, cw, 4.5, [15, 15, 0, 0]);
+      ctx.fillStyle = topBarGrad;
+      ctx.fill();
+
+      // Wewnętrzny szklany połysk
+      ctx.beginPath();
+      ctx.moveTo(rx + 14, ry + 5.5);
+      ctx.lineTo(rx + cw - 14, ry + 5.5);
+      ctx.strokeStyle = isDark ? "rgba(255,255,255,0.10)" : "rgba(255,255,255,0.72)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Pigułka oznaczenia (A / B.1) + wielowierszowy tytuł
+      let textLeft = rx + 12;
+      if(b.letter){
+        ctx.font = "800 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+        const bw = Math.max(20, Math.ceil(ctx.measureText(b.letter).width) + 12);
+        ctx.beginPath();
+        ctx.roundRect(rx + 11, ry + 12, bw, 19, 9.5);
+        ctx.fillStyle = b.color;
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(b.letter, rx + 11 + bw / 2, ry + 22);
+        textLeft = rx + 11 + bw + 7;
+      }
+
+      ctx.fillStyle = isDark ? "#f8fafc" : "#0f172a";
+      ctx.font = "750 12.8px -apple-system, BlinkMacSystemFont, sans-serif";
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
-      const headTxt = (b.letter ? (b.letter + " · ") : "") + (b.title || "Bez nazwy");
-      ctx.fillText(headTxt.length > 29 ? headTxt.slice(0, 28) + "…" : headTxt, rx + 14, ry + 25);
+      m.tLines.forEach((tl, li) => {
+        const lx = li === 0 ? textLeft : (rx + 12);
+        ctx.fillText(tl, lx, ry + 21.5 + li * 16);
+      });
 
-      // Podpunkty (z oznaczeniem wersetów biblijnych)
-      ctx.font = "500 11.8px -apple-system, BlinkMacSystemFont, sans-serif";
-      (b.items || []).forEach((it, j) => {
-        const maWerset = _mmZnajdzWersety(it).length > 0;
-        ctx.fillStyle = maWerset ? (isDark ? "#c4b5fd" : "#6d28d9") : (isDark ? "#e2e8f0" : "#334155");
-        const prefix = maWerset ? "📖 " : "• ";
-        const line = prefix + (it.length > 30 ? it.slice(0, 29) + "…" : it);
-        ctx.fillText(line, rx + 14, ry + 50 + j * 21);
+      // Zawijane podpunkty (z oznaczeniem wersetów)
+      let curY = ry + m.headerH + 13;
+      ctx.font = "500 11.6px -apple-system, BlinkMacSystemFont, sans-serif";
+      m.itemBlocks.forEach((ib) => {
+        ctx.fillStyle = ib.maWerset ? (isDark ? "#c4b5fd" : "#6d28d9") : (isDark ? "#cbd5e1" : "#334155");
+        ib.lines.forEach((lineTxt, li) => {
+          const prefix = li === 0 ? (ib.maWerset ? "📖 " : "• ") : "   ";
+          ctx.fillText(prefix + lineTxt, rx + 12, curY);
+          curY += 18;
+        });
+        curY += 5;
       });
 
       // Przycisk zwijania/rozwijania podgałęzi na karcie
@@ -77658,58 +77803,73 @@ window.GranularSync = (function() {
         const bx = layout === "topdown" ? b.x : (b.x + (b.side < 0 ? -cw / 2 - 12 : cw / 2 + 12));
         const by = layout === "topdown" ? (ry + ch + 11) : b.y;
         const label = b.collapsed ? ("+" + kidsCnt) : "−";
+        ctx.save();
+        ctx.shadowColor = "rgba(0,0,0,0.22)";
+        ctx.shadowBlur = 6;
         ctx.beginPath();
-        ctx.arc(bx, by, 10, 0, Math.PI * 2);
+        ctx.arc(bx, by, 10.5, 0, Math.PI * 2);
         ctx.fillStyle = b.color;
         ctx.fill();
+        ctx.restore();
         ctx.fillStyle = "#ffffff";
         ctx.font = "800 11px -apple-system, BlinkMacSystemFont, sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(label, bx, by + 0.5);
-        _mmToggleBadges.push({ id: b.id, x: bx, y: by, r: 13 });
+        if(o.collectBadges) _mmToggleBadges.push({ id: b.id, x: bx, y: by, r: 13 });
       }
     });
 
-    // Karta centralna (kolor aktywnej kompozycji z automatycznym kontrastem tekstu)
-    const accentRaw = (getComputedStyle(document.documentElement).getPropertyValue("--accent") || "").trim();
-    const rootBg = /^#[0-9a-f]{6}$/i.test(accentRaw) ? accentRaw : "#0f7653";
-    const rootTxt = (typeof czytelnyTekst === "function") ? czytelnyTekst(rootBg) : "#ffffff";
-    const rootSubTxt = rootTxt === "#ffffff" ? "rgba(255,255,255,0.82)" : "rgba(28,43,36,0.72)";
+    // Karta centralna 3D (gradient z aktywnej kompozycji + refleks)
     ctx.save();
-    ctx.shadowColor = (typeof hexA === "function") ? hexA(rootBg, 0.28) : "rgba(15, 118, 83, 0.25)";
-    ctx.shadowBlur = _mmSelId === "root" ? 22 : 16;
+    ctx.shadowColor = (typeof hexA === "function") ? hexA(rootBg, 0.34) : "rgba(15, 118, 83, 0.32)";
+    ctx.shadowBlur = _mmSelId === "root" ? 26 : 18;
+    ctx.shadowOffsetY = 6;
     ctx.beginPath();
-    ctx.roundRect(-102, -44, 204, 88, 18);
-    ctx.fillStyle = rootBg;
+    ctx.roundRect(-104, -46, 208, 92, 20);
+    const rootGrad = ctx.createLinearGradient(-104, -46, 104, 46);
+    rootGrad.addColorStop(0, rootBg);
+    rootGrad.addColorStop(1, rootBgDark);
+    ctx.fillStyle = rootGrad;
     ctx.fill();
     ctx.restore();
 
-    if(_mmSelId === "root"){
-      ctx.beginPath();
-      ctx.roundRect(-102, -44, 204, 88, 18);
-      ctx.strokeStyle = rootTxt;
-      ctx.lineWidth = 2;
-      ctx.stroke();
-    }
+    // Szklana krawędź na karcie centralnej
+    ctx.beginPath();
+    ctx.roundRect(-104, -46, 208, 92, 20);
+    ctx.strokeStyle = _mmSelId === "root" ? rootTxt : "rgba(255,255,255,0.28)";
+    ctx.lineWidth = _mmSelId === "root" ? 2.4 : 1;
+    ctx.stroke();
 
     ctx.fillStyle = rootTxt;
     ctx.font = "800 13.5px -apple-system, BlinkMacSystemFont, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    const tWords = (_mmData.title || "Mapa myśli").split(" ");
-    const half = Math.ceil(tWords.length / 2);
-    const l1 = tWords.slice(0, half).join(" ");
-    const l2 = tWords.slice(half).join(" ");
-    ctx.fillText(l1.length > 24 ? l1.slice(0, 23) + "…" : l1, 0, l2 ? -14 : -4);
-    if(l2) ctx.fillText(l2.length > 24 ? l2.slice(0, 23) + "…" : l2, 0, 5);
+    const rootLines = _mmWrapWords(_mmData.title || "Mapa myśli", 23, 2);
+    if(rootLines.length === 1){
+      ctx.fillText(rootLines[0], 0, _mmData.sub ? -10 : 0);
+    } else {
+      ctx.fillText(rootLines[0], 0, -16);
+      ctx.fillText(rootLines[1], 0, 4);
+    }
     if(_mmData.sub){
       ctx.fillStyle = rootSubTxt;
       ctx.font = "600 11.5px -apple-system, BlinkMacSystemFont, sans-serif";
-      ctx.fillText(_mmData.sub.slice(0, 28), 0, 26);
+      ctx.fillText(_mmData.sub.slice(0, 28), 0, 27);
     }
 
     ctx.restore();
+  }
+
+  function _mmDraw(){
+    const c = _mmCanvas();
+    if(!c || !_mmData) return;
+    const r = c.getBoundingClientRect();
+    const w = r.width, h = r.height;
+    if(!w || !h) return;
+    const ctx = c.getContext("2d");
+    ctx.clearRect(0, 0, w, h);
+    _mmRenderScene(ctx, w, h, { panX: _mmPanX, panY: _mmPanY, zoom: _mmZoom, grid: true, collectBadges: true });
   }
 
   function _mmIsDescendant(candidateId, ancestorId){
@@ -78190,10 +78350,36 @@ window.GranularSync = (function() {
     }
 
     document.getElementById("mmExportPngBtn").onclick = () => {
+      if(!_mmData) return;
+      const hidden = _mmHiddenIds(_mmData);
+      const vis = (_mmData.branches || []).filter(b => !hidden.has(b.id));
+      let minX = -114, maxX = 114, minY = -56, maxY = 56;
+      vis.forEach(b => {
+        const ch = _mmCardHeight(b);
+        minX = Math.min(minX, b.x - 134);
+        maxX = Math.max(maxX, b.x + 134);
+        minY = Math.min(minY, b.y - ch / 2 - 18);
+        maxY = Math.max(maxY, b.y + ch / 2 + 18);
+      });
+      const pad = 42;
+      const expW = Math.max(600, Math.ceil((maxX - minX) + pad * 2));
+      const expH = Math.max(400, Math.ceil((maxY - minY) + pad * 2));
+      const scale = 2; // Retina 2x
+      const off = document.createElement("canvas");
+      off.width = expW * scale;
+      off.height = expH * scale;
+      const octx = off.getContext("2d");
+      octx.setTransform(scale, 0, 0, scale, 0, 0);
+      const th = document.documentElement.getAttribute("data-theme") || "";
+      octx.fillStyle = th === "oled" ? "#000000" : (th === "dark" ? "#11171e" : (th === "sepia" ? "#f2ebd9" : (th === "sage" ? "#eaf1ec" : "#f4f5f8")));
+      octx.fillRect(0, 0, expW, expH);
+      const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+      _mmRenderScene(octx, expW, expH, { panX: -cx, panY: -cy, zoom: 1, grid: true, collectBadges: false });
       const a = document.createElement("a");
-      a.download = ((_mmData && _mmData.title) ? _mmData.title.replace(/[^\w\d\-]+/g, "_") : "mapa-mysli") + ".png";
-      a.href = c.toDataURL("image/png");
+      a.download = ((_mmData && _mmData.title) ? _mmData.title.replace(/[^\w\d\-]+/g, "_") : "mapa-mysli") + "-HD.png";
+      a.href = off.toDataURL("image/png");
       a.click();
+      if(typeof toastOk === "function") toastOk("Wyeksportowano pełną mapę Retina PNG ✓");
     };
 
     document.getElementById("mmSaveBtn").onclick = () => {
@@ -78223,26 +78409,53 @@ window.GranularSync = (function() {
       walk("root");
       return out;
     };
+    let _mmCamRaf = 0;
+    const _mmAnimateTo = (tZoom, tPanX, tPanY) => {
+      if(_mmCamRaf){ cancelAnimationFrame(_mmCamRaf); _mmCamRaf = 0; }
+      const noAnim = document.documentElement.getAttribute("data-anim") === "off" ||
+        (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      if(noAnim){
+        _mmZoom = tZoom; _mmPanX = tPanX; _mmPanY = tPanY;
+        _mmDraw();
+        return;
+      }
+      const sZoom = _mmZoom, sPanX = _mmPanX, sPanY = _mmPanY;
+      const t0 = performance.now();
+      const dur = 260;
+      const step = (now) => {
+        const p = Math.min(1, (now - t0) / dur);
+        const e = 1 - Math.pow(1 - p, 3);
+        _mmZoom = sZoom + (tZoom - sZoom) * e;
+        _mmPanX = sPanX + (tPanX - sPanX) * e;
+        _mmPanY = sPanY + (tPanY - sPanY) * e;
+        _mmDraw();
+        if(p < 1) _mmCamRaf = requestAnimationFrame(step);
+        else _mmCamRaf = 0;
+      };
+      _mmCamRaf = requestAnimationFrame(step);
+    };
+
     const _mmFocusNode = (id) => {
       _mmSelId = id || "root";
       const lbl = document.getElementById("mmPresLabel");
       const pv = document.getElementById("mmPresVerses");
+      let tZoom = _mmZoom, tPanX = 0, tPanY = 0;
       if(_mmSelId === "root"){
-        _mmPanX = 0; _mmPanY = 0;
+        tZoom = Math.max(0.95, Math.min(1.15, _mmZoom));
         if(lbl) lbl.textContent = (_mmData && _mmData.title) ? _mmData.title : "Temat główny";
         if(pv) _mmRenderVerseChips(pv, [(_mmData && _mmData.title) || "", (_mmData && _mmData.sub) || ""]);
       } else {
         const b = (_mmData && _mmData.branches || []).find(x => x.id === _mmSelId);
         if(b){
-          _mmZoom = Math.max(_mmZoom, 1.05);
-          _mmPanX = -b.x * _mmZoom;
-          _mmPanY = -b.y * _mmZoom;
+          tZoom = Math.max(_mmZoom, 1.05);
+          tPanX = -b.x * tZoom;
+          tPanY = -b.y * tZoom;
           if(lbl) lbl.textContent = (b.letter ? (b.letter + " · ") : "") + (b.title || "Karta");
           if(pv) _mmRenderVerseChips(pv, [b.title || ""].concat(b.items || []));
         }
       }
       _mmSyncSidePanel();
-      _mmDraw();
+      _mmAnimateTo(tZoom, tPanX, tPanY);
     };
     const _mmStepPresent = (dir) => {
       const ids = _mmOrderIds();
