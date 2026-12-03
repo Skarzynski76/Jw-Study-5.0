@@ -28145,13 +28145,13 @@ body.centrum-open #btnHeaderCentrum {
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-      <div class="sidebar-logo-box" title="JW-Study 5.0 (v719)">
+      <div class="sidebar-logo-box" title="JW-Study 5.0 (v720)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v719</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v720</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v719) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v719</small></span>
+        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v720) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v720</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28232,7 +28232,7 @@ body.centrum-open #btnHeaderCentrum {
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v719</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v720</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -30646,9 +30646,9 @@ body.centrum-open #btnHeaderCentrum {
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v719";
+const APP_BUILD = "v720";
 const APP_BUILD_DATE = "2026-12-03";
-const APP_FULL_VERSION = "5.0 (v719)";
+const APP_FULL_VERSION = "5.0 (v720)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -65622,8 +65622,20 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
-          <span class="cl-ver-num">v719</span>
+          <span class="cl-ver-num">v720</span>
           <span class="cl-ver-tag latest">Najnowsza</span>
+          <span class="cl-ver-date">3 grudnia 2026</span>
+        </div>
+        <div class="cl-ver-title">Rozbudowana Mapa Myśli: Kreator z notatki, 3 układy, wersety i spójność motywów</div>
+        <ul class="cl-ver-list">
+          <li><b>Kreator Mapy Myśli i podgałęzie:</b> wybór roli fragmentów notatki (gałąź, podgałąź, podpunkt, pomiń), limit gałęzi oraz szybkie dodawanie podgałęzi i zmiana kolejności (<code>▲ / ▼</code>).</li>
+          <li><b>Eksport Mapa → Notatka i prezentacja:</b> generowanie konspektu w treści notatki, zwijanie gałęzi (<code>− / +</code>), dwuklik na karcie, Cofnij/Ponów, klikalne wersety biblijne i 3 układy (Drzewo / Z góry na dół / Lista).</li>
+          <li><b>Spójność wyglądu:</b> środkowa karta mapy i karty w trybie OLED dopasowują się do wybranej kompozycji kolorystycznej.</li>
+        </ul>
+      </div>
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v717</span>
           <span class="cl-ver-date">2 grudnia 2026</span>
         </div>
         <div class="cl-ver-title">Kompaktowy nagłówek notatki na Mac/PC + pełna personalizacja kompozycji</div>
@@ -77587,7 +77599,7 @@ window.GranularSync = (function() {
       ctx.shadowBlur = isSel ? 18 : 14;
       ctx.beginPath();
       ctx.roundRect(rx, ry, cw, ch, 14);
-      ctx.fillStyle = isDark ? "#1e2923" : "#ffffff";
+      ctx.fillStyle = (th === "oled") ? "#121318" : (isDark ? "#1e2923" : "#ffffff");
       ctx.fill();
       ctx.restore();
 
@@ -77640,25 +77652,29 @@ window.GranularSync = (function() {
       }
     });
 
-    // Karta centralna
+    // Karta centralna (kolor aktywnej kompozycji z automatycznym kontrastem tekstu)
+    const accentRaw = (getComputedStyle(document.documentElement).getPropertyValue("--accent") || "").trim();
+    const rootBg = /^#[0-9a-f]{6}$/i.test(accentRaw) ? accentRaw : "#0f7653";
+    const rootTxt = (typeof czytelnyTekst === "function") ? czytelnyTekst(rootBg) : "#ffffff";
+    const rootSubTxt = rootTxt === "#ffffff" ? "rgba(255,255,255,0.82)" : "rgba(28,43,36,0.72)";
     ctx.save();
-    ctx.shadowColor = "rgba(15, 118, 83, 0.25)";
+    ctx.shadowColor = (typeof hexA === "function") ? hexA(rootBg, 0.28) : "rgba(15, 118, 83, 0.25)";
     ctx.shadowBlur = _mmSelId === "root" ? 22 : 16;
     ctx.beginPath();
     ctx.roundRect(-102, -44, 204, 88, 18);
-    ctx.fillStyle = "#0f7653";
+    ctx.fillStyle = rootBg;
     ctx.fill();
     ctx.restore();
 
     if(_mmSelId === "root"){
       ctx.beginPath();
       ctx.roundRect(-102, -44, 204, 88, 18);
-      ctx.strokeStyle = "#ffffff";
+      ctx.strokeStyle = rootTxt;
       ctx.lineWidth = 2;
       ctx.stroke();
     }
 
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = rootTxt;
     ctx.font = "800 13.5px -apple-system, BlinkMacSystemFont, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -77669,7 +77685,7 @@ window.GranularSync = (function() {
     ctx.fillText(l1.length > 24 ? l1.slice(0, 23) + "…" : l1, 0, l2 ? -14 : -4);
     if(l2) ctx.fillText(l2.length > 24 ? l2.slice(0, 23) + "…" : l2, 0, 5);
     if(_mmData.sub){
-      ctx.fillStyle = "rgba(255,255,255,0.82)";
+      ctx.fillStyle = rootSubTxt;
       ctx.font = "600 11.5px -apple-system, BlinkMacSystemFont, sans-serif";
       ctx.fillText(_mmData.sub.slice(0, 28), 0, 26);
     }
@@ -78173,7 +78189,21 @@ window.GranularSync = (function() {
       if(typeof toastOk === "function") toastOk("Zapisano Mapę Myśli w notatce ✓");
     };
 
-    const _mmOrderIds = () => ["root"].concat(((_mmData && _mmData.branches) || []).map(b => b.id));
+    const _mmOrderIds = () => {
+      if(!_mmData || !Array.isArray(_mmData.branches)) return ["root"];
+      const hidden = _mmHiddenIds(_mmData);
+      const out = ["root"];
+      const walk = (pid) => {
+        _mmData.branches.forEach(b => {
+          if((b.parentId || "root") === pid && !hidden.has(b.id)){
+            out.push(b.id);
+            walk(b.id);
+          }
+        });
+      };
+      walk("root");
+      return out;
+    };
     const _mmFocusNode = (id) => {
       _mmSelId = id || "root";
       const lbl = document.getElementById("mmPresLabel");
