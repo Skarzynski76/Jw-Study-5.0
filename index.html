@@ -19366,7 +19366,26 @@ body.modal-open {
 }
 
 #noteList .ncard {
-  contain: layout style;
+  contain: style;
+}
+@media (max-width: 768px) {
+  #noteList .ncard {
+    contain: none !important;
+  }
+  #noteList:not(.v-tablica) .ncard {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 0 0 auto !important;
+    flex-shrink: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 56px !important;
+    padding: 0 0 12px 0 !important;
+    margin: 12px 0 14px 0 !important;
+  }
+  #noteList:not(.v-tablica) .ncard > * {
+    flex-shrink: 0 !important;
+  }
 }
 
 
@@ -28145,13 +28164,13 @@ body.centrum-open #btnHeaderCentrum {
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-      <div class="sidebar-logo-box" title="JW-Study 5.0 (v720)">
+      <div class="sidebar-logo-box" title="JW-Study 5.0 (v721)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v720</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v721</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v720) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v720</small></span>
+        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v721) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v721</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28232,7 +28251,7 @@ body.centrum-open #btnHeaderCentrum {
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v720</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v721</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -30646,9 +30665,9 @@ body.centrum-open #btnHeaderCentrum {
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v720";
+const APP_BUILD = "v721";
 const APP_BUILD_DATE = "2026-12-03";
-const APP_FULL_VERSION = "5.0 (v720)";
+const APP_FULL_VERSION = "5.0 (v721)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -65622,7 +65641,7 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
-          <span class="cl-ver-num">v720</span>
+          <span class="cl-ver-num">v721</span>
           <span class="cl-ver-tag latest">Najnowsza</span>
           <span class="cl-ver-date">3 grudnia 2026</span>
         </div>
