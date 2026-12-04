@@ -1,3 +1,10 @@
+## 5.0 — 2026-12-04 (Spokojniejsza warstwa wizualna — v728)
+
+- Dodano delikatniejszą paletę jasnego interfejsu: ciepłą biel, szałwię, przygaszoną zieleń i grafit.
+- Uspokojono nagłówek, wyszukiwarkę, filtry, karty notatek i pasek boczny.
+- Zmniejszono wizualną siłę obramowań oraz cieni bez zmiany logiki, danych i funkcji aplikacji.
+- Podniesiono wersję pamięci podręcznej Service Workera do v728.
+
 ## 5.0 — 2026-11-17 (Trwałe usunięcie tekstu „Brak dodatkowej treści” — v634)
 
 - **Całkowita likwidacja sztucznego tekstu w nowo tworzonych i edytowanych notatkach:**

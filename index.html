@@ -28247,6 +28247,100 @@ body.centrum-open #btnHeaderCentrum {
   } catch(e){}
 })();
 </script>
+<style id="soft-visual-refresh">
+/* v728 — spokojniejsza warstwa wizualna bez zmiany logiki aplikacji */
+:root{
+  --bg:#f4f6f3;
+  --panel:#fffefa;
+  --border:rgba(61,86,72,.14);
+  --text:#26332c;
+  --muted:#718078;
+  --accent:#557b68;
+  --accent2:#8eae9c;
+  --sel:#edf3ee;
+  --shadow-sm:0 1px 2px rgba(38,51,44,.035);
+  --shadow-md:0 3px 12px rgba(38,51,44,.055);
+  --shadow-lg:0 10px 24px rgba(38,51,44,.08);
+}
+html{background-color:#557b68}
+header{
+  background:#e9f0eb !important;
+  border-bottom:1px solid rgba(61,86,72,.16) !important;
+  box-shadow:0 2px 12px rgba(38,51,44,.08) !important;
+}
+header .brand-name{color:#2f5d49 !important}
+header .brand-name .ver{color:#718078 !important}
+header .brand-sub{color:#718078 !important}
+header .btn{
+  background:rgba(255,255,255,.62) !important;
+  border-color:rgba(61,86,72,.14) !important;
+  color:#385344 !important;
+}
+header .btn:hover{background:#fffefa !important;border-color:rgba(85,123,104,.38) !important}
+header .btn.primary{
+  background:#557b68 !important;
+  border-color:#557b68 !important;
+  color:#fffefa !important;
+  box-shadow:0 3px 10px rgba(85,123,104,.22) !important;
+}
+header .fontctl,
+header .ikony-grupa{border-color:rgba(61,86,72,.16) !important;background:rgba(255,255,255,.32) !important}
+header .fontctl button,
+header .ikony-grupa .btn{background:transparent !important;color:#557b68 !important}
+header .fontctl button:hover,
+header .ikony-grupa .btn:hover{background:rgba(85,123,104,.10) !important}
+header #sortSel{
+  background:rgba(255,255,255,.62) !important;
+  color:#385344 !important;
+  border-color:rgba(61,86,72,.16) !important;
+}
+.searchwrap{
+  background:#fffefa !important;
+  border-color:rgba(61,86,72,.16) !important;
+  box-shadow:0 2px 8px rgba(38,51,44,.06) !important;
+}
+.searchwrap:focus-within{
+  border-color:#8eae9c !important;
+  box-shadow:0 0 0 3px rgba(142,174,156,.22),0 4px 12px rgba(38,51,44,.08) !important;
+}
+.search-ic{color:#718078 !important}
+#search{
+  color:#26332c !important;
+  -webkit-text-fill-color:#26332c !important;
+  caret-color:#557b68 !important;
+  color-scheme:light !important;
+}
+#btnSearchTools{color:#718078 !important}
+#btnSearchTools:hover{background:rgba(85,123,104,.10) !important;color:#557b68 !important}
+#quickFilters{gap:7px;padding-top:8px;padding-bottom:5px}
+.qf{
+  background:transparent;
+  border-color:rgba(61,86,72,.13);
+  color:#5f7066;
+  box-shadow:none;
+}
+.qf:hover{background:#f2f6f2;border-color:#8eae9c}
+.qf.on{background:#557b68;border-color:#557b68;box-shadow:0 2px 7px rgba(85,123,104,.18)}
+.ncard{
+  border-color:rgba(61,86,72,.12);
+  border-radius:12px;
+  box-shadow:0 1px 4px rgba(38,51,44,.035);
+}
+.ncard:hover{border-color:rgba(85,123,104,.30);box-shadow:0 4px 14px rgba(38,51,44,.07)}
+.ncard.selected,.ncard.active,.ncard.otwarta{background:#f8fbf8}
+.ntools{background:#f7faf7;border-top-color:rgba(61,86,72,.10)}
+.sbtn{color:#557b68}
+.sbtn:hover{background:#edf3ee;border-color:#8eae9c}
+#modernSidebar{background:#fbfcfa !important;border-right-color:rgba(61,86,72,.12) !important}
+#modernSidebar .sidebar-nav button.active,
+#modernSidebar .sidebar-nav a.active{background:#e8f0ea !important;color:#3f6b55 !important}
+#modernSidebar .sidebar-nav button:hover,
+#modernSidebar .sidebar-nav a:hover{background:#f0f5f1 !important}
+html[data-theme="dark"] #search,
+html[data-theme="oled"] #search{color:#fff !important;-webkit-text-fill-color:#fff !important;color-scheme:dark !important}
+html[data-theme="dark"] header,
+html[data-theme="oled"] header{background:#17231d !important}
+</style>
 </head>
 <body>
 <div id="loading" role="status" aria-live="polite"><div class="spinner" aria-hidden="true"></div><div id="loadMsg">Wczytywanie notatek…</div></div>
@@ -28254,13 +28348,13 @@ body.centrum-open #btnHeaderCentrum {
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-      <div class="sidebar-logo-box" title="JW-Study 5.0 (v727)">
+      <div class="sidebar-logo-box" title="JW-Study 5.0 (v728)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v727</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v728</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v727) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v727</small></span>
+        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v728) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v728</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28341,7 +28435,7 @@ body.centrum-open #btnHeaderCentrum {
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v727</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v728</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -30759,9 +30853,9 @@ body.centrum-open #btnHeaderCentrum {
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v727";
+const APP_BUILD = "v728";
 const APP_BUILD_DATE = "2026-12-04";
-const APP_FULL_VERSION = "5.0 (v727)";
+const APP_FULL_VERSION = "5.0 (v728)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
