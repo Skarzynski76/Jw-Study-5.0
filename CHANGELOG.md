@@ -1,3 +1,10 @@
+## 5.0 — 2026-12-04 (Lżejszy pulpit i stonowane kompozycje — v729)
+
+- Usunięto kartę „Myśl przewodnia rozmyślania” z ekranu powitalnego Centrum Studium.
+- Zmieniono gotowe kompozycje na łagodniejsze, przygaszone kolory z ciemnym tekstem.
+- Zachowano możliwość dalszego dopasowania koloru własnego i ustawień zaawansowanych.
+- Podniesiono wersję pamięci podręcznej Service Workera do v729.
+
 ## 5.0 — 2026-12-04 (Spokojniejsza warstwa wizualna — v728)
 
 - Dodano delikatniejszą paletę jasnego interfejsu: ciepłą biel, szałwię, przygaszoną zieleń i grafit.
