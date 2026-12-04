@@ -14123,6 +14123,82 @@ html[data-theme="dark"] .ncard.wlasneTlo .ntools{ background:rgba(0,0,0,.18); }
 #modalFs #fsFull.active{ background:var(--accent)!important; color:#ffffff!important; border-color:var(--accent)!important; }
 #modalFs #fsFull.active:hover{ opacity:.9!important; }
 
+#modalFs #fsMinBtn,
+#modalFs > #fsMinBtn,
+#modalFs .fsmodal > #fsMinBtn {
+  display:inline-flex!important; position:fixed!important;
+  top:max(14px, calc(10px + env(safe-area-inset-top, 0px)))!important;
+  right:max(166px, calc(162px + env(safe-area-inset-right, 0px)))!important;
+  z-index:10045!important;
+  width:36px!important; height:36px!important; border-radius:50%!important;
+  align-items:center!important; justify-content:center!important;
+  border:1px solid var(--border)!important;
+  background:color-mix(in srgb, var(--panel, #ffffff) 92%, transparent)!important;
+  color:var(--text)!important; cursor:pointer!important;
+  box-shadow:0 4px 16px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.05)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(180%)!important;
+  backdrop-filter:blur(16px) saturate(180%)!important;
+  transition:background .15s ease, color .15s ease, transform .14s ease!important;
+}
+#modalFs #fsMinBtn:hover { background:var(--sel)!important; color:var(--accent)!important; }
+#modalFs #fsMinBtn:active { transform:scale(.92)!important; }
+#modalFs #fsMinBtn .ic { width:16px; height:16px; }
+@media (max-width: 1100px) {
+  #modalFs #fsMinBtn, #modalFs > #fsMinBtn, #modalFs .fsmodal > #fsMinBtn {
+    right:max(122px, calc(118px + env(safe-area-inset-right, 0px)))!important;
+  }
+}
+@media (max-width: 480px) {
+  #modalFs #fsMinBtn, #modalFs > #fsMinBtn, #modalFs .fsmodal > #fsMinBtn {
+    right:max(58px, calc(54px + env(safe-area-inset-right, 0px)))!important;
+  }
+}
+
+.fs-min-dock {
+  position: fixed;
+  bottom: max(18px, calc(12px + env(safe-area-inset-bottom, 0px)));
+  right: max(18px, calc(14px + env(safe-area-inset-right, 0px)));
+  z-index: 10048;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  max-width: min(360px, calc(100vw - 28px));
+  padding: 8px 10px 8px 13px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  background: color-mix(in srgb, var(--panel, #ffffff) 92%, transparent);
+  color: var(--text);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.18), 0 2px 8px rgba(0,0,0,0.08);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  animation: bwPokaz .18s ease-out;
+}
+body.fs-open .fs-min-dock {
+  bottom: max(76px, calc(68px + env(safe-area-inset-bottom, 0px)));
+}
+.fs-min-dock-main {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: none; border: none; color: var(--text);
+  font-size: 13px; font-weight: 650; cursor: pointer;
+  padding: 2px 4px; min-width: 0; text-align: left;
+}
+.fs-min-dock-main:hover { color: var(--accent); }
+.fs-min-dock-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent); flex-shrink: 0;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.fs-min-dock-txt {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.fs-min-dock-close {
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 1px solid var(--border); background: var(--sel);
+  color: var(--muted); font-size: 12px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.fs-min-dock-close:hover { color: var(--text); border-color: var(--accent); }
+
 /* W widoku Split View (iPad i Mac) oraz na ekranach tabletów / smartfonów (<= 1100px)
    ukrywamy przycisk pełnego ekranu (#fsFull) — w podziale ekranu HTML5 fullscreen nie działa lub niszczy widok obok siebie */
 @media (max-width: 1100px) {
@@ -28164,13 +28240,13 @@ body.centrum-open #btnHeaderCentrum {
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-      <div class="sidebar-logo-box" title="JW-Study 5.0 (v722)">
+      <div class="sidebar-logo-box" title="JW-Study 5.0 (v723)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v722</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v723</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v722) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v722</small></span>
+        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v723) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v723</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28251,7 +28327,7 @@ body.centrum-open #btnHeaderCentrum {
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v722</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v723</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -28623,6 +28699,7 @@ body.centrum-open #btnHeaderCentrum {
 <div class="overlay" id="modalFs">
   <div id="fsProg" role="progressbar" aria-label="Postęp czytania" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
   <button id="fsBackFixed" class="fsBackFixed" title="Wróć do poprzedniej notatki" aria-label="Wróć do poprzedniej notatki" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="fsBackFixedTxt">Wróć</span><span class="fsBackFixedTyt" id="fsBackFixedTyt"></span></button>
+  <button id="fsMinBtn" title="Minimalizuj notatkę, aby przejść do innych notatek lub menu" aria-label="Minimalizuj notatkę"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="18" x2="19" y2="18"/></svg></button>
   <button id="fsFull" title="Pełny ekran" aria-label="Pełny ekran"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
   <button id="fsClose" title="Zamknij (Esc)" aria-label="Zamknij"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg><span class="fsCloseTxt">Zamknij</span></button>
 
@@ -29393,6 +29470,13 @@ body.centrum-open #btnHeaderCentrum {
 </div>
 
 <!-- MAPA MYŚLI HTML5 CANVAS (v682) -->
+<div id="fsMinDock" class="fs-min-dock" role="region" aria-label="Zminimalizowana notatka">
+  <button type="button" id="fsMinRestoreBtn" class="fs-min-dock-main" title="Wróć do zminimalizowanej notatki">
+    <span class="fs-min-dock-dot"></span>
+    <span class="fs-min-dock-txt" id="fsMinDockTxt">Wróć do notatki</span>
+  </button>
+  <button type="button" id="fsMinDismissBtn" class="fs-min-dock-close" title="Ukryj pasek" aria-label="Ukryj">✕</button>
+</div>
 <div class="overlay" id="modalMindMap" aria-hidden="true">
   <div class="modal mm-modal" role="dialog" aria-modal="true" aria-labelledby="mmModalTit">
     <div class="mm-head">
@@ -30665,9 +30749,9 @@ body.centrum-open #btnHeaderCentrum {
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v722";
-const APP_BUILD_DATE = "2026-12-03";
-const APP_FULL_VERSION = "5.0 (v722)";
+const APP_BUILD = "v723";
+const APP_BUILD_DATE = "2026-12-04";
+const APP_FULL_VERSION = "5.0 (v723)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -39672,6 +39756,69 @@ function closeFs(fromPopstate){
     _fsHistoryPushed = 0;
   }
 }
+
+window._fsMinimizedState = null;
+function odswiezDockMinimalizacji(){
+  const dock = $("fsMinDock");
+  const txt = $("fsMinDockTxt");
+  if(!dock) return;
+  const st = window._fsMinimizedState;
+  if(!st || !st.guid){
+    dock.style.display = "none";
+    return;
+  }
+  const pref = st.wasEditing ? "✏️ Wróć do edycji: " : "📖 Wróć do: ";
+  if(txt) txt.textContent = pref + (st.title || "Notatka");
+  dock.style.display = "inline-flex";
+}
+function minimalizujNotatke(){
+  if(typeof fsGuid === "undefined" || !fsGuid) return;
+  const card = document.querySelector("#fsWrap .ncard");
+  const wasEditing = !!(card && card.classList.contains("editing"));
+  const n = (typeof notes !== "undefined" && Array.isArray(notes)) ? notes.find(x => x.g === fsGuid && !x.del) : null;
+  if(wasEditing && card){
+    const ec = card.querySelector(".ncontent");
+    if(ec && typeof commitLiveEdit === "function") commitLiveEdit(ec);
+  }
+  const scEl = $("modalFs")?.querySelector(".fsmodal");
+  const scrollTop = scEl ? scEl.scrollTop : 0;
+  const tytul = ((n && n.t) ? n.t.trim() : "") || (n && typeof refLabel === "function" ? refLabel(n) : "") || "Notatka";
+  window._fsMinimizedState = { guid: fsGuid, title: tytul, wasEditing, scrollTop };
+  closeFs(false);
+  odswiezDockMinimalizacji();
+  if(typeof toast === "function") toast("Zminimalizowano — możesz przejść do innej notatki lub menu");
+}
+function przywrocZminimalizowanaNotatke(){
+  const st = window._fsMinimizedState;
+  if(!st || !st.guid) return;
+  const n = (typeof notes !== "undefined" && Array.isArray(notes)) ? notes.find(x => x.g === st.guid && !x.del) : null;
+  window._fsMinimizedState = null;
+  odswiezDockMinimalizacji();
+  if(!n){
+    if(typeof toastErr === "function") toastErr("Nie znaleziono notatki");
+    return;
+  }
+  if(typeof openFs === "function") openFs(n);
+  setTimeout(() => {
+    const modal = $("modalFs");
+    const scEl = modal ? modal.querySelector(".fsmodal") : null;
+    if(st.wasEditing){
+      const card = document.querySelector("#fsWrap .ncard");
+      if(card && !card.classList.contains("editing") && typeof toggleEdit === "function"){
+        toggleEdit(card, n);
+      }
+    }
+    if(scEl && st.scrollTop) scEl.scrollTop = st.scrollTop;
+  }, 60);
+}
+(function(){
+  const minBtn = $("fsMinBtn");
+  const restBtn = $("fsMinRestoreBtn");
+  const disBtn = $("fsMinDismissBtn");
+  if(minBtn) minBtn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); minimalizujNotatke(); };
+  if(restBtn) restBtn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); przywrocZminimalizowanaNotatke(); };
+  if(disBtn) disBtn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); window._fsMinimizedState = null; odswiezDockMinimalizacji(); };
+})();
 /* ===== CZYTNIK: nawigacja, panel Aa, pasek postępu, wake lock ===== */
 function fsGo(dir){
   if(!fsGuid) return;
@@ -65641,7 +65788,7 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
-          <span class="cl-ver-num">v722</span>
+          <span class="cl-ver-num">v723</span>
           <span class="cl-ver-tag latest">Najnowsza</span>
           <span class="cl-ver-date">3 grudnia 2026</span>
         </div>
@@ -77380,13 +77527,13 @@ window.GranularSync = (function() {
   }
 
   function _mmCardMetrics(b){
-    const tLines = _mmWrapWords((b && b.title) || "Bez nazwy", 25, 2);
+    const tLines = _mmWrapWords((b && b.title) || "Bez nazwy", 20, 2);
     const items = (b && Array.isArray(b.items) && b.items.length) ? b.items : [];
     const itemBlocks = items.map(it => {
       const maWerset = _mmZnajdzWersety(it).length > 0;
       return {
         maWerset,
-        lines: _mmWrapWords(it, 30, 2)
+        lines: _mmWrapWords(it, 28, 2)
       };
     });
     const headerH = tLines.length > 1 ? 54 : 38;
@@ -77676,21 +77823,12 @@ window.GranularSync = (function() {
         ctx.shadowColor = (typeof hexA === "function") ? hexA(endColor, 0.45) : endColor;
         ctx.shadowBlur = 10;
       }
-      // Delikatne zwężanie: 2 nakładające się krzywe (grubsza baza + smukła główna linia)
       ctx.beginPath();
       ctx.moveTo(sx, sy);
       ctx.bezierCurveTo(c1x, c1y, c2x, c2y, ex, ey);
       ctx.strokeStyle = grad;
       ctx.lineCap = "round";
-      ctx.lineWidth = onPath ? 3.4 : (parent ? 2.2 : 2.8);
-      ctx.stroke();
-
-      // Półprzezroczysta poświata u nasady gałęzi
-      ctx.beginPath();
-      ctx.moveTo(sx, sy);
-      ctx.quadraticCurveTo(c1x, c1y, (sx + ex) / 2, (sy + ey) / 2);
-      ctx.strokeStyle = (typeof hexA === "function") ? hexA(startColor, onPath ? 0.35 : 0.20) : startColor;
-      ctx.lineWidth = parent ? 4.5 : 6.5;
+      ctx.lineWidth = onPath ? 3.5 : (parent ? 2.2 : 2.8);
       ctx.stroke();
       ctx.restore();
     });
