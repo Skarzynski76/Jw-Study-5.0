@@ -28254,13 +28254,13 @@ body.centrum-open #btnHeaderCentrum {
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-      <div class="sidebar-logo-box" title="JW-Study 5.0 (v726)">
+      <div class="sidebar-logo-box" title="JW-Study 5.0 (v727)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v726</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v727</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v726) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v726</small></span>
+        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v727) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v727</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28341,7 +28341,7 @@ body.centrum-open #btnHeaderCentrum {
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v726</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v727</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -30759,9 +30759,9 @@ body.centrum-open #btnHeaderCentrum {
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v726";
+const APP_BUILD = "v727";
 const APP_BUILD_DATE = "2026-12-04";
-const APP_FULL_VERSION = "5.0 (v726)";
+const APP_FULL_VERSION = "5.0 (v727)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -65832,7 +65832,7 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
-          <span class="cl-ver-num">v726</span>
+          <span class="cl-ver-num">v727</span>
           <span class="cl-ver-tag latest">Najnowsza</span>
           <span class="cl-ver-date">3 grudnia 2026</span>
         </div>
@@ -78234,12 +78234,48 @@ window.GranularSync = (function() {
       if(document.getElementById("modalMindMap")?.classList.contains("show")) _mmResize();
     });
 
+    let _mmDrawRaf = 0;
+    const _mmScheduleDraw = () => {
+      if(_mmDrawRaf) return;
+      _mmDrawRaf = requestAnimationFrame(() => {
+        _mmDrawRaf = 0;
+        _mmDraw();
+      });
+    };
+
+    const _mmPtrs = new Map();
+    let _mmPinchPrev = null;
+    let _mmDragUndoSaved = false;
+
+    const _mmPinchMetrics = () => {
+      const pts = Array.from(_mmPtrs.values());
+      if(pts.length < 2) return null;
+      const dx = pts[1].x - pts[0].x;
+      const dy = pts[1].y - pts[0].y;
+      return {
+        dist: Math.max(10, Math.hypot(dx, dy)),
+        mx: (pts[0].x + pts[1].x) / 2,
+        my: (pts[0].y + pts[1].y) / 2
+      };
+    };
+
     c.addEventListener("pointerdown", e => {
       const r = c.getBoundingClientRect();
       const sx = e.clientX - r.left, sy = e.clientY - r.top;
+      _mmPtrs.set(e.pointerId, { x: sx, y: sy });
+      try { c.setPointerCapture(e.pointerId); } catch(_){}
+
+      if(_mmPtrs.size >= 2){
+        _mmDragId = null;
+        _mmPanning = false;
+        _mmPinchPrev = _mmPinchMetrics();
+        return;
+      }
+
       const w = _mmScreenToWorld(sx, sy);
       const badgeId = _mmHitBadge(w.x, w.y);
       if(badgeId){
+        _mmPtrs.delete(e.pointerId);
         const br = (_mmData && _mmData.branches || []).find(x => x.id === badgeId);
         if(br){
           _mmPushUndo();
@@ -78252,6 +78288,7 @@ window.GranularSync = (function() {
       }
       const hit = _mmHit(w.x, w.y);
       _mmLastPt = { x: sx, y: sy };
+      _mmDragUndoSaved = false;
       if(hit){
         _mmSelId = hit;
         _mmDragId = (hit === "root") ? null : hit;
@@ -78260,7 +78297,6 @@ window.GranularSync = (function() {
       } else {
         _mmPanning = true;
       }
-      c.setPointerCapture(e.pointerId);
     });
 
     c.addEventListener("dblclick", e => {
@@ -78306,24 +78342,82 @@ window.GranularSync = (function() {
     });
 
     c.addEventListener("pointermove", e => {
-      if(!_mmLastPt) return;
+      if(!_mmPtrs.has(e.pointerId)) return;
       const r = c.getBoundingClientRect();
       const sx = e.clientX - r.left, sy = e.clientY - r.top;
-      const dx = sx - _mmLastPt.x, dy = sy - _mmLastPt.y;
+      const prev = _mmPtrs.get(e.pointerId);
+      _mmPtrs.set(e.pointerId, { x: sx, y: sy });
+
+      if(_mmPtrs.size >= 2){
+        const curPinch = _mmPinchMetrics();
+        if(curPinch && _mmPinchPrev){
+          const scale = curPinch.dist / _mmPinchPrev.dist;
+          const nextZoom = Math.max(0.30, Math.min(2.4, _mmZoom * scale));
+          const wx = (_mmPinchPrev.mx - r.width / 2 - _mmPanX) / _mmZoom;
+          const wy = (_mmPinchPrev.my - r.height / 2 - _mmPanY) / _mmZoom;
+          _mmZoom = nextZoom;
+          _mmPanX = curPinch.mx - r.width / 2 - wx * nextZoom;
+          _mmPanY = curPinch.my - r.height / 2 - wy * nextZoom;
+          _mmScheduleDraw();
+        }
+        _mmPinchPrev = curPinch;
+        return;
+      }
+
+      if(!prev) return;
+      const dx = sx - prev.x, dy = sy - prev.y;
       _mmLastPt = { x: sx, y: sy };
       if(_mmDragId && _mmData){
         const b = _mmData.branches.find(x => x.id === _mmDragId);
-        if(b){ b.x += dx / _mmZoom; b.y += dy / _mmZoom; _mmDraw(); }
+        if(b){
+          if(!_mmDragUndoSaved && (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5)){
+            _mmPushUndo();
+            _mmDragUndoSaved = true;
+          }
+          b.x += dx / _mmZoom;
+          b.y += dy / _mmZoom;
+          _mmScheduleDraw();
+        }
       } else if(_mmPanning){
-        _mmPanX += dx; _mmPanY += dy; _mmDraw();
+        _mmPanX += dx;
+        _mmPanY += dy;
+        _mmScheduleDraw();
       }
     });
 
-    c.addEventListener("pointerup", () => { _mmDragId = null; _mmPanning = false; _mmLastPt = null; });
+    const _mmEndPtr = (e) => {
+      _mmPtrs.delete(e.pointerId);
+      if(_mmPtrs.size < 2) _mmPinchPrev = null;
+      if(_mmPtrs.size === 1){
+        const rem = Array.from(_mmPtrs.values())[0];
+        _mmLastPt = { x: rem.x, y: rem.y };
+      } else if(_mmPtrs.size === 0){
+        _mmDragId = null;
+        _mmPanning = false;
+        _mmLastPt = null;
+      }
+    };
+    c.addEventListener("pointerup", _mmEndPtr);
+    c.addEventListener("pointercancel", _mmEndPtr);
+
     c.addEventListener("wheel", e => {
       e.preventDefault();
-      _mmZoom = Math.max(0.45, Math.min(2.2, _mmZoom * (e.deltaY < 0 ? 1.08 : 0.92)));
-      _mmDraw();
+      const r = c.getBoundingClientRect();
+      const sx = e.clientX - r.left, sy = e.clientY - r.top;
+      let dy = e.deltaY;
+      if(e.deltaMode === 1) dy *= 16;
+      else if(e.deltaMode === 2) dy *= 120;
+      dy = Math.max(-90, Math.min(90, dy));
+      const sens = e.ctrlKey ? 0.0065 : 0.0022;
+      const factor = Math.exp(-dy * sens);
+      const nextZoom = Math.max(0.30, Math.min(2.4, _mmZoom * factor));
+      if(Math.abs(nextZoom - _mmZoom) < 0.0005) return;
+      const wx = (sx - r.width / 2 - _mmPanX) / _mmZoom;
+      const wy = (sy - r.height / 2 - _mmPanY) / _mmZoom;
+      _mmZoom = nextZoom;
+      _mmPanX = sx - r.width / 2 - wx * nextZoom;
+      _mmPanY = sy - r.height / 2 - wy * nextZoom;
+      _mmScheduleDraw();
     }, { passive: false });
 
     document.getElementById("mmNodeTitleInp").oninput = e => {
@@ -78486,10 +78580,36 @@ window.GranularSync = (function() {
       };
     }
 
+    let _mmCamRaf = 0;
+    const _mmAnimateTo = (tZoom, tPanX, tPanY) => {
+      if(_mmCamRaf){ cancelAnimationFrame(_mmCamRaf); _mmCamRaf = 0; }
+      const noAnim = document.documentElement.getAttribute("data-anim") === "off" ||
+        (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      if(noAnim){
+        _mmZoom = tZoom; _mmPanX = tPanX; _mmPanY = tPanY;
+        _mmDraw();
+        return;
+      }
+      const sZoom = _mmZoom, sPanX = _mmPanX, sPanY = _mmPanY;
+      const t0 = performance.now();
+      const dur = 240;
+      const step = (now) => {
+        const p = Math.min(1, (now - t0) / dur);
+        const e = 1 - Math.pow(1 - p, 3);
+        _mmZoom = sZoom + (tZoom - sZoom) * e;
+        _mmPanX = sPanX + (tPanX - sPanX) * e;
+        _mmPanY = sPanY + (tPanY - sPanY) * e;
+        _mmDraw();
+        if(p < 1) _mmCamRaf = requestAnimationFrame(step);
+        else _mmCamRaf = 0;
+      };
+      _mmCamRaf = requestAnimationFrame(step);
+    };
+
     document.getElementById("mmAutoLayoutBtn").onclick = () => { _mmPushUndo(); _mmAutoLayout(_mmData); _mmDraw(); };
-    document.getElementById("mmZoomInBtn").onclick = () => { _mmZoom = Math.min(2.2, _mmZoom * 1.15); _mmDraw(); };
-    document.getElementById("mmZoomOutBtn").onclick = () => { _mmZoom = Math.max(0.25, _mmZoom * 0.87); _mmDraw(); };
-    document.getElementById("mmResetViewBtn").onclick = () => { _mmZoom = 1; _mmPanX = 0; _mmPanY = 0; _mmDraw(); };
+    document.getElementById("mmZoomInBtn").onclick = () => { _mmAnimateTo(Math.min(2.4, _mmZoom * 1.12), _mmPanX, _mmPanY); };
+    document.getElementById("mmZoomOutBtn").onclick = () => { _mmAnimateTo(Math.max(0.30, _mmZoom * 0.89), _mmPanX, _mmPanY); };
+    document.getElementById("mmResetViewBtn").onclick = () => { _mmAnimateTo(1, 0, 0); };
 
     document.getElementById("mmFromNoteBtn").onclick = () => {
       if(!_mmNote) return;
@@ -78591,32 +78711,6 @@ window.GranularSync = (function() {
       walk("root");
       return out;
     };
-    let _mmCamRaf = 0;
-    const _mmAnimateTo = (tZoom, tPanX, tPanY) => {
-      if(_mmCamRaf){ cancelAnimationFrame(_mmCamRaf); _mmCamRaf = 0; }
-      const noAnim = document.documentElement.getAttribute("data-anim") === "off" ||
-        (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-      if(noAnim){
-        _mmZoom = tZoom; _mmPanX = tPanX; _mmPanY = tPanY;
-        _mmDraw();
-        return;
-      }
-      const sZoom = _mmZoom, sPanX = _mmPanX, sPanY = _mmPanY;
-      const t0 = performance.now();
-      const dur = 260;
-      const step = (now) => {
-        const p = Math.min(1, (now - t0) / dur);
-        const e = 1 - Math.pow(1 - p, 3);
-        _mmZoom = sZoom + (tZoom - sZoom) * e;
-        _mmPanX = sPanX + (tPanX - sPanX) * e;
-        _mmPanY = sPanY + (tPanY - sPanY) * e;
-        _mmDraw();
-        if(p < 1) _mmCamRaf = requestAnimationFrame(step);
-        else _mmCamRaf = 0;
-      };
-      _mmCamRaf = requestAnimationFrame(step);
-    };
-
     const _mmFocusNode = (id) => {
       _mmSelId = id || "root";
       const lbl = document.getElementById("mmPresLabel");
