@@ -28348,13 +28348,13 @@ html[data-theme="oled"] header{background:#17231d !important}
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-      <div class="sidebar-logo-box" title="JW-Study 5.0 (v733)">
+      <div class="sidebar-logo-box" title="JW-Study 5.0 (v738)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v733</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v738</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v733) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v733</small></span>
+        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v738) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v738</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28435,7 +28435,7 @@ html[data-theme="oled"] header{background:#17231d !important}
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v733</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v738</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -30853,9 +30853,9 @@ html[data-theme="oled"] header{background:#17231d !important}
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v733";
+const APP_BUILD = "v738";
 const APP_BUILD_DATE = "2026-12-05";
-const APP_FULL_VERSION = "5.0 (v733)";
+const APP_FULL_VERSION = "5.0 (v738)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -33697,6 +33697,61 @@ function odblokujWiszaceAkcjePoPowrocie(){
 }
 let _ostatnieOdblokowanieTs = 0;
 let _powrotZablokujScrollDoKursora = 0;
+let _stanEdycjiPoPowrocie = null;
+
+/* WebKit/iPadOS potrafi wyczyścić zaznaczenie contenteditable po przejściu
+   aplikacji w tło. Sam element nadal istnieje, ale przy ponownym fokusie kursor
+   ląduje na początku długiej notatki. Zapamiętujemy więc offset tekstowy oraz
+   przewinięcie niezależnie od natywnego Selection API. */
+function zapiszStanEdycjiPrzedTlem(){
+  const ce = document.querySelector('.ncard.editing .ncontent[contenteditable="true"], #modalNew.show #nnContent[contenteditable="true"]');
+  if(!ce) return;
+  const sel = getSelection();
+  let offset = null;
+  if(sel && sel.rangeCount){
+    const r = sel.getRangeAt(0);
+    if(ce.contains(r.startContainer)){
+      try { offset = kursorOffset(ce); } catch(_){}
+    }
+  }
+  if(offset == null) return;
+  const fsModal = ce.closest("#modalFs")?.querySelector(".fsmodal");
+  const scrollEl = fsModal || document.scrollingElement || document.documentElement;
+  _stanEdycjiPoPowrocie = {
+    guid: ce.closest(".ncard")?.dataset.g || "",
+    ce,
+    offset,
+    scrollEl,
+    scrollTop: scrollEl ? scrollEl.scrollTop : (window.scrollY || 0),
+    pageY: window.scrollY || 0,
+    savedAt: Date.now()
+  };
+}
+
+function przywrocStanEdycjiPoPowrocie(){
+  const stan = _stanEdycjiPoPowrocie;
+  if(!stan || Date.now() - stan.savedAt > 10 * 60 * 1000) return;
+  setTimeout(()=>{
+    const aktywny = document.activeElement;
+    /* Nie odbieraj fokusu, jeśli użytkownik po powrocie od razu wybrał inne
+       pole lub przycisk. W przeciwnym razie przywróć dokładnie edytowaną kartę. */
+    if(aktywny && aktywny !== document.body && aktywny !== document.documentElement &&
+       !aktywny.isContentEditable && !aktywny.closest?.(".ncard.editing, #modalNew")) return;
+    let ce = stan.ce && stan.ce.isConnected ? stan.ce : null;
+    if(!ce && stan.guid){
+      const karta = [...document.querySelectorAll(".ncard.editing[data-g]")].find(x=>x.dataset.g===stan.guid);
+      ce = karta ? karta.querySelector('.ncontent[contenteditable="true"]') : null;
+    }
+    if(!ce || !ce.isConnected) return;
+    try{
+      ce.focus({preventScroll:true});
+      ustawKursorOffset(ce, stan.offset);
+      if(stan.scrollEl && stan.scrollEl.isConnected) stan.scrollEl.scrollTop = stan.scrollTop;
+      else if(typeof window.scrollTo === "function") window.scrollTo({top:stan.pageY, behavior:"auto"});
+      if(typeof kbPokazKursor === "function") kbPokazKursor();
+    }catch(_){ }
+  }, 90);
+}
 function odblokujWiszaceAkcjePoPowrocieDebounced(){
   const now = Date.now();
   if(now - _ostatnieOdblokowanieTs < 400) return;
@@ -33705,7 +33760,11 @@ function odblokujWiszaceAkcjePoPowrocieDebounced(){
   // aby układ strony i pozycja czytania/pisania nie skakały pod palcem użytkownika.
   _powrotZablokujScrollDoKursora = now + 1200;
   odblokujWiszaceAkcjePoPowrocie();
+  przywrocStanEdycjiPoPowrocie();
 }
+document.addEventListener("visibilitychange", ()=>{
+  if(document.visibilityState === "hidden") zapiszStanEdycjiPrzedTlem();
+});
 document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState === "visible") odblokujWiszaceAkcjePoPowrocieDebounced(); });
 window.addEventListener("pageshow", odblokujWiszaceAkcjePoPowrocieDebounced);
 window.addEventListener("focus", odblokujWiszaceAkcjePoPowrocieDebounced);
@@ -34755,9 +34814,9 @@ function noteMatchesCh(n){
 const SIGLA_KSIAG = {
   1: ["rdz", "gen", "genesis", "rodzaju", "rodz", "1moj"],
   2: ["wj", "ex", "exo", "exodus", "wyjscia", "wyj", "2moj"],
-  3: ["kpl", "lev", "leviticus", "kaplanska", "kapl", "3moj"],
+  3: ["kpl", "kapł", "lev", "leviticus", "kaplanska", "kapl", "3moj"],
   4: ["lb", "num", "numbers", "liczb", "licz", "4moj"],
-  5: ["pwt", "dt", "deut", "deuteronomy", "powtorzonego prawa", "ptp", "powt", "5moj"],
+  5: ["pwt", "dt", "deut", "deuteronomy", "powtorzonego prawa", "ptp", "powt", "powt pr", "5moj"],
   6: ["joz", "jos", "josh", "joshua", "jozuego"],
   7: ["sdz", "sedz", "judg", "jdg", "judges", "sedziow"],
   8: ["rt", "ruth", "rth", "rut"],
@@ -39926,6 +39985,8 @@ function minimalizujNotatke(){
   if(typeof fsGuid === "undefined" || !fsGuid) return;
   const card = document.querySelector("#fsWrap .ncard");
   const wasEditing = !!(card && card.classList.contains("editing"));
+  const editContent = wasEditing && card ? card.querySelector('.ncontent[contenteditable="true"]') : null;
+  const cursorOffset = editContent && typeof kursorOffset === "function" ? kursorOffset(editContent) : null;
   const n = (typeof notes !== "undefined" && Array.isArray(notes)) ? notes.find(x => x.g === fsGuid && !x.del) : null;
   if(wasEditing && card){
     const ec = card.querySelector(".ncontent");
@@ -39936,7 +39997,7 @@ function minimalizujNotatke(){
   const tytul = ((n && n.t) ? n.t.trim() : "") || (n && typeof refLabel === "function" ? refLabel(n) : "") || "Notatka";
   const curGuid = fsGuid;
   window._fsMinimizedStack = (window._fsMinimizedStack || []).filter(x => x.guid !== curGuid);
-  window._fsMinimizedStack.push({ guid: curGuid, title: tytul, wasEditing, scrollTop });
+  window._fsMinimizedStack.push({ guid: curGuid, title: tytul, wasEditing, cursorOffset, scrollTop });
   if(window._fsMinimizedStack.length > 8) window._fsMinimizedStack.shift();
   closeFs(false);
   odswiezDockMinimalizacji();
@@ -39964,6 +40025,13 @@ function przywrocZminimalizowanaNotatke(targetGuid){
       }
     }
     if(scEl && st.scrollTop) scEl.scrollTop = st.scrollTop;
+    if(st.wasEditing && st.cursorOffset != null){
+      const ce = document.querySelector('#fsWrap .ncard.editing .ncontent[contenteditable="true"]');
+      if(ce && typeof ustawKursorOffset === "function"){
+        ustawKursorOffset(ce, st.cursorOffset);
+        if(scEl) scEl.scrollTop = st.scrollTop;
+      }
+    }
   }, 60);
 }
 (function(){
@@ -44796,10 +44864,13 @@ const REF_RX = (function(){
   const sigla = typeof SIGLA_KSIAG !== "undefined" ? Object.values(SIGLA_KSIAG).flat() : [];
   const skroty = typeof BOOK_ABBR !== "undefined" ? BOOK_ABBR.filter(Boolean) : [];
   const names = [...new Set([...BOOKS.slice(1), ...skroty, ...sigla])]
-    .sort((a,b)=>b.length-a.length).map(esc);
-  const bookPattern = "(?:"+names.join("|")+")\\.?";
-  try{ return new RegExp("(?<![\\p{L}\\p{N}])("+bookPattern+")\\s+(\\d+)\\s*[:.,]\\s*(\\d+)(?:\\s*[-–,;]\\s*\\d+)*","gu"); }
-  catch(e){ return new RegExp("("+bookPattern+")\\s+(\\d+)\\s*[:.,]\\s*(\\d+)(?:\\s*[-–,;]\\s*\\d+)*","g"); }
+    .sort((a,b)=>b.length-a.length)
+    .map(name=>esc(name).replace(/\s+/g,"\\.?\\s+") + "\\.?");
+  const bookPattern = "(?:"+names.join("|")+")";
+  const verseTail = "\\s*[:.,]\\s*\\d+(?:\\s*[-–,]\\s*\\d+)*";
+  const refPattern = "("+bookPattern+")\\s+\\d+"+verseTail+"(?:\\s*;\\s*\\d+"+verseTail+")*";
+  try{ return new RegExp("(?<![\\p{L}\\p{N}])"+refPattern,"giu"); }
+  catch(e){ return new RegExp(refPattern,"gi"); }
 })();
 function autolinkRefs(container){
   if(!container) return;
@@ -44820,9 +44891,20 @@ function autolinkRefs(container){
     while((m=REF_RX.exec(text))){
       const start=m.index, end=start+m[0].length;
       if(start>last) frag.appendChild(document.createTextNode(text.slice(last,start)));
-      const ref=parseRef(m[0]); const url=ref?finderUrl(ref):null;
-      if(url){ const a=document.createElement("a"); a.className="jwl-ref auto"; a.href=url; a.target="_blank"; a.rel="noopener noreferrer"; a.setAttribute("data-url",url); a.textContent=m[0]; frag.appendChild(a); }
-      else frag.appendChild(document.createTextNode(m[0]));
+      /* Jeden zapis może zawierać kilka rozdziałów tej samej księgi:
+         „Rodz. 43:32; 46:34”. Każdy fragment dostaje osobny link, a
+         nazwę księgi dopowiadamy przy kontynuacji bez powtarzania jej w tekście. */
+      const czesci=m[0].split(/(\\s*;\\s*)(?=\\d+\\s*[:.,])/);
+      let pierwsza=parseRef(czesci[0]);
+      for(let ci=0; ci<czesci.length; ci++){
+        const token=czesci[ci];
+        if(!token) continue;
+        if(ci%2===1){ frag.appendChild(document.createTextNode(token)); continue; }
+        const tekstRef=ci===0 ? token : ((pierwsza&&BOOKS[pierwsza.b] ? BOOKS[pierwsza.b]+" " : "") + token.trim());
+        const ref=parseRef(tekstRef), url=ref?finderUrl(ref):null;
+        if(url){ const a=document.createElement("a"); a.className="jwl-ref auto"; a.href=url; a.target="_blank"; a.rel="noopener noreferrer"; a.setAttribute("data-url",url); a.textContent=token; frag.appendChild(a); }
+        else frag.appendChild(document.createTextNode(token));
+      }
       last=end;
     }
     if(last<text.length) frag.appendChild(document.createTextNode(text.slice(last)));

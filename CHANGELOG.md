@@ -3278,3 +3278,28 @@ Wcześniejsze wydania opisane w `docs/archiwum/`.
 - Dodano obsługę zapisu `Rodz. 43:32` oraz `Rdz. 43:32`.
 - Automatyczne linkowanie istniejących notatek rozpoznaje skróty z końcową kropką i kieruje je do JW Library.
 - Podniesiono wersję pamięci podręcznej Service Workera do v733.
+## 5.0 — 2026-12-05 (Rozpoznawanie skrótów z wielką literą — v734)
+
+- Naprawiono automatyczne linkowanie skrótów zapisanych wielką literą, np. `Mat.`, `Kapł.`, `Malach.` i `Rodz.`.
+- Dodano wariant `Powt. Pr.` oraz obsługę kropek między członami skrótu.
+- Podniesiono wersję pamięci podręcznej Service Workera do v734.
+## 5.0 — 2026-12-05 (Kapł. i skróty z polskimi znakami — v735)
+
+- Dodano bezpośrednie rozpoznawanie zapisu `Kapł. 19:33` z polskim znakiem `ł`.
+- Automatyczne linkowanie skrótów pozostaje niewrażliwe na wielkość liter.
+- Podniesiono wersję pamięci podręcznej Service Workera do v735.
+## 5.0 — 2026-12-05 (Kilka odsyłaczy w jednym zapisie — v736)
+
+- Naprawiono linkowanie zapisów takich jak `Rodz. 43:32; 46:34` — każdy fragment prowadzi teraz osobno do właściwego miejsca w JW Library.
+- Zachowano obsługę list wersetów, np. `Kapł. 19:33, 34` oraz zakresów `Malach. 3:5-6`.
+- Podniesiono wersję pamięci podręcznej Service Workera do v736.
+## 5.0 — 2026-12-05 (Powrót do miejsca edycji — v737)
+
+- Zapamiętywana jest pozycja kursora w edytowanej notatce przed przejściem aplikacji w tło.
+- Po powrocie przywracany jest kursor oraz przewinięcie długiej notatki, bez skakania na początek.
+- Podniesiono wersję pamięci podręcznej Service Workera do v737.
+## 5.0 — 2026-12-05 (Minimalizacja bez utraty miejsca edycji — v738)
+
+- Własna minimalizacja czytnika zachowuje także offset kursora i przywraca go po ponownym otwarciu notatki.
+- Poprzednia poprawka dla powrotu aplikacji z tła pozostaje aktywna również przy zwykłym przełączeniu do innej aplikacji.
+- Podniesiono wersję pamięci podręcznej Service Workera do v738.
