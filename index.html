@@ -28348,13 +28348,13 @@ html[data-theme="oled"] header{background:#17231d !important}
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-      <div class="sidebar-logo-box" title="JW-Study 5.0 (v729)">
+      <div class="sidebar-logo-box" title="JW-Study 5.0 (v730)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v729</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v730</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v729) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v729</small></span>
+        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v730) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v730</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28435,7 +28435,7 @@ html[data-theme="oled"] header{background:#17231d !important}
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v729</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v730</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -30853,9 +30853,9 @@ html[data-theme="oled"] header{background:#17231d !important}
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v729";
+const APP_BUILD = "v730";
 const APP_BUILD_DATE = "2026-12-04";
-const APP_FULL_VERSION = "5.0 (v729)";
+const APP_FULL_VERSION = "5.0 (v730)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -38667,7 +38667,14 @@ function _zwinPustePrzerwyWKontenerze(cont){
       Array.from(root.children).forEach(ch => {
         if(jestPustyBlok(ch)){
           pusteZRzedu++;
-          if(poObrazku || pusteZRzedu > 1) ch.remove();
+          /* Pusty blok jest zapisaną przez przeglądarkę pustą linią
+             (<div><br></div>). Wcześniej zostawialiśmy tylko pierwszy taki
+             blok, przez co zwykły odstęp między dwiema liniami znikał po
+             ponownym zbudowaniu karty po zapisie. Zachowujemy dwa bloki —
+             jeden odstęp — i usuwamy dopiero dalsze, przypadkowe powtórzenia.
+             Po obrazku nie kasujemy pierwszej pustej linii: jest ona
+             potrzebna do oddechu i stabilnego ustawienia kursora przy edycji. */
+          if(!poObrazku && pusteZRzedu > 2) ch.remove();
         } else {
           pusteZRzedu = 0;
           if(ch.tagName === "DIV" || ch.tagName === "P") zwinWBloku(ch, maObrazek(ch));
@@ -38682,7 +38689,10 @@ function _zwinPustePrzerwyWKontenerze(cont){
           poImgNode = true;
         } else if(nd.nodeType === 1 && nd.tagName === "BR"){
           brZRzedu++;
-          if(poImgNode || brZRzedu > 1) nd.remove();
+          /* W Safari/iPadOS Enter bywa zapisywany jako ciąg <br><br>, a nie
+             jako pusty blok DIV. Drugi <br> jest wtedy właściwym pustym
+             wierszem — usuwanie go kasowało odstęp po zapisie. */
+          if(!poImgNode && brZRzedu > 2) nd.remove();
         } else if(nd.nodeType === 3){
           if(/\n{3,}/.test(nd.textContent)) nd.textContent = nd.textContent.replace(/\n{3,}/g, "\n\n");
           if(nd.textContent.replace(/[\u00a0\s]/g, "")){
