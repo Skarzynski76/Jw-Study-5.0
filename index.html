@@ -28348,13 +28348,13 @@ html[data-theme="oled"] header{background:#17231d !important}
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-      <div class="sidebar-logo-box" title="JW-Study 5.0 (v731)">
+      <div class="sidebar-logo-box" title="JW-Study 5.0 (v732)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v731</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v732</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v731) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v731</small></span>
+        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v732) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v732</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28435,7 +28435,7 @@ html[data-theme="oled"] header{background:#17231d !important}
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v731</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v732</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -30853,9 +30853,9 @@ html[data-theme="oled"] header{background:#17231d !important}
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v731";
+const APP_BUILD = "v732";
 const APP_BUILD_DATE = "2026-12-05";
-const APP_FULL_VERSION = "5.0 (v731)";
+const APP_FULL_VERSION = "5.0 (v732)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -34778,7 +34778,7 @@ const SIGLA_KSIAG = {
   23: ["iz", "isa", "is", "isaiah", "izaj", "izajasza"],
   24: ["jr", "jer", "jeremiah", "jerem", "jeremiasza"],
   25: ["lm", "lam", "lamentations", "treny", "lament", "lamentacje"],
-  26: ["ezk", "ez", "ezek", "ezekiel", "ezech", "ezechiela"],
+  26: ["eze", "ezk", "ez", "ezek", "ezekiel", "ezech", "ezechiela"],
   27: ["dn", "dan", "daniel", "daniela"],
   28: ["oz", "hos", "hosea", "ozeasza"],
   29: ["jl", "joel", "joe", "joela"],
@@ -34798,8 +34798,8 @@ const SIGLA_KSIAG = {
   43: ["j", "jn", "jan", "john", "jana"],
   44: ["dz", "act", "acts", "dzieje", "dzieje apostolskie"],
   45: ["rz", "rom", "romans", "rzym", "rzymian"],
-  46: ["1 kor", "1kor", "1 co", "1co", "1 cor", "1cor", "1 koryntian", "1 corinthians"],
-  47: ["2 kor", "2kor", "2 co", "2co", "2 cor", "2cor", "2 koryntian", "2 corinthians"],
+  46: ["1ko", "1 ko", "1 kor", "1kor", "1 co", "1co", "1 cor", "1cor", "1 koryntian", "1 corinthians"],
+  47: ["2ko", "2 ko", "2 kor", "2kor", "2 co", "2co", "2 cor", "2cor", "2 koryntian", "2 corinthians"],
   48: ["gal", "ga", "galat", "galatow", "galatians"],
   49: ["ef", "eph", "ephesians", "efez", "efezjan"],
   50: ["flp", "phil", "php", "filip", "filipian", "philippians"],
@@ -34811,7 +34811,7 @@ const SIGLA_KSIAG = {
   56: ["tt", "tyt", "tit", "titus", "tytusa"],
   57: ["flm", "phlm", "philem", "philemon", "filemona"],
   58: ["hbr", "heb", "hebr", "hebrews", "hebrajczykow"],
-  59: ["jk", "jas", "jam", "james", "jakub", "jakuba"],
+  59: ["jak", "jk", "jas", "jam", "james", "jakub", "jakuba"],
   60: ["1 pt", "1pt", "1 pe", "1pe", "1 pet", "1pet", "1 p", "1p", "1 piotra", "1 peter"],
   61: ["2 pt", "2pt", "2 pe", "2pe", "2 pet", "2pet", "2 p", "2p", "2 piotra", "2 peter"],
   62: ["1 j", "1j", "1 jn", "1jn", "1 jan", "1jan", "1 john", "1 jana"],
@@ -44697,7 +44697,14 @@ function askConfirm(title, html, opts){
   });
 }
 function matchBookPart(bookPart){
-  const np = norm(bookPart); if(!np) return 0;
+  const np = norm(bookPart).replace(/\s+/g," ").trim(); if(!np) return 0;
+  /* Najpierw sprawdzamy sigla. Dzięki temu skróty używane w publikacjach
+     JW (np. Rdz, 1Ko, PnP, Obj) trafiają do właściwego numeru księgi,
+     zanim zadziała luźne dopasowanie prefiksu pełnej nazwy. */
+  if(typeof SIGLA_DO_NUMERU !== "undefined"){
+    const siglumBook = SIGLA_DO_NUMERU[np.replace(/\s+/g, " ")];
+    if(siglumBook) return siglumBook;
+  }
   let best = -1, bestScore = -1;
   for(let i=1; i<BOOKS.length; i++){
     const nb = norm(BOOKS[i]); let sc = -1;
@@ -44780,7 +44787,13 @@ function refText(r){
 /* ===== automatyczne wykrywanie odniesień do wersetów w tekście notatki ===== */
 const REF_RX = (function(){
   const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
-  const names = BOOKS.slice(1).slice().sort((a,b)=>b.length-a.length).map(esc);
+  /* Linkowanie w treści obejmuje pełne nazwy oraz skróty z oficjalnej listy
+     i istniejącej tablicy siglów. Dłuższe warianty są pierwsze, aby „1Ko"
+     nie zostało ucięte do samego „Ko". */
+  const sigla = typeof SIGLA_KSIAG !== "undefined" ? Object.values(SIGLA_KSIAG).flat() : [];
+  const skroty = typeof BOOK_ABBR !== "undefined" ? BOOK_ABBR.filter(Boolean) : [];
+  const names = [...new Set([...BOOKS.slice(1), ...skroty, ...sigla])]
+    .sort((a,b)=>b.length-a.length).map(esc);
   try{ return new RegExp("(?<![\\p{L}\\p{N}])("+names.join("|")+")\\s+(\\d+)\\s*[:.,]\\s*(\\d+)(?:\\s*[-–,;]\\s*\\d+)*","gu"); }
   catch(e){ return new RegExp("("+names.join("|")+")\\s+(\\d+)\\s*[:.,]\\s*(\\d+)(?:\\s*[-–,;]\\s*\\d+)*","g"); }
 })();
@@ -44814,7 +44827,7 @@ function autolinkRefs(container){
 }
 async function insertVerseRef(ce){
   const savedR = edSavedRange ? edSavedRange.cloneRange() : null;
-  const txt = await askText({title:"Odnośnik do wersetu", placeholder:"np. Jan 3:16  albo  Mateusza 5:3-5", hint:"Rozpoznaje skróty: Ps, 1 Kor, oraz formy 12,2"});
+      const txt = await askText({title:"Odnośnik do wersetu", placeholder:"np. Jn 3:16  albo  Mt 5:3-5", hint:"Rozpoznaje pełne nazwy i skróty JW, np. Rdz, Ps, 1Ko, PnP, Obj"});
   if(txt===null || txt==="") return;
   const ref=parseRef(txt);
   if(!ref){ toast("Nie rozpoznano — wpisz np. Jan 3:16"); return; }

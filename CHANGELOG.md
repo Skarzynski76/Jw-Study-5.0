@@ -3267,3 +3267,9 @@ Wcześniejsze wydania opisane w `docs/archiwum/`.
 - Odsunięto aplikacyjny pasek formatowania od systemowego menu zaznaczenia tekstu na iOS/iPadOS.
 - Zachowano bezpieczny odstęp dolnego paska od obszaru Home dzięki `safe-area-inset-bottom`.
 - Podniesiono wersję pamięci podręcznej Service Workera do v731.
+## 5.0 — 2026-12-05 (Skróty ksiąg biblijnych — v732)
+
+- Dodano rozpoznawanie skrótów ksiąg używanych w publikacjach JW, m.in. `Rdz`, `Wj`, `Ps`, `1Ko`, `PnP`, `Jn` i `Obj`.
+- Skróty działają w parserze odsyłaczy, automatycznym linkowaniu tekstu oraz wyszukiwaniu siglów.
+- Odsyłacze skrótowe prowadzą do właściwych rozdziałów i wersetów w JW Library tak samo jak pełne nazwy ksiąg.
+- Podniesiono wersję pamięci podręcznej Service Workera do v732.
