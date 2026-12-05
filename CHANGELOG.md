@@ -3273,3 +3273,8 @@ Wcześniejsze wydania opisane w `docs/archiwum/`.
 - Skróty działają w parserze odsyłaczy, automatycznym linkowaniu tekstu oraz wyszukiwaniu siglów.
 - Odsyłacze skrótowe prowadzą do właściwych rozdziałów i wersetów w JW Library tak samo jak pełne nazwy ksiąg.
 - Podniesiono wersję pamięci podręcznej Service Workera do v732.
+## 5.0 — 2026-12-05 (Skróty z kropką — v733)
+
+- Dodano obsługę zapisu `Rodz. 43:32` oraz `Rdz. 43:32`.
+- Automatyczne linkowanie istniejących notatek rozpoznaje skróty z końcową kropką i kieruje je do JW Library.
+- Podniesiono wersję pamięci podręcznej Service Workera do v733.
