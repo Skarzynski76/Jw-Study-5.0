@@ -3262,3 +3262,8 @@ Wcześniejsze wydania opisane w `docs/archiwum/`.
 - Naprawiono zapis nowych notatek: odstęp utworzony pustą linią nie znika po kliknięciu „Utwórz” ani po ponownym renderowaniu listy.
 - Normalizacja kart zachowuje dwa puste bloki lub dwa kolejne znaczniki `<br>` (jeden czytelny odstęp), usuwając dopiero nadmiarowe powtórzenia.
 - Podniesiono wersję pamięci podręcznej Service Workera do v730.
+## 5.0 — 2026-12-05 (Paski narzędzi na iOS — v731)
+
+- Odsunięto aplikacyjny pasek formatowania od systemowego menu zaznaczenia tekstu na iOS/iPadOS.
+- Zachowano bezpieczny odstęp dolnego paska od obszaru Home dzięki `safe-area-inset-bottom`.
+- Podniesiono wersję pamięci podręcznej Service Workera do v731.
