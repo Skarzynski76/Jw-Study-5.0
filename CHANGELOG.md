@@ -3308,3 +3308,14 @@ Wcześniejsze wydania opisane w `docs/archiwum/`.
 - Naprawiono zapis bloków `Cel` i `Klejnot duchowy`, które po ponownym renderowaniu były błędnie zmieniane na `Ważne`.
 - Sanitizacja treści zachowuje teraz wszystkie typy bloków: Cel, Klejnot duchowy, Ważne, Wniosek, Pytanie i Przykład.
 - Podniesiono wersję pamięci podręcznej Service Workera do v739.
+## 5.0 — 2026-12-06 (Bezpieczne okno wydruku — v740)
+
+- Odcięto referencję `window.opener` w pomocniczym oknie wydruku.
+- Zmiana nie wpływa na drukowanie ani eksport do PDF.
+- Podniesiono wersję pamięci podręcznej Service Workera do v740.
+
+## 5.0 — 2026-12-06 (Semantyka przycisków — v741)
+
+- Dodano `type="button"` do wszystkich 196 przycisków, które nie miały jawnie określonego typu.
+- Zapobiega to przypadkowemu wysłaniu formularza po przyszłej rozbudowie interfejsu.
+- Podniesiono wersję pamięci podręcznej Service Workera do v741.
