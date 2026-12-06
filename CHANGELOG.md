@@ -3303,3 +3303,8 @@ Wcześniejsze wydania opisane w `docs/archiwum/`.
 - Własna minimalizacja czytnika zachowuje także offset kursora i przywraca go po ponownym otwarciu notatki.
 - Poprzednia poprawka dla powrotu aplikacji z tła pozostaje aktywna również przy zwykłym przełączeniu do innej aplikacji.
 - Podniesiono wersję pamięci podręcznej Service Workera do v738.
+## 5.0 — 2026-12-06 (Trwałe typy wyróżnionych bloków — v739)
+
+- Naprawiono zapis bloków `Cel` i `Klejnot duchowy`, które po ponownym renderowaniu były błędnie zmieniane na `Ważne`.
+- Sanitizacja treści zachowuje teraz wszystkie typy bloków: Cel, Klejnot duchowy, Ważne, Wniosek, Pytanie i Przykład.
+- Podniesiono wersję pamięci podręcznej Service Workera do v739.
