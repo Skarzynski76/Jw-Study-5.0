@@ -3324,3 +3324,9 @@ Wcześniejsze wydania opisane w `docs/archiwum/`.
 - Anonimowe `Script error.` bez pliku, linii i stosu nie są już przypisywane do `index.html`.
 - Takie zdarzenia są zapisywane jako ślad zewnętrznego skryptu, co eliminuje fałszywe błędy JavaScript w raporcie.
 - Podniesiono wersję pamięci podręcznej Service Workera do v742.
+## 5.0 — 2026-12-07 (Spokojniejsza synchronizacja Google Drive — v743)
+
+- Ten sam konflikt z tą samą wersją pliku jest zapamiętywany i nie wywołuje ponownie pytania w tle.
+- Status synchronizacji pokazuje teraz „Czeka decyzja o rozbieżnościach”, a przycisk prowadzi do jednorazowego rozstrzygnięcia.
+- Odpytywanie w tle zostało wydłużone z 45 do 90 sekund, bez zmiany synchronizacji po zapisaniu notatki.
+- Po udanym rozstrzygnięciu zapamiętany konflikt jest czyszczony.

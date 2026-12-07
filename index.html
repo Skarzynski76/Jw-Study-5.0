@@ -28348,13 +28348,13 @@ html[data-theme="oled"] header{background:#17231d !important}
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-      <div class="sidebar-logo-box" title="JW-Study 5.0 (v742)">
+      <div class="sidebar-logo-box" title="JW-Study 5.0 (v743)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v742</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v743</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v742) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v742</small></span>
+        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v743) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v743</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28435,7 +28435,7 @@ html[data-theme="oled"] header{background:#17231d !important}
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v742</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v743</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -30853,9 +30853,9 @@ html[data-theme="oled"] header{background:#17231d !important}
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v742";
+const APP_BUILD = "v743";
 const APP_BUILD_DATE = "2026-12-06";
-const APP_FULL_VERSION = "5.0 (v742)";
+const APP_FULL_VERSION = "5.0 (v743)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -73784,6 +73784,7 @@ const GDRIVE_K_USER      = KP + "GDriveUser";
 const GDRIVE_K_FILE_ID   = KP + "GDriveFileId";
 const GDRIVE_K_LAST_SYNC = KP + "GDriveLastSync";
 const GDRIVE_K_REMOTE_MS = KP + "GDriveRemoteMs";
+const GDRIVE_K_CONFLICT  = KP + "GDriveConflict";
 const GDRIVE_K_AUTO      = KP + "GDriveAuto";
 const GDRIVE_FILE_NAME   = "jw-study-uzgadnianie.json";
 const GDRIVE_DEFAULT_CLIENT_ID = "166477124593-tfcc6htjhgmljfa9ttm482cjph2ijj39.apps.googleusercontent.com";
@@ -73793,6 +73794,21 @@ let _gdriveTokenPromise = null;
 let _gdriveSyncPracuje = false;
 let _gdriveZwloka = null;
 let _gdriveStanOpis = "";
+
+/* Zapamiętujemy wersję pliku, dla której odłożono konflikt. Dzięki temu
+   synchronizacja w tle nie pyta ponownie o tę samą rozbieżność. */
+function gdrivePobierzKonflikt(){
+  try{
+    const raw = lsGet(GDRIVE_K_CONFLICT, "");
+    return raw ? JSON.parse(raw) : null;
+  }catch(_){ return null; }
+}
+function gdriveUstawKonflikt(fileId, remoteMs, count){
+  lsSet(GDRIVE_K_CONFLICT, JSON.stringify({fileId:String(fileId||""), remoteMs:Number(remoteMs)||0, count:Number(count)||0, at:Date.now()}));
+}
+function gdriveWyczyscKonflikt(){
+  try{ localStorage.removeItem(GDRIVE_K_CONFLICT); }catch(_){ lsSet(GDRIVE_K_CONFLICT, ""); }
+}
 
 function gdrivePobierzClientId(){
   return (lsGet(GDRIVE_K_CLIENT_ID, GDRIVE_DEFAULT_CLIENT_ID) || GDRIVE_DEFAULT_CLIENT_ID).trim();
@@ -74131,6 +74147,7 @@ async function gdriveSyncTeraz(powod){
             lsSet(GDRIVE_K_REMOTE_MS, String(remoteMs));
             pobranoZdalne = true;
             if(wynik && wynik.odlozone){
+              gdriveUstawKonflikt(zdalny.id, remoteMs, wynik.konflikty);
               _gdriveStanOpis = "Wykryto rozbieżności notatek (" + wynik.konflikty + ") — kliknij Synchronizuj, aby przejrzeć.";
               if(typeof odswiezCentrumSyncUI === "function") odswiezCentrumSyncUI();
               if(typeof odswiezWskaznikSync === "function") odswiezWskaznikSync();
@@ -74181,10 +74198,12 @@ async function gdriveSyncTeraz(powod){
       }
       await syncPodstawaPoZapisie();
       if(typeof clearDirty === "function") clearDirty();
+      gdriveWyczyscKonflikt();
     }
 
     const terazIso = new Date().toISOString();
     lsSet(GDRIVE_K_LAST_SYNC, terazIso);
+    if(!wynik || !wynik.odlozone) gdriveWyczyscKonflikt();
     _gdrivePostepPct = 100;
     _gdriveStanOpis = "Zsynchronizowano pomyślnie ✓";
     if(powod === "ręcznie") {
@@ -74246,7 +74265,7 @@ setInterval(()=>{
   if(lsGet(GDRIVE_K_AUTO, "0") === "1" && !document.hidden && navigator.onLine && !syncKtosPisze()){
     gdriveSyncTeraz("odpytanie");
   }
-}, 45000);
+}, 90000);
 
 // Uruchomienie automatycznej synchronizacji po załadowaniu modułów (v658)
 setTimeout(() => {
@@ -74312,8 +74331,9 @@ function gdriveOdswiezUI(){
       avatarHtml = `<div class="gdrive-avatar" style="background-image:url('${esc(user.picture)}');"></div>`;
     }
     const tokenWazny = !!gdrivePobierzToken();
+    const oczekujeKonflikt = !!gdrivePobierzKonflikt();
     const dotClass = _gdriveSyncPracuje ? "syncing" : (tokenWazny ? "online" : "idle");
-    const statusTxt = _gdriveSyncPracuje ? "Trwa synchronizacja…" : (tokenWazny ? "Połączono z Dyskiem Google" : "Sesja Google wygasła — kliknij „Uzgodnij z Dyskiem Google”");
+    const statusTxt = _gdriveSyncPracuje ? "Trwa synchronizacja…" : (oczekujeKonflikt ? "Czeka decyzja o rozbieżnościach" : (tokenWazny ? "Połączono z Dyskiem Google" : "Sesja Google wygasła — kliknij „Uzgodnij z Dyskiem Google”"));
     const tytulKarty = user && (user.name || user.email) ? (user.name || user.email) : statusTxt;
 
     kontener.innerHTML = `
@@ -74343,7 +74363,7 @@ function gdriveOdswiezUI(){
         </div>` : ""}
         <div class="st-row" style="margin-top:4px;">
           <button type="button" class="btn primary" id="btnGDriveSyncNow" ${_gdriveSyncPracuje ? "disabled" : ""}>
-            ${_gdriveSyncPracuje ? "⏳ " + esc(_gdriveStanOpis || "Synchronizuję…") : "Uzgodnij z Dyskiem Google"}
+            ${_gdriveSyncPracuje ? "⏳ " + esc(_gdriveStanOpis || "Synchronizuję…") : (oczekujeKonflikt ? "Rozwiąż rozbieżności" : "Uzgodnij z Dyskiem Google")}
           </button>
           <button type="button" class="btn" id="btnGDriveLogout">Rozłącz konto</button>
         </div>
@@ -74500,10 +74520,11 @@ function odswiezCentrumSyncUI(){
     const userTxt = user && (user.name || user.email) ? (user.name || user.email) : "Połączono";
     const isWorking = (typeof _gdriveSyncPracuje !== "undefined") && _gdriveSyncPracuje;
     const tokenWazny = (typeof gdrivePobierzToken === "function") ? !!gdrivePobierzToken() : true;
+    const oczekujeKonflikt = (typeof gdrivePobierzKonflikt === "function") && !!gdrivePobierzKonflikt();
     const statusKolor = isWorking ? "#3b82f6" : (tokenWazny ? "#10b981" : "#ef4444");
     const statusTyt = isWorking
       ? "Dysk Google: Trwa synchronizacja…"
-      : (tokenWazny ? "Dysk Google: Aktywny i połączony" : "Dysk Google: Sesja wygasła — kliknij Synchronizuj");
+      : (oczekujeKonflikt ? "Dysk Google: oczekuje decyzja o rozbieżnościach" : (tokenWazny ? "Dysk Google: Aktywny i połączony" : "Dysk Google: Sesja wygasła — kliknij Synchronizuj"));
     const pct = (typeof _gdrivePostepPct !== "undefined" && _gdrivePostepPct) ? Math.max(10, _gdrivePostepPct) : 15;
     const opisKroku = (typeof _gdriveStanOpis !== "undefined" && _gdriveStanOpis) ? _gdriveStanOpis : "Trwa synchronizacja…";
     gdriveHtml = `
@@ -74529,7 +74550,7 @@ function odswiezCentrumSyncUI(){
         <div class="sync-card-actions">
           <button type="button" class="btn primary" id="cenSyncGdriveNow" ${isWorking ? "disabled" : ""}>
             <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;margin-right:4px;"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-            ${isWorking ? "⏳ " + esc(opisKroku) : "Synchronizuj z Google teraz"}
+            ${isWorking ? "⏳ " + esc(opisKroku) : (oczekujeKonflikt ? "Rozwiąż rozbieżności" : "Synchronizuj z Google teraz")}
           </button>
           ${isWorking ? `<button type="button" class="btn" id="cenSyncRunInBg">⬇️ Działaj w tle</button>` : `<button type="button" class="btn" id="cenSyncGdriveLogout">Rozłącz konto</button>`}
         </div>
