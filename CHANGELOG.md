@@ -3319,3 +3319,8 @@ Wcześniejsze wydania opisane w `docs/archiwum/`.
 - Dodano `type="button"` do wszystkich 196 przycisków, które nie miały jawnie określonego typu.
 - Zapobiega to przypadkowemu wysłaniu formularza po przyszłej rozbudowie interfejsu.
 - Podniesiono wersję pamięci podręcznej Service Workera do v741.
+## 5.0 — 2026-12-06 (Diagnostyka anonimowych błędów Safari — v742)
+
+- Anonimowe `Script error.` bez pliku, linii i stosu nie są już przypisywane do `index.html`.
+- Takie zdarzenia są zapisywane jako ślad zewnętrznego skryptu, co eliminuje fałszywe błędy JavaScript w raporcie.
+- Podniesiono wersję pamięci podręcznej Service Workera do v742.
