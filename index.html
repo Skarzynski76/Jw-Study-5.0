@@ -6877,6 +6877,39 @@ body.centrum-open .cenProjActiveBar {
   }
   #fsWrap .ncard.editing .editbar .eb-block{width:auto!important;min-width:76px!important;flex-basis:auto!important;padding:0 8px!important;}
 }
+/* v748 — jedna belka robocza edytora. Stare belki pozostają w DOM-ie, aby
+   zachować ich delegację zdarzeń i tryb czytania, ale nie zajmują miejsca
+   podczas edycji. */
+#fsWrap .ncard.editing .editbar{
+  display:flex!important; align-items:center!important; flex-wrap:nowrap!important;
+  gap:4px; min-height:46px; padding:6px 9px;
+  border:1px solid color-mix(in srgb,var(--accent) 12%,var(--border));
+  border-radius:14px; background:color-mix(in srgb,var(--panel) 94%,var(--sel));
+  box-shadow:0 6px 20px rgba(20,40,28,.08); overflow-x:auto; scrollbar-width:none;
+}
+#fsWrap .ncard.editing .editbar::-webkit-scrollbar{display:none;}
+#fsWrap .ncard.editing .ntools,
+#modalFs #fsInspectorRail{display:none!important;}
+#fsWrap .ncard.editing .editbar .eb-note-sep{margin-left:auto;}
+#fsWrap .ncard.editing .editbar .eb-note-save,
+#fsWrap .ncard.editing .editbar .eb-more{
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  width:auto; min-width:max-content; padding:0 10px; border-radius:10px;
+}
+#fsWrap .ncard.editing .editbar .eb-note-save{color:var(--accent);font-weight:650;}
+#fsWrap .ncard.editing .editbar .eb-more{background:var(--sel);border:1px solid var(--border);font-weight:650;}
+#fsWrap .ncard.editing .editbar .eb-more .ic{width:14px;height:14px;}
+.eb-menu-group{padding:9px 10px 5px;color:var(--muted);font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.06em;pointer-events:none;}
+#ebPop [data-note-act],#ebPop [data-rail-act]{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:9px;cursor:pointer;}
+#ebPop [data-note-act]:hover,#ebPop [data-rail-act]:hover{background:var(--sel);}
+#ebPop .ebMoreAlways{display:flex!important;align-items:center;gap:10px;padding:10px 11px;border-radius:10px;cursor:pointer;}
+@media (max-width:620px){
+  #fsWrap .ncard.editing .editbar{min-height:42px;padding:4px 6px;gap:2px;}
+  #fsWrap .ncard.editing .editbar .eb-save-label,
+  #fsWrap .ncard.editing .editbar .eb-more-label{display:none;}
+  #fsWrap .ncard.editing .editbar .eb-note-sep{margin-left:4px;}
+  #fsWrap .ncard.editing .editbar .editSaveState{max-width:74px;font-size:11px;}
+}
 </style>
 <style>
 /* ==========================================================================
@@ -28413,6 +28446,33 @@ html[data-theme="dark"] #search,
 html[data-theme="oled"] #search{color:#fff !important;-webkit-text-fill-color:#fff !important;color-scheme:dark !important}
 html[data-theme="dark"] header,
 html[data-theme="oled"] header{background:#17231d !important}
+/* v750 final: podczas edycji obowiązuje jedna belka u góry. */
+#modalFs:has(#fsWrap .ncard.editing) #fsWrap .ncard.editing .ntools,
+#modalFs:has(#fsWrap .ncard.editing) #fsInspectorRail,
+#modalFs.is-editing #fsWrap .ncard.editing .ntools,
+#modalFs.is-editing #fsInspectorRail{
+  display:none!important; visibility:hidden!important; pointer-events:none!important;
+}
+#modalFs:has(#fsWrap .ncard.editing) #fsWrap .ncard.editing .editbar{
+  display:flex!important; flex-wrap:nowrap!important; align-items:center!important;
+  width:min(1100px,calc(100% - 24px))!important; max-width:1100px!important; min-width:0!important;
+  margin:8px auto!important; padding:4px 6px!important; gap:3px!important;
+  overflow:hidden!important; border-radius:12px!important;
+}
+#modalFs:has(#fsWrap .ncard.editing) #fsWrap .ncard.editing .editbar .eb-font,
+#modalFs:has(#fsWrap .ncard.editing) #fsWrap .ncard.editing .editbar .eb-painter,
+#modalFs:has(#fsWrap .ncard.editing) #fsWrap .ncard.editing .editbar [data-outline]{display:none!important;}
+#modalFs:has(#fsWrap .ncard.editing) #fsWrap .ncard.editing .editbar .eb-more{
+  min-width:40px!important; width:40px!important; height:32px!important; padding:0!important;
+  font-size:12px!important; white-space:nowrap!important;
+}
+#modalFs:has(#fsWrap .ncard.editing) #fsWrap .ncard.editing .editbar .eb-more-label,
+#modalFs:has(#fsWrap .ncard.editing) #fsWrap .ncard.editing .editbar .eb-save-label{display:none!important;}
+#modalFs:has(#fsWrap .ncard.editing) #fsWrap .ncard.editing .editbar .editSaveState{font-size:11px!important;white-space:nowrap!important;}
+@media (max-width:620px){
+  #modalFs:has(#fsWrap .ncard.editing) #fsWrap .ncard.editing .editbar{width:calc(100% - 12px)!important;margin:5px auto!important;gap:1px!important;}
+  #modalFs:has(#fsWrap .ncard.editing) #fsWrap .ncard.editing .editbar .eb-more{min-width:38px!important;width:38px!important;padding:0!important;}
+}
 </style>
 </head>
 <body>
@@ -28421,13 +28481,13 @@ html[data-theme="oled"] header{background:#17231d !important}
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-      <div class="sidebar-logo-box" title="JW-Study 5.0 (v747)">
+      <div class="sidebar-logo-box" title="JW-Study 5.0 (v750)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v747</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v750</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v747) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v747</small></span>
+        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v750) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v750</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28508,7 +28568,7 @@ html[data-theme="oled"] header{background:#17231d !important}
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v747</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v750</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -30927,9 +30987,9 @@ html[data-theme="oled"] header{background:#17231d !important}
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v747";
-const APP_BUILD_DATE = "2026-12-06";
-const APP_FULL_VERSION = "5.0 (v747)";
+const APP_BUILD = "v750";
+const APP_BUILD_DATE = "2026-12-08";
+const APP_FULL_VERSION = "5.0 (v750)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -41772,7 +41832,10 @@ function buildEditbar(n){
     <label class="eb-audio-btn eb-mobile-extra" title="Wstaw plik audio (.mp3, .m4a, .wav)">🎵<input type="file" class="eb-audio-input" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.webm" multiple style="display:none"></label>
     <label class="eb-video-btn eb-mobile-extra" title="Wstaw plik wideo (.mp4, .webm, .mov)">🎬<input type="file" class="eb-video-input" accept="video/*,.mp4,.webm,.mov,.m4v" multiple style="display:none"></label>
     <button type="button" data-outline="1" title="Spis nagłówków i zwijanie sekcji">☷</button>
-    <button type="button" class="eb-more" data-pop="more" title="Więcej: wcięcia, wyrównanie, indeks, wyczyść">${IC_DOTS}</button>`;
+    <span class="eb-sep eb-note-sep"></span>
+    <button type="button" class="eb-note-save" data-unified-act="save" title="Zapisz zmiany">${ICO.save}<span class="eb-save-label">Zapisz</span></button>
+    <span class="editSaveState" data-state="saved" role="status" aria-live="polite">Zapisano</span>
+    <button type="button" class="eb-more" data-pop="more" title="Więcej funkcji">${IC_DOTS}<span class="eb-more-label">Więcej funkcji</span>${IE_STRZ}</button>`;
   bar.addEventListener("pointerdown", ev=>{
     if(ev.target.closest("select, label.eb-img, label.eb-audio-btn, label.eb-video-btn")){
       edSavedRange = captureRange();
@@ -41792,6 +41855,19 @@ function buildEditbar(n){
     if(malarz){ev.preventDefault();edSavedRange=captureRange();malarzFormatKlik(bar);return;}
     const outline=ev.target.closest("[data-outline]");
     if(outline){ev.preventDefault();const ce=bar.parentElement.querySelector(".ncontent");otworzSpisNotatki(ce);return;}
+    const unified = ev.target.closest("[data-unified-act]");
+    if(unified){
+      ev.preventDefault();
+      const card = bar.closest(".ncard");
+      const nn = card && notes.find(x=>x.g===card.dataset.g);
+      const act = unified.dataset.unifiedAct;
+      if(act === "save"){
+        const saveBtn = card && card.querySelector('.ntools [data-act="edit"]');
+        if(saveBtn) saveBtn.click();
+      } else if(nn && act === "pin") togglePin(nn);
+      else if(nn && act === "fav") toggleFav(nn);
+      return;
+    }
     ev.preventDefault();                          // nie gub zaznaczenia
     const b = ev.target.closest("[data-cmd]");
     if(b) wykonajWTresci(b.dataset.cmd, bar);
@@ -43073,13 +43149,31 @@ function openEbPop(kind, btn, bar){
        <div data-ins="tpl">${IE_SZABLON}Szablon notatki…</div>`;
   } else {
     pop.innerHTML =
-      `<div class="ebMobileMenu" data-mobile-act="font">Aa Czcionka notatki…</div>
+      `<div class="eb-menu-group">Organizacja notatki</div>
+       <div data-note-act="pin">${ICO.pin}Przypnij notatkę</div>
+       <div data-note-act="fav">${ICO.star}Dodaj do ulubionych</div>
+       <div data-note-act="tags">${ICO.tag}Zarządzaj etykietami</div>
+       <div class="dd-sep"></div>
+       <div class="eb-menu-group">Nawigacja i narzędzia</div>
+       <div data-rail-act="toc">${ICO.ul}Spis treści</div>
+       <div data-rail-act="verses">${ICO.book}Wersety</div>
+       <div data-rail-act="history">${ICO.undo}Historia</div>
+       <div data-rail-act="search">${ICO.search}Wyszukiwanie</div>
+       <div data-note-act="reader">Aa Ustawienia tekstu</div>
+       <div class="dd-sep"></div>
+       <div class="eb-menu-group">Zarządzanie</div>
+       <div data-note-act="menu">⋯ Pozostałe działania notatki</div>
+       <div data-note-act="delete" class="dd-danger">${ICO.trash}Usuń notatkę</div>
+       <div class="dd-sep"></div>
+       <div class="ebMobileMenu" data-mobile-act="font">Aa Czcionka notatki…</div>
        <div class="ebMobileMenu" data-cmd="strikeThrough">${svgIc('<path d="M4 12h16"/><path d="M8 8c0-2 2-3 4-3s4 1 4 3"/><path d="M8 16c1 3 7 3 8-1"/>')}Przekreślenie</div>
        <div class="ebMobileMenu" data-cmd="insertUnorderedList">${ICO.ul}Lista punktowana</div>
        <div class="ebMobileMenu" data-cmd="insertOrderedList">${ICO.ol}Lista numerowana</div>
        <div class="ebMobileMenu" data-mobile-act="insert">${ICO.plus}Wstaw element…</div>
        <div class="ebMobileMenu" data-mobile-act="image">${ICO.image}Wstaw zdjęcie…</div>
        <div class="ebMobileMenu" data-mobile-act="media">🎙️ Multimedia i dyktafon…</div>
+       <div class="ebMobileMenu ebMoreAlways" data-mobile-act="painter">🖌 Kopiuj formatowanie</div>
+       <div class="ebMobileMenu ebMoreAlways" data-mobile-act="outline">☷ Spis treści i nagłówki</div>
        <div class="ebMobileMenu dd-sep"></div>
        <div data-cmd="outdent">${ICO.outdent}Zmniejsz wcięcie</div>
        <div data-cmd="indent">${ICO.indent}Zwiększ wcięcie</div>
@@ -43151,6 +43245,35 @@ $("ebPop").addEventListener("pointerdown", ev=>{
   }
   ev.preventDefault();
   const pop=$("ebPop"); const ce=pop._ce;
+  const noteAct = ev.target.closest("[data-note-act]");
+  if(noteAct){
+    pop.style.display="none";
+    const card = ce && ce.closest(".ncard");
+    const nn = card && notes.find(x=>x.g===card.dataset.g);
+    const act = noteAct.dataset.noteAct;
+    if(nn && act === "pin") togglePin(nn);
+    else if(nn && act === "fav") toggleFav(nn);
+    else if(nn && act === "tags"){
+      card.classList.toggle("showtags");
+      const b = card.querySelector('[data-act="tagpanel"]');
+      if(b) b.classList.toggle("tagon", card.classList.contains("showtags"));
+    } else if(nn && act === "reader"){
+      const b = card.querySelector("[data-readbtn]");
+      if(b) openReadPop(b);
+    } else if(nn && act === "menu"){
+      const b = card.querySelector('[data-act="more"]');
+      if(b) otworzMenuNotatki(b, nn, card);
+    } else if(nn && act === "delete"){
+      delNote(nn).then(()=>{ if(nn.del && typeof closeFs === "function") closeFs(); });
+    }
+    return;
+  }
+  const railAct = ev.target.closest("[data-rail-act]");
+  if(railAct){
+    pop.style.display="none";
+    if(typeof obsluzFsRailAkcje === "function") obsluzFsRailAkcje(railAct.dataset.railAct);
+    return;
+  }
   const mobile=ev.target.closest("[data-mobile-act]");
   if(mobile){
     const bar=ce && ce.parentElement && ce.parentElement.querySelector(".editbar");
@@ -43162,7 +43285,7 @@ $("ebPop").addEventListener("pointerdown", ev=>{
       openEbPop("ins",b||bar.querySelector(".eb-more"),bar);
     } else if(act==="image") bar.querySelector(".eb-img input")?.click();
     else if(act==="media"){
-      const b=bar.querySelector(".eb-media");
+      const b=bar.querySelector(".eb-media-toggle");
       openEbPop("media",b||bar.querySelector(".eb-more"),bar);
     }
     else if(act==="font"){
@@ -43171,6 +43294,12 @@ $("ebPop").addEventListener("pointerdown", ev=>{
         try{ if(s.showPicker) s.showPicker(); else { s.style.display="inline-block"; s.focus(); s.click(); } }
         catch(_){ s.style.display="inline-block"; s.focus(); }
       }
+    } else if(act==="painter"){
+      const b=bar.querySelector("[data-painter]");
+      if(b) b.click();
+    } else if(act==="outline"){
+      const b=bar.querySelector("[data-outline]");
+      if(b) b.click();
     }
     return;
   }
@@ -46875,11 +47004,10 @@ function toggleEdit(card,n){
     card.insertBefore(buildEditbar(n), contEl);
     btn.innerHTML=ICO.save+'<span class="sbtnTxt">Zapisz</span>';
     btn.classList.add("saveon"); btn.title="Zapisz zmiany";
-    const stan=document.createElement("span");
-    stan.className="editSaveState"; stan.dataset.state="saved";
-    stan.setAttribute("role","status"); stan.setAttribute("aria-live","polite");
-    stan.textContent="Zapisano";
-    card.querySelector(".btnrow")?.insertBefore(stan,btn);
+    /* Status zapisu znajduje się teraz w jednej, górnej belce edytora. Nie
+       dokładamy drugiego wskaźnika do dawnej dolnej belki. */
+    const stan = card.querySelector(".editbar .editSaveState");
+    if(stan){ stan.dataset.state="saved"; stan.textContent="Zapisano"; }
     contEl.style.display="block";
     contEl.focus();
     if(typeof histStart==="function") histStart(contEl);   // własna historia cofania
