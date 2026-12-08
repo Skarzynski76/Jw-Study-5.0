@@ -1,10 +1,12 @@
-## 5.0 — 2026-12-08 (Jedna belka narzędzi edytora — v750)
+## 5.0 — 2026-12-08 (Jedna belka narzędzi edytora — v752)
 
 - Połączono główne narzędzia edycji w jedną górną belkę.
 - Dodano status zapisu i menu „Więcej funkcji” z organizacją, nawigacją i zarządzaniem notatką.
 - Zachowano istniejący zapis IndexedDB, historię, multimedia oraz funkcje prawego i dolnego paska.
 - Ukryto stare belki podczas edycji; kopiowanie formatowania i spis treści są dostępne w „Więcej funkcji”.
 - Wycentrowano belkę względem obszaru notatki zamiast przyklejać ją do lewej krawędzi.
+- Belka dopasowuje szerokość do zawartości; na telefonie zachowuje pełną szerokość roboczą i przewijanie poziome.
+- Usunięto obcinanie końca belki przy wąskiej szerokości tekstu; całość jest dostępna przez przewijanie poziome.
 ## 5.0 — 2026-12-04 (Lżejszy pulpit i stonowane kompozycje — v729)
 
 - Usunięto kartę „Myśl przewodnia rozmyślania” z ekranu powitalnego Centrum Studium.
