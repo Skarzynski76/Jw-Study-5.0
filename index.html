@@ -6834,6 +6834,13 @@ body.centrum-open .cenProjActiveBar {
 }
 /* Multimedia są jednym poleceniem na wąskim ekranie; pełna lista jest w menu. */
 .editbar .eb-media-toggle{display:none;}
+/* Jeden przycisk zbiorczy na każdym urządzeniu. Pojedyncze wejścia audio/wideo
+   pozostają dostępne wewnątrz menu „Multimedia”. */
+.editbar .eb-media-toggle{display:inline-flex!important;}
+.editbar .eb-audio-btn,
+.editbar .eb-video-btn,
+.editbar .eb-rec-btn{display:none!important;}
+#ebPop{right:auto!important;width:min(320px,calc(100vw - 20px))!important;max-width:calc(100vw - 20px)!important;}
 @media (max-width:620px){
   #fsWrap .ncard.editing .editbar .eb-media-toggle{display:inline-flex!important;}
   #fsWrap .ncard.editing .editbar .eb-audio-btn,
@@ -6847,6 +6854,28 @@ body.centrum-open .cenProjActiveBar {
   #modalFs.fs-rail-open #fsInspectorRail{display:flex!important;flex-direction:row!important;top:calc(58px + env(safe-area-inset-top,0px))!important;right:max(10px,env(safe-area-inset-right,0px))!important;transform:none!important;padding:6px!important;gap:4px!important;}
   #modalFs.fs-rail-open .fs-rail-btn{width:38px;height:38px;}
   #modalFs.fs-rail-open .fs-rail-tip{display:none;}
+}
+/* Twarda blokada poziomego rozpychania czytnika na iPhone/iPad Split View. */
+@media (max-width:768px){
+  #modalFs,#modalFs .fsmodal,#fsWrap,#fsWrap .ncard,
+  #fsWrap .nhead,#fsWrap .ncontent,#fsWrap .nmeta2,#fsWrap .chips{
+    width:100%!important; min-width:0!important; max-width:100vw!important;
+    box-sizing:border-box!important; overflow-x:hidden!important;
+  }
+  #fsWrap .ncontent{overflow-wrap:anywhere!important;word-break:break-word!important;white-space:pre-wrap!important;}
+  #fsWrap .ncontent *{max-width:100%!important;box-sizing:border-box!important;}
+  #fsWrap .ncontent pre{overflow-x:auto!important;}
+  #fsWrap .ncard.editing .editbar,#modalFs #fsWrap .ncard.editing .editbar{
+    width:calc(100% - 20px)!important; max-width:calc(100vw - 20px)!important;
+    min-width:0!important; flex-wrap:nowrap!important; overflow-x:auto!important;
+    margin-left:10px!important; margin-right:10px!important; padding:4px 6px!important;
+    gap:1px!important; justify-content:flex-start!important;
+  }
+  #fsWrap .ncard.editing .editbar button,#fsWrap .ncard.editing .editbar label{
+    min-width:32px!important;width:32px!important;height:32px!important;
+    flex:0 0 32px!important;padding:0!important;font-size:14px!important;
+  }
+  #fsWrap .ncard.editing .editbar .eb-block{width:auto!important;min-width:76px!important;flex-basis:auto!important;padding:0 8px!important;}
 }
 </style>
 <style>
@@ -28392,13 +28421,13 @@ html[data-theme="oled"] header{background:#17231d !important}
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-      <div class="sidebar-logo-box" title="JW-Study 5.0 (v744)">
+      <div class="sidebar-logo-box" title="JW-Study 5.0 (v747)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v744</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v747</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v744) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v744</small></span>
+        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v747) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v747</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28479,7 +28508,7 @@ html[data-theme="oled"] header{background:#17231d !important}
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v744</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v747</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -30898,9 +30927,9 @@ html[data-theme="oled"] header{background:#17231d !important}
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v744";
+const APP_BUILD = "v747";
 const APP_BUILD_DATE = "2026-12-06";
-const APP_FULL_VERSION = "5.0 (v744)";
+const APP_FULL_VERSION = "5.0 (v747)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -41742,7 +41771,6 @@ function buildEditbar(n){
     <button type="button" class="eb-media-toggle" data-pop="media" title="Multimedia i dyktafon">🎙️</button>
     <label class="eb-audio-btn eb-mobile-extra" title="Wstaw plik audio (.mp3, .m4a, .wav)">🎵<input type="file" class="eb-audio-input" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.webm" multiple style="display:none"></label>
     <label class="eb-video-btn eb-mobile-extra" title="Wstaw plik wideo (.mp4, .webm, .mov)">🎬<input type="file" class="eb-video-input" accept="video/*,.mp4,.webm,.mov,.m4v" multiple style="display:none"></label>
-    <button type="button" class="eb-rec-btn eb-mobile-extra" data-rec="1" title="Dyktafon — nagraj notatkę głosową">🎙️</button>
     <button type="button" data-outline="1" title="Spis nagłówków i zwijanie sekcji">☷</button>
     <button type="button" class="eb-more" data-pop="more" title="Więcej: wcięcia, wyrównanie, indeks, wyczyść">${IC_DOTS}</button>`;
   bar.addEventListener("pointerdown", ev=>{

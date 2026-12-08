@@ -3338,3 +3338,18 @@ Wcześniejsze wydania opisane w `docs/archiwum/`.
 - Multimedia i dyktafon są dostępne pod jednym przyciskiem na wąskim ekranie.
 - Boczny panel narzędzi czytnika otwiera się z jednego przycisku w górnej belce.
 - Ograniczono szerokość obrazów, tabel i bloków tekstu, aby treść nie wychodziła poza ekran.
+## 5.0 — 2026-12-08 (Usunięcie poziomego rozpychania na telefonie — v745)
+
+- Wymuszono szerokość czytnika i treści równą szerokości ekranu.
+- Długie słowa, linki, obrazy, tabele i bloki tekstu nie mogą już wypychać prawej krawędzi.
+- Pasek edycji na telefonie jest pojedynczym, przewijanym rzędem o stałej szerokości.
+- Zmiana nie zmniejsza treści notatki — usuwa tylko obcinanie po prawej stronie.
+## 5.0 — 2026-12-08 (Jeden przycisk multimediów — v746)
+
+- Usunięto zdublowany bezpośredni przycisk dyktafonu z paska edycji.
+- Dyktafon, audio i wideo są teraz dostępne z jednego przycisku „Multimedia”.
+## 5.0 — 2026-12-08 (Multimedia pod jednym przyciskiem — v747)
+
+- Audio, wideo i dyktafon nie są już osobnymi przyciskami na pasku edycji.
+- Jeden przycisk „Multimedia” otwiera małe menu z trzema opcjami.
+- Poprawiono szerokość menu, aby nie rozciągało się na całą szerokość ekranu.
