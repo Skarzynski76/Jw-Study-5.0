@@ -6805,6 +6805,50 @@ body.centrum-open .cenProjActiveBar {
   }
 }
 </style>
+<style id="mobile-calm-layout-v744">
+/* Telefon/tablet: nowe okno notatki pracuje w widocznym obszarze nad klawiaturą. */
+@media (max-width:768px){
+  #modalNew.overlay.show{
+    align-items:flex-start!important;
+    padding:calc(8px + env(safe-area-inset-top,0px)) 0 0!important;
+  }
+  #modalNew .nn-modal{
+    width:100vw!important; max-width:100vw!important; min-width:0!important;
+    height:calc(100dvh - var(--kb,0px) - 8px - env(safe-area-inset-top,0px))!important;
+    max-height:calc(100dvh - var(--kb,0px) - 8px - env(safe-area-inset-top,0px))!important;
+    margin:0!important; border-radius:20px 20px 0 0!important;
+  }
+  #modalNew .nn-studio-grid{height:100%;min-height:0;}
+  #modalNew .nn-studio-main{min-height:0;overflow-y:auto;overscroll-behavior:contain;}
+  #nnTitle,#nnContent{box-sizing:border-box;max-width:100%;}
+  #nnContent{overflow-wrap:anywhere;word-break:break-word;}
+  #nnContent img,#nnContent video,#nnContent audio,#nnContent table,#nnContent pre{max-width:100%;}
+  #nnQuickTools{max-width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;}
+  #nnQuickTools::-webkit-scrollbar{display:none;}
+  #nnQuickTools .nn-tool-btn{flex:0 0 auto;min-width:36px;}
+}
+/* Gdy klawiatura jest otwarta, panel metadanych nie zabiera miejsca edytorowi. */
+@media (max-width:768px){
+  html.kb-open #modalNew .nn-studio-side{display:none!important;}
+  html.kb-open #modalNew .nn-studio-main{padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));}
+}
+/* Multimedia są jednym poleceniem na wąskim ekranie; pełna lista jest w menu. */
+.editbar .eb-media-toggle{display:none;}
+@media (max-width:620px){
+  #fsWrap .ncard.editing .editbar .eb-media-toggle{display:inline-flex!important;}
+  #fsWrap .ncard.editing .editbar .eb-audio-btn,
+  #fsWrap .ncard.editing .editbar .eb-video-btn,
+  #fsWrap .ncard.editing .editbar .eb-rec-btn{display:none!important;}
+}
+/* Boczna belka czytnika jest dostępna z jednego przycisku w górnej belce. */
+#modalFs #fsRailToggle{display:none!important;width:36px!important;height:36px!important;border-radius:50%!important;padding:0!important;border:1px solid var(--border)!important;background:color-mix(in srgb,var(--panel) 92%,transparent)!important;color:var(--text)!important;font-size:20px!important;align-items:center!important;justify-content:center!important;box-shadow:0 4px 16px rgba(0,0,0,.12)!important;}
+@media (max-width:768px){
+  #modalFs #fsRailToggle{display:inline-flex!important;}
+  #modalFs.fs-rail-open #fsInspectorRail{display:flex!important;flex-direction:row!important;top:calc(58px + env(safe-area-inset-top,0px))!important;right:max(10px,env(safe-area-inset-right,0px))!important;transform:none!important;padding:6px!important;gap:4px!important;}
+  #modalFs.fs-rail-open .fs-rail-btn{width:38px;height:38px;}
+  #modalFs.fs-rail-open .fs-rail-tip{display:none;}
+}
+</style>
 <style>
 /* ==========================================================================
    JW Study — layout.css
@@ -28348,13 +28392,13 @@ html[data-theme="oled"] header{background:#17231d !important}
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-      <div class="sidebar-logo-box" title="JW-Study 5.0 (v743)">
+      <div class="sidebar-logo-box" title="JW-Study 5.0 (v744)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v743</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v744</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v743) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v743</small></span>
+        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v744) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v744</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28435,7 +28479,7 @@ html[data-theme="oled"] header{background:#17231d !important}
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v743</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v744</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -28809,6 +28853,7 @@ html[data-theme="oled"] header{background:#17231d !important}
   <button type="button" id="fsBackFixed" class="fsBackFixed" title="Wróć do poprzedniej notatki" aria-label="Wróć do poprzedniej notatki" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="fsBackFixedTxt">Wróć</span><span class="fsBackFixedTyt" id="fsBackFixedTyt"></span></button>
   <div id="fsTopActions" class="fs-top-actions">
     <button type="button" id="fsMinBtn" title="Minimalizuj notatkę, aby przejść do innych notatek lub menu" aria-label="Minimalizuj notatkę"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="18" x2="19" y2="18"/></svg></button>
+    <button type="button" id="fsRailToggle" title="Pokaż narzędzia notatki" aria-label="Pokaż narzędzia notatki" aria-expanded="false">☷</button>
     <button type="button" id="fsFull" title="Pełny ekran" aria-label="Pełny ekran"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
     <button type="button" id="fsClose" title="Zamknij (Esc)" aria-label="Zamknij"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg><span class="fsCloseTxt">Zamknij</span></button>
   </div>
@@ -30853,9 +30898,9 @@ html[data-theme="oled"] header{background:#17231d !important}
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v743";
+const APP_BUILD = "v744";
 const APP_BUILD_DATE = "2026-12-06";
-const APP_FULL_VERSION = "5.0 (v743)";
+const APP_FULL_VERSION = "5.0 (v744)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -40046,6 +40091,15 @@ function przywrocZminimalizowanaNotatke(targetGuid){
 (function(){
   const minBtn = $("fsMinBtn");
   if(minBtn) minBtn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); minimalizujNotatke(); };
+  const railBtn = $("fsRailToggle");
+  if(railBtn) railBtn.onclick = (e) => {
+    e.preventDefault(); e.stopPropagation();
+    const modal = $("modalFs");
+    if(!modal) return;
+    const open = modal.classList.toggle("fs-rail-open");
+    railBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    railBtn.title = open ? "Ukryj narzędzia notatki" : "Pokaż narzędzia notatki";
+  };
 })();
 /* ===== CZYTNIK: nawigacja, panel Aa, pasek postępu, wake lock ===== */
 function fsGo(dir){
@@ -41685,6 +41739,7 @@ function buildEditbar(n){
     <button type="button" class="eb-color" data-pop="color" title="Kolor / podświetlenie">${svgIc('<circle cx="12" cy="12" r="8.6"/><circle cx="9" cy="9.6" r="1" fill="currentColor" stroke="none"/><circle cx="14.6" cy="9.6" r="1" fill="currentColor" stroke="none"/><circle cx="9.6" cy="14.8" r="1" fill="currentColor" stroke="none"/>')}</button>
     <button type="button" class="eb-ins eb-mobile-extra" data-pop="ins" title="Wstaw: odnośnik do wersetu, cytat, listę zadań, link, linię">${ICO.plus}</button>
     <label class="eb-img eb-mobile-extra" title="Wstaw zdjęcie / ilustrację">${ICO.image}<input type="file" accept="image/*" multiple style="display:none"></label>
+    <button type="button" class="eb-media-toggle" data-pop="media" title="Multimedia i dyktafon">🎙️</button>
     <label class="eb-audio-btn eb-mobile-extra" title="Wstaw plik audio (.mp3, .m4a, .wav)">🎵<input type="file" class="eb-audio-input" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.webm" multiple style="display:none"></label>
     <label class="eb-video-btn eb-mobile-extra" title="Wstaw plik wideo (.mp4, .webm, .mov)">🎬<input type="file" class="eb-video-input" accept="video/*,.mp4,.webm,.mov,.m4v" multiple style="display:none"></label>
     <button type="button" class="eb-rec-btn eb-mobile-extra" data-rec="1" title="Dyktafon — nagraj notatkę głosową">🎙️</button>
@@ -48051,6 +48106,18 @@ $("btnNew").onclick = ()=>{
     if($("nnTitle")) $("nnTitle").focus();
   }, 60);
 };
+
+/* Na telefonie po pojawieniu się klawiatury tytuł musi pozostać w widocznym
+   obszarze okna nowej notatki, a nie pod systemową klawiaturą. */
+document.addEventListener("focusin", e=>{
+  const el = e.target;
+  if(!el || el.id !== "nnTitle") return;
+  const modal = $("modalNew");
+  if(!modal || !modal.classList.contains("show")) return;
+  setTimeout(()=>{
+    try{ el.scrollIntoView({block:"center", inline:"nearest", behavior:"auto"}); }catch(_){ }
+  }, 80);
+}, true);
 
 /* utworzenie etykiety wprost w oknie nowej notatki */
 function nnCreateTag(){

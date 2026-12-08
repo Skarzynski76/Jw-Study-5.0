@@ -3330,3 +3330,11 @@ Wcześniejsze wydania opisane w `docs/archiwum/`.
 - Status synchronizacji pokazuje teraz „Czeka decyzja o rozbieżnościach”, a przycisk prowadzi do jednorazowego rozstrzygnięcia.
 - Odpytywanie w tle zostało wydłużone z 45 do 90 sekund, bez zmiany synchronizacji po zapisaniu notatki.
 - Po udanym rozstrzygnięciu zapamiętany konflikt jest czyszczony.
+## 5.0 — 2026-12-08 (Mobilny edytor bez nachodzenia klawiatury — v744)
+
+- Okno nowej notatki na telefonie i tablecie korzysta z widocznego obszaru nad klawiaturą.
+- Panel metadanych chowa się podczas pisania, aby treść nie była ściskana ani zasłaniana.
+- Tytuł jest automatycznie przewijany do widocznego miejsca po wejściu w pole.
+- Multimedia i dyktafon są dostępne pod jednym przyciskiem na wąskim ekranie.
+- Boczny panel narzędzi czytnika otwiera się z jednego przycisku w górnej belce.
+- Ograniczono szerokość obrazów, tabel i bloków tekstu, aby treść nie wychodziła poza ekran.
