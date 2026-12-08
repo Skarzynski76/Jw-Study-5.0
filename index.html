@@ -9750,7 +9750,7 @@ html[data-theme="dark"] #colorMenu {
   transform: rotate(180deg);
 }
 .colResizer {
-  flex: 0 0 7px;
+  flex: 0 0 14px;
   align-self: stretch;
   cursor: col-resize;
   background: transparent;
@@ -9763,8 +9763,8 @@ html[data-theme="dark"] #colorMenu {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: 2px;
-  width: 3px;
+  left: 5px;
+  width: 4px;
   border-radius: 3px;
   background: rgba(0, 0, 0, 0.10);
   transition: background 0.15s ease, width 0.15s ease;
@@ -24126,8 +24126,10 @@ html[data-theme="sepia"] .sidebar-float-trigger {
 
 /* Uchwyt do zmiany szerokości kolumn */
 .colResizer {
-  width: 6px;
-  margin: 0 -3px;
+  /* Szerszy, niewidoczny obszar dotyku — 6 px było zbyt trudne do trafienia
+     palcem podczas przeciągania podziału w iPadOS Split View. */
+  width: 14px;
+  margin: 0 -7px;
   cursor: col-resize;
   position: relative;
   z-index: 10;
@@ -24137,6 +24139,20 @@ html[data-theme="sepia"] .sidebar-float-trigger {
 }
 .colResizer:hover, .colResizer.dragging {
   background: var(--accent2);
+}
+.colResizer::before {
+  left: 5px;
+  width: 4px;
+}
+.colResizer:hover::before, .colResizer.dragging::before {
+  width: 4px;
+}
+/* WebKit potrafi animować szerokości kolumn jeszcze przez chwilę po zmianie
+   rozmiaru okna. W Split View daje to wrażenie, że uchwyt „nie nadąża”. */
+body.viewport-resizing .col,
+body.wTrakcieChwytu .col,
+body.viewport-resizing #glowna {
+  transition: none !important;
 }
 
 /* Przyciski etykiet w kolumnie Etykiety */
@@ -28446,7 +28462,7 @@ html[data-theme="dark"] #search,
 html[data-theme="oled"] #search{color:#fff !important;-webkit-text-fill-color:#fff !important;color-scheme:dark !important}
 html[data-theme="dark"] header,
 html[data-theme="oled"] header{background:#17231d !important}
-/* v753 final: podczas edycji obowiązuje jedna belka u góry. */
+/* v754: stabilniejsze przeciąganie podziału w iPadOS Split View. */
 #modalFs:has(#fsWrap .ncard.editing) #fsWrap .ncard.editing .ntools,
 #modalFs:has(#fsWrap .ncard.editing) #fsInspectorRail,
 #modalFs.is-editing #fsWrap .ncard.editing .ntools,
@@ -28483,13 +28499,13 @@ html[data-theme="oled"] header{background:#17231d !important}
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-      <div class="sidebar-logo-box" title="JW-Study 5.0 (v753)">
+      <div class="sidebar-logo-box" title="JW-Study 5.0 (v754)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v753</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v754</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v753) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v753</small></span>
+        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v754) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v754</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28570,7 +28586,7 @@ html[data-theme="oled"] header{background:#17231d !important}
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v753</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v754</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -30989,9 +31005,9 @@ html[data-theme="oled"] header{background:#17231d !important}
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v753";
+const APP_BUILD = "v754";
 const APP_BUILD_DATE = "2026-12-08";
-const APP_FULL_VERSION = "5.0 (v753)";
+const APP_FULL_VERSION = "5.0 (v754)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -53015,6 +53031,16 @@ if(window.innerWidth <= 900 && typeof mobileShow === "function"){
   mobileShow("colNotes");
 }
 
+/* Podczas przeciągania granicy Split View iPadOS emituje serię resize.
+   Wyłączenie przejść na czas tej serii zapobiega opóźnionemu „dobieganiu”
+   kolumn i pozwala WebKitowi przełączyć układ bez szarpnięcia. */
+let _viewportResizeTimer = 0;
+window.addEventListener("resize", ()=>{
+  document.body.classList.add("viewport-resizing");
+  clearTimeout(_viewportResizeTimer);
+  _viewportResizeTimer = setTimeout(()=>document.body.classList.remove("viewport-resizing"), 180);
+}, {passive:true});
+
 /* przycisk „Kolumny" w pasku górnym */
 if($("btnCols")) $("btnCols").onclick = e=>{
   e.stopPropagation();
@@ -53036,7 +53062,7 @@ document.querySelectorAll(".colResizer").forEach(rz=>{
     document.body.style.userSelect="none"; document.body.style.cursor="col-resize";
     try{ rz.setPointerCapture(e.pointerId); }catch(_){}
     const startX = e.clientX, startW = col.offsetWidth;
-    const min = 150, max = Math.min(560, innerWidth - 340);
+    const min = 150;
     let colRaf = 0, lastX = startX;
     const move = ev=>{
       lastX = ev.clientX;
@@ -53044,6 +53070,9 @@ document.querySelectorAll(".colResizer").forEach(rz=>{
         colRaf = requestAnimationFrame(()=>{
           colRaf = 0;
           let w = startW + (lastX - startX);
+          /* Limit licz z aktualnej szerokości okna — podczas Split View
+             iPadOS potrafi zmienić innerWidth w trakcie tego samego gestu. */
+          const max = Math.max(min, Math.min(560, innerWidth - 340));
           w = Math.max(min, Math.min(max, w));
           col.style.minWidth="0"; col.style.width = w + "px";
         });
@@ -53057,11 +53086,21 @@ document.querySelectorAll(".colResizer").forEach(rz=>{
       rz.removeEventListener("pointermove", move);
       rz.removeEventListener("pointerup", up);
       rz.removeEventListener("pointercancel", up);
+      window.removeEventListener("pointermove", move, true);
+      window.removeEventListener("pointerup", up, true);
+      window.removeEventListener("pointercancel", up, true);
+      rz.removeEventListener("lostpointercapture", up);
       saveColWidths();
     };
     rz.addEventListener("pointermove", move);
     rz.addEventListener("pointerup", up);
     rz.addEventListener("pointercancel", up);
+    /* Fallback dla Safari/iPadOS, które czasem nie dostarcza pointermove do
+       uchwytu po zmianie szerokości Split View mimo setPointerCapture. */
+    window.addEventListener("pointermove", move, true);
+    window.addEventListener("pointerup", up, true);
+    window.addEventListener("pointercancel", up, true);
+    rz.addEventListener("lostpointercapture", up, {once:true});
   });
   rz.addEventListener("dblclick", ()=>{
     const col = $(rz.dataset.c);

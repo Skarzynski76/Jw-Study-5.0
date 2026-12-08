@@ -1,4 +1,9 @@
-## 5.0 — 2026-12-08 (Jedna belka narzędzi edytora — v753)
+## 5.0 — 2026-12-08 (Stabilniejsze Split View na iPadzie — v754)
+
+- poszerzono niewidoczny obszar uchwytu podziału dla dotyku;
+- wyłączono przejścia CSS podczas zmiany szerokości okna;
+- dodano fallback pointer events dla Safari/iPadOS;
+- limit szerokości kolumny jest liczony dynamicznie podczas przeciągania.
 
 - Połączono główne narzędzia edycji w jedną górną belkę.
 - Dodano status zapisu i menu „Więcej funkcji” z organizacją, nawigacją i zarządzaniem notatką.
