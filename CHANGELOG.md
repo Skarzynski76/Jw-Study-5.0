@@ -1,3 +1,16 @@
+## 5.0 — 2026-12-09 (Tekst i akapit w górnej belce — v756)
+
+- dodano przycisk „Aa” dla ustawień tekstu bezpośrednio na górnej belce;
+- menu ustawień tekstu jest kotwiczone przy faktycznie klikniętym przycisku;
+- menu „Akapit” zawiera interlinię, odstępy, wcięcia i wyrównanie.
+
+## 5.0 — 2026-12-09 (Multimedia w jednym menu — v755)
+
+- dodano przycisk „Multimedia” z ikoną spinacza w głównym pasku edytora;
+- audio, dyktafon, film, zdjęcie i dokument są dostępne z jednego menu;
+- dodano załączniki dokumentów z nazwą, typem, rozmiarem i przyciskiem „Otwórz”;
+- zachowano istniejący zapis treści notatek i odtwarzacze audio/wideo.
+
 ## 5.0 — 2026-12-08 (Stabilniejsze Split View na iPadzie — v754)
 
 - poszerzono niewidoczny obszar uchwytu podziału dla dotyku;

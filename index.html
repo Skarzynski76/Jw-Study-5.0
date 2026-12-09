@@ -8230,6 +8230,19 @@ html[data-theme="dark"] .exp-base.warn,html[data-theme="dark"] .exp-warn{backgro
   transition: all 0.14s ease;
 }
 .editbar .eb-block:hover, .editbar .eb-font:hover { border-color: var(--accent); }
+.editbar .eb-reader{
+  min-width:38px;
+  height:34px;
+  padding:0 9px;
+  border:1px solid var(--border);
+  border-radius:9px;
+  background:var(--bg);
+  color:var(--text);
+  font-size:14px;
+  font-weight:700;
+  cursor:pointer;
+}
+.editbar .eb-reader:hover{border-color:var(--accent);color:var(--accent);}
 .editbar .eb-font { max-width: 130px; font-weight: 500; }
 
 .ncontent h1 {
@@ -8604,6 +8617,62 @@ body.fs-open #imgHandles { z-index: 100138 !important; }
 .editbar .eb-audio-btn:hover,
 .editbar .eb-video-btn:hover,
 .editbar .eb-rec-btn:hover { background: var(--sel); }
+.editbar .eb-media-toggle{
+  display:inline-flex!important;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  min-width:36px;
+  height:36px;
+  padding:6px 9px;
+  border:1px solid color-mix(in srgb,var(--accent) 35%,var(--border));
+  border-radius:10px;
+  background:color-mix(in srgb,var(--accent) 8%,var(--panel));
+  color:var(--accent);
+  white-space:nowrap;
+  flex-shrink:0;
+}
+.editbar .eb-media-toggle:hover{background:color-mix(in srgb,var(--accent) 14%,var(--panel));}
+.editbar .eb-media-toggle .ic{width:18px;height:18px;}
+.editbar .eb-media-toggle .eb-media-label{font-size:12px;font-weight:650;}
+@media (max-width:620px){
+  .editbar .eb-media-toggle{padding:6px 7px;}
+  .editbar .eb-media-toggle .eb-media-label{display:none;}
+}
+#ebPop .eb-media-row{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-height:46px;
+  padding:9px 10px;
+  cursor:pointer;
+  border-radius:10px;
+}
+#ebPop .eb-media-row:hover{background:var(--sel);}
+#ebPop .eb-media-row .eb-media-ico{width:24px;height:24px;display:grid;place-items:center;flex:0 0 24px;font-size:20px;}
+#ebPop .eb-media-row b{display:block;font-size:13px;font-weight:650;}
+#ebPop .eb-media-row small{display:block;color:var(--muted);font-size:11px;margin-top:2px;}
+.jw-file-attachment{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  max-width:100%;
+  margin:12px 0;
+  padding:11px 13px;
+  border:1px solid color-mix(in srgb,var(--accent) 24%,var(--border));
+  border-radius:12px;
+  background:color-mix(in srgb,var(--accent) 6%,var(--panel));
+  clear:both;
+}
+.jw-file-attachment .jw-file-icon{font-size:24px;flex:0 0 auto;}
+.jw-file-attachment .jw-file-link{display:flex;flex-direction:column;min-width:0;color:var(--text);text-decoration:none;gap:2px;}
+.jw-file-attachment .jw-file-name{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.jw-file-attachment .jw-file-meta{font-size:11px;color:var(--muted);}
+.jw-file-attachment .jw-file-open{margin-left:auto;flex:0 0 auto;border:1px solid var(--border);border-radius:8px;padding:5px 8px;color:var(--accent);font-size:12px;font-weight:600;}
+@media (max-width:620px){
+  .jw-file-attachment{padding:10px;gap:8px;}
+  .jw-file-attachment .jw-file-open{font-size:11px;padding:5px 6px;}
+}
 #ebPop label.dd-file-item {
   display: flex;
   align-items: center;
@@ -28462,7 +28531,7 @@ html[data-theme="dark"] #search,
 html[data-theme="oled"] #search{color:#fff !important;-webkit-text-fill-color:#fff !important;color-scheme:dark !important}
 html[data-theme="dark"] header,
 html[data-theme="oled"] header{background:#17231d !important}
-/* v754: stabilniejsze przeciąganie podziału w iPadOS Split View. */
+/* v756: menu tekstu i akapitu kotwiczą się przy aktywnym przycisku. */
 #modalFs:has(#fsWrap .ncard.editing) #fsWrap .ncard.editing .ntools,
 #modalFs:has(#fsWrap .ncard.editing) #fsInspectorRail,
 #modalFs.is-editing #fsWrap .ncard.editing .ntools,
@@ -28499,13 +28568,13 @@ html[data-theme="oled"] header{background:#17231d !important}
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-      <div class="sidebar-logo-box" title="JW-Study 5.0 (v754)">
+      <div class="sidebar-logo-box" title="JW-Study 5.0 (v756)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v754</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v756</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v754) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v754</small></span>
+        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v756) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v756</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28586,7 +28655,7 @@ html[data-theme="oled"] header{background:#17231d !important}
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v754</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v756</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -31005,9 +31074,9 @@ html[data-theme="oled"] header{background:#17231d !important}
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v754";
-const APP_BUILD_DATE = "2026-12-08";
-const APP_FULL_VERSION = "5.0 (v754)";
+const APP_BUILD = "v756";
+const APP_BUILD_DATE = "2026-12-09";
+const APP_FULL_VERSION = "5.0 (v756)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -40274,11 +40343,18 @@ function openReadPop(btn){
     `<div class="rp-row"><span class="rp-lbl">Gest między notatkami</span>${seg("swipe",[{v:"1",t:"Włącz",on:readerSwipe},{v:"0",t:"Wyłącz",on:!readerSwipe}])}</div>`+
     `<div class="rp-row"><span class="rp-lbl">Nie wygaszaj ekranu</span>${seg("wake",[{v:"1",t:"Włącz",on:readerWake},{v:"0",t:"Wyłącz",on:!readerWake}])}</div>`;
   pop.style.display="block";
-  const r=btn.getBoundingClientRect(), w=pop.offsetWidth||280, h=pop.offsetHeight||300;
-  const _ob = (typeof widocznyObszar==="function") ? widocznyObszar()
-            : {lewo:0, gora:0, prawo:innerWidth, dol:innerHeight, szer:innerWidth};
-  pop.style.left = Math.max(_ob.lewo+8, Math.min(r.left, _ob.prawo-w-8))+"px";
-  pop.style.top  = Math.max(_ob.gora+8, Math.min(r.top-h-10, _ob.dol-h-8))+"px";
+  /* Kotwicz menu do faktycznie klikniętego przycisku. Wcześniej wywołanie
+     z „Więcej” szukało ukrytego starego przycisku Aa, którego rect miał 0,0,
+     więc ramka lądowała w lewym górnym rogu. */
+  if(!btn || !btn.getBoundingClientRect || !btn.isConnected){
+    btn=document.querySelector("#fsWrap .ncard.editing .editbar .eb-reader") ||
+        document.querySelector("#fsWrap .ncard.editing .editbar .eb-more");
+  }
+  if(typeof placeDropdown === "function") placeDropdown(pop, btn);
+  else {
+    const r=btn&&btn.getBoundingClientRect?btn.getBoundingClientRect():{left:10,bottom:50,top:50};
+    pop.style.left=Math.max(8,r.left)+"px"; pop.style.top=Math.max(8,r.bottom+6)+"px";
+  }
 }
 $("readPop").addEventListener("pointerdown", e=>{
   const b=e.target.closest("button[data-v]"); if(!b) return;
@@ -41714,6 +41790,7 @@ const IE_LICZ   = svgIc('<path d="M4 6.5h16M4 11h16M4 15.5h10"/><path d="M15.6 1
 const IE_MIOTLA = svgIc('<path d="M13.6 3.6l6.8 6.8"/><path d="M15.4 8.4L8.2 15.6a3 3 0 0 0-.8 1.5L6.6 21l3.9-.8a3 3 0 0 0 1.5-.8l7.2-7.2z"/><path d="M9.2 12.6l2.2 2.2"/>');
 const IE_GORNY  = svgIc('<path d="M3.5 7l7 10M10.5 7l-7 10"/><path d="M15.4 8.6c0-1.2 1-2.1 2.2-2.1s2.2.9 2.2 2.1c0 1.9-4.4 2.4-4.4 4.6h4.4"/>');
 const IE_DOLNY  = svgIc('<path d="M3.5 6l7 10M10.5 6l-7 10"/><path d="M15.4 15.4c0-1.2 1-2.1 2.2-2.1s2.2.9 2.2 2.1c0 1.9-4.4 2.4-4.4 4.6h4.4"/>');
+const IE_PAPERCLIP = svgIc('<path d="M8.2 12.7l6.4-6.4a3.1 3.1 0 0 1 4.4 4.4l-8.6 8.6a5.1 5.1 0 0 1-7.2-7.2l8.4-8.4a3.2 3.2 0 0 1 4.5 4.5l-8.1 8.1a1.4 1.4 0 0 1-2-2l7.2-7.2"/>');
 /* Style akapitu. Świadomie NIE jest to lista <select>: wybranie w niej tej samej
    pozycji co obecna nie wywołuje żadnego zdarzenia, więc na iPadzie wyglądało to
    tak, jakby opcja przestała działać. Zwykłe menu reaguje na każde dotknięcie. */
@@ -41831,7 +41908,8 @@ function buildEditbar(n){
     <button type="button" data-cmd="undo" title="Cofnij">${ICO.undo}</button>
     <button type="button" data-cmd="redo" title="Ponów">${ICO.redo}</button>
     <span class="eb-sep"></span>
-    <button type="button" class="eb-block" data-pop="blok" title="Styl akapitu, interlinia i odstępy"><span class="eb-blockLbl">Treść</span>${IE_STRZ}</button>
+    <button type="button" class="eb-block" data-pop="blok" title="Akapit: styl, interlinia, odstępy, wcięcie i wyrównanie"><span class="eb-blockLbl">Akapit</span>${IE_STRZ}</button>
+    <button type="button" class="eb-reader" data-reader-settings="1" title="Ustawienia tekstu czytnika">Aa</button>
     <select class="eb-font eb-mobile-extra" title="Czcionka tekstu notatki">${fontOpts}</select>
     <span class="eb-sep"></span>
     <button type="button" data-cmd="bold" data-st="bold" title="Pogrubienie"><b>B</b></button>
@@ -41846,7 +41924,7 @@ function buildEditbar(n){
     <button type="button" class="eb-color" data-pop="color" title="Kolor / podświetlenie">${svgIc('<circle cx="12" cy="12" r="8.6"/><circle cx="9" cy="9.6" r="1" fill="currentColor" stroke="none"/><circle cx="14.6" cy="9.6" r="1" fill="currentColor" stroke="none"/><circle cx="9.6" cy="14.8" r="1" fill="currentColor" stroke="none"/>')}</button>
     <button type="button" class="eb-ins eb-mobile-extra" data-pop="ins" title="Wstaw: odnośnik do wersetu, cytat, listę zadań, link, linię">${ICO.plus}</button>
     <label class="eb-img eb-mobile-extra" title="Wstaw zdjęcie / ilustrację">${ICO.image}<input type="file" accept="image/*" multiple style="display:none"></label>
-    <button type="button" class="eb-media-toggle" data-pop="media" title="Multimedia i dyktafon">🎙️</button>
+    <button type="button" class="eb-media-toggle" data-pop="media" title="Multimedia: audio, nagrania, filmy, zdjęcia i dokumenty">\${IE_PAPERCLIP}<span class="eb-media-label">Multimedia</span>\${IE_STRZ}</button>
     <label class="eb-audio-btn eb-mobile-extra" title="Wstaw plik audio (.mp3, .m4a, .wav)">🎵<input type="file" class="eb-audio-input" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.webm" multiple style="display:none"></label>
     <label class="eb-video-btn eb-mobile-extra" title="Wstaw plik wideo (.mp4, .webm, .mov)">🎬<input type="file" class="eb-video-input" accept="video/*,.mp4,.webm,.mov,.m4v" multiple style="display:none"></label>
     <button type="button" data-outline="1" title="Spis nagłówków i zwijanie sekcji">☷</button>
@@ -41867,6 +41945,8 @@ function buildEditbar(n){
       otworzDyktafon(ce);
       return;
     }
+    const readerSettings=ev.target.closest("[data-reader-settings]");
+    if(readerSettings){ ev.preventDefault(); openReadPop(readerSettings); return; }
     const pop = ev.target.closest("[data-pop]");
     if(pop){ ev.preventDefault(); edSavedRange = captureRange(); openEbPop(pop.dataset.pop, pop, bar); return; }
     const malarz=ev.target.closest("[data-painter]");
@@ -43130,14 +43210,21 @@ function openEbPop(kind, btn, bar){
       `<div class="dd-lbl">Styl akapitu</div>`+ poz("blok", BLOK_STYLE, teraz)+
       `<div class="dd-sep"></div><div class="dd-lbl">${IE_INTER}Interlinia</div>`+ poz("lh", INTERLINIE, lhTeraz)+
       `<div class="dd-sep"></div><div class="dd-lbl">${IE_ODSTEP}Odstęp przed i po akapicie</div>`+ poz("pm", ODSTEPY, pmTeraz)+
-      `<div class="dd-sep"></div><div data-narz="empty-lines">↕ Usuń nadmiar pustych wierszy</div>`;
+      `<div class="dd-sep"></div><div class="dd-lbl">Wcięcie i wyrównanie</div>
+       <div data-cmd="outdent">⇐ Zmniejsz wcięcie</div>
+       <div data-cmd="indent">⇒ Zwiększ wcięcie</div>
+       <div data-cmd="justifyLeft">≡ Do lewej</div>
+       <div data-cmd="justifyCenter">≡ Wyśrodkuj</div>
+       <div data-cmd="justifyFull">≡ Wyjustuj</div>
+       <div class="dd-sep"></div><div data-narz="empty-lines">↕ Usuń nadmiar pustych wierszy</div>`;
   } else if(kind==="media"){
     pop.innerHTML =
-      `<div class="dd-lbl">Multimedia i nagrania</div>
-       <div data-ins="voice-rec">🎙️ Dyktafon (nagraj notatkę głosową)…</div>
-       <div class="dd-sep"></div>
-       <label class="dd-file-item">🎵 Wstaw plik audio (.mp3, .m4a, .wav)…<input type="file" class="pop-audio-input" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.webm" multiple style="display:none"></label>
-       <label class="dd-file-item">🎬 Wstaw plik wideo (.mp4, .webm, .mov)…<input type="file" class="pop-video-input" accept="video/*,.mp4,.webm,.mov,.m4v" multiple style="display:none"></label>`;
+      `<div class="dd-lbl">Multimedia w notatce</div>
+       <label class="eb-media-row"><span class="eb-media-ico">🎵</span><span><b>Dodaj plik audio</b><small>MP3, M4A, WAV i inne</small></span><input type="file" class="pop-audio-input" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.webm" multiple style="display:none"></label>
+       <div class="eb-media-row" data-ins="voice-rec"><span class="eb-media-ico">🎙️</span><span><b>Nagraj dźwięk</b><small>Wbudowany dyktafon z odsłuchem</small></span><span aria-hidden="true">›</span></div>
+       <label class="eb-media-row"><span class="eb-media-ico">🎬</span><span><b>Dodaj film</b><small>MP4, MOV, WebM i inne</small></span><input type="file" class="pop-video-input" accept="video/*,.mp4,.webm,.mov,.m4v" multiple style="display:none"></label>
+       <div class="eb-media-row" data-media-act="image"><span class="eb-media-ico">🖼️</span><span><b>Dodaj zdjęcie</b><small>JPG, PNG, HEIC i inne</small></span><span aria-hidden="true">›</span></div>
+       <label class="eb-media-row"><span class="eb-media-ico">📄</span><span><b>Dodaj dokument</b><small>PDF, Word, TXT i inne pliki</small></span><input type="file" class="pop-doc-input" accept="application/pdf,.pdf,.doc,.docx,.odt,.rtf,.txt,.csv,.zip" multiple style="display:none"></label>`;
   } else if(kind==="ins"){
     pop.innerHTML =
       `<div data-ins="verse">${ICO.book}Odnośnik do wersetu (JW Library)</div>
@@ -43230,7 +43317,7 @@ function openEbPop(kind, btn, bar){
        <div class="dd-sep"></div>
        <div data-clear="1">${IE_MIOTLA}Wyczyść formatowanie</div>`;
   }
-  pop.dataset.ce = ""; pop._ce = ce;
+  pop.dataset.ce = ""; pop._ce = ce; pop._anchor = btn;
   if(typeof oznaczPozycjeMenu==="function") oznaczPozycjeMenu(pop);
   pop.style.display="block";
   /* Menu bywa długie (np. „Więcej"), a na iPadzie w podzielonym oknie brakuje miejsca.
@@ -43254,10 +43341,14 @@ $("ebPop").addEventListener("change", ev=>{
     pop.style.display="none";
     obsluzWyborPlikowMedia(ev.target.files, "video", ce);
     ev.target.value = "";
+  } else if(ev.target.classList.contains("pop-doc-input")){
+    pop.style.display="none";
+    obsluzWyborPlikowDokumentow(ev.target.files, ce);
+    ev.target.value = "";
   }
 });
 $("ebPop").addEventListener("pointerdown", ev=>{
-  if(ev.target.closest("label.dd-file-item, input[type=file]")){
+  if(ev.target.closest("label.dd-file-item, label.eb-media-row, input[type=file]")){
     edSavedRange = captureRange();
     return;
   }
@@ -43276,8 +43367,7 @@ $("ebPop").addEventListener("pointerdown", ev=>{
       const b = card.querySelector('[data-act="tagpanel"]');
       if(b) b.classList.toggle("tagon", card.classList.contains("showtags"));
     } else if(nn && act === "reader"){
-      const b = card.querySelector("[data-readbtn]");
-      if(b) openReadPop(b);
+      openReadPop(pop._anchor || card.querySelector(".eb-reader") || card.querySelector(".eb-more"));
     } else if(nn && act === "menu"){
       const b = card.querySelector('[data-act="more"]');
       if(b) otworzMenuNotatki(b, nn, card);
@@ -43318,6 +43408,15 @@ $("ebPop").addEventListener("pointerdown", ev=>{
     } else if(act==="outline"){
       const b=bar.querySelector("[data-outline]");
       if(b) b.click();
+    }
+    return;
+  }
+  const mediaAct=ev.target.closest("[data-media-act]");
+  if(mediaAct){
+    pop.style.display="none";
+    if(mediaAct.dataset.mediaAct==="image"){
+      const bar=ce && ce.parentElement && ce.parentElement.querySelector(".editbar");
+      bar?.querySelector(".eb-img input")?.click();
     }
     return;
   }
@@ -46709,6 +46808,67 @@ async function obsluzWyborPlikowMedia(plikiList, typDomyslny, ce){
   else if(wstawione > 1) toastOk("Wstawiono plików: " + wstawione);
 }
 
+function rozmiarPlikuCzytelny(bytes){
+  const n=Number(bytes)||0;
+  if(n<1024) return n+" B";
+  if(n<1048576) return (n/1024).toFixed(1)+" KB";
+  return (n/1048576).toFixed(1)+" MB";
+}
+function dokumentDozwolony(file){
+  const ext=(file.name.split(".").pop()||"").toLowerCase();
+  return /^(pdf|doc|docx|odt|rtf|txt|csv|zip)$/i.test(ext) ||
+    /^(application\/pdf|application\/msword|application\/vnd\.openxmlformats|application\/vnd\.oasis|application\/rtf|text\/plain|text\/csv|application\/zip)/i.test(file.type||"");
+}
+function insertDocumentAttachment(ce, file, dataUrl, range){
+  if(!ce || !file || !dataUrl) return null;
+  const wrap=document.createElement("div");
+  wrap.className="jw-file-attachment";
+  wrap.dataset.zalacznik="1";
+  wrap.dataset.name=String(file.name||"dokument").slice(0,180);
+  wrap.dataset.type=String(file.type||"application/octet-stream").slice(0,100);
+  wrap.dataset.size=String(file.size||0);
+  const ext=(file.name.split(".").pop()||"plik").toUpperCase();
+  wrap.innerHTML='<span class="jw-file-icon" aria-hidden="true">📄</span>'+
+    '<a class="jw-file-link" target="_blank" rel="noopener noreferrer" download>'+
+      '<span class="jw-file-name"></span><span class="jw-file-meta"></span></a>'+
+    '<a class="jw-file-open" target="_blank" rel="noopener noreferrer" download>Otwórz</a>';
+  const link=wrap.querySelector(".jw-file-link"), open=wrap.querySelector(".jw-file-open");
+  link.href=dataUrl; open.href=dataUrl; link.download=file.name; open.download=file.name;
+  wrap.querySelector(".jw-file-name").textContent=file.name;
+  wrap.querySelector(".jw-file-meta").textContent=ext+" • "+rozmiarPlikuCzytelny(file.size);
+  const r=(range && ce.contains(range.startContainer)) ? range.cloneRange() : null;
+  try{
+    const rr=r || document.createRange();
+    if(!r){ rr.selectNodeContents(ce); rr.collapse(false); }
+    rr.deleteContents(); rr.insertNode(wrap);
+    if(!wrap.nextSibling) wrap.parentNode.insertBefore(document.createElement("br"),wrap.nextSibling);
+    const sel=getSelection(), po=document.createRange(); po.setStartAfter(wrap); po.collapse(true);
+    if(sel){sel.removeAllRanges();sel.addRange(po);}
+  }catch(_){ ce.appendChild(wrap); }
+  commitLiveEdit(ce);
+  return wrap;
+}
+async function obsluzWyborPlikowDokumentow(plikiList, ce){
+  const pliki=[...(plikiList||[])].filter(dokumentDozwolony);
+  const ceTarget=ce || document.querySelector(".ncard.editing .ncontent");
+  if(!ceTarget){toast("Najpierw włącz edycję notatki");return;}
+  if(!pliki.length){toast("Wybierz PDF albo obsługiwany dokument");return;}
+  let count=0, zakres=edSavedRange;
+  for(const file of pliki){
+    if(file.size>25*1024*1024){
+      toast("Dokument "+file.name+" jest większy niż 25 MB"); continue;
+    }
+    try{
+      const dataUrl=await new Promise((resolve,reject)=>{
+        const rd=new FileReader(); rd.onload=()=>resolve(rd.result); rd.onerror=reject; rd.readAsDataURL(file);
+      });
+      const el=insertDocumentAttachment(ceTarget,file,dataUrl,zakres);
+      if(el){zakres=document.createRange();zakres.setStartAfter(el);zakres.collapse(true);count++;}
+    }catch(err){console.warn("Nie udało się wczytać dokumentu",file.name,err);}
+  }
+  if(count) toastOk("Dodano dokument"+(count>1?"y":""));
+}
+
 function wybierzPlikMedia(typ, ce){
   const inp = document.createElement("input");
   inp.type = "file";
@@ -46763,6 +46923,12 @@ async function vrRozpocznijNagrywanie(){
   }catch(err){
     console.warn("Brak uprawnień mikrofonu:", err);
     toast("Brak dostępu do mikrofonu — sprawdź uprawnienia w przeglądarce");
+    return;
+  }
+  if(typeof MediaRecorder === "undefined"){
+    _vrStream.getTracks().forEach(t=>t.stop());
+    _vrStream = null;
+    toast("Ta przeglądarka nie obsługuje nagrywania audio. Użyj Safari 14.5+ albo nowszej przeglądarki.");
     return;
   }
   _vrChunks = [];
@@ -47244,6 +47410,22 @@ function sanitize(html){
         else if(tag==="LI"){ const li=document.createElement("li"); if(/(^|\s)done(\s|$)/.test(node.className||"")) li.className="done"; walk(node,li); dst.appendChild(li); }
         else if(tag==="DIV"||tag==="P"){
           const kl=node.className||"";
+          if(/(^|\s)jw-file-attachment(\s|$)/.test(kl)){
+            const srcNode=node.querySelector("a[href]");
+            const href=String(srcNode&&srcNode.getAttribute("href")||"").trim();
+            const typ=String(node.getAttribute("data-type")||"application/octet-stream").slice(0,100);
+            const allowed=/^data:(application\/pdf|application\/msword|application\/vnd\.openxmlformats|application\/vnd\.oasis|application\/rtf|text\/plain|text\/csv|application\/zip);base64,/i.test(href);
+            if(!allowed) return;
+            const d=document.createElement("div"); d.className="jw-file-attachment"; d.dataset.zalacznik="1";
+            d.dataset.name=String(node.getAttribute("data-name")||"dokument").slice(0,180);
+            d.dataset.type=typ; d.dataset.size=String(parseInt(node.getAttribute("data-size")||"0",10)||0);
+            const ext=(d.dataset.name.split(".").pop()||"plik").toUpperCase();
+            d.innerHTML='<span class="jw-file-icon" aria-hidden="true">📄</span><a class="jw-file-link" target="_blank" rel="noopener noreferrer" download><span class="jw-file-name"></span><span class="jw-file-meta"></span></a><a class="jw-file-open" target="_blank" rel="noopener noreferrer" download>Otwórz</a>';
+            d.querySelectorAll("a").forEach(a=>{a.href=href;a.download=d.dataset.name;});
+            d.querySelector(".jw-file-name").textContent=d.dataset.name;
+            d.querySelector(".jw-file-meta").textContent=ext+" • "+rozmiarPlikuCzytelny(+d.dataset.size||0);
+            dst.appendChild(d); return;
+          }
           if(/(^|\s)jw-media-player(\s|$)/.test(kl)){
             const isVid = /(^|\s)jw-media-video(\s|$)/.test(kl) || node.dataset.type==="video";
             const mediaEl = node.querySelector(isVid ? "video" : "audio");
