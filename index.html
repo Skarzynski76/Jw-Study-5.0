@@ -18896,6 +18896,11 @@ html[data-theme="dark"] .gran-badge.identyczny{background:var(--sel);color:var(-
 .searchMode{ display:grid; grid-template-columns:1fr 1fr; gap:6px; padding:5px; background:var(--bg); border-radius:13px; margin:8px 0 14px; }
 .searchMode button{ border:0; border-radius:10px; padding:10px; background:transparent; color:var(--muted); font-weight:650; }
 .searchMode button.on{ background:var(--panel); color:var(--accent); box-shadow:var(--cien-1); }
+.searchQuickbar{ display:flex; gap:7px; overflow-x:auto; padding:2px 0 10px; scrollbar-width:none; }
+.searchQuickbar::-webkit-scrollbar{ display:none; }
+.searchQuickbar button{ flex:0 0 auto; border:1px solid var(--border); border-radius:999px; background:var(--panel); color:var(--text); padding:7px 11px; font-size:12px; cursor:pointer; }
+.searchQuickbar button:hover,.searchQuickbar button.on{ border-color:var(--accent); color:var(--accent); background:color-mix(in srgb,var(--sel) 70%,var(--panel)); }
+.searchQuickbar .sq-ic{ margin-right:4px; }
 .searchGrid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
 .searchGrid label{ display:flex; flex-direction:column; gap:5px; color:var(--muted); font-size:12px; font-weight:650; }
 .searchGrid select,.searchGrid input{ width:100%; min-height:40px; border:1px solid var(--border); border-radius:10px; background:var(--panel); color:var(--text); padding:7px 9px; }
@@ -28531,7 +28536,7 @@ html[data-theme="dark"] #search,
 html[data-theme="oled"] #search{color:#fff !important;-webkit-text-fill-color:#fff !important;color-scheme:dark !important}
 html[data-theme="dark"] header,
 html[data-theme="oled"] header{background:#17231d !important}
-/* v759: przycisk Akapit pozostaje widoczny; bieżący styl trafia do podpowiedzi. */
+/* v760: szybkie filtry wyszukiwarki i czytelniejsze zawężanie wyników. */
 #modalFs:has(#fsWrap .ncard.editing) #fsWrap .ncard.editing .ntools,
 #modalFs:has(#fsWrap .ncard.editing) #fsInspectorRail,
 #modalFs.is-editing #fsWrap .ncard.editing .ntools,
@@ -28568,13 +28573,13 @@ html[data-theme="oled"] header{background:#17231d !important}
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-      <div class="sidebar-logo-box" title="JW-Study 5.0 (v759)">
+      <div class="sidebar-logo-box" title="JW-Study 5.0 (v760)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v759</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v760</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v759) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v759</small></span>
+        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v760) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v760</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28655,7 +28660,7 @@ html[data-theme="oled"] header{background:#17231d !important}
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v759</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v760</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -30001,6 +30006,14 @@ html[data-theme="oled"] header{background:#17231d !important}
       <button type="button" data-smode="exact">Dokładnie</button>
       <button type="button" data-smode="smart">Inteligentnie</button>
     </div>
+    <div class="searchQuickbar" role="group" aria-label="Szybkie zakresy wyszukiwania">
+      <button type="button" data-squick="all"><span class="sq-ic">◉</span>Wszystkie</button>
+      <button type="button" data-squick="bible"><span class="sq-ic">📖</span>Biblia</button>
+      <button type="button" data-squick="own"><span class="sq-ic">📝</span>Własne</button>
+      <button type="button" data-squick="fav"><span class="sq-ic">★</span>Ulubione</button>
+      <button type="button" data-squick="pin"><span class="sq-ic">📌</span>Przypięte</button>
+      <button type="button" data-squick="attach"><span class="sq-ic">📎</span>Załączniki</button>
+    </div>
     <div class="searchGrid">
       <label>Zakres<select id="sScope"><option value="current">Obecny widok</option><option value="all">Wszystkie notatki</option></select></label>
       <label>Grupa<select id="sGroup"><option value="all">Wszystkie</option><option value="bible">Biblia</option><option value="publication">Publikacje</option><option value="own">Własne notatki</option></select></label>
@@ -31074,9 +31087,9 @@ html[data-theme="oled"] header{background:#17231d !important}
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v759";
+const APP_BUILD = "v760";
 const APP_BUILD_DATE = "2026-12-09";
-const APP_FULL_VERSION = "5.0 (v759)";
+const APP_FULL_VERSION = "5.0 (v760)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -40630,6 +40643,8 @@ function wypelnijPanelSzukania(){
   if($("sField")) $("sField").value=searchOpts.field||"all";
   $("sDateFrom").value=searchOpts.dateFrom; $("sDateTo").value=searchOpts.dateTo;
   $("sHighlight").value=String(searchOpts.highlight); $("sExtra").value=searchOpts.extra;
+  document.querySelectorAll("[data-squick]").forEach(b=>b.classList.toggle("on",
+    b.dataset.squick === (searchOpts.group!=="all" ? searchOpts.group : searchOpts.extra!=="all" ? searchOpts.extra : "all")));
   renderSavedSearches();
 }
 function zapiszOpcjeZPanelu(){
@@ -40641,6 +40656,15 @@ document.querySelectorAll("[data-smode]").forEach(b=>b.onclick=()=>{
   searchMode=b.dataset.smode; lsSet(KP+"SearchMode",searchMode); resetSearchWindow(); parseQuery($("search").value); wypelnijPanelSzukania(); renderAll();
 });
 ["sScope","sGroup","sField","sDateFrom","sDateTo","sHighlight","sExtra"].forEach(id=>{ const el=$(id); if(el) el.addEventListener("change",zapiszOpcjeZPanelu); });
+document.querySelectorAll("[data-squick]").forEach(b=>b.addEventListener("click",()=>{
+  const k=b.dataset.squick;
+  if(["all","bible","publication","own"].includes(k)){ searchOpts.group=k; searchOpts.extra="all"; }
+  else { searchOpts.group="all"; searchOpts.extra=k; }
+  lsSet(KP+"SearchOpts",JSON.stringify(searchOpts)); resetSearchWindow(); resetQueryCache();
+  wypelnijPanelSzukania();
+  if(query && typeof uruchomWorkerSzukania==="function") uruchomWorkerSzukania();
+  renderAll();
+}));
 $("sClearQuery").onclick=()=>{
   $("search").value=""; parseQuery("");
   if(sortMode==="relevance"){
@@ -40649,7 +40673,7 @@ $("sClearQuery").onclick=()=>{
   }
   renderAll();
 };
-$("sClearFilters").onclick=()=>{ searchOpts={scope:"current",group:"all",dateFrom:"",dateTo:"",highlight:"all",extra:"all"}; lsSet(KP+"SearchOpts",JSON.stringify(searchOpts)); resetSearchWindow(); resetQueryCache(); wypelnijPanelSzukania(); renderAll(); };
+$("sClearFilters").onclick=()=>{ searchOpts={scope:"current",group:"all",field:"all",dateFrom:"",dateTo:"",highlight:"all",extra:"all"}; lsSet(KP+"SearchOpts",JSON.stringify(searchOpts)); resetSearchWindow(); resetQueryCache(); wypelnijPanelSzukania(); renderAll(); };
 $("sSave").onclick=async()=>{
   const q=$("search").value.trim(); if(!q&&!aktywneOpcjeSzukania()){toast("Najpierw wpisz zapytanie albo wybierz filtr");return;}
   const name=await askText({title:"Nazwa inteligentnej zakładki",value:q||"Moje wyszukiwanie",okLabel:"Zapisz"}); if(!name)return;

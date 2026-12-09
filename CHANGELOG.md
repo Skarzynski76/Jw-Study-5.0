@@ -3395,3 +3395,8 @@ Wcześniejsze wydania opisane w `docs/archiwum/`.
 - Przycisk nie zmienia już nazwy na „Treść”; bieżący styl jest pokazywany w podpowiedzi.
 - Menu „Akapit” nadal zawiera interlinię, odstęp/margines, wcięcie i wyrównanie.
 
+## 5.0 — 2026-12-09 (Szybkie filtry wyszukiwarki — v760)
+- Dodano widoczne skróty: Wszystkie, Biblia, Własne, Ulubione, Przypięte i Załączniki.
+- Skróty wykorzystują istniejące filtry i nie tworzą osobnego mechanizmu wyszukiwania.
+- Naprawiono czyszczenie filtrów, aby przywracało także pole „Wszędzie”.
+
