@@ -1,3 +1,8 @@
+## 5.0 — 2026-12-09 (Naprawa ikon paska Multimedia — v757)
+
+- usunięto literalny tekst ${IE_PAPERCLIP} i ${IE_STRZ} wyświetlany zamiast ikon;
+- przycisk Multimedia renderuje teraz poprawnie spinacz i strzałkę.
+
 ## 5.0 — 2026-12-09 (Tekst i akapit w górnej belce — v756)
 
 - dodano przycisk „Aa” dla ustawień tekstu bezpośrednio na górnej belce;
@@ -3381,4 +3386,12 @@ Wcześniejsze wydania opisane w `docs/archiwum/`.
 - Audio, wideo i dyktafon nie są już osobnymi przyciskami na pasku edycji.
 - Jeden przycisk „Multimedia” otwiera małe menu z trzema opcjami.
 - Poprawiono szerokość menu, aby nie rozciągało się na całą szerokość ekranu.
+
+## 5.0 — 2026-12-09 (Akapit: wcięcie, margines i wyrównanie — v758)
+- Przycisk „Akapit” na górnej belce otwiera jedno menu z interlinią, odstępem/marginesem akapitu, wcięciem i wyrównaniem.
+- Podbito kompilację, aby PWA odświeżyła interfejs także po wcześniejszym cache.
+
+## 5.0 — 2026-12-09 (Stały przycisk Akapit — v759)
+- Przycisk nie zmienia już nazwy na „Treść”; bieżący styl jest pokazywany w podpowiedzi.
+- Menu „Akapit” nadal zawiera interlinię, odstęp/margines, wcięcie i wyrównanie.
 

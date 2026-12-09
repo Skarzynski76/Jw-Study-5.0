@@ -28531,7 +28531,7 @@ html[data-theme="dark"] #search,
 html[data-theme="oled"] #search{color:#fff !important;-webkit-text-fill-color:#fff !important;color-scheme:dark !important}
 html[data-theme="dark"] header,
 html[data-theme="oled"] header{background:#17231d !important}
-/* v756: menu tekstu i akapitu kotwiczą się przy aktywnym przycisku. */
+/* v759: przycisk Akapit pozostaje widoczny; bieżący styl trafia do podpowiedzi. */
 #modalFs:has(#fsWrap .ncard.editing) #fsWrap .ncard.editing .ntools,
 #modalFs:has(#fsWrap .ncard.editing) #fsInspectorRail,
 #modalFs.is-editing #fsWrap .ncard.editing .ntools,
@@ -28568,13 +28568,13 @@ html[data-theme="oled"] header{background:#17231d !important}
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-      <div class="sidebar-logo-box" title="JW-Study 5.0 (v756)">
+      <div class="sidebar-logo-box" title="JW-Study 5.0 (v759)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v756</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v759</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v756) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v756</small></span>
+        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v759) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v759</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28655,7 +28655,7 @@ html[data-theme="oled"] header{background:#17231d !important}
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v756</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v759</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -31074,9 +31074,9 @@ html[data-theme="oled"] header{background:#17231d !important}
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v756";
+const APP_BUILD = "v759";
 const APP_BUILD_DATE = "2026-12-09";
-const APP_FULL_VERSION = "5.0 (v756)";
+const APP_FULL_VERSION = "5.0 (v759)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -41908,7 +41908,7 @@ function buildEditbar(n){
     <button type="button" data-cmd="undo" title="Cofnij">${ICO.undo}</button>
     <button type="button" data-cmd="redo" title="Ponów">${ICO.redo}</button>
     <span class="eb-sep"></span>
-    <button type="button" class="eb-block" data-pop="blok" title="Akapit: styl, interlinia, odstępy, wcięcie i wyrównanie"><span class="eb-blockLbl">Akapit</span>${IE_STRZ}</button>
+    <button type="button" class="eb-block" data-pop="blok" aria-haspopup="menu" title="Akapit — styl, interlinia, odstęp/margines, wcięcie i wyrównanie"><span class="eb-blockLbl">Akapit</span>${IE_STRZ}</button>
     <button type="button" class="eb-reader" data-reader-settings="1" title="Ustawienia tekstu czytnika">Aa</button>
     <select class="eb-font eb-mobile-extra" title="Czcionka tekstu notatki">${fontOpts}</select>
     <span class="eb-sep"></span>
@@ -41924,7 +41924,7 @@ function buildEditbar(n){
     <button type="button" class="eb-color" data-pop="color" title="Kolor / podświetlenie">${svgIc('<circle cx="12" cy="12" r="8.6"/><circle cx="9" cy="9.6" r="1" fill="currentColor" stroke="none"/><circle cx="14.6" cy="9.6" r="1" fill="currentColor" stroke="none"/><circle cx="9.6" cy="14.8" r="1" fill="currentColor" stroke="none"/>')}</button>
     <button type="button" class="eb-ins eb-mobile-extra" data-pop="ins" title="Wstaw: odnośnik do wersetu, cytat, listę zadań, link, linię">${ICO.plus}</button>
     <label class="eb-img eb-mobile-extra" title="Wstaw zdjęcie / ilustrację">${ICO.image}<input type="file" accept="image/*" multiple style="display:none"></label>
-    <button type="button" class="eb-media-toggle" data-pop="media" title="Multimedia: audio, nagrania, filmy, zdjęcia i dokumenty">\${IE_PAPERCLIP}<span class="eb-media-label">Multimedia</span>\${IE_STRZ}</button>
+    <button type="button" class="eb-media-toggle" data-pop="media" title="Multimedia: audio, nagrania, filmy, zdjęcia i dokumenty">${IE_PAPERCLIP}<span class="eb-media-label">Multimedia</span>${IE_STRZ}</button>
     <label class="eb-audio-btn eb-mobile-extra" title="Wstaw plik audio (.mp3, .m4a, .wav)">🎵<input type="file" class="eb-audio-input" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.webm" multiple style="display:none"></label>
     <label class="eb-video-btn eb-mobile-extra" title="Wstaw plik wideo (.mp4, .webm, .mov)">🎬<input type="file" class="eb-video-input" accept="video/*,.mp4,.webm,.mov,.m4v" multiple style="display:none"></label>
     <button type="button" data-outline="1" title="Spis nagłówków i zwijanie sekcji">☷</button>
@@ -43149,12 +43149,16 @@ function updateEditbarState(bar){
     let on=false; try{ on=document.queryCommandState(b.dataset.st); }catch(e){}
     b.classList.toggle("active", !!on);
   });
-  /* Przycisk stylu pokazuje styl miejsca, w którym stoi kursor. */
+  /* Przycisk pozostaje jednoznacznie nazwany „Akapit”. Bieżący styl pokazujemy
+     w podpowiedzi, żeby nazwa nie zmieniała się na „Treść” i nie sugerowała,
+     że zniknęły ustawienia wcięcia oraz odstępów. */
   const etykieta = bar.querySelector(".eb-blockLbl");
   if(etykieta){
     const teraz = biezacyBlok();
     const nazwa = (BLOK_STYLE.find(x=>x[0]===teraz) || BLOK_STYLE[0])[1];
-    if(etykieta.textContent !== nazwa) etykieta.textContent = nazwa;
+    etykieta.textContent = "Akapit";
+    const blokBtn = etykieta.closest(".eb-block");
+    if(blokBtn) blokBtn.title = "Akapit — bieżący styl: " + nazwa + "; interlinia, odstęp/margines, wcięcie i wyrównanie";
   }
 }
 /** Nazwa bloku, w którym stoi kursor: DIV, H2, H3 albo BLOCKQUOTE. */
@@ -43209,7 +43213,7 @@ function openEbPop(kind, btn, bar){
     pop.innerHTML =
       `<div class="dd-lbl">Styl akapitu</div>`+ poz("blok", BLOK_STYLE, teraz)+
       `<div class="dd-sep"></div><div class="dd-lbl">${IE_INTER}Interlinia</div>`+ poz("lh", INTERLINIE, lhTeraz)+
-      `<div class="dd-sep"></div><div class="dd-lbl">${IE_ODSTEP}Odstęp przed i po akapicie</div>`+ poz("pm", ODSTEPY, pmTeraz)+
+      `<div class="dd-sep"></div><div class="dd-lbl">${IE_ODSTEP}Odstęp / margines akapitu</div>`+ poz("pm", ODSTEPY, pmTeraz)+
       `<div class="dd-sep"></div><div class="dd-lbl">Wcięcie i wyrównanie</div>
        <div data-cmd="outdent">⇐ Zmniejsz wcięcie</div>
        <div data-cmd="indent">⇒ Zwiększ wcięcie</div>
