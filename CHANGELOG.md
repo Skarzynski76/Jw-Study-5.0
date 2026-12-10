@@ -3400,3 +3400,16 @@ Wcześniejsze wydania opisane w `docs/archiwum/`.
 - Skróty wykorzystują istniejące filtry i nie tworzą osobnego mechanizmu wyszukiwania.
 - Naprawiono czyszczenie filtrów, aby przywracało także pole „Wszędzie”.
 
+## 5.0 — 2026-12-10 (Multimedia bez duplikatów — v761)
+- Usunięto nutkę i przycisk filmu z głównego paska edycji.
+- Audio, dyktafon, film, zdjęcie i dokument są dostępne wyłącznie z przycisku „Multimedia”.
+- Zachowano istniejące funkcje wyboru plików i zapisu załączników.
+
+## 5.0 — 2026-12-10 (Powrót do miejsca edycji — v762)
+- Po minimalizacji notatki przywracane jest zapisane miejsce przewijania po wszystkich przeliczeniach widoku i klawiatury iPadOS.
+- Ustawianie kursora po powrocie nie przewija już całego czytnika do dołu.
+
+## 5.0 — 2026-12-10 (Stabilne pole wyszukiwania — v763)
+- Pole wyszukiwania nie uruchamia już mechanizmu przewijania kursora dla edytora notatki.
+- Dodano ochronę przed przewijaniem całej strony podczas kasowania tekstu na iPadzie/iPhonie.
+

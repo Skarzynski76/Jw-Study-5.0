@@ -178,6 +178,7 @@ header #sortSel option{color:#1e293b;background:#fff}
 #searchSug .sug-lbl{font-size:11px;color:var(--muted);padding:6px 11px 3px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
 .search-ic{width:18px;height:18px;color:rgba(255,255,255,.8);flex-shrink:0}
 #search{flex:1;min-width:60px;padding:10px 0;border:none;background:transparent;font-size:14px;outline:none;appearance:none;-webkit-appearance:none;color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;caret-color:#ffffff!important;color-scheme:dark!important}
+#search,.searchwrap{ overscroll-behavior:contain; touch-action:manipulation; }
 #btnSearchTools{background:transparent;border:none;color:rgba(255,255,255,.8);font-size:14px;cursor:pointer;padding:4px 6px;border-radius:6px;transition:all .14s ease}
 #btnSearchTools:hover{background:rgba(255,255,255,.2);color:#ffffff}
 select,button,input{font-family:inherit}
@@ -6834,17 +6835,13 @@ body.centrum-open .cenProjActiveBar {
 }
 /* Multimedia są jednym poleceniem na wąskim ekranie; pełna lista jest w menu. */
 .editbar .eb-media-toggle{display:none;}
-/* Jeden przycisk zbiorczy na każdym urządzeniu. Pojedyncze wejścia audio/wideo
-   pozostają dostępne wewnątrz menu „Multimedia”. */
+/* Jeden przycisk zbiorczy na każdym urządzeniu. Audio i wideo są dostępne
+   wyłącznie wewnątrz menu „Multimedia”. */
 .editbar .eb-media-toggle{display:inline-flex!important;}
-.editbar .eb-audio-btn,
-.editbar .eb-video-btn,
 .editbar .eb-rec-btn{display:none!important;}
 #ebPop{right:auto!important;width:min(320px,calc(100vw - 20px))!important;max-width:calc(100vw - 20px)!important;}
 @media (max-width:620px){
   #fsWrap .ncard.editing .editbar .eb-media-toggle{display:inline-flex!important;}
-  #fsWrap .ncard.editing .editbar .eb-audio-btn,
-  #fsWrap .ncard.editing .editbar .eb-video-btn,
   #fsWrap .ncard.editing .editbar .eb-rec-btn{display:none!important;}
 }
 /* Boczna belka czytnika jest dostępna z jednego przycisku w górnej belce. */
@@ -8596,8 +8593,6 @@ body.fs-open #imgHandles { z-index: 100138 !important; }
 }
 
 .editbar .eb-img,
-.editbar .eb-audio-btn,
-.editbar .eb-video-btn,
 .editbar .eb-rec-btn {
   display: inline-flex;
   align-items: center;
@@ -8614,8 +8609,6 @@ body.fs-open #imgHandles { z-index: 100138 !important; }
   transition: background 0.14s ease;
 }
 .editbar .eb-img:hover,
-.editbar .eb-audio-btn:hover,
-.editbar .eb-video-btn:hover,
 .editbar .eb-rec-btn:hover { background: var(--sel); }
 .editbar .eb-media-toggle{
   display:inline-flex!important;
@@ -28536,7 +28529,7 @@ html[data-theme="dark"] #search,
 html[data-theme="oled"] #search{color:#fff !important;-webkit-text-fill-color:#fff !important;color-scheme:dark !important}
 html[data-theme="dark"] header,
 html[data-theme="oled"] header{background:#17231d !important}
-/* v760: szybkie filtry wyszukiwarki i czytelniejsze zawężanie wyników. */
+/* v763: wyszukiwarka nie przewija całego okna podczas kasowania tekstu. */
 #modalFs:has(#fsWrap .ncard.editing) #fsWrap .ncard.editing .ntools,
 #modalFs:has(#fsWrap .ncard.editing) #fsInspectorRail,
 #modalFs.is-editing #fsWrap .ncard.editing .ntools,
@@ -28573,13 +28566,13 @@ html[data-theme="oled"] header{background:#17231d !important}
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-      <div class="sidebar-logo-box" title="JW-Study 5.0 (v760)">
+      <div class="sidebar-logo-box" title="JW-Study 5.0 (v763)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v760</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v763</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v760) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v760</small></span>
+        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v763) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v763</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28660,7 +28653,7 @@ html[data-theme="oled"] header{background:#17231d !important}
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v760</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v763</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -31087,9 +31080,9 @@ html[data-theme="oled"] header{background:#17231d !important}
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v760";
+const APP_BUILD = "v763";
 const APP_BUILD_DATE = "2026-12-09";
-const APP_FULL_VERSION = "5.0 (v760)";
+const APP_FULL_VERSION = "5.0 (v763)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -40258,7 +40251,7 @@ function przywrocZminimalizowanaNotatke(targetGuid){
     return;
   }
   if(typeof openFs === "function") openFs(n);
-  setTimeout(() => {
+  const przywrocPozycje = () => {
     const modal = $("modalFs");
     const scEl = modal ? modal.querySelector(".fsmodal") : null;
     if(st.wasEditing){
@@ -40267,15 +40260,23 @@ function przywrocZminimalizowanaNotatke(targetGuid){
         toggleEdit(card, n);
       }
     }
-    if(scEl && st.scrollTop) scEl.scrollTop = st.scrollTop;
+    if(scEl) scEl.scrollTop = Math.max(0, st.scrollTop || 0);
     if(st.wasEditing && st.cursorOffset != null){
       const ce = document.querySelector('#fsWrap .ncard.editing .ncontent[contenteditable="true"]');
       if(ce && typeof ustawKursorOffset === "function"){
         ustawKursorOffset(ce, st.cursorOffset);
-        if(scEl) scEl.scrollTop = st.scrollTop;
+        if(scEl) scEl.scrollTop = Math.max(0, st.scrollTop || 0);
       }
     }
-  }, 60);
+  };
+  /* iPadOS przelicza visualViewport i klawiaturę kilka razy po otwarciu
+     edytora. Jednorazowe ustawienie scrollTop było przez to nadpisywane,
+     zwykle przewinięciem na koniec notatki. Krótka, wygaszana seria przywraca
+     zapisane miejsce bez blokowania późniejszego ręcznego przewijania. */
+  setTimeout(przywrocPozycje, 60);
+  setTimeout(przywrocPozycje, 180);
+  setTimeout(przywrocPozycje, 420);
+  setTimeout(przywrocPozycje, 800);
 }
 (function(){
   const minBtn = $("fsMinBtn");
@@ -41949,15 +41950,13 @@ function buildEditbar(n){
     <button type="button" class="eb-ins eb-mobile-extra" data-pop="ins" title="Wstaw: odnośnik do wersetu, cytat, listę zadań, link, linię">${ICO.plus}</button>
     <label class="eb-img eb-mobile-extra" title="Wstaw zdjęcie / ilustrację">${ICO.image}<input type="file" accept="image/*" multiple style="display:none"></label>
     <button type="button" class="eb-media-toggle" data-pop="media" title="Multimedia: audio, nagrania, filmy, zdjęcia i dokumenty">${IE_PAPERCLIP}<span class="eb-media-label">Multimedia</span>${IE_STRZ}</button>
-    <label class="eb-audio-btn eb-mobile-extra" title="Wstaw plik audio (.mp3, .m4a, .wav)">🎵<input type="file" class="eb-audio-input" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.webm" multiple style="display:none"></label>
-    <label class="eb-video-btn eb-mobile-extra" title="Wstaw plik wideo (.mp4, .webm, .mov)">🎬<input type="file" class="eb-video-input" accept="video/*,.mp4,.webm,.mov,.m4v" multiple style="display:none"></label>
     <button type="button" data-outline="1" title="Spis nagłówków i zwijanie sekcji">☷</button>
     <span class="eb-sep eb-note-sep"></span>
     <button type="button" class="eb-note-save" data-unified-act="save" title="Zapisz zmiany">${ICO.save}<span class="eb-save-label">Zapisz</span></button>
     <span class="editSaveState" data-state="saved" role="status" aria-live="polite">Zapisano</span>
     <button type="button" class="eb-more" data-pop="more" title="Więcej funkcji">${IC_DOTS}<span class="eb-more-label">Więcej funkcji</span>${IE_STRZ}</button>`;
   bar.addEventListener("pointerdown", ev=>{
-    if(ev.target.closest("select, label.eb-img, label.eb-audio-btn, label.eb-video-btn")){
+    if(ev.target.closest("select, label.eb-img")){
       edSavedRange = captureRange();
       return;
     }
@@ -42021,14 +42020,6 @@ function buildEditbar(n){
     if(!wstawione) toast("Nie udało się wczytać zdjęcia");
     else if(pliki.length > 1) toastOk("Wstawiono zdjęć: " + wstawione);
     if(wstawione) histZapisz(ceIns);
-  });
-  bar.querySelector(".eb-audio-input")?.addEventListener("change", ev=>{
-    obsluzWyborPlikowMedia(ev.target.files, "audio", bar.parentElement.querySelector(".ncontent"));
-    ev.target.value = "";
-  });
-  bar.querySelector(".eb-video-input")?.addEventListener("change", ev=>{
-    obsluzWyborPlikowMedia(ev.target.files, "video", bar.parentElement.querySelector(".ncontent"));
-    ev.target.value = "";
   });
   return bar;
 }
@@ -47221,7 +47212,10 @@ function toggleEdit(card,n){
     const stan = card.querySelector(".editbar .editSaveState");
     if(stan){ stan.dataset.state="saved"; stan.textContent="Zapisano"; }
     contEl.style.display="block";
-    contEl.focus();
+    /* Nie przewijaj całego czytnika do miejsca fokusu — pozycję edycji
+       przywraca mechanizm minimalizacji, a zwykły focus() w iPadOS potrafił
+       zepchnąć długą notatkę na sam dół. */
+    try{ contEl.focus({preventScroll:true}); }catch(_){ contEl.focus(); }
     if(typeof histStart==="function") histStart(contEl);   // własna historia cofania
     /* Odczyt jest asynchroniczny i nie blokuje otwarcia edytora. Jeśli poprzednia
        sesja urwała się przed „Zapisz”, użytkownik sam decyduje o przywróceniu. */
@@ -55127,6 +55121,12 @@ function kbPokazKursor(){
   const wPolu = akt.tagName === "TEXTAREA" || akt.tagName === "INPUT";
   const wTresci = !!akt.isContentEditable;
   if(!wPolu && !wTresci) return;
+  /* Nie przewijaj całej aplikacji podczas wpisywania lub kasowania zapytania.
+     Mechanizm ma pilnować wyłącznie edytora notatki i okna nowej notatki;
+     wcześniej zwykły input #search był traktowany jak pole edycji i Safari
+     przesuwało cały widok przy każdym backspace. */
+  const poleNotatki = wTresci || !!akt.closest?.("#modalNew, #nnTitle, #nnContent");
+  if(!poleNotatki) return;
 
   const h = kbWysokosc();
   const vv = window.visualViewport;
