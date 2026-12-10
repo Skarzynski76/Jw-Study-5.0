@@ -3,7 +3,16 @@
 *.mp4
 JW-Study-3.*/
 docs/archiwalne/JW-Study-3.*/
-testy/
+# Testy regresji są częścią wydania i powinny być widoczne w repozytorium.
+# Lokalne artefakty przeglądarki/fixture pozostają ignorowane poniżej.
+testy/fixtures/
+!testy/
+!testy/*.js
+!testy/*.html
+!testy/*.py
+!testy/*.sh
+!testy/*.txt
+!testy/README.md
 index-*.html
 index.*backup*.html
 *.backup.html

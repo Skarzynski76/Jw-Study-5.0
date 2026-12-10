@@ -1,0 +1,467 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),vm=require('node:vm'),assert=require('node:assert/strict');
+const root=path.resolve(process.argv[2]?path.dirname(process.argv[2]):path.join(__dirname,'..'));
+const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const tests=[];function test(name,fn){tests.push({name,fn});}
+let generatedWordFixture=null;
+function fn(name){
+  const m=new RegExp('^(?:async )?function '+name+'\\(','m').exec(html);assert(m,'Brak funkcji '+name);
+  const lines=html.slice(m.index).split('\n');let code='';
+  for(const line of lines){code+=line+'\n';try{new vm.Script(code);return code;}catch{}}
+  throw Error('Nie można odczytać funkcji '+name);
+}
+const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dom=require('./dom-testowy')(path.join(root,'lib/smart-import/mammoth.browser.min.js'));
+const base={...dom,console,setTimeout,clearTimeout,AbortController,Uint8Array,ArrayBuffer,URL,Date,crypto:require('node:crypto').webcrypto,
+ esc:escape,appleEsc:escape,tekstDoPorownania:s=>String(s||'').trim().toLowerCase(),smartTypy:new WeakMap(),smartOcrZasoby:()=>({workerPath:"blob:https://example.test/ocr",langs:[{code:"pol",data:new Uint8Array([1])}]}),smartAbortController:null,smartOcrWorker:null,_stanImportu:null,
+ SMART_MAX_STRON_MOBILE:120,SMART_MAX_STRON_DESKTOP:400,MAX_WPISOW_ZIP:5000,
+ importNaUrzadzeniuMobilnym:()=>false,ustawPostepImportu(){},oddechImportu:async()=>{},
+ location:{href:'https://example.test/jw/index.html'},pokazBrakPamieci(){},reportSaveError(){},idb:null,
+ WYTNIJ_Z_ZAWARTOSCIA:['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','FORM','META','LINK','BASE','TEMPLATE','NOSCRIPT','APPLET'],
+};
+const allFns=['sanitize','bezpiecznyKolor','htmlToPlain','bladBrakuPamieci','idbWrite','idbPut','idbDelKey','idbBulk','saveNote','idbZapiszImportZewnetrzny','szkicOdzyskaj','szkicKlucz','smartFormatujLinieTekstu','matchBookPart',
+ 'smartSprawdzTyp','smartCzekaj','smartMaTresc','smartTaSamaNotatka','smartHtmlZTekstu','smartPodzielNaglowki','smartNazwaBezRozszerzenia','smartTyp','smartTekstPdf','smartCzytajPdf','smartCzytajDocx','smartCzytajSkanPdf','smartWorkerOcr','smartRozpoznajObraz','smartZakonczOcr','sprawdzAnulowanieImportu','ludzkiRozmiar'];
+function context(extra={}){const c=vm.createContext({...base,...extra});vm.runInContext('class ImportAnulowany extends Error {constructor(){super("Anulowano");this.name="ImportAnulowany";}}\n'+allFns.map(fn).join('\n'),c);return c;}
+function fakeDb({abort=false}={}){
+  let tx;
+  const db={transaction(){tx={objectStore(){return {put(){return {};},delete(){return {};}};},abort(){queueMicrotask(()=>tx.onabort?.());}};return tx;}};
+  return {db,get tx(){return tx;}};
+}
+function pdfBytes(texts){
+  const objects=[];objects.push('<< /Type /Catalog /Pages 2 0 R >>');
+  objects.push('<< /Type /Pages /Kids ['+texts.map((_,i)=>(3+i*2)+' 0 R').join(' ')+'] /Count '+texts.length+' >>');
+  const font=3+texts.length*2;
+  for(let i=0;i<texts.length;i++){
+    const stream='BT /F1 14 Tf 40 700 Td ('+texts[i]+') Tj ET';
+    objects.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 '+font+' 0 R >> >> /Contents '+(4+i*2)+' 0 R >>');
+    objects.push('<< /Length '+Buffer.byteLength(stream)+' >>\nstream\n'+stream+'\nendstream');
+  }
+  objects.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+  let out='%PDF-1.4\n',offsets=[0];for(let i=0;i<objects.length;i++){offsets.push(Buffer.byteLength(out));out+=(i+1)+' 0 obj\n'+objects[i]+'\nendobj\n';}
+  const start=Buffer.byteLength(out);out+='xref\n0 '+offsets.length+'\n0000000000 65535 f \n'+offsets.slice(1).map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('');
+  out+='trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF';return Buffer.from(out);
+}
+const file=(name,bytes)=>({name,size:bytes.length,arrayBuffer:async()=>Uint8Array.from(bytes).buffer});
+
+test('Składnia wszystkich skryptów i zgodność wersji',()=>{
+ let count=0;for(const m of html.matchAll(/^<script(?:\s[^>]*)?>\s*\n([\s\S]*?)<\/script>/gm)){new vm.Script(m[1]);count++;}assert(count>=50,'Liczba blokow script: '+count);
+ for(const name of ['sw.js','search-worker.js'])new vm.Script(fs.readFileSync(path.join(root,name),'utf8'));
+ for(const m of fs.readFileSync(path.join(root,'onenote.html'),'utf8').matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g))if(!m[1].includes('src='))new vm.Script(m[2]);
+ const wersja=fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim();
+ const build=/v(\d+)/.exec(wersja)?.[1];
+ assert(build && new RegExp("APP_BUILD\\s*=\\s*[\\\"']v"+build+"[\\\"']").test(html),'Wersja aplikacji i WERSJA muszą wskazywać ten sam build');
+});
+test('Brak bazy nie daje sukcesu zapisu ani importu',async()=>{
+ const c=context();assert.equal(await c.saveNote({g:'n'}),false);await assert.rejects(c.idbPut('notes',{}));await assert.rejects(c.idbZapiszImportZewnetrzny([],[],0,0));
+});
+test('Zapis czeka na commit; abort po operacji kończy się błędem',async()=>{
+ for(const action of ['put','delete','bulk']){
+  const db=fakeDb(),c=context({idb:db.db});let state='pending';
+  const promise=(action==='put'?c.idbPut('notes',{g:'n'}):action==='delete'?c.idbDelKey('notes','n'):c.idbBulk('notes',[{g:'n'}])).then(()=>state='ok',()=>state='error');
+  await Promise.resolve();assert.equal(state,'pending');db.tx.onabort();await promise;assert.equal(state,'error');
+ }
+ const db=fakeDb(),c=context({idb:db.db});let saved=false;const p=c.idbPut('notes',{}).then(()=>saved=true);await Promise.resolve();assert.equal(saved,false);db.tx.oncomplete();await p;assert.equal(saved,true);
+});
+test('Szkic z nowym formatowaniem lub ilustracją jest proponowany do odzyskania',async()=>{
+ for(const changed of ['<div><b>Tekst</b></div>','<div>Tekst<img src="data:image/png;base64,AA=="></div>']){
+  let asked=0,removed=0;const c=context({idb:true,idbGet:async()=>({g:'n',t:'T',h:changed,ts:'2026-09-12T10:00:00Z'}),askConfirm:async()=>{asked++;return true;},szkicUsun(){removed++;},ustawStanZapisu(){},toastOk(){}});
+  const title={},body={},card={isConnected:true,classList:{contains:()=>true},querySelector:q=>q==='.ntitle'?title:body};
+  assert.equal(await c.szkicOdzyskaj(card,{g:'n',t:'T',h:'<div>Tekst</div>',mo:'2026-09-11T10:00:00Z'}),true);assert.equal(asked,1);assert.equal(removed,0);assert(body.innerHTML);
+ }
+});
+test('Niezmieniony szkic jest usuwany bez pytania',async()=>{
+ let removed=0;const c=context({idb:true,idbGet:async()=>({g:'n',t:'T',h:'<div>Tekst</div>',ts:'2026-09-12T10:00:00Z'}),szkicUsun(){removed++;},askConfirm(){throw Error('Niepotrzebne pytanie');}});
+ assert.equal(await c.szkicOdzyskaj({}, {g:'n',t:'T',h:'<div>Tekst</div>',mo:'2026-09-11T10:00:00Z'}),false);assert.equal(removed,1);
+});
+test('Łączenie fragmentów słów i pusty znacznik końca linii PDF',()=>{
+ const c=context(),item=(str,x,width=10)=>({str,transform:[1,0,0,1,x,100],width,height:10});
+ assert.equal(c.smartTekstPdf([item('Je',0),item('howa',10),{str:'',hasEOL:true},item('Tekst',0)]),'Jehowa\nTekst');
+ assert.equal(c.smartTekstPdf([item('Dwa',0),item('slowa',16)]),'Dwa slowa');
+});
+test('Rzeczywisty PDF: krótki tekst bez OCR oraz podział stron',async()=>{
+ const pdfjs=require(path.join(root,'lib/smart-import/pdf.min.js'));
+ pdfjs.GlobalWorkerOptions.workerSrc=path.join(root,'lib/smart-import/pdf.worker.min.js');
+ const c=context({smartPdfLib:async()=>pdfjs});
+ c.smartCzytajSkanPdf=()=>{throw Error('Nie wolno uruchamiać OCR dla poprawnego tekstu');};
+ const f=file('krotki.pdf',pdfBytes(['Psalm 23','Druga strona']));
+ const one=await c.smartCzytajPdf(f,'file',true);assert.equal(one.length,1);assert(one[0].html.includes('Psalm 23'));assert(one[0].html.includes('Druga strona'));
+ const parts=await c.smartCzytajPdf(f,'parts',true);assert.equal(parts.length,2);assert.equal(parts[1].page,2);
+ await assert.rejects(c.smartCzytajPdf(file('zly.pdf',Buffer.from('not a pdf')),'file',false));
+});
+test('PDF zwalnia dokument po limicie stron i błędzie odczytu',async()=>{
+ for(const mode of ['limit','page']){
+  let destroyed=0,cleaned=0;
+  const page={getTextContent:async()=>{throw Error('błąd strony');},cleanup(){cleaned++;}};
+  const c=context({smartPdfLib:async()=>({getDocument:()=>({promise:Promise.resolve({numPages:mode==='limit'?401:1,getPage:async()=>page}),destroy:async()=>{destroyed++;}})})});
+  await assert.rejects(c.smartCzytajPdf(file('x.pdf',Buffer.from('x')),'file',true));assert.equal(destroyed,1);assert.equal(cleaned,mode==='page'?1:0);
+ }
+});
+test('Skan: zachowany obraz przy awarii OCR; brak pustych notatek',async()=>{
+ let released=false;const canvas={width:100,height:100,getContext:()=>({}),toDataURL:()=> 'data:image/jpeg;base64,AA=='};
+ const c=context({document:{createElement:()=>canvas}});c.smartRozpoznajObraz=async()=>{throw Error('Brak OCR');};
+ const page={getViewport:()=>({width:100,height:100}),render:()=>({promise:Promise.resolve(),cancel(){released=true;}})};
+ const r=await c.smartCzytajSkanPdf(page,true,true);assert(r.html.includes('<img'));assert(r.warning.includes('OCR'));assert.equal(canvas.width,1);assert(released);
+ await assert.rejects(c.smartCzytajSkanPdf(page,false,false),/Włącz OCR/);
+});
+test('Anulowanie kończy oczekiwanie nawet gdy biblioteka nie odpowiada',async()=>{
+ const controller=new AbortController(),c=context({smartAbortController:controller});
+ const p=c.smartCzekaj(new Promise(()=>{}));controller.abort();await assert.rejects(p,{name:'ImportAnulowany'});
+ const fresh=context();assert.equal(await fresh.smartCzekaj(Promise.resolve(7)),7);await assert.rejects(fresh.smartCzekaj(new Promise(()=>{}),5),/zbyt długo/);
+});
+test('OCR używa lokalnego workera zgodnego z CSP',async()=>{
+ let options;const c=context({smartWczytajSkrypt:async()=>{},Tesseract:{createWorker:async(lang,oem,opt)=>{assert.equal(lang[0].code,'pol');assert(lang[0].data.length>0);options=opt;return {terminate:async()=>{}};}}});
+ await c.smartWorkerOcr();assert.equal(options.workerBlobURL,false);assert.equal(new URL(options.workerPath).origin,'https://example.test');await c.smartZakonczOcr();assert.equal(options.cacheMethod,"none");assert(html.includes("worker-src 'self' blob:;"));
+});
+test('Spóźniony worker po anulowaniu jest zamykany',async()=>{
+ let resolve,terminated=0;const controller=new AbortController(),c=context({smartAbortController:controller,smartWczytajSkrypt:async()=>{},Tesseract:{createWorker:()=>new Promise(r=>resolve=r)}});
+ const p=c.smartWorkerOcr();await Promise.resolve();controller.abort();await assert.rejects(p,{name:'ImportAnulowany'});resolve({terminate:async()=>terminated++});await Promise.resolve();assert.equal(terminated,1);
+});
+test('Word: nagłówki bez akapitów i sekcje z ilustracją nie znikają',()=>{
+ const c=context(),parts=c.smartPodzielNaglowki('<h2>Sam nagłówek</h2><h3>Obraz</h3><div><img src="data:image/png;base64,AA=="></div><h3>Koniec</h3>','Dokument');
+ assert.equal(parts.length,3);assert(parts[0].html.includes('Sam nagłówek'));assert(/<img/i.test(parts[1].html));assert(parts[2].html.includes('Koniec'));
+});
+test('Duplikaty uwzględniają obrazy, formatowanie i kosz',()=>{
+ const c=context(),n={t:'A',h:'<div>Tekst<img src="data:image/png;base64,AA=="></div>'};
+ assert(c.smartTaSamaNotatka(n,{...n}));assert(!c.smartTaSamaNotatka(n,{...n,h:n.h.replace('AA==','BB==')}));assert(!c.smartTaSamaNotatka({...n,del:true},n));
+ assert(!c.smartTaSamaNotatka({t:'T',h:'<div>Tekst</div>'},{t:'T',h:'<div><b>Tekst</b></div>'}));
+});
+test('Rzeczywisty DOCX: polski tekst, nagłówki, tabela, obraz, konwersja i podział',async()=>{
+ const JSZip=require(path.join(root,'lib/jszip.min.js')),zip=new JSZip();
+ zip.file('[Content_Types].xml','<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+ zip.file('_rels/.rels','<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+ zip.file('word/styles.xml','<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/></w:style><w:style w:type="paragraph" w:styleId="Heading4"><w:name w:val="heading 4"/></w:style></w:styles>');
+ zip.file('word/_rels/document.xml.rels','<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="img1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image.png"/></Relationships>');
+ zip.file('word/media/image.png','iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a3ioAAAAASUVORK5CYII=',{base64:true});
+ zip.file('word/document.xml',`<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body><w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>Studium</w:t></w:r></w:p><w:p><w:r><w:rPr><w:b/></w:rPr><w:t>Zażółć gęślą jaźń</w:t></w:r></w:p><w:tbl><w:tr><w:tc><w:p><w:r><w:t>Komórka tabeli</w:t></w:r></w:p></w:tc></w:tr></w:tbl><w:p><w:pPr><w:pStyle w:val="Heading4"/></w:pPr><w:r><w:t>Ilustracja</w:t></w:r></w:p><w:p><w:r><w:drawing><wp:inline><wp:docPr id="1" name="Obraz"/><a:graphic><a:graphicData><pic:pic><pic:blipFill><a:blip r:embed="img1"/></pic:blipFill></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p></w:body></w:document>`);
+ const bytes=await zip.generateAsync({type:'nodebuffer'}),f=file('studium.docx',bytes);
+ const fixtureDir=fs.mkdtempSync(path.join(os.tmpdir(),'jw-study-test-')); generatedWordFixture=fixtureDir;
+ fs.writeFileSync(path.join(fixtureDir,'word.docx'),bytes);
+ fs.writeFileSync(path.join(fixtureDir,'text.pdf'),pdfBytes(['Test PDF importu']));
+ const c=context({JSZip,getZipLib:async()=>JSZip,smartMammoth:async()=>dom.mammoth});
+ const one=await c.smartCzytajDocx(f,'file');assert.equal(one.length,1);assert.equal(one[0].title.toLowerCase(),'studium');assert(one[0].html.includes('Zażółć gęślą jaźń'));assert(/<b>/i.test(one[0].html));assert(/<table/i.test(one[0].html));assert(/<img/i.test(one[0].html));
+ c.smartRozpoznajObraz=async()=> 'Tekst ze skanu Word';
+ const scan=await c.smartCzytajDocx(f,'file',true);assert(scan[0].html.includes('Tekst ze skanu Word'));
+ const parts=await c.smartCzytajDocx(f,'parts');assert.equal(parts.length,2);assert.equal(parts[1].title,'Ilustracja');assert(/<img/i.test(parts[1].html));
+ await assert.rejects(c.smartCzytajDocx(file('zly.docx',Buffer.from('not a zip')),'file'),/uszkodzony/);
+});
+
+test('Rzeczywisty OCR: lokalny WebAssembly i polski model z paczki',()=>{
+ const out=require('node:child_process').execFileSync(process.execPath,[path.join(__dirname,'ocr.js'),root],{encoding:'utf8',timeout:30000});
+ assert(out.includes('Jehowa jest moim Pasterzem.'));
+});
+
+function importDb(){
+ const stored={notes:new Map([['old',{g:'old',t:'Stara notatka'}]]),tags:new Map()};let tx,staged,aborted;
+ const db={transaction(){
+  staged={notes:new Map(stored.notes),tags:new Map(stored.tags)};aborted=false;
+  tx={abort(){aborted=true;queueMicrotask(()=>tx.onabort?.());},objectStore(name){return {
+   put(value){staged[name].set(name==='notes'?value.g:value.id,structuredClone(value));},
+   count(){const req={};queueMicrotask(()=>{if(!aborted){req.result=staged[name].size;req.onsuccess?.();}});return req;}
+  };}};return tx;
+ }};
+ return {db,stored,commit(){assert(!aborted);for(const name of ['notes','tags'])stored[name]=staged[name];tx.oncomplete();}};
+}
+test('Atomowy import: zatwierdzenie całości albo wycofanie przy błędnej liczbie',async()=>{
+ const db=importDb(),c=context({idb:db.db});let done=false;
+ const p=c.idbZapiszImportZewnetrzny([{g:'new',t:'Nowa'}],[{id:1,name:'Import'}],2,1).then(()=>done=true);
+ await Promise.resolve();assert.equal(done,false);assert.equal(db.stored.notes.size,1);db.commit();await p;assert.equal(db.stored.notes.size,2);assert.equal(db.stored.tags.size,1);
+ const bad=importDb(),c2=context({idb:bad.db});await assert.rejects(c2.idbZapiszImportZewnetrzny([{g:'new'}],[{id:1}],99,1));assert.equal(bad.stored.notes.size,1);assert.equal(bad.stored.tags.size,0);
+});
+test('Przycisk dodawania: wybór i tytuł są zapisywane dopiero po commit; błąd zachowuje podgląd',async()=>{
+ const db=importDb(),els={smartPreviewList:{querySelectorAll:()=>[{checked:true,dataset:{smartCheck:'0'}},{checked:false,dataset:{smartCheck:'1'}}],querySelector:sel=>sel.includes('data-smart-body')?{innerHTML:'<div>Poprawiona treść</div>'}:{value:'Mój tytuł'}},smartTag:{value:'Dokumenty'},smartSave:{disabled:false}};
+ let shown=[],opened=[];
+ const c=context({idb:db.db,$:id=>els[id],smartPracuje:false,smartWyniki:[{title:'Pierwszy',html:'<div>Treść</div>',source:'plik.pdf',kind:'pdf'},{title:'Pominięty',html:'<div>Nie dodawaj</div>'}],smartPliki:[{size:50}],notes:[{g:'old',t:'Stara notatka'}],tags:[],
+ closeModal(){},openModal:id=>opened.push(id),pokazPostepImportu(){},schowajPostepImportu(){},rozpocznijZapisImportu(){},
+ nastepnyNumer:()=>1,norm:s=>s.toLowerCase(),bumpTagsVer(){},bumpDirty(){},renderAll(){},smartPokazZaimportowane(){},sprawdzMiejsceDlaImportu:async()=>{},toast(){},showInfo:async title=>shown.push(title)});
+ const start=html.indexOf('$("smartSave").onclick=async()=>{');assert(start>0);vm.runInContext(html.slice(start,html.indexOf('async function handleImportFile(',start)),c);
+ const p=els.smartSave.onclick();await new Promise(setImmediate);assert.equal(c.notes.length,1);assert.equal(els.smartSave.disabled,true);db.commit();await p;
+ assert.equal(c.notes.length,2);assert.equal(c.notes[1].t,'Mój tytuł');assert(c.notes[1].h.includes('Poprawiona treść'));assert.equal(c.notes[1].importKind,'pdf');assert.equal(els.smartSave.disabled,false);assert(shown.includes('Dokumenty zaimportowane'));
+ await els.smartSave.onclick();assert.equal(c.notes.length,2);assert(shown.includes('Nie dodano duplikatów'));
+ c.idb=null;shown=[];await els.smartSave.onclick();assert.equal(c.notes.length,2);assert(shown.includes('Nie zapisano dokumentów'));assert(opened.includes('modalSmartImport'));assert.equal(els.smartSave.disabled,false);
+});
+
+function serviceWorker(){
+ const scope='https://example.test/jw/',prefix='jwstudy-'+encodeURIComponent(scope)+'-',stores=new Map(),listeners={};let offline=false,status=200,badPath='';
+ const absolute=k=>new URL(typeof k==='string'?k:k.url,scope).href;
+ const cache=name=>{if(!stores.has(name))stores.set(name,new Map());const map=stores.get(name);return {match:async k=>map.get(absolute(k))?.clone(),put:async(k,v)=>map.set(absolute(k),v.clone())};};
+ const c=vm.createContext({URL,Response,Request:class extends Request{constructor(k,opts){super(absolute(k),opts);}},setTimeout,clearTimeout,
+ caches:{open:async name=>cache(name),keys:async()=>[...stores.keys()],delete:async name=>stores.delete(name)},
+ self:{registration:{scope},addEventListener:(k,v)=>listeners[k]=v,skipWaiting(){},clients:{claim:async()=>{}}},
+ fetch:async req=>{if(offline)throw Error('offline');const url=new URL(req.url),code=badPath&&url.pathname.endsWith(badPath)?404:status;return new Response(url.pathname.endsWith('onenote.html')?'ONENOTE':'APP',{status:code});}});
+ vm.runInContext(fs.readFileSync(path.join(root,'sw.js'),'utf8'),c);
+ return {scope,prefix,stores,cache,listeners,set offline(v){offline=v;},set status(v){status=v;},set badPath(v){badPath=v;},async event(type){let p;listeners[type]({waitUntil:x=>p=x});return p;},async navigate(name){let response;const waits=[];listeners.fetch({request:{url:new URL(name,scope).href,method:'GET',mode:'navigate',destination:'document'},respondWith:p=>response=p,waitUntil:p=>waits.push(p)});const res=await response;await Promise.all(waits);return res;},async resource(name,destination='script'){let response;const waits=[];listeners.fetch({request:{url:new URL(name,scope).href,method:'GET',mode:'same-origin',destination},respondWith:p=>response=p,waitUntil:p=>waits.push(p)});const res=await response;await Promise.all(waits);return res;}};
+}
+test('Offline: OneNote i aplikacja mają oddzielne dokumenty',async()=>{
+ const sw=serviceWorker();await sw.event('install');await sw.navigate('onenote.html');sw.offline=true;
+ assert.equal(await (await sw.navigate('index.html')).text(),'APP');assert.equal(await (await sw.navigate('onenote.html')).text(),'ONENOTE');assert.equal(await (await sw.navigate('./?x=1')).text(),'APP');assert.equal((await sw.navigate('missing.html')).status,200);
+});
+test('Aktualizacja usuwa tylko stary cache tej samej instalacji',async()=>{
+ const sw=serviceWorker();sw.cache('other-app');sw.cache('jwstudy-v323');sw.cache(sw.prefix+'v323');sw.cache('jwstudy-other-v323');await sw.event('install');await sw.event('activate');
+ assert(sw.stores.has('other-app'));assert(sw.stores.has('jwstudy-v323'));assert(sw.stores.has('jwstudy-other-v323'));assert(!sw.stores.has(sw.prefix+'v323'));
+});
+test('HTTP 404 nie jest zapisywany jako działająca kopia offline',async()=>{
+ const sw=serviceWorker();sw.status=404;await sw.event('install');for(const map of sw.stores.values())assert.equal(map.size,0);
+});
+test('Wszystkie pliki do importu/offline znajdują się w paczce',()=>{
+ const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');for(const m of sw.matchAll(/'\.\/([^']+)'/g))if(!m[1].includes('#'))assert(fs.existsSync(path.join(root,m[1])),m[1]);
+ assert(fs.readFileSync(path.join(root,'lib/smart-import/tesseract-core-lstm.wasm.js'),'utf8').length>3000000);
+ const data=require('node:zlib').gunzipSync(fs.readFileSync(path.join(root,'lib/smart-import/lang/pol.traineddata.gz')));assert(data.length>1000000);
+});
+test('Gotowość offline wymaga pełnego rdzenia i udostępnia zasoby bez sieci',async()=>{
+ const tekst=fs.readFileSync(path.join(root,'sw.js'),'utf8'),core=tekst.slice(tekst.indexOf('const CORE'),tekst.indexOf('const OPTIONAL'));
+ for(const plik of ['./search-worker.js','./lib/jszip.min.js','./lib/sql-wasm.js','./lib/sql-wasm.wasm','./manifest.webmanifest','./onenote.html','./icon-1024.png'])assert(core.includes("'"+plik+"'"),plik+' musi należeć do obowiązkowego cache');
+ const brakRdzenia=serviceWorker();brakRdzenia.badPath='search-worker.js';await brakRdzenia.event('install');
+ const brakOpcjonalny=serviceWorker();brakOpcjonalny.badPath='icon.svg';await brakOpcjonalny.event('install');
+ const sw=serviceWorker();await sw.event('install');sw.offline=true;
+ assert.equal((await sw.resource('search-worker.js','worker')).status,200);
+ assert.equal((await sw.resource('lib/sql-wasm.wasm','wasm')).status,200);
+ assert.equal((await sw.resource('lib/jszip.min.js')).status,200);
+});
+test('Typ pliku pochodzi z zawartości; błędna nazwa nie jest zmieniana',async()=>{
+ const JSZip=require(path.join(root,'lib/jszip.min.js')),c=context({JSZip,getZipLib:async()=>JSZip});
+ for(const [name,bytes,expected] of [
+ ['dokument.json',pdfBytes(['Tekst']),'pdf'],
+ ['bez rozszerzenia',fs.readFileSync(path.join(generatedWordFixture||__dirname,'word.docx')),'docx'],
+ ['foto.pdf',fs.readFileSync(path.join(__dirname,'fixtures/ocr.png')),'image']]){
+  const f=new File([bytes],name);assert.equal(await c.smartSprawdzTyp(f),expected);assert.equal(c.smartTyp(f),expected);assert.equal(f.name,name);
+ }
+ await assert.rejects(c.smartSprawdzTyp(new File(['nie pdf'],'plik.pdf')),/Nie rozpoznano/);
+ await assert.rejects(c.smartSprawdzTyp(new File([new Uint8Array([208,207,17,224])],'plik.doc')),/Starszy format/);
+});
+test('Dokładny OCR obejmuje PDF mający częściową warstwę tekstową',async()=>{
+ const page={getTextContent:async()=>({items:[{str:'Nagłówek'}]}),cleanup(){}};
+ const c=context({smartPdfLib:async()=>({getDocument:()=>({promise:Promise.resolve({numPages:1,getPage:async()=>page}),destroy:async()=>{}})})});
+ c.smartCzytajSkanPdf=async()=>({tekst:'Cały skan',html:'<div>Cały skan</div>',warning:''});
+ const result=await c.smartCzytajPdf(file('skan.pdf',Buffer.from('pdf')),'file',true,0,false,true);
+ assert(result[0].html.includes('Cały skan'));
+});
+test('Wbudowane biblioteki są poza komentarzami HTML i zgodne z plikami',()=>{
+ const lokalne=['lib/jszip.min.js','lib/sql-wasm.js','lib/sql-wasm.wasm','lib/smart-import/mammoth.browser.min.js','lib/smart-import/pdf.min.js','lib/smart-import/pdf.worker.min.js','lib/smart-import/tesseract.min.js','lib/smart-import/tesseract.worker.min.js','lib/smart-import/tesseract-core-lstm.wasm.js','lib/smart-import/lang/pol.traineddata.gz'];
+ for(const rel of lokalne) assert(fs.existsSync(path.join(root,rel)),rel);
+ const zew=[...html.matchAll(/<script[^>]+src=["'](https?:\/\/[^"']+)/gi)].map(m=>m[1]);
+ assert(zew.every(u=>u.startsWith('https://accounts.google.com/gsi/')),'Tylko opcjonalna biblioteka Google GIS może być zewnętrzna');
+ assert(fn('smartPdfLib').includes('lib/smart-import/pdf.min.js'));
+ assert(!fn('smartOcrZasoby').includes('https:'));
+});
+test('Model OCR inicjalizuje nazwę języka zamiast danych binarnych',()=>{
+ const worker=fs.readFileSync(path.join(root,'lib/smart-import/tesseract.worker.min.js'),'utf8');
+ assert(worker.includes('f="string"==typeof a?a:a.map((function(t){return"string"==typeof t?t:t.code})).join("+")'));
+});
+test('Zakresy i listy wersetów tworzą odnośniki do wszystkich wersetów',()=>{
+ const books=JSON.parse(/const BOOKS = (\[[^;]+\]);/.exec(html)[1]);
+ const c=vm.createContext({BOOKS:books,bibleKs:'nwtsty',norm:s=>String(s||'').toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'')});
+ vm.runInContext(fn('matchBookPart')+fn('parseRef')+fn('refText')+fn('finderUrl'),c);
+ const zakres=c.parseRef('Mateusza 19:3-5');
+ assert.deepEqual(Array.from(zakres.verses),[3,4,5]);
+ assert.equal(c.refText(zakres),'Mateusza 19:3-5');
+ assert(c.finderUrl(zakres).includes('bible=40019003-40019005'));
+ const lista=c.parseRef('Mateusza 18:3,4');
+ assert.deepEqual(Array.from(lista.verses),[3,4]);
+ assert.equal(c.refText(lista),'Mateusza 18:3-4');
+ assert(c.finderUrl(lista).includes('bible=40018003-40018004'));
+ const osobno=c.parseRef('Mateusza 18:3,5');
+ assert(c.finderUrl(osobno).includes('bible=40018003,40018005'));
+});
+test('Kolorowanie nie przebudowuje listy i zastępuje wcześniejszy kolor',()=>{
+ const zapis=fn('saveContentEl'),kolor=fn('applyMark'),usun=fn('unwrapMarks'),przebudowa=fn('przebudujKolory');
+ assert(!/\brenderNotes\s*\(/.test(zapis));
+ assert(kolor.includes('przebudujKolory'));assert(usun.includes('przebudujKolory'));
+ assert(przebudowa.includes('Uint8Array'));assert(przebudowa.includes('reverse()'));
+ assert(!przebudowa.includes('extractContents'));
+ assert(/mark\{padding:0\s+2px;border-radius:3px\}/.test(html));
+});
+test('Centrum skaluje tekst, układa dolne panele w siatce i pokazuje zakładki sekcji',()=>{
+ assert(html.includes('r.setProperty("--cenScale"'));
+ assert(html.includes('.cenBlokiGrid{'));
+ assert(html.includes('data-czakladka-sekcji'));
+ assert(html.includes('filt.tag="stb:"+id'));
+});
+test('Synchronizacja tworzy zakładki sekcji przed etykietami',()=>{
+ const zastosuj=fn('syncZastosuj');
+ assert(zastosuj.includes('sections:0,secTabs:1,tags:2'));
+ const kopia=fn('daneKopii');
+ assert(kopia.includes('secTabs:'));
+});
+test('Menu Plik reaguje także na ikonę i tekst pozycji importu',()=>{
+ assert(html.includes('ev.target.closest("[data-m]")'));
+ assert(html.includes('placeDropdown(dd, e.currentTarget)'));
+ assert(!html.includes('const m=ev.target.dataset.m'));
+});
+test('Menu etykiety reaguje także na ikonę wewnątrz pozycji',()=>{
+ const menu=fn('tagMenu');
+ assert(menu.includes('ev.target.closest("[data-tm]")'));
+ assert(menu.includes('dd.contains(pozycja)'));
+ assert(!menu.includes('const m = ev.target.dataset.tm'));
+});
+test('iPadOS otrzymuje pusty odstęp pod systemowym szkłem',()=>{
+ assert(html.includes('apple-mobile-web-app-status-bar-style'));
+ assert(html.includes('body.ipad-standalone #modernSidebar::before'));
+ assert(html.includes('body.ipad-standalone header'));
+ assert(html.includes('--ipad-reader-clearance'));
+ assert(html.includes('color-mix(in srgb,var(--accent)'));
+ assert(html.includes('document.body.classList.add("ipad-standalone")'));
+});
+test('Tematy automatyczne zostały całkowicie usunięte z aplikacji i bazy',()=>{
+ assert(!html.includes('const AUTO_TEMATY ='), 'Moduł AUTO_TEMATY powinien być usunięty');
+ assert(!html.includes('id="modalAutoTematy"'), 'Okno modalAutoTematy powinno być usunięte');
+ assert(!html.includes('autoTematyZlicz'), 'autoTematyZlicz powinno być usunięte');
+ assert(!html.includes('data-act="autoexclude"'), 'Akcja autoexclude powinna być usunięta');
+ assert(!html.includes('autoTematKarta'), 'autoTematKarta powinna być usunięta');
+ assert(!fn('daneKopii').includes('autoTopics:'), 'autoTopics z kopii zapasowej powinno być usunięte');
+ assert(!html.includes('class="autoBadge"'), 'Klasa autoBadge powinna być usunięta');
+ assert(!html.includes('data-auto-sec'), 'data-auto-sec powinno być usunięte');
+ assert(!html.includes('key.indexOf("auto:")===0?key:+key'), 'Klucz auto: z tagów powinien być usunięty');
+});
+test('Wyszukiwanie tworzy ciąg: księga, rozdział, etykieta i publikacja',()=>{
+ const zapis=[];
+ const c=vm.createContext({query:'nadzieja',searchOpts:{scope:'all'},KP:'jws',
+  aktywneOpcjeSzukania:()=>false,lsSet:(k,v)=>zapis.push([k,v]),JSON,
+  notes:[
+   {g:'a',b:43,ch:3,tg:[7],ks:'w',itn:'1',del:false},
+   {g:'b',b:43,ch:3,tg:[8],ks:'w',itn:'1',del:false},
+   {g:'c',b:43,ch:4,tg:[7],ks:'w',itn:'1',del:false},
+   {g:'d',b:19,ch:3,tg:[7],ks:'g',itn:'2',del:false},
+   {g:'e',b:43,ch:3,tg:[7],ks:'g',itn:'2',del:false}],
+  filt:{tag:'all',book:'all',ch:null,pub:'all'},workerWynikiBiezace:()=>null,noteMatchesQuery:()=>true,
+  searchScanLimit:1200,searchMatchLimit:250,searchScannedCount:0,searchWasLimited:false,
+  searchTotalMatches:0,searchInProgress:false});
+ vm.runInContext(fn('noteMatchesTag')+fn('noteMatchesBook')+fn('noteMatchesPub')+fn('noteMatchesCh')+fn('pubKeyOf')+fn('wlaczZawezenieWynikow')+fn('baseNotes'),c);
+ assert.equal(Array.from(c.baseNotes()).length,5,'Wyszukiwanie rozpoczyna się od wszystkich pasujących notatek');
+ c.wlaczZawezenieWynikow();
+ assert.equal(c.searchOpts.scope,'current');
+ assert.equal(zapis.length,1,'Pierwsze zawężenie powinno zostać zapamiętane');
+ c.filt.book=43;
+ assert.deepEqual(Array.from(c.baseNotes()).map(x=>x.g),['a','b','c','e'],'Księga zawęża wyniki słowa');
+ c.filt.ch=3;
+ assert.deepEqual(Array.from(c.baseNotes()).map(x=>x.g),['a','b','e'],'Rozdział zachowuje księgę');
+ c.filt.tag=7;
+ assert.deepEqual(Array.from(c.baseNotes()).map(x=>x.g),['a','e'],'Etykieta zachowuje księgę i rozdział');
+ c.filt.pub='pub:w|1';
+ assert.deepEqual(Array.from(c.baseNotes()).map(x=>x.g),['a'],'Publikacja zachowuje cały wcześniejszy ciąg');
+ const rb=fn('renderBooks'),rt=fn('renderTags'),rp=fn('renderPubPanel');
+ assert(rb.includes('noteMatchesPub(n,filt.pub)'),'Liczniki ksiąg muszą uwzględniać publikację');
+ assert(rt.includes('noteMatchesPub(n,filt.pub)'),'Liczniki etykiet muszą uwzględniać publikację');
+ assert(rp.includes('noteMatchesBook(n,filt.book)')&&rp.includes('noteMatchesCh(n)'),'Publikacje muszą uwzględniać Biblię');
+ assert(rp.includes('filt.pub =')&&!rp.includes('filt.ch=null'),'Publikacja nie może kasować rozdziału');
+ const rs=fn('renderSearchStatus');
+ assert(rs.includes('data-ssfiltersclear'),'Nad wynikami powinien być widoczny cały aktywny zakres');
+});
+test('Enter tworzy pojedynczy wiersz bez bloku i odstępu akapitowego',()=>{
+ const enter=fn('wstawPojedynczyWiersz'),obsluga=fn('obsluzEnterBezOdstepu'),hist=fn('histStart');
+ assert(enter.includes('document.createElement("br")'),'Enter powinien wstawiać BR');
+ assert(!enter.includes('createElement("div")')&&!enter.includes('createElement("p")'),'Enter nie może tworzyć akapitu DIV/P');
+ assert(obsluga.includes('insertParagraph'),'iPadOS beforeinput musi być obsłużony');
+ assert(hist.includes('beforeinput')&&hist.includes('obsluzEnterBezOdstepu'),'Edytor musi podpinać obsługę Entera');
+ assert(html.includes('.ncontent[contenteditable="true"] > div')&&html.includes('margin-bottom:0!important'),'Stare bloki nie mogą rozsuwać się w trakcie edycji');
+ const nowa=fn('zapiszNowaNotatke');
+ assert(nowa.includes('replace(/\\r?\\n/g,"<br>")'),'Nowa notatka musi zachować zwarte wiersze');
+ assert(html.includes('id="nnSaveEdit"')&&/toggleEdit\(/.test(nowa),'Musi istnieć przejście prosto do pełnego edytora');
+});
+test('Enter kończy styl poprzedniego wiersza i zachowuje prawą część treści',()=>{
+ const enter=fn('wstawPojedynczyWiersz'),reset=fn('wyprowadzEnterPozaStyl');
+ assert(enter.includes('createComment("enter-bez-stylu")')&&enter.includes('wyprowadzEnterPozaStyl(marker,ce)'),'Enter musi najpierw utworzyć neutralny punkt podziału');
+ assert(reset.includes('cloneNode(false)')&&reset.includes('while(marker.nextSibling)kopia.appendChild'),'Prawa część istniejącego stylu musi zostać zachowana w kopii znacznika');
+ assert(reset.includes('rodzic.insertBefore(marker')&&reset.includes('DIV|P|LI|H1|H2|H3'),'Punkt nowego wiersza musi wyjść poza style, ale pozostać w bieżącym bloku');
+ assert(enter.includes('marker.replaceWith(br)'),'Podział musi zakończyć się zwykłym BR poza znacznikiem stylu');
+});
+test('Ilustracja zachowuje miejsce, układ i możliwość dalszego pisania',()=>{
+ const ins=fn('insertImageUrl'),pasek=fn('buildEditbar'),sito=fn('sanitize');
+ assert(ins.includes('range.cloneRange()'),'Pozycja kursora musi być skopiowana przed odczytem pliku');
+ assert(ins.includes('img.classList.add("img-center")')&&ins.includes('img.style.width="60%"'),'Nowa ilustracja powinna być czytelnym blokiem na środku');
+ assert(ins.includes('po.setStartAfter(img)'),'Kursor powinien przejść za wstawioną ilustrację');
+ assert(ins.includes('document.createElement("br")'),'Na końcu notatki musi pozostać miejsce do pisania');
+ assert(ins.includes('img.alt="Ilustracja"')&&sito.includes('node.getAttribute("alt")'),'Opis ilustracji musi przejść przez zapis');
+ assert(pasek.includes('zakres.setStartAfter(obraz)'),'Kilka obrazów musi zachować kolejność w miejscu wstawienia');
+ assert(html.includes('const f=it.getAsFile(), miejsce=captureRange()'),'Wklejenie obrazu musi zapamiętać kursor przed kompresją');
+ assert(html.includes('const IMG_DRAG_HOLD=340'),'Przytrzymanie nie może uruchamiać przypadkowego przeciągania zbyt szybko');
+});
+test('Wyróżnione bloki, malarz i przesuwanie wierszy przechodzą przez zapis',()=>{
+ const callout=fn('insertCallout'),malarz=fn('malarzFormatKlik'),ruch=fn('przesunAkapit'),sito=fn('sanitize');
+ assert(callout.includes('callout callout-')&&callout.includes('commitLiveEdit(ce)'),'Wyróżniony blok musi powstać i zostać zapisany');
+ assert(/callout-\(goal\|gem\|important\|conclusion\|question\|example\)/.test(sito),'Sito musi zachować wyróżnione bloki');
+ for(const typ of ['important','conclusion','question','example'])assert(html.includes('data-ins="callout:'+typ+'"'),'Brak rodzaju bloku '+typ);
+ assert(html.includes('data-painter="1"')&&malarz.includes('document.queryCommandState'),'Malarz musi kopiować rzeczywisty format zaznaczenia');
+ assert(malarz.includes('unwrapMarks(rr,ce)')&&malarz.includes('commitLiveEdit(ce)'),'Malarz musi zastąpić stare podświetlenie i zapisać wynik');
+ assert(ruch.includes('document.createDocumentFragment()')&&ruch.includes('porzadek.flat()'),'Wiersze rozdzielone Enterem muszą dać się przesuwać');
+ assert(ruch.includes('ce.insertBefore'),'Osobne akapity muszą dać się przesuwać');
+});
+test('Podpis, obrót i przenoszenie ilustracji zachowują całą figurę',()=>{
+ const podpis=fn('imgPodpis'),obrot=fn('imgObroc'),przenies=fn('przeniesObrazDoRange'),sito=fn('sanitize');
+ assert(html.includes('data-irot="-1"')&&html.includes('data-irot="1"')&&html.includes('data-icap="1"'),'Pasek obrazu musi mieć obrót i podpis');
+ assert(podpis.includes('document.createElement("figure")')&&podpis.includes('document.createElement("figcaption")'),'Podpis musi tworzyć semantyczną figurę');
+ assert(podpis.includes('img.alt=txt'),'Podpis musi być także opisem alternatywnym');
+ assert(obrot.includes('img-rot-90')&&obrot.includes('img-rot-180')&&obrot.includes('img-rot-270'),'Obrót musi mieć cztery trwałe położenia');
+ assert(sito.includes('tag==="FIGURE"')&&sito.includes('tag==="FIGCAPTION"')&&sito.includes('rot-(90|180|270)'),'Figura, podpis i obrót muszą przejść przez zapis');
+ assert(przenies.includes('imgMoveNode(img)'),'Przenoszenie podpisanego obrazu musi objąć podpis');
+});
+test('Operacje na akapitach i istniejących linkach są trwałe i odwracalne',()=>{
+ const op=fn('operacjaAkapitu'),link=fn('edytujIstniejacyLink'),menu=fn('openEbPop');
+ assert(menu.includes('data-narz="akapit-copy"')&&menu.includes('data-narz="akapit-delete"'),'Menu musi udostępniać powielenie i usunięcie akapitu');
+ assert(op.includes('cloneNode(true)')&&op.includes('grupy[i].forEach(n=>n.remove())'),'Operacje muszą obsługiwać bloki i zwarte wiersze BR');
+ assert(op.includes('histZapisz(ce)')&&op.includes('commitLiveEdit(ce)'),'Zmiana akapitu musi trafić do historii i zapisu');
+ assert(menu.includes('data-narz="link-edit"')&&menu.includes('data-narz="link-remove"'),'Menu musi pozwalać zmienić i usunąć link');
+ assert(link.includes('a.setAttribute("href",href)')&&link.includes('a.replaceWith(frag)'),'Link musi dać się zmienić lub usunąć bez utraty tekstu');
+ assert(link.includes('note-ref'),'Odsyłacz do innej notatki nie może przypadkiem zmienić typu');
+});
+test('Tabela pozwala dodawać i usuwać wiersze oraz kolumny',()=>{
+ const tabela=fn('edytujTabele'),menu=fn('openEbPop'),sito=fn('sanitize');
+ for(const akcja of ['table-row','table-col','table-del-row','table-del-col','table-delete'])assert(menu.includes('data-narz="'+akcja+'"'),'Brak operacji '+akcja);
+ assert(tabela.includes('document.createElement("tr")')&&tabela.includes('table.rows'),'Dodawanie wiersza musi zachować liczbę komórek');
+ assert(tabela.includes('tr.insertBefore')&&tabela.includes('tr.cells[idx].remove()'),'Kolumny muszą być dodawane i usuwane we wszystkich wierszach');
+ assert(tabela.includes('histZapisz(ce)')&&tabela.includes('commitLiveEdit(ce)'),'Edycja tabeli musi trafić do historii i zapisu');
+ assert(sito.includes('tag==="TABLE"')&&sito.includes('tag==="TD"')&&sito.includes('tag==="TH"'),'Tabela musi przechodzić przez sito zapisu');
+});
+test('Pasek kontekstowy obsługuje format, link, cytat, blok i malarz',()=>{
+ const pokaz=fn('pokazPasekZaznaczenia');
+ assert(html.includes('id="selEditBar"')&&html.includes('role="toolbar"'),'Pasek zaznaczenia musi być dostępny semantycznie');
+ for(const a of ['bold','italic','underline','color','link','quote','callout','painter'])assert(html.includes('data-ctx="'+a+'"'),'Brak działania '+a);
+ assert(pokaz.includes('.ncontent[contenteditable="true"]'),'Pasek może działać tylko wewnątrz edytowanej notatki');
+ assert(pokaz.includes('widocznyObszar')&&pokaz.includes('getClientRects'),'Pozycja paska musi uwzględniać zaznaczenie i widoczny obszar iPada');
+ assert(html.includes('insertUrlLink(ctxCe)')&&html.includes('insertCallout(ctxCe,"important")')&&html.includes('malarzFormatKlik(bar)'),'Pasek musi używać bezpiecznych operacji istniejącego edytora');
+});
+test('Znajdź i zamień pokazuje wyniki i obsługuje zmianę pojedynczą oraz zbiorczą',()=>{
+ const buduj=fn('replaceBuild'),pokaz=fn('replaceShow'),jeden=fn('replaceOne'),wszystkie=fn('replaceAll');
+ assert(html.includes('id="replaceFind"')&&html.includes('id="replaceWith"')&&html.includes('id="replaceCase"'),'Okno musi mieć wyszukiwanie, zamianę i wielkość liter');
+ assert(buduj.includes('toLocaleLowerCase("pl-PL")')&&buduj.includes('st.ranges.push(r)'),'Wyniki muszą być zebrane jako zakresy bez zmiany HTML');
+ assert(pokaz.includes('CSS.highlights.set')&&html.includes('::highlight(jw-find-all)'),'Wszystkie trafienia muszą być podświetlone bez zapisywania znaczników');
+ assert(jeden.includes('r.deleteContents()')&&jeden.includes('commitLiveEdit(st.ce)'),'Musi działać zamiana bieżącego trafienia');
+ assert(wszystkie.includes('slice().reverse()')&&wszystkie.includes('commitLiveEdit(st.ce)'),'Zamień wszystko musi działać od końca i zapisać wynik');
+});
+test('Polska korekta obsługuje słownik, cudzysłowy, spacje i puste wiersze',()=>{
+ const auto=fn('polskaAutokorektaNaWejsciu'),clean=fn('porzadkujPolskiTekst'),edit=fn('toggleEdit');
+ assert(edit.includes('setAttribute("lang","pl")')&&edit.includes('setAttribute("spellcheck","true")')&&edit.includes('setAttribute("autocorrect","on")'),'Edytor musi włączyć polski słownik systemowy');
+ assert(auto.includes('e.data===\'"\'')&&auto.includes('"„":"”"'),'Pisanie musi zamieniać proste cudzysłowy na polskie');
+ assert(auto.includes('txt[pos-2]===" "')&&auto.includes('/^[,.;:!?]$/'),'Autokorekta musi usuwać podwójną spację i spację przed interpunkcją');
+ assert(typeof clean === 'string' && clean.length>0,'Funkcja porządkowania tekstu musi istnieć');
+ assert(html.includes('data-narz="cleanup"')&&html.includes('data-narz="empty-lines"'),'Ręczne porządkowanie musi być dostępne w menu');
+});
+test('Spis nagłówków nawiguje i zwija sekcje bez utraty treści',()=>{
+ const open=fn('otworzSpisNotatki'),rysuj=fn('rysujSpisNotatki'),sekcja=fn('przelaczSekcje'),close=fn('zamknijSpisNotatki'),edit=fn('toggleEdit');
+ assert(html.includes('id="noteOutline"')&&html.includes('data-rail-act="toc"'),'Edytor musi mieć estetyczny panel spisu dostępny z Nawigacji');
+ assert(open.includes('rysujSpisNotatki')&&rysuj.includes('outlineJump')&&rysuj.includes('outlineFold'),'Spis musi tworzyć nawigację i przyciski zwijania');
+ assert(sekcja.includes('n.hidden=zamknij')&&sekcja.includes('outline-collapsed'),'Zwijanie ma ukrywać sekcję bez usuwania węzłów');
+ assert(close.includes('n.hidden=false')&&edit.includes('zamknijSpisNotatki(true)'),'Przed zapisem wszystkie sekcje muszą zostać rozwinięte');
+});
+test('Własne fragmenty korzystają z trwałych szablonów i kopii danych',()=>{
+ const save=fn('zapiszFragmentZaznaczenia'),insert=fn('wstawFragmentDoNotatki'),lista=fn('szablonyPoKolei'),backup=fn('daneKopii');
+ assert(html.includes('id="fragmentPanel"')&&html.includes('data-ins="fragments"')&&html.includes('data-ins="fragment-save"'),'Biblioteka fragmentów musi być dostępna podczas edycji');
+ assert(save.includes('typ:"fragment"')&&save.includes('saveSzablony()'),'Fragment musi zostać zapisany w trwałym magazynie');
+ assert(insert.includes('wstawCzystyTekst')&&insert.includes('commitLiveEdit(fragmentCe)'),'Fragment wielowierszowy musi zachować układ i zostać zapisany');
+ assert(lista.includes('typ!=="fragment"'),'Krótkie fragmenty nie mogą zaśmiecać listy szablonów nowych notatek');
+ assert(backup.includes('szablony:')&&html.includes('typ: z.typ==="fragment"?"fragment":"template"'),'Typ fragmentu musi przejść przez eksport i import kopii');
+});
+test('Kontekst tabel wybiera rozmiar, styl, wyrównanie i łączenie komórek',()=>{
+ const size=fn('wstawTabeleRozmiar'),bar=fn('tableBarAction'),show=fn('pokazTableBar'),sito=fn('sanitize');
+ assert(html.includes('id="tableSizeGrid"')&&html.includes('for(let r=1;r<=5;r++)for(let c=1;c<=6;c++)'),'Wybór rozmiaru musi oferować siatkę 5 na 6');
+ assert(size.includes('for(let r=0;r<rows;r++)')&&size.includes('for(let c=0;c<cols;c++)'),'Tabela musi powstawać w wybranym rozmiarze');
+ assert(html.includes('id="tableBar"')&&show.includes('widocznyObszar'),'Kontekstowy pasek tabeli musi mieścić się na ekranie iPada');
+ assert(bar.includes('cell.style.textAlign')&&bar.includes('table-head-')&&bar.includes('cell.colSpan'),'Pasek musi obsługiwać wyrównanie, kolor nagłówka i łączenie');
+ assert(sito.includes('table-head-[1-4]')&&sito.includes('getAttribute("colspan")')&&sito.includes('style.textAlign'),'Styl i połączenie komórek muszą przejść przez zapis');
+});
+test('Pełny ekran iPada odsuwa tytuł poniżej szkła systemowego',()=>{
+ assert(html.includes('body.ipad-standalone{--ipad-reader-clearance:0px}'),'Czytnik iPada musi mieć własną zmienną odstępu');
+ assert(html.includes('body.ipad-standalone #modalFs .fsmodal::before'),'Pełny ekran musi uwzględniać strefę systemową');
+ assert(html.includes('body.ipad-standalone #modalFs #fsWrap .nhead'),'Tytuł notatki musi mieć regułę dla iPada');
+ assert(html.includes('safe-area-inset-top'),'Przycisk zamknięcia i nagłówek muszą uwzględniać safe area');
+});
+(async()=>{let failed=0;for(const t of tests){try{let timer;try{await Promise.race([Promise.resolve().then(t.fn),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Przekroczono czas testu')),10000);})]);}finally{clearTimeout(timer);}console.log('OK  '+t.name);}catch(e){failed++;console.error('FAIL '+t.name+'\n'+e.stack);}}console.log('\n'+(tests.length-failed)+'/'+tests.length+' testów OK');if(failed)process.exitCode=1;})();

@@ -1,6 +1,6 @@
 /* JW Study — Service Worker (Obsługa trybu offline) */
 const CACHE_PREFIX = 'jwstudy-' + encodeURIComponent(self.registration.scope) + '-';
-const BUILD = 'v727';
+const BUILD = 'v765';
 const CACHE = CACHE_PREFIX + BUILD;
 
 const CORE = [
@@ -22,7 +22,14 @@ const CORE = [
   './public/audio/las-ambient.mp3',
   './lib/jszip.min.js',
   './lib/sql-wasm.js',
-  './lib/sql-wasm.wasm',
+  './lib/sql-wasm.wasm'
+];
+
+/* Ciężkie biblioteki importu są zasobami opcjonalnymi.  Service Worker i tak
+   zapisuje je przy pierwszym użyciu (cache-first poniżej), ale nie pobiera ich
+   podczas instalacji PWA. Dzięki temu pierwszy start na telefonie nie wymaga
+   od razu kilku megabajtów PDF/OCR/WASM. */
+const OPTIONAL = [
   './lib/smart-import/mammoth.browser.min.js',
   './lib/smart-import/pdf.min.js',
   './lib/smart-import/pdf.worker.min.js',

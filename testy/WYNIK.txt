@@ -1,0 +1,3 @@
+JW Study 5.0
+Testy są uruchamiane z bieżącego kodu przez `node testy/regresja.js`.
+Poprzedni wynik 50/50 dotyczył wersji 3.56 i nie jest potwierdzeniem jakości aktualnego wydania.

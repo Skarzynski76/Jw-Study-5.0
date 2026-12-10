@@ -1,3 +1,65 @@
+## 5.0 — 2026-12-10 (Nawigacja i krótsze menu edytora — v764)
+
+- dodano mały przycisk „Nawigacja” z menu spisu treści, wersetów, historii, wyszukiwania i ustawień tekstu;
+- pozostawiono ustawienia wcięcia i wyrównania w menu „Akapit”;
+- usunięto organizację notatki oraz duplikaty nawigacji z menu „Więcej”;
+- naprawiono przewijanie długiego menu na iPadzie.
+
+## 5.0 — 2026-12-10 (Audyt i stabilizacja — v763)
+
+- zaktualizowano testy regresji do bieżącej wersji i przywrócono wynik 50/50;
+- rozdzielono krytyczny cache offline od ciężkich bibliotek importu PDF/OCR;
+- opóźniono cięższe panele po pierwszym renderowaniu na telefonie;
+- usunięto zduplikowany identyfikator ikony dźwięków lasu;
+- dodano kolejkę zapisów jednej notatki i usunięto konkurencyjny timeout `Promise.race`.
+
+## 5.0 — 2026-12-09 (Naprawa ikon paska Multimedia — v757)
+
+- usunięto literalny tekst ${IE_PAPERCLIP} i ${IE_STRZ} wyświetlany zamiast ikon;
+- przycisk Multimedia renderuje teraz poprawnie spinacz i strzałkę.
+
+## 5.0 — 2026-12-09 (Tekst i akapit w górnej belce — v756)
+
+- dodano przycisk „Aa” dla ustawień tekstu bezpośrednio na górnej belce;
+- menu ustawień tekstu jest kotwiczone przy faktycznie klikniętym przycisku;
+- menu „Akapit” zawiera interlinię, odstępy, wcięcia i wyrównanie.
+
+## 5.0 — 2026-12-09 (Multimedia w jednym menu — v755)
+
+- dodano przycisk „Multimedia” z ikoną spinacza w głównym pasku edytora;
+- audio, dyktafon, film, zdjęcie i dokument są dostępne z jednego menu;
+- dodano załączniki dokumentów z nazwą, typem, rozmiarem i przyciskiem „Otwórz”;
+- zachowano istniejący zapis treści notatek i odtwarzacze audio/wideo.
+
+## 5.0 — 2026-12-08 (Stabilniejsze Split View na iPadzie — v754)
+
+- poszerzono niewidoczny obszar uchwytu podziału dla dotyku;
+- wyłączono przejścia CSS podczas zmiany szerokości okna;
+- dodano fallback pointer events dla Safari/iPadOS;
+- limit szerokości kolumny jest liczony dynamicznie podczas przeciągania.
+
+- Połączono główne narzędzia edycji w jedną górną belkę.
+- Dodano status zapisu i menu „Więcej funkcji” z organizacją, nawigacją i zarządzaniem notatką.
+- Zachowano istniejący zapis IndexedDB, historię, multimedia oraz funkcje prawego i dolnego paska.
+- Ukryto stare belki podczas edycji; kopiowanie formatowania i spis treści są dostępne w „Więcej funkcji”.
+- Wycentrowano belkę względem obszaru notatki zamiast przyklejać ją do lewej krawędzi.
+- Belka dopasowuje szerokość do zawartości; na telefonie zachowuje pełną szerokość roboczą i przewijanie poziome.
+- Usunięto obcinanie końca belki przy wąskiej szerokości tekstu; całość jest dostępna przez przewijanie poziome.
+- Zablokowano automatyczne przewijanie edytora podczas zaznaczania tekstu.
+## 5.0 — 2026-12-04 (Lżejszy pulpit i stonowane kompozycje — v729)
+
+- Usunięto kartę „Myśl przewodnia rozmyślania” z ekranu powitalnego Centrum Studium.
+- Zmieniono gotowe kompozycje na łagodniejsze, przygaszone kolory z ciemnym tekstem.
+- Zachowano możliwość dalszego dopasowania koloru własnego i ustawień zaawansowanych.
+- Podniesiono wersję pamięci podręcznej Service Workera do v729.
+
+## 5.0 — 2026-12-04 (Spokojniejsza warstwa wizualna — v728)
+
+- Dodano delikatniejszą paletę jasnego interfejsu: ciepłą biel, szałwię, przygaszoną zieleń i grafit.
+- Uspokojono nagłówek, wyszukiwarkę, filtry, karty notatek i pasek boczny.
+- Zmniejszono wizualną siłę obramowań oraz cieni bez zmiany logiki, danych i funkcji aplikacji.
+- Podniesiono wersję pamięci podręcznej Service Workera do v728.
+
 ## 5.0 — 2026-11-17 (Trwałe usunięcie tekstu „Brak dodatkowej treści” — v634)
 
 - **Całkowita likwidacja sztucznego tekstu w nowo tworzonych i edytowanych notatkach:**
@@ -3243,3 +3305,131 @@ brana najpierw z zapisanej kopii.
 
 ## v1.63 – v1.27
 Wcześniejsze wydania opisane w `docs/archiwum/`.
+## 5.0 — 2026-12-05 (Zachowanie pustych wierszy w nowych notatkach — v730)
+
+- Naprawiono zapis nowych notatek: odstęp utworzony pustą linią nie znika po kliknięciu „Utwórz” ani po ponownym renderowaniu listy.
+- Normalizacja kart zachowuje dwa puste bloki lub dwa kolejne znaczniki `<br>` (jeden czytelny odstęp), usuwając dopiero nadmiarowe powtórzenia.
+- Podniesiono wersję pamięci podręcznej Service Workera do v730.
+## 5.0 — 2026-12-05 (Paski narzędzi na iOS — v731)
+
+- Odsunięto aplikacyjny pasek formatowania od systemowego menu zaznaczenia tekstu na iOS/iPadOS.
+- Zachowano bezpieczny odstęp dolnego paska od obszaru Home dzięki `safe-area-inset-bottom`.
+- Podniesiono wersję pamięci podręcznej Service Workera do v731.
+## 5.0 — 2026-12-05 (Skróty ksiąg biblijnych — v732)
+
+- Dodano rozpoznawanie skrótów ksiąg używanych w publikacjach JW, m.in. `Rdz`, `Wj`, `Ps`, `1Ko`, `PnP`, `Jn` i `Obj`.
+- Skróty działają w parserze odsyłaczy, automatycznym linkowaniu tekstu oraz wyszukiwaniu siglów.
+- Odsyłacze skrótowe prowadzą do właściwych rozdziałów i wersetów w JW Library tak samo jak pełne nazwy ksiąg.
+- Podniesiono wersję pamięci podręcznej Service Workera do v732.
+## 5.0 — 2026-12-05 (Skróty z kropką — v733)
+
+- Dodano obsługę zapisu `Rodz. 43:32` oraz `Rdz. 43:32`.
+- Automatyczne linkowanie istniejących notatek rozpoznaje skróty z końcową kropką i kieruje je do JW Library.
+- Podniesiono wersję pamięci podręcznej Service Workera do v733.
+## 5.0 — 2026-12-05 (Rozpoznawanie skrótów z wielką literą — v734)
+
+- Naprawiono automatyczne linkowanie skrótów zapisanych wielką literą, np. `Mat.`, `Kapł.`, `Malach.` i `Rodz.`.
+- Dodano wariant `Powt. Pr.` oraz obsługę kropek między członami skrótu.
+- Podniesiono wersję pamięci podręcznej Service Workera do v734.
+## 5.0 — 2026-12-05 (Kapł. i skróty z polskimi znakami — v735)
+
+- Dodano bezpośrednie rozpoznawanie zapisu `Kapł. 19:33` z polskim znakiem `ł`.
+- Automatyczne linkowanie skrótów pozostaje niewrażliwe na wielkość liter.
+- Podniesiono wersję pamięci podręcznej Service Workera do v735.
+## 5.0 — 2026-12-05 (Kilka odsyłaczy w jednym zapisie — v736)
+
+- Naprawiono linkowanie zapisów takich jak `Rodz. 43:32; 46:34` — każdy fragment prowadzi teraz osobno do właściwego miejsca w JW Library.
+- Zachowano obsługę list wersetów, np. `Kapł. 19:33, 34` oraz zakresów `Malach. 3:5-6`.
+- Podniesiono wersję pamięci podręcznej Service Workera do v736.
+## 5.0 — 2026-12-05 (Powrót do miejsca edycji — v737)
+
+- Zapamiętywana jest pozycja kursora w edytowanej notatce przed przejściem aplikacji w tło.
+- Po powrocie przywracany jest kursor oraz przewinięcie długiej notatki, bez skakania na początek.
+- Podniesiono wersję pamięci podręcznej Service Workera do v737.
+## 5.0 — 2026-12-05 (Minimalizacja bez utraty miejsca edycji — v738)
+
+- Własna minimalizacja czytnika zachowuje także offset kursora i przywraca go po ponownym otwarciu notatki.
+- Poprzednia poprawka dla powrotu aplikacji z tła pozostaje aktywna również przy zwykłym przełączeniu do innej aplikacji.
+- Podniesiono wersję pamięci podręcznej Service Workera do v738.
+## 5.0 — 2026-12-06 (Trwałe typy wyróżnionych bloków — v739)
+
+- Naprawiono zapis bloków `Cel` i `Klejnot duchowy`, które po ponownym renderowaniu były błędnie zmieniane na `Ważne`.
+- Sanitizacja treści zachowuje teraz wszystkie typy bloków: Cel, Klejnot duchowy, Ważne, Wniosek, Pytanie i Przykład.
+- Podniesiono wersję pamięci podręcznej Service Workera do v739.
+## 5.0 — 2026-12-06 (Bezpieczne okno wydruku — v740)
+
+- Odcięto referencję `window.opener` w pomocniczym oknie wydruku.
+- Zmiana nie wpływa na drukowanie ani eksport do PDF.
+- Podniesiono wersję pamięci podręcznej Service Workera do v740.
+
+## 5.0 — 2026-12-06 (Semantyka przycisków — v741)
+
+- Dodano `type="button"` do wszystkich 196 przycisków, które nie miały jawnie określonego typu.
+- Zapobiega to przypadkowemu wysłaniu formularza po przyszłej rozbudowie interfejsu.
+- Podniesiono wersję pamięci podręcznej Service Workera do v741.
+## 5.0 — 2026-12-06 (Diagnostyka anonimowych błędów Safari — v742)
+
+- Anonimowe `Script error.` bez pliku, linii i stosu nie są już przypisywane do `index.html`.
+- Takie zdarzenia są zapisywane jako ślad zewnętrznego skryptu, co eliminuje fałszywe błędy JavaScript w raporcie.
+- Podniesiono wersję pamięci podręcznej Service Workera do v742.
+## 5.0 — 2026-12-07 (Spokojniejsza synchronizacja Google Drive — v743)
+
+- Ten sam konflikt z tą samą wersją pliku jest zapamiętywany i nie wywołuje ponownie pytania w tle.
+- Status synchronizacji pokazuje teraz „Czeka decyzja o rozbieżnościach”, a przycisk prowadzi do jednorazowego rozstrzygnięcia.
+- Odpytywanie w tle zostało wydłużone z 45 do 90 sekund, bez zmiany synchronizacji po zapisaniu notatki.
+- Po udanym rozstrzygnięciu zapamiętany konflikt jest czyszczony.
+## 5.0 — 2026-12-08 (Mobilny edytor bez nachodzenia klawiatury — v744)
+
+- Okno nowej notatki na telefonie i tablecie korzysta z widocznego obszaru nad klawiaturą.
+- Panel metadanych chowa się podczas pisania, aby treść nie była ściskana ani zasłaniana.
+- Tytuł jest automatycznie przewijany do widocznego miejsca po wejściu w pole.
+- Multimedia i dyktafon są dostępne pod jednym przyciskiem na wąskim ekranie.
+- Boczny panel narzędzi czytnika otwiera się z jednego przycisku w górnej belce.
+- Ograniczono szerokość obrazów, tabel i bloków tekstu, aby treść nie wychodziła poza ekran.
+## 5.0 — 2026-12-08 (Usunięcie poziomego rozpychania na telefonie — v745)
+
+- Wymuszono szerokość czytnika i treści równą szerokości ekranu.
+- Długie słowa, linki, obrazy, tabele i bloki tekstu nie mogą już wypychać prawej krawędzi.
+- Pasek edycji na telefonie jest pojedynczym, przewijanym rzędem o stałej szerokości.
+- Zmiana nie zmniejsza treści notatki — usuwa tylko obcinanie po prawej stronie.
+## 5.0 — 2026-12-08 (Jeden przycisk multimediów — v746)
+
+- Usunięto zdublowany bezpośredni przycisk dyktafonu z paska edycji.
+- Dyktafon, audio i wideo są teraz dostępne z jednego przycisku „Multimedia”.
+## 5.0 — 2026-12-08 (Multimedia pod jednym przyciskiem — v747)
+
+- Audio, wideo i dyktafon nie są już osobnymi przyciskami na pasku edycji.
+- Jeden przycisk „Multimedia” otwiera małe menu z trzema opcjami.
+- Poprawiono szerokość menu, aby nie rozciągało się na całą szerokość ekranu.
+
+## 5.0 — 2026-12-09 (Akapit: wcięcie, margines i wyrównanie — v758)
+- Przycisk „Akapit” na górnej belce otwiera jedno menu z interlinią, odstępem/marginesem akapitu, wcięciem i wyrównaniem.
+- Podbito kompilację, aby PWA odświeżyła interfejs także po wcześniejszym cache.
+
+## 5.0 — 2026-12-09 (Stały przycisk Akapit — v759)
+- Przycisk nie zmienia już nazwy na „Treść”; bieżący styl jest pokazywany w podpowiedzi.
+- Menu „Akapit” nadal zawiera interlinię, odstęp/margines, wcięcie i wyrównanie.
+
+## 5.0 — 2026-12-09 (Szybkie filtry wyszukiwarki — v760)
+- Dodano widoczne skróty: Wszystkie, Biblia, Własne, Ulubione, Przypięte i Załączniki.
+- Skróty wykorzystują istniejące filtry i nie tworzą osobnego mechanizmu wyszukiwania.
+- Naprawiono czyszczenie filtrów, aby przywracało także pole „Wszędzie”.
+
+## 5.0 — 2026-12-10 (Multimedia bez duplikatów — v761)
+- Usunięto nutkę i przycisk filmu z głównego paska edycji.
+- Audio, dyktafon, film, zdjęcie i dokument są dostępne wyłącznie z przycisku „Multimedia”.
+- Zachowano istniejące funkcje wyboru plików i zapisu załączników.
+
+## 5.0 — 2026-12-10 (Powrót do miejsca edycji — v762)
+- Po minimalizacji notatki przywracane jest zapisane miejsce przewijania po wszystkich przeliczeniach widoku i klawiatury iPadOS.
+- Ustawianie kursora po powrocie nie przewija już całego czytnika do dołu.
+
+## 5.0 — 2026-12-10 (Stabilne pole wyszukiwania — v763)
+- Pole wyszukiwania nie uruchamia już mechanizmu przewijania kursora dla edytora notatki.
+- Dodano ochronę przed przewijaniem całej strony podczas kasowania tekstu na iPadzie/iPhonie.
+## 5.0 — 2026-12-10 (Ikony i responsywna belka edytora — v765)
+
+- przyciski Multimedia, Nawigacja i Akapit mają teraz same ikony z podpowiedziami;
+- belka dopasowuje się do szerokości karty notatki i może zawinąć się maksymalnie do dwóch linii;
+- przycisk „Więcej funkcji” został zmniejszony do ikony.
+

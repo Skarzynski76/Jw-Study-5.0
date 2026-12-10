@@ -178,6 +178,7 @@ header #sortSel option{color:#1e293b;background:#fff}
 #searchSug .sug-lbl{font-size:11px;color:var(--muted);padding:6px 11px 3px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
 .search-ic{width:18px;height:18px;color:rgba(255,255,255,.8);flex-shrink:0}
 #search{flex:1;min-width:60px;padding:10px 0;border:none;background:transparent;font-size:14px;outline:none;appearance:none;-webkit-appearance:none;color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;caret-color:#ffffff!important;color-scheme:dark!important}
+#search,.searchwrap{ overscroll-behavior:contain; touch-action:manipulation; }
 #btnSearchTools{background:transparent;border:none;color:rgba(255,255,255,.8);font-size:14px;cursor:pointer;padding:4px 6px;border-radius:6px;transition:all .14s ease}
 #btnSearchTools:hover{background:rgba(255,255,255,.2);color:#ffffff}
 select,button,input{font-family:inherit}
@@ -6805,6 +6806,111 @@ body.centrum-open .cenProjActiveBar {
   }
 }
 </style>
+<style id="mobile-calm-layout-v744">
+/* Telefon/tablet: nowe okno notatki pracuje w widocznym obszarze nad klawiaturą. */
+@media (max-width:768px){
+  #modalNew.overlay.show{
+    align-items:flex-start!important;
+    padding:calc(8px + env(safe-area-inset-top,0px)) 0 0!important;
+  }
+  #modalNew .nn-modal{
+    width:100vw!important; max-width:100vw!important; min-width:0!important;
+    height:calc(100dvh - var(--kb,0px) - 8px - env(safe-area-inset-top,0px))!important;
+    max-height:calc(100dvh - var(--kb,0px) - 8px - env(safe-area-inset-top,0px))!important;
+    margin:0!important; border-radius:20px 20px 0 0!important;
+  }
+  #modalNew .nn-studio-grid{height:100%;min-height:0;}
+  #modalNew .nn-studio-main{min-height:0;overflow-y:auto;overscroll-behavior:contain;}
+  #nnTitle,#nnContent{box-sizing:border-box;max-width:100%;}
+  #nnContent{overflow-wrap:anywhere;word-break:break-word;}
+  #nnContent img,#nnContent video,#nnContent audio,#nnContent table,#nnContent pre{max-width:100%;}
+  #nnQuickTools{max-width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;}
+  #nnQuickTools::-webkit-scrollbar{display:none;}
+  #nnQuickTools .nn-tool-btn{flex:0 0 auto;min-width:36px;}
+}
+/* Gdy klawiatura jest otwarta, panel metadanych nie zabiera miejsca edytorowi. */
+@media (max-width:768px){
+  html.kb-open #modalNew .nn-studio-side{display:none!important;}
+  html.kb-open #modalNew .nn-studio-main{padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));}
+}
+/* Multimedia są jednym poleceniem na wąskim ekranie; pełna lista jest w menu. */
+.editbar .eb-media-toggle{display:none;}
+/* Jeden przycisk zbiorczy na każdym urządzeniu. Audio i wideo są dostępne
+   wyłącznie wewnątrz menu „Multimedia”. */
+.editbar .eb-media-toggle{display:inline-flex!important;}
+.editbar .eb-rec-btn{display:none!important;}
+#ebPop{right:auto!important;width:min(320px,calc(100vw - 20px))!important;max-width:calc(100vw - 20px)!important;}
+@media (max-width:620px){
+  #fsWrap .ncard.editing .editbar .eb-media-toggle{display:inline-flex!important;}
+  #fsWrap .ncard.editing .editbar .eb-rec-btn{display:none!important;}
+}
+/* Boczna belka czytnika jest dostępna z jednego przycisku w górnej belce. */
+#modalFs #fsRailToggle{display:none!important;width:36px!important;height:36px!important;border-radius:50%!important;padding:0!important;border:1px solid var(--border)!important;background:color-mix(in srgb,var(--panel) 92%,transparent)!important;color:var(--text)!important;font-size:20px!important;align-items:center!important;justify-content:center!important;box-shadow:0 4px 16px rgba(0,0,0,.12)!important;}
+@media (max-width:768px){
+  #modalFs #fsRailToggle{display:inline-flex!important;}
+  #modalFs.fs-rail-open #fsInspectorRail{display:flex!important;flex-direction:row!important;top:calc(58px + env(safe-area-inset-top,0px))!important;right:max(10px,env(safe-area-inset-right,0px))!important;transform:none!important;padding:6px!important;gap:4px!important;}
+  #modalFs.fs-rail-open .fs-rail-btn{width:38px;height:38px;}
+  #modalFs.fs-rail-open .fs-rail-tip{display:none;}
+}
+/* Twarda blokada poziomego rozpychania czytnika na iPhone/iPad Split View. */
+@media (max-width:768px){
+  #modalFs,#modalFs .fsmodal,#fsWrap,#fsWrap .ncard,
+  #fsWrap .nhead,#fsWrap .ncontent,#fsWrap .nmeta2,#fsWrap .chips{
+    width:100%!important; min-width:0!important; max-width:100vw!important;
+    box-sizing:border-box!important; overflow-x:hidden!important;
+  }
+  #fsWrap .ncontent{overflow-wrap:anywhere!important;word-break:break-word!important;white-space:pre-wrap!important;}
+  #fsWrap .ncontent *{max-width:100%!important;box-sizing:border-box!important;}
+  #fsWrap .ncontent pre{overflow-x:auto!important;}
+  #fsWrap .ncard.editing .editbar,#modalFs #fsWrap .ncard.editing .editbar{
+    width:calc(100% - 20px)!important; max-width:calc(100vw - 20px)!important;
+    min-width:0!important; flex-wrap:nowrap!important; overflow-x:auto!important;
+    margin-left:10px!important; margin-right:10px!important; padding:4px 6px!important;
+    gap:1px!important; justify-content:flex-start!important;
+  }
+  #fsWrap .ncard.editing .editbar button,#fsWrap .ncard.editing .editbar label{
+    min-width:32px!important;width:32px!important;height:32px!important;
+    flex:0 0 32px!important;padding:0!important;font-size:14px!important;
+  }
+  #fsWrap .ncard.editing .editbar .eb-block{width:auto!important;min-width:76px!important;flex-basis:auto!important;padding:0 8px!important;}
+}
+/* v748 — jedna belka robocza edytora. Stare belki pozostają w DOM-ie, aby
+   zachować ich delegację zdarzeń i tryb czytania, ale nie zajmują miejsca
+   podczas edycji. */
+#fsWrap .ncard.editing .editbar{
+  display:flex!important; align-items:center!important; flex-wrap:wrap!important;
+  gap:4px; min-height:46px; max-height:96px; padding:6px 9px;
+  width:100%!important; max-width:100%!important; box-sizing:border-box!important;
+  border:1px solid color-mix(in srgb,var(--accent) 12%,var(--border));
+  border-radius:14px; background:color-mix(in srgb,var(--panel) 94%,var(--sel));
+  box-shadow:0 6px 20px rgba(20,40,28,.08); overflow-x:hidden; overflow-y:hidden;
+}
+#fsWrap .ncard.editing .editbar::-webkit-scrollbar{display:none;}
+#fsWrap .ncard.editing .ntools,
+#modalFs #fsInspectorRail{display:none!important;}
+#fsWrap .ncard.editing .editbar .eb-note-sep{margin-left:auto;}
+#fsWrap .ncard.editing .editbar .eb-note-save,
+#fsWrap .ncard.editing .editbar .eb-more{
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  width:36px; min-width:36px; height:34px; padding:0; border-radius:10px;
+}
+#fsWrap .ncard.editing .editbar .eb-note-save{color:var(--accent);font-weight:650;}
+#fsWrap .ncard.editing .editbar .eb-more{background:var(--sel);border:1px solid var(--border);font-weight:650;}
+#fsWrap .ncard.editing .editbar .eb-more .ic{width:14px;height:14px;}
+.eb-menu-group{padding:9px 10px 5px;color:var(--muted);font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.06em;pointer-events:none;}
+#ebPop [data-note-act],#ebPop [data-rail-act]{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:9px;cursor:pointer;}
+#ebPop [data-note-act]:hover,#ebPop [data-rail-act]:hover{background:var(--sel);}
+#ebPop .ebMoreAlways{display:flex!important;align-items:center;gap:10px;padding:10px 11px;border-radius:10px;cursor:pointer;}
+@media (max-width:620px){
+  #fsWrap .ncard.editing .editbar{min-height:42px;max-height:88px;padding:4px 6px;gap:2px;}
+  #fsWrap .ncard.editing .editbar .eb-nav{min-width:36px;width:36px;padding:0 4px;}
+  #fsWrap .ncard.editing .editbar .eb-nav-label{display:none;}
+  #fsWrap .ncard.editing .editbar .eb-save-label,
+  #fsWrap .ncard.editing .editbar .eb-more-label{display:none;}
+  #fsWrap .ncard.editing .editbar .eb-note-sep{margin-left:4px;}
+  #fsWrap .ncard.editing .editbar .editSaveState{max-width:74px;font-size:11px;}
+}
+</style>
 <style>
 /* ==========================================================================
    JW Study — layout.css
@@ -8124,6 +8230,45 @@ html[data-theme="dark"] .exp-base.warn,html[data-theme="dark"] .exp-warn{backgro
   transition: all 0.14s ease;
 }
 .editbar .eb-block:hover, .editbar .eb-font:hover { border-color: var(--accent); }
+.editbar .eb-reader{
+  min-width:38px;
+  height:34px;
+  padding:0 9px;
+  border:1px solid var(--border);
+  border-radius:9px;
+  background:var(--bg);
+  color:var(--text);
+  font-size:14px;
+  font-weight:700;
+  cursor:pointer;
+}
+.editbar .eb-reader:hover{border-color:var(--accent);color:var(--accent);}
+.editbar .eb-nav{
+  min-width:38px;
+  height:34px;
+  padding:0 9px;
+  border:1px solid var(--border);
+  border-radius:9px;
+  background:var(--bg);
+  color:var(--text);
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
+}
+.editbar .eb-nav:hover{border-color:var(--accent);color:var(--accent);}
+.editbar .eb-block,
+.editbar .eb-nav,
+.editbar .eb-media-toggle{
+  width:36px!important;
+  min-width:36px!important;
+  max-width:36px!important;
+  padding:0!important;
+  gap:0!important;
+  justify-content:center!important;
+}
+.editbar .eb-block .ic,
+.editbar .eb-nav .ic,
+.editbar .eb-media-toggle .ic{width:17px;height:17px;}
 .editbar .eb-font { max-width: 130px; font-weight: 500; }
 
 .ncontent h1 {
@@ -8477,8 +8622,6 @@ body.fs-open #imgHandles { z-index: 100138 !important; }
 }
 
 .editbar .eb-img,
-.editbar .eb-audio-btn,
-.editbar .eb-video-btn,
 .editbar .eb-rec-btn {
   display: inline-flex;
   align-items: center;
@@ -8495,9 +8638,63 @@ body.fs-open #imgHandles { z-index: 100138 !important; }
   transition: background 0.14s ease;
 }
 .editbar .eb-img:hover,
-.editbar .eb-audio-btn:hover,
-.editbar .eb-video-btn:hover,
 .editbar .eb-rec-btn:hover { background: var(--sel); }
+.editbar .eb-media-toggle{
+  display:inline-flex!important;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  min-width:36px;
+  height:36px;
+  padding:6px 9px;
+  border:1px solid color-mix(in srgb,var(--accent) 35%,var(--border));
+  border-radius:10px;
+  background:color-mix(in srgb,var(--accent) 8%,var(--panel));
+  color:var(--accent);
+  white-space:nowrap;
+  flex-shrink:0;
+}
+.editbar .eb-media-toggle:hover{background:color-mix(in srgb,var(--accent) 14%,var(--panel));}
+.editbar .eb-media-toggle .ic{width:18px;height:18px;}
+.editbar .eb-media-toggle .eb-media-label{font-size:12px;font-weight:650;}
+@media (max-width:620px){
+  .editbar .eb-media-toggle{padding:6px 7px;}
+  .editbar .eb-media-toggle .eb-media-label{display:none;}
+}
+#ebPop .eb-media-row{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-height:46px;
+  padding:9px 10px;
+  cursor:pointer;
+  border-radius:10px;
+}
+#ebPop .eb-media-row:hover{background:var(--sel);}
+#ebPop .eb-media-row .eb-media-ico{width:24px;height:24px;display:grid;place-items:center;flex:0 0 24px;font-size:20px;}
+#ebPop .eb-media-row b{display:block;font-size:13px;font-weight:650;}
+#ebPop .eb-media-row small{display:block;color:var(--muted);font-size:11px;margin-top:2px;}
+.jw-file-attachment{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  max-width:100%;
+  margin:12px 0;
+  padding:11px 13px;
+  border:1px solid color-mix(in srgb,var(--accent) 24%,var(--border));
+  border-radius:12px;
+  background:color-mix(in srgb,var(--accent) 6%,var(--panel));
+  clear:both;
+}
+.jw-file-attachment .jw-file-icon{font-size:24px;flex:0 0 auto;}
+.jw-file-attachment .jw-file-link{display:flex;flex-direction:column;min-width:0;color:var(--text);text-decoration:none;gap:2px;}
+.jw-file-attachment .jw-file-name{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.jw-file-attachment .jw-file-meta{font-size:11px;color:var(--muted);}
+.jw-file-attachment .jw-file-open{margin-left:auto;flex:0 0 auto;border:1px solid var(--border);border-radius:8px;padding:5px 8px;color:var(--accent);font-size:12px;font-weight:600;}
+@media (max-width:620px){
+  .jw-file-attachment{padding:10px;gap:8px;}
+  .jw-file-attachment .jw-file-open{font-size:11px;padding:5px 6px;}
+}
 #ebPop label.dd-file-item {
   display: flex;
   align-items: center;
@@ -9644,7 +9841,7 @@ html[data-theme="dark"] #colorMenu {
   transform: rotate(180deg);
 }
 .colResizer {
-  flex: 0 0 7px;
+  flex: 0 0 14px;
   align-self: stretch;
   cursor: col-resize;
   background: transparent;
@@ -9657,8 +9854,8 @@ html[data-theme="dark"] #colorMenu {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: 2px;
-  width: 3px;
+  left: 5px;
+  width: 4px;
   border-radius: 3px;
   background: rgba(0, 0, 0, 0.10);
   transition: background 0.15s ease, width 0.15s ease;
@@ -11894,7 +12091,8 @@ body.wTrakcieChwytu .strefaPoczatku{ display:flex; }
 
 
 /* Rozwijane menu edytora: nigdy nie wychodzi poza ekran */
-#ebPop{ max-height:min(70vh, 460px); overflow-y:auto; -webkit-overflow-scrolling:touch; }
+#ebPop{ max-height:min(70vh, 460px); overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; touch-action:pan-y!important; overscroll-behavior:contain; }
+#ebPop > *{ touch-action:pan-y; }
 #ebPop .dd-lbl{
   font-size:11px; text-transform:uppercase; letter-spacing:.05em;
   opacity:.55; padding:7px 12px 3px;
@@ -15968,7 +16166,7 @@ html.is-desktop #modalFs #fsWrap .ncard.editing .nhead {
    z każdym arkuszem. Bez tego reguła nie działa w ogóle. */
 #modalFs:has(#fsWrap .ncard.editing) .fsNav{ display:none!important; }
 @media (max-width:620px){
-  #fsWrap .ncard.editing .ntools{ padding-bottom:8px; }
+  #fsWrap .ncard.editing .ntools{ padding-bottom:max(12px, calc(8px + env(safe-area-inset-bottom, 0px))); }
 }
 
 
@@ -18721,6 +18919,11 @@ html[data-theme="dark"] .gran-badge.identyczny{background:var(--sel);color:var(-
 .searchMode{ display:grid; grid-template-columns:1fr 1fr; gap:6px; padding:5px; background:var(--bg); border-radius:13px; margin:8px 0 14px; }
 .searchMode button{ border:0; border-radius:10px; padding:10px; background:transparent; color:var(--muted); font-weight:650; }
 .searchMode button.on{ background:var(--panel); color:var(--accent); box-shadow:var(--cien-1); }
+.searchQuickbar{ display:flex; gap:7px; overflow-x:auto; padding:2px 0 10px; scrollbar-width:none; }
+.searchQuickbar::-webkit-scrollbar{ display:none; }
+.searchQuickbar button{ flex:0 0 auto; border:1px solid var(--border); border-radius:999px; background:var(--panel); color:var(--text); padding:7px 11px; font-size:12px; cursor:pointer; }
+.searchQuickbar button:hover,.searchQuickbar button.on{ border-color:var(--accent); color:var(--accent); background:color-mix(in srgb,var(--sel) 70%,var(--panel)); }
+.searchQuickbar .sq-ic{ margin-right:4px; }
 .searchGrid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
 .searchGrid label{ display:flex; flex-direction:column; gap:5px; color:var(--muted); font-size:12px; font-weight:650; }
 .searchGrid select,.searchGrid input{ width:100%; min-height:40px; border:1px solid var(--border); border-radius:10px; background:var(--panel); color:var(--text); padding:7px 9px; }
@@ -24020,8 +24223,10 @@ html[data-theme="sepia"] .sidebar-float-trigger {
 
 /* Uchwyt do zmiany szerokości kolumn */
 .colResizer {
-  width: 6px;
-  margin: 0 -3px;
+  /* Szerszy, niewidoczny obszar dotyku — 6 px było zbyt trudne do trafienia
+     palcem podczas przeciągania podziału w iPadOS Split View. */
+  width: 14px;
+  margin: 0 -7px;
   cursor: col-resize;
   position: relative;
   z-index: 10;
@@ -24031,6 +24236,20 @@ html[data-theme="sepia"] .sidebar-float-trigger {
 }
 .colResizer:hover, .colResizer.dragging {
   background: var(--accent2);
+}
+.colResizer::before {
+  left: 5px;
+  width: 4px;
+}
+.colResizer:hover::before, .colResizer.dragging::before {
+  width: 4px;
+}
+/* WebKit potrafi animować szerokości kolumn jeszcze przez chwilę po zmianie
+   rozmiaru okna. W Split View daje to wrażenie, że uchwyt „nie nadąża”. */
+body.viewport-resizing .col,
+body.wTrakcieChwytu .col,
+body.viewport-resizing #glowna {
+  transition: none !important;
 }
 
 /* Przyciski etykiet w kolumnie Etykiety */
@@ -27621,8 +27840,8 @@ html[data-theme="dark"] #colorMenu, html[data-theme="oled"] #colorMenu {
 .wm-komp-btn {
   height: 36px;
   border-radius: 10px;
-  border: 1.5px solid rgba(255,255,255,0.22);
-  color: #ffffff;
+  border: 1.5px solid rgba(61,86,72,0.18);
+  color: #314238;
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
@@ -27631,16 +27850,16 @@ html[data-theme="dark"] #colorMenu, html[data-theme="oled"] #colorMenu {
   justify-content: center;
   gap: 2px;
   padding: 0 4px;
-  text-shadow: 0 1px 2px rgba(0,0,0,0.5);
-  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  text-shadow: none;
+  box-shadow: 0 2px 6px rgba(38,51,44,0.08);
   transition: transform 0.12s ease, border-color 0.12s ease;
 }
 .wm-komp-btn:hover {
   transform: translateY(-1px);
-  border-color: #ffffff;
+  border-color: #557b68;
 }
 .wm-komp-btn.on {
-  border-color: #ffffff;
+  border-color: #557b68;
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
@@ -28247,6 +28466,129 @@ body.centrum-open #btnHeaderCentrum {
   } catch(e){}
 })();
 </script>
+<style id="soft-visual-refresh">
+/* v728 — spokojniejsza warstwa wizualna bez zmiany logiki aplikacji */
+:root{
+  --bg:#f4f6f3;
+  --panel:#fffefa;
+  --border:rgba(61,86,72,.14);
+  --text:#26332c;
+  --muted:#718078;
+  --accent:#557b68;
+  --accent2:#8eae9c;
+  --sel:#edf3ee;
+  --shadow-sm:0 1px 2px rgba(38,51,44,.035);
+  --shadow-md:0 3px 12px rgba(38,51,44,.055);
+  --shadow-lg:0 10px 24px rgba(38,51,44,.08);
+}
+html{background-color:#557b68}
+header{
+  background:#e9f0eb !important;
+  border-bottom:1px solid rgba(61,86,72,.16) !important;
+  box-shadow:0 2px 12px rgba(38,51,44,.08) !important;
+}
+header .brand-name{color:#2f5d49 !important}
+header .brand-name .ver{color:#718078 !important}
+header .brand-sub{color:#718078 !important}
+header .btn{
+  background:rgba(255,255,255,.62) !important;
+  border-color:rgba(61,86,72,.14) !important;
+  color:#385344 !important;
+}
+header .btn:hover{background:#fffefa !important;border-color:rgba(85,123,104,.38) !important}
+header .btn.primary{
+  background:#557b68 !important;
+  border-color:#557b68 !important;
+  color:#fffefa !important;
+  box-shadow:0 3px 10px rgba(85,123,104,.22) !important;
+}
+header .fontctl,
+header .ikony-grupa{border-color:rgba(61,86,72,.16) !important;background:rgba(255,255,255,.32) !important}
+header .fontctl button,
+header .ikony-grupa .btn{background:transparent !important;color:#557b68 !important}
+header .fontctl button:hover,
+header .ikony-grupa .btn:hover{background:rgba(85,123,104,.10) !important}
+header #sortSel{
+  background:rgba(255,255,255,.62) !important;
+  color:#385344 !important;
+  border-color:rgba(61,86,72,.16) !important;
+}
+.searchwrap{
+  background:#fffefa !important;
+  border-color:rgba(61,86,72,.16) !important;
+  box-shadow:0 2px 8px rgba(38,51,44,.06) !important;
+}
+.searchwrap:focus-within{
+  border-color:#8eae9c !important;
+  box-shadow:0 0 0 3px rgba(142,174,156,.22),0 4px 12px rgba(38,51,44,.08) !important;
+}
+.search-ic{color:#718078 !important}
+#search{
+  color:#26332c !important;
+  -webkit-text-fill-color:#26332c !important;
+  caret-color:#557b68 !important;
+  color-scheme:light !important;
+}
+#btnSearchTools{color:#718078 !important}
+#btnSearchTools:hover{background:rgba(85,123,104,.10) !important;color:#557b68 !important}
+#quickFilters{gap:7px;padding-top:8px;padding-bottom:5px}
+.qf{
+  background:transparent;
+  border-color:rgba(61,86,72,.13);
+  color:#5f7066;
+  box-shadow:none;
+}
+.qf:hover{background:#f2f6f2;border-color:#8eae9c}
+.qf.on{background:#557b68;border-color:#557b68;box-shadow:0 2px 7px rgba(85,123,104,.18)}
+.ncard{
+  border-color:rgba(61,86,72,.12);
+  border-radius:12px;
+  box-shadow:0 1px 4px rgba(38,51,44,.035);
+}
+.ncard:hover{border-color:rgba(85,123,104,.30);box-shadow:0 4px 14px rgba(38,51,44,.07)}
+.ncard.selected,.ncard.active,.ncard.otwarta{background:#f8fbf8}
+.ntools{background:#f7faf7;border-top-color:rgba(61,86,72,.10)}
+.sbtn{color:#557b68}
+.sbtn:hover{background:#edf3ee;border-color:#8eae9c}
+#modernSidebar{background:#fbfcfa !important;border-right-color:rgba(61,86,72,.12) !important}
+#modernSidebar .sidebar-nav button.active,
+#modernSidebar .sidebar-nav a.active{background:#e8f0ea !important;color:#3f6b55 !important}
+#modernSidebar .sidebar-nav button:hover,
+#modernSidebar .sidebar-nav a:hover{background:#f0f5f1 !important}
+html[data-theme="dark"] #search,
+html[data-theme="oled"] #search{color:#fff !important;-webkit-text-fill-color:#fff !important;color-scheme:dark !important}
+html[data-theme="dark"] header,
+html[data-theme="oled"] header{background:#17231d !important}
+/* v763: wyszukiwarka nie przewija całego okna podczas kasowania tekstu. */
+#modalFs:has(#fsWrap .ncard.editing) #fsWrap .ncard.editing .ntools,
+#modalFs:has(#fsWrap .ncard.editing) #fsInspectorRail,
+#modalFs.is-editing #fsWrap .ncard.editing .ntools,
+#modalFs.is-editing #fsInspectorRail{
+  display:none!important; visibility:hidden!important; pointer-events:none!important;
+}
+#modalFs:has(#fsWrap .ncard.editing) #fsWrap .ncard.editing .editbar{
+  display:flex!important; flex-wrap:nowrap!important; align-items:center!important;
+  width:fit-content!important; max-width:min(var(--fsMax,1100px),calc(100% - 24px))!important; min-width:0!important;
+  align-self:center!important; margin:8px auto!important; padding:4px 6px!important; gap:3px!important;
+  overflow-x:auto!important; overflow-y:hidden!important; scrollbar-width:none!important;
+  border-radius:12px!important;
+}
+#modalFs:has(#fsWrap .ncard.editing) #fsWrap .ncard.editing .editbar::-webkit-scrollbar{display:none!important;}
+#modalFs:has(#fsWrap .ncard.editing) #fsWrap .ncard.editing .editbar .eb-font,
+#modalFs:has(#fsWrap .ncard.editing) #fsWrap .ncard.editing .editbar .eb-painter,
+#modalFs:has(#fsWrap .ncard.editing) #fsWrap .ncard.editing .editbar [data-outline]{display:none!important;}
+#modalFs:has(#fsWrap .ncard.editing) #fsWrap .ncard.editing .editbar .eb-more{
+  min-width:40px!important; width:40px!important; height:32px!important; padding:0!important;
+  font-size:12px!important; white-space:nowrap!important;
+}
+#modalFs:has(#fsWrap .ncard.editing) #fsWrap .ncard.editing .editbar .eb-more-label,
+#modalFs:has(#fsWrap .ncard.editing) #fsWrap .ncard.editing .editbar .eb-save-label{display:none!important;}
+#modalFs:has(#fsWrap .ncard.editing) #fsWrap .ncard.editing .editbar .editSaveState{font-size:11px!important;white-space:nowrap!important;}
+@media (max-width:620px){
+  #modalFs:has(#fsWrap .ncard.editing) #fsWrap .ncard.editing .editbar{width:calc(100% - 12px)!important;max-width:calc(100% - 12px)!important;margin:5px auto!important;gap:1px!important;}
+  #modalFs:has(#fsWrap .ncard.editing) #fsWrap .ncard.editing .editbar .eb-more{min-width:38px!important;width:38px!important;padding:0!important;}
+}
+</style>
 </head>
 <body>
 <div id="loading" role="status" aria-live="polite"><div class="spinner" aria-hidden="true"></div><div id="loadMsg">Wczytywanie notatek…</div></div>
@@ -28254,13 +28596,13 @@ body.centrum-open #btnHeaderCentrum {
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-      <div class="sidebar-logo-box" title="JW-Study 5.0 (v727)">
+      <div class="sidebar-logo-box" title="JW-Study 5.0 (v765)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v727</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v765</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v727) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v727</small></span>
+        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v765) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v765</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28278,59 +28620,59 @@ body.centrum-open #btnHeaderCentrum {
       </button>
     </div>
 
-    <button class="sidebar-new-btn" id="sidebarBtnNew" title="Nowa notatka (Ctrl+N)">
+    <button type="button" class="sidebar-new-btn" id="sidebarBtnNew" title="Nowa notatka (Ctrl+N)">
       <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
       <span>Nowa notatka</span>
     </button>
 
     <nav class="sidebar-nav">
-      <button class="sidebar-nav-item active" id="navItemNotes" data-col="colNotes" title="Wszystkie notatki">
+      <button type="button" class="sidebar-nav-item active" id="navItemNotes" data-col="colNotes" title="Wszystkie notatki">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
         <span class="sidebar-nav-lbl">Notatki</span>
       </button>
-      <button class="sidebar-nav-item" id="navItemCentrum" title="Centrum Studium (H)">
+      <button type="button" class="sidebar-nav-item" id="navItemCentrum" title="Centrum Studium (H)">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3.5 11.5 12 4l8.5 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg>
         <span class="sidebar-nav-lbl">Centrum Studium</span>
       </button>
-      <button class="sidebar-nav-item" id="navItemTags" data-col="colTags" title="Kategorie i etykiety">
+      <button type="button" class="sidebar-nav-item" id="navItemTags" data-col="colTags" title="Kategorie i etykiety">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
         <span class="sidebar-nav-lbl">Etykiety</span>
       </button>
-      <button class="sidebar-nav-item" id="navItemBooks" data-col="colBooks" title="Księgi Biblijne">
+      <button type="button" class="sidebar-nav-item" id="navItemBooks" data-col="colBooks" title="Księgi Biblijne">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
         <span class="sidebar-nav-lbl">Księgi Biblii</span>
       </button>
-      <button class="sidebar-nav-item" id="navItemPubs" data-col="colPubs" title="Publikacje i artykuły">
+      <button type="button" class="sidebar-nav-item" id="navItemPubs" data-col="colPubs" title="Publikacje i artykuły">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
         <span class="sidebar-nav-lbl">Publikacje</span>
       </button>
-      <button class="sidebar-nav-item" id="navItemCols" title="Pokaż lub ukryj kolumny">
+      <button type="button" class="sidebar-nav-item" id="navItemCols" title="Pokaż lub ukryj kolumny">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M9 4.5v15M15 4.5v15"/></svg>
         <span class="sidebar-nav-lbl">Kolumny</span>
       </button>
-      <button class="sidebar-nav-item" id="navItemTrash" title="Kosz (usunięte notatki na 30 dni)">
+      <button type="button" class="sidebar-nav-item" id="navItemTrash" title="Kosz (usunięte notatki na 30 dni)">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
         <span class="sidebar-nav-lbl">Kosz</span>
         <span class="sidebar-nav-badge" id="sidebarTrashBadge" style="display:none">0</span>
       </button>
     </nav>
     <div class="sidebar-footer">
-      <button class="sidebar-nav-item" id="navItemMenu" title="Menu Plik">
+      <button type="button" class="sidebar-nav-item" id="navItemMenu" title="Menu Plik">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3.5 7.4A1.6 1.6 0 0 1 5.1 5.8h3.7l1.9 2.1h8.2a1.6 1.6 0 0 1 1.6 1.6v8.1a1.6 1.6 0 0 1-1.6 1.6H5.1a1.6 1.6 0 0 1-1.6-1.6z"/></svg>
         <span class="sidebar-nav-lbl">Plik</span>
       </button>
-      <button class="sidebar-nav-item" id="navItemSync" title="Centrum synchronizacji i kopii">
+      <button type="button" class="sidebar-nav-item" id="navItemSync" title="Centrum synchronizacji i kopii">
         <div class="sidebar-sync-icon-wrap">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
           <span class="sync-status-dot" id="sidebarSyncDot" title="Status synchronizacji"></span>
         </div>
         <span class="sidebar-nav-lbl">Synchronizacja</span>
       </button>
-      <button class="sidebar-nav-item" id="navItemWyglad" title="Wygląd i Kolory (jasność, kompozycje, palety)">
+      <button type="button" class="sidebar-nav-item" id="navItemWyglad" title="Wygląd i Kolory (jasność, kompozycje, palety)">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.8 0-1.3 1-2.2 2.2-2.2H18a3 3 0 0 0 3-3A8 8 0 0 0 12 3z"/><circle cx="7.5" cy="11" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1" fill="currentColor" stroke="none"/><circle cx="16.3" cy="11" r="1" fill="currentColor" stroke="none"/></svg>
         <span class="sidebar-nav-lbl">Wygląd</span>
       </button>
-      <button class="sidebar-nav-item" id="navItemSettings" title="Ustawienia aplikacji">
+      <button type="button" class="sidebar-nav-item" id="navItemSettings" title="Ustawienia aplikacji">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.5V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         <span class="sidebar-nav-lbl">Ustawienia</span>
       </button>
@@ -28341,7 +28683,7 @@ body.centrum-open #btnHeaderCentrum {
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v727</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v765</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -28350,9 +28692,9 @@ body.centrum-open #btnHeaderCentrum {
     <input id="search" type="search" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" aria-label="Szukaj w notatkach" placeholder='Szukaj w notatkach…' title='Wyszukiwanie rozszerzone:&#10;• bez ogonków też działa: milosc znajdzie miłość&#10;• kilka słów — wszystkie muszą wystąpić&#10;• gwiazdka: miłos* znajdzie miłość, miłosierdzie…&#10;• "w cudzysłowie" — dokładna fraza&#10;• (słowo|inne) — którekolwiek z nich&#10;• tytuł:pokora · etykieta:studium · werset:Jan'>
     <button id="btnSearchTools" type="button" aria-label="Inteligentne wyszukiwanie i instrukcja" title="Inteligentne wyszukiwanie">⌄</button>
   </div>
-  <button class="btn" id="btnWszystkie" hidden title="Wróć do wszystkich notatek — czyści szukanie, etykietę, księgę i szybki filtr (0)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5L4 12l5 7"/><path d="M4 12h9a6 6 0 0 1 0 12"/></svg> <span class="bwTxt">Wszystkie notatki</span></button>
-  <button class="btn" id="btnHeaderCentrum" hidden title="Centrum Studium"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:5px;"><path d="M3.5 11.5 12 4l8.5 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg> <span class="bwTxt">Centrum</span></button>
-  <button class="btn primary cenWrocDoNotatekBtn" id="btnHeaderWrocDoNotatek" hidden title="Wróć do listy notatek"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px;margin-right:4px;vertical-align:-1.5px;"><path d="M19 12H5M12 19l-7-7 7-7"/></svg><span>Notatki</span></button>
+  <button type="button" class="btn" id="btnWszystkie" hidden title="Wróć do wszystkich notatek — czyści szukanie, etykietę, księgę i szybki filtr (0)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5L4 12l5 7"/><path d="M4 12h9a6 6 0 0 1 0 12"/></svg> <span class="bwTxt">Wszystkie notatki</span></button>
+  <button type="button" class="btn" id="btnHeaderCentrum" hidden title="Centrum Studium"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:5px;"><path d="M3.5 11.5 12 4l8.5 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg> <span class="bwTxt">Centrum</span></button>
+  <button type="button" class="btn primary cenWrocDoNotatekBtn" id="btnHeaderWrocDoNotatek" hidden title="Wróć do listy notatek"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px;margin-right:4px;vertical-align:-1.5px;"><path d="M19 12H5M12 19l-7-7 7-7"/></svg><span>Notatki</span></button>
   <select id="sortSel" aria-label="Kolejność notatek na liście" title="Kolejność notatek na liście">
     <optgroup label="Według zmiany">
       <option value="new">Ostatnio zmienione</option>
@@ -28373,34 +28715,34 @@ body.centrum-open #btnHeaderCentrum {
     </optgroup>
   </select>
   <div class="ikony-grupa" role="group" aria-label="Historia">
-    <button class="btn ico-btn" id="btnUndo" title="Cofnij ostatnią zmianę (Ctrl+Z)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7L4 12l5 5"/><path d="M4 12h11a5 5 0 0 1 0 10h-3"/></svg></button>
-    <button class="btn ico-btn" id="btnRedo" title="Ponów cofniętą zmianę (Ctrl+Y)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7l5 5-5 5"/><path d="M20 12H9a5 5 0 0 0 0 10h3"/></svg></button>
+    <button type="button" class="btn ico-btn" id="btnUndo" title="Cofnij ostatnią zmianę (Ctrl+Z)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7L4 12l5 5"/><path d="M4 12h11a5 5 0 0 1 0 10h-3"/></svg></button>
+    <button type="button" class="btn ico-btn" id="btnRedo" title="Ponów cofniętą zmianę (Ctrl+Y)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7l5 5-5 5"/><path d="M20 12H9a5 5 0 0 0 0 10h3"/></svg></button>
   </div>
   <div class="fontctl" title="Rozmiar tekstu w notatkach">
-    <button id="fMinus" aria-label="Zmniejsz rozmiar tekstu w notatkach" title="Zmniejsz rozmiar tekstu (A−)">A−</button>
-    <button id="fPlus" aria-label="Zwiększ rozmiar tekstu w notatkach" title="Zwiększ rozmiar tekstu (A+)" style="font-size:15px">A+</button>
+    <button type="button" id="fMinus" aria-label="Zmniejsz rozmiar tekstu w notatkach" title="Zmniejsz rozmiar tekstu (A−)">A−</button>
+    <button type="button" id="fPlus" aria-label="Zwiększ rozmiar tekstu w notatkach" title="Zwiększ rozmiar tekstu (A+)" style="font-size:15px">A+</button>
   </div>
-  <button class="btn primary" id="btnNew"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> <span class="tb-txt">Nowa notatka</span></button>
+  <button type="button" class="btn primary" id="btnNew"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> <span class="tb-txt">Nowa notatka</span></button>
 
   <!-- Niewidoczne elementy proxy podtrzymujące zgodność skryptów -->
   <div style="display:none;" aria-hidden="true">
-    <button id="btnCentrum" tabindex="-1" aria-hidden="true" title="Centrum"></button>
-    <button id="btnSettings" tabindex="-1" aria-hidden="true" title="Ustawienia"></button>
-    <button id="btnTheme" tabindex="-1" aria-hidden="true" title="Motyw"></button>
-    <button id="btnCols" tabindex="-1" aria-hidden="true" title="Kolumny"></button>
-    <button id="btnColors" tabindex="-1" aria-hidden="true" title="Kolory"></button>
-    <button id="btnBackup" tabindex="-1" aria-hidden="true" title="Kopia zapasowa"></button>
-    <button id="btnMenu" tabindex="-1" aria-hidden="true" title="Menu"></button>
+    <button type="button" id="btnCentrum" tabindex="-1" aria-hidden="true" title="Centrum"></button>
+    <button type="button" id="btnSettings" tabindex="-1" aria-hidden="true" title="Ustawienia"></button>
+    <button type="button" id="btnTheme" tabindex="-1" aria-hidden="true" title="Motyw"></button>
+    <button type="button" id="btnCols" tabindex="-1" aria-hidden="true" title="Kolumny"></button>
+    <button type="button" id="btnColors" tabindex="-1" aria-hidden="true" title="Kolory"></button>
+    <button type="button" id="btnBackup" tabindex="-1" aria-hidden="true" title="Kopia zapasowa"></button>
+    <button type="button" id="btnMenu" tabindex="-1" aria-hidden="true" title="Menu"></button>
   </div>
 </header>
 
 <div id="mobileTabs">
-  <button data-p="colBooks">Biblia</button>
-  <button data-p="colTags">Etykiety</button>
-  <button data-p="colPubs">Publikacje</button>
-  <button data-p="colNotes" class="on">Notatki</button>
-  <button data-p="centrum" id="tabMobileCentrum">Centrum</button>
-  <button data-p="menu" id="tabMobileMenu" class="tab-menu" title="Menu, kopia, motyw i ustawienia">Menu ☰</button>
+  <button type="button" data-p="colBooks">Biblia</button>
+  <button type="button" data-p="colTags">Etykiety</button>
+  <button type="button" data-p="colPubs">Publikacje</button>
+  <button type="button" data-p="colNotes" class="on">Notatki</button>
+  <button type="button" data-p="centrum" id="tabMobileCentrum">Centrum</button>
+  <button type="button" data-p="menu" id="tabMobileMenu" class="tab-menu" title="Menu, kopia, motyw i ustawienia">Menu ☰</button>
 </div>
 
 <main id="glowna">
@@ -28428,7 +28770,7 @@ body.centrum-open #btnHeaderCentrum {
           <div class="sidebarColHeader">
             <h2><span class="colTitleTxt">Etykiety</span></h2>
             <div class="sidebarColHeaderActs">
-              <button class="kolPlus" id="btnTagPlus" title="Dodaj folder lub etykietę" aria-label="Dodaj folder lub etykietę"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+              <button type="button" class="kolPlus" id="btnTagPlus" title="Dodaj folder lub etykietę" aria-label="Dodaj folder lub etykietę"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
             </div>
           </div>
           <div class="sidebarSearchBox" id="boxTagSearch">
@@ -28437,8 +28779,8 @@ body.centrum-open #btnHeaderCentrum {
             <button type="button" class="sidebarSearchClear" id="btnTagSearchClear" title="Wyczyść filtr" style="display:none;">✕</button>
           </div>
           <div class="tagBtns" style="display:none;">
-            <button id="btnNewTag" title="Utwórz nową etykietę"><svg class="ic tb-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="tb-txt">Nowa etykieta</span></button>
-            <button id="btnNewSec" title="Grupuj etykiety w sekcje, np. Kongresy"><svg class="ic tb-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.4A1.6 1.6 0 0 1 5.1 5.8h3.7l1.9 2.1h8.2a1.6 1.6 0 0 1 1.6 1.6v8.1a1.6 1.6 0 0 1-1.6 1.6H5.1a1.6 1.6 0 0 1-1.6-1.6z"/></svg><span class="tb-txt">Nowa sekcja</span></button>
+            <button type="button" id="btnNewTag" title="Utwórz nową etykietę"><svg class="ic tb-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="tb-txt">Nowa etykieta</span></button>
+            <button type="button" id="btnNewSec" title="Grupuj etykiety w sekcje, np. Kongresy"><svg class="ic tb-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.4A1.6 1.6 0 0 1 5.1 5.8h3.7l1.9 2.1h8.2a1.6 1.6 0 0 1 1.6 1.6v8.1a1.6 1.6 0 0 1-1.6 1.6H5.1a1.6 1.6 0 0 1-1.6-1.6z"/></svg><span class="tb-txt">Nowa sekcja</span></button>
           </div>
           <div class="list" id="tagList"></div>
         </div>
@@ -28525,8 +28867,8 @@ body.centrum-open #btnHeaderCentrum {
       <div id="viewBar">
         <span class="vb-lbl">Widok</span>
         <div class="vb-group">
-          <button class="vb" data-view="list" title="Lista notatek (ok. 10 linii treści)" aria-label="Lista notatek">${''}</button>
-          <button class="vb" data-view="tablica" title="Widok tablicy (karteczki obok siebie)" aria-label="Widok tablicy">${''}</button>
+          <button type="button" class="vb" data-view="list" title="Lista notatek (ok. 10 linii treści)" aria-label="Lista notatek">${''}</button>
+          <button type="button" class="vb" data-view="tablica" title="Widok tablicy (karteczki obok siebie)" aria-label="Widok tablicy">${''}</button>
         </div>
         <select id="rozmiarTablicy" hidden aria-label="Wielkość karteczek" title="Wielkość karteczek — ile treści widać na każdej">
           <option value="xs">bardzo małe</option>
@@ -28544,23 +28886,23 @@ body.centrum-open #btnHeaderCentrum {
         </select>
       </div>
       <div id="quickFilters">
-      <button class="qf" data-qf="all">Wszystkie</button>
+      <button type="button" class="qf" data-qf="all">Wszystkie</button>
       <button type="button" class="qf qf-proj is-hidden" id="qfProjekty" data-qf="proj" data-lbl="Projekty" hidden>Projekty</button>
-      <button class="qf" data-qf="pin">Przypięte</button>
-      <button class="qf" data-qf="fav">Ulubione</button>
-      <button class="qf" data-qf="recent" data-lbl="Ostatnie" title="25 ostatnio używanych / edytowanych notatek">Ostatnie</button>
-      <button class="qf" data-qf="untagged">Bez etykiety</button>
-      <button class="qf" data-qf="img">Ze zdjęciem</button>
-      <button class="qf" data-qf="audio" title="Notatki z nagraniami audio" hidden>🎙️ Audio</button>
-      <button class="qf" data-qf="questions" title="Notatki z pytaniami do studium" hidden>❓ Pytania</button>
-      <button class="qf" data-qf="links" title="Notatki ze wzmiankami i odsyłaczami" hidden>🔗 Wzmianki</button>
-      <button class="qf" data-qf="week">Ostatni tydzień</button>
-      <button class="qf qf-cen" data-qf="cenq" data-lbl="Do przeczytania">Do przeczytania</button>
-      <button class="qf qf-cen" data-qf="ceni" data-lbl="Do opracowania">Do opracowania</button>
+      <button type="button" class="qf" data-qf="pin">Przypięte</button>
+      <button type="button" class="qf" data-qf="fav">Ulubione</button>
+      <button type="button" class="qf" data-qf="recent" data-lbl="Ostatnie" title="25 ostatnio używanych / edytowanych notatek">Ostatnie</button>
+      <button type="button" class="qf" data-qf="untagged">Bez etykiety</button>
+      <button type="button" class="qf" data-qf="img">Ze zdjęciem</button>
+      <button type="button" class="qf" data-qf="audio" title="Notatki z nagraniami audio" hidden>🎙️ Audio</button>
+      <button type="button" class="qf" data-qf="questions" title="Notatki z pytaniami do studium" hidden>❓ Pytania</button>
+      <button type="button" class="qf" data-qf="links" title="Notatki ze wzmiankami i odsyłaczami" hidden>🔗 Wzmianki</button>
+      <button type="button" class="qf" data-qf="week">Ostatni tydzień</button>
+      <button type="button" class="qf qf-cen" data-qf="cenq" data-lbl="Do przeczytania">Do przeczytania</button>
+      <button type="button" class="qf qf-cen" data-qf="ceni" data-lbl="Do opracowania">Do opracowania</button>
       <!-- Powroty do notatek wskazanych przez użytkownika. Chip pokazuje się
            tylko wtedy, gdy coś czeka — pusty uczyłby go pomijać wzrokiem. -->
-      <button class="qf qf-pwt" data-qf="powtorka" data-lbl="Na dziś">Na dziś</button>
-      <button class="qf qf-wybor" id="btnTrybWyboru" title="Wybierz wiele notatek (do przeniesienia do innej sekcji lub usunięcia)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;vertical-align:-1px;display:inline-block;margin-right:3px"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="M8 12.5l3 3 5.5-6"/></svg><span>Zaznacz</span></button>
+      <button type="button" class="qf qf-pwt" data-qf="powtorka" data-lbl="Na dziś">Na dziś</button>
+      <button type="button" class="qf qf-wybor" id="btnTrybWyboru" title="Wybierz wiele notatek (do przeniesienia do innej sekcji lub usunięcia)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;vertical-align:-1px;display:inline-block;margin-right:3px"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="M8 12.5l3 3 5.5-6"/></svg><span>Zaznacz</span></button>
       </div>
       <div id="searchStatus" hidden></div>
       <div id="counts"></div>
@@ -28634,17 +28976,17 @@ body.centrum-open #btnHeaderCentrum {
   <span class="ib-lbl">Rozmiar</span>
   <input type="range" id="imgSize" min="10" max="100" value="60" title="Przeciągnij, aby zmienić rozmiar obrazu">
   <span class="sep"></span>
-  <button data-iw="img-left" title="Tekst oblewa z prawej"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="8" height="8" rx="1"/><path d="M14 6h7M14 10h7M3 16h18M3 20h18"/></svg></button>
-  <button data-iw="img-center" title="Wyśrodkuj (bez oblewania)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="4" width="10" height="8" rx="1"/><path d="M4 16h16M4 20h16"/></svg></button>
-  <button data-iw="img-right" title="Tekst oblewa z lewej"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="4" width="8" height="8" rx="1"/><path d="M3 6h7M3 10h7M3 16h18M3 20h18"/></svg></button>
-  <button data-iw="img-inline" title="W linii tekstu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h5"/><rect x="9" y="4" width="6" height="6" rx="1"/><path d="M16 7h5M3 13h18M3 17h18"/></svg></button>
+  <button type="button" data-iw="img-left" title="Tekst oblewa z prawej"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="8" height="8" rx="1"/><path d="M14 6h7M14 10h7M3 16h18M3 20h18"/></svg></button>
+  <button type="button" data-iw="img-center" title="Wyśrodkuj (bez oblewania)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="4" width="10" height="8" rx="1"/><path d="M4 16h16M4 20h16"/></svg></button>
+  <button type="button" data-iw="img-right" title="Tekst oblewa z lewej"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="4" width="8" height="8" rx="1"/><path d="M3 6h7M3 10h7M3 16h18M3 20h18"/></svg></button>
+  <button type="button" data-iw="img-inline" title="W linii tekstu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h5"/><rect x="9" y="4" width="6" height="6" rx="1"/><path d="M16 7h5M3 13h18M3 17h18"/></svg></button>
   <span class="sep"></span>
-  <button data-imove="1" title="Przenieś w tekście — potem dotknij miejsca"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 12h16"/><path d="M9 7l3-3 3 3M9 17l3 3 3-3M7 9l-3 3 3 3M17 9l3 3-3 3"/></svg></button>
-  <button data-irot="-1" title="Obróć w lewo">↶</button>
-  <button data-irot="1" title="Obróć w prawo">↷</button>
-  <button data-icap="1" title="Dodaj lub zmień podpis">Podpis</button>
+  <button type="button" data-imove="1" title="Przenieś w tekście — potem dotknij miejsca"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 12h16"/><path d="M9 7l3-3 3 3M9 17l3 3 3-3M7 9l-3 3 3 3M17 9l3 3-3 3"/></svg></button>
+  <button type="button" data-irot="-1" title="Obróć w lewo">↶</button>
+  <button type="button" data-irot="1" title="Obróć w prawo">↷</button>
+  <button type="button" data-icap="1" title="Dodaj lub zmień podpis">Podpis</button>
   <span class="sep"></span>
-  <button data-idel="1" title="Usuń obraz"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></svg></button>
+  <button type="button" data-idel="1" title="Usuń obraz"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></svg></button>
 </div>
 <div id="imgHandles"><span class="h tl"></span><span class="h tr"></span><span class="h bl"></span><span class="h br"></span></div>
 <div id="dropCaret"></div>
@@ -28655,9 +28997,9 @@ body.centrum-open #btnHeaderCentrum {
 <div id="ebPop" role="menu" aria-label="Narzędzia edytora"></div>
 <div id="readPop"></div>
 <div id="selEditBar" role="toolbar" aria-label="Narzędzia zaznaczonego tekstu">
-  <button data-ctx="bold" title="Pogrubienie"><b>B</b></button><button data-ctx="italic" title="Kursywa"><i>I</i></button><button data-ctx="underline" title="Podkreślenie"><u>U</u></button>
-  <button class="ctx-color" data-ctx="color" title="Kolor i podświetlenie">A</button><span class="sep"></span>
-  <button data-ctx="link" title="Utwórz link">🔗</button><button data-ctx="quote" title="Zamień w cytat">❝</button><button data-ctx="callout" title="Zamień w blok Ważne">!</button><button data-ctx="painter" title="Malarz formatów">🖌</button>
+  <button type="button" data-ctx="bold" title="Pogrubienie"><b>B</b></button><button type="button" data-ctx="italic" title="Kursywa"><i>I</i></button><button type="button" data-ctx="underline" title="Podkreślenie"><u>U</u></button>
+  <button type="button" class="ctx-color" data-ctx="color" title="Kolor i podświetlenie">A</button><span class="sep"></span>
+  <button type="button" data-ctx="link" title="Utwórz link">🔗</button><button type="button" data-ctx="quote" title="Zamień w cytat">❝</button><button type="button" data-ctx="callout" title="Zamień w blok Ważne">!</button><button type="button" data-ctx="painter" title="Malarz formatów">🖌</button>
 </div>
 <div id="pasteOptPill" class="paste-opt-pill" role="toolbar" aria-label="Format wklejania">
   <span class="pop-lbl">📋 <span>Wklejono:</span></span>
@@ -28678,12 +29020,12 @@ body.centrum-open #btnHeaderCentrum {
     <input id="replaceFind" type="text" placeholder="Czego szukać?" autocomplete="off" spellcheck="false">
     <input id="replaceWith" type="text" placeholder="Zamień na…" autocomplete="off">
     <div class="replaceOpts"><label><input id="replaceCase" type="checkbox"> Rozróżniaj wielkie litery</label><span id="replaceStatus" class="replaceStatus">0 wyników</span></div>
-  </div><div class="replaceBtns"><button data-rp="prev">← Poprzedni</button><button data-rp="next">Następny →</button><button data-rp="one">Zamień</button><button data-rp="all" class="primary">Zamień wszystko</button><button data-rp="close">Zamknij</button></div></div>
+  </div><div class="replaceBtns"><button type="button" data-rp="prev">← Poprzedni</button><button type="button" data-rp="next">Następny →</button><button type="button" data-rp="one">Zamień</button><button type="button" data-rp="all" class="primary">Zamień wszystko</button><button type="button" data-rp="close">Zamknij</button></div></div>
 </div>
-<aside id="noteOutline" aria-label="Spis nagłówków notatki"><div class="outlineHead"><strong>Spis notatki</strong><button data-outline-action="expand" class="outlineHeadBtn" title="Rozwiń wszystkie nagłówki" aria-label="Rozwiń wszystkie">▾▾</button><button data-outline-action="collapse" class="outlineHeadBtn" title="Zwiń wszystkie nagłówki" aria-label="Zwiń wszystkie">▸▸</button><button data-outline-close="1" aria-label="Zamknij">✕</button></div><div id="outlineList"></div></aside>
-<div id="tableBar" role="toolbar" aria-label="Narzędzia tabeli"><button data-tact="row">+ Wiersz</button><button data-tact="col">+ Kolumna</button><span class="sep"></span><button data-tact="left">≡←</button><button data-tact="center">≡</button><button data-tact="right">→≡</button><button data-tact="head">Kolor nagłówka</button><span class="sep"></span><button data-tact="merge">Połącz →</button><button data-tact="split">Rozdziel</button></div>
-<div id="tableSizePanel" role="dialog" aria-modal="true" aria-labelledby="tableSizeTitle"><div class="toolDialog"><div class="toolDialogHead"><h3 id="tableSizeTitle">Wstaw tabelę</h3><button data-table-size-close="1">✕</button></div><div id="tableSizeLabel">Wybierz rozmiar</div><div id="tableSizeGrid"></div></div></div>
-<div id="fragmentPanel" role="dialog" aria-modal="true" aria-labelledby="fragmentTitle"><div class="toolDialog"><div class="toolDialogHead"><h3 id="fragmentTitle">Moje fragmenty i szablony</h3><button data-fragment-close="1">✕</button></div><div class="fragmentActions"><button data-fragment-save="1">＋ Zapisz zaznaczenie</button></div><div id="fragmentList"></div></div></div>
+<aside id="noteOutline" aria-label="Spis nagłówków notatki"><div class="outlineHead"><strong>Spis notatki</strong><button type="button" data-outline-action="expand" class="outlineHeadBtn" title="Rozwiń wszystkie nagłówki" aria-label="Rozwiń wszystkie">▾▾</button><button type="button" data-outline-action="collapse" class="outlineHeadBtn" title="Zwiń wszystkie nagłówki" aria-label="Zwiń wszystkie">▸▸</button><button type="button" data-outline-close="1" aria-label="Zamknij">✕</button></div><div id="outlineList"></div></aside>
+<div id="tableBar" role="toolbar" aria-label="Narzędzia tabeli"><button type="button" data-tact="row">+ Wiersz</button><button type="button" data-tact="col">+ Kolumna</button><span class="sep"></span><button type="button" data-tact="left">≡←</button><button type="button" data-tact="center">≡</button><button type="button" data-tact="right">→≡</button><button type="button" data-tact="head">Kolor nagłówka</button><span class="sep"></span><button type="button" data-tact="merge">Połącz →</button><button type="button" data-tact="split">Rozdziel</button></div>
+<div id="tableSizePanel" role="dialog" aria-modal="true" aria-labelledby="tableSizeTitle"><div class="toolDialog"><div class="toolDialogHead"><h3 id="tableSizeTitle">Wstaw tabelę</h3><button type="button" data-table-size-close="1">✕</button></div><div id="tableSizeLabel">Wybierz rozmiar</div><div id="tableSizeGrid"></div></div></div>
+<div id="fragmentPanel" role="dialog" aria-modal="true" aria-labelledby="fragmentTitle"><div class="toolDialog"><div class="toolDialogHead"><h3 id="fragmentTitle">Moje fragmenty i szablony</h3><button type="button" data-fragment-close="1">✕</button></div><div class="fragmentActions"><button type="button" data-fragment-save="1">＋ Zapisz zaznaczenie</button></div><div id="fragmentList"></div></div></div>
 <div class="overlay" id="askModal">
   <div class="askbox">
     <div class="askTitle">Wpisz</div>
@@ -28708,15 +29050,16 @@ body.centrum-open #btnHeaderCentrum {
     <div class="import-actions"><button class="btn import-cancel" id="importCancel" type="button">Anuluj</button></div>
   </div>
 </div>
-<button id="readExit"><svg class="ic mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 19.5h3.6L19 8.6a1.9 1.9 0 0 0-2.7-2.7L5.2 17z"/><path d="M14.8 7.4l2.7 2.7"/></svg> Pokaż narzędzia</button>
+<button type="button" id="readExit"><svg class="ic mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 19.5h3.6L19 8.6a1.9 1.9 0 0 0-2.7-2.7L5.2 17z"/><path d="M14.8 7.4l2.7 2.7"/></svg> Pokaż narzędzia</button>
 
 <div class="overlay" id="modalFs">
   <div id="fsProg" role="progressbar" aria-label="Postęp czytania" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
-  <button id="fsBackFixed" class="fsBackFixed" title="Wróć do poprzedniej notatki" aria-label="Wróć do poprzedniej notatki" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="fsBackFixedTxt">Wróć</span><span class="fsBackFixedTyt" id="fsBackFixedTyt"></span></button>
+  <button type="button" id="fsBackFixed" class="fsBackFixed" title="Wróć do poprzedniej notatki" aria-label="Wróć do poprzedniej notatki" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="fsBackFixedTxt">Wróć</span><span class="fsBackFixedTyt" id="fsBackFixedTyt"></span></button>
   <div id="fsTopActions" class="fs-top-actions">
-    <button id="fsMinBtn" title="Minimalizuj notatkę, aby przejść do innych notatek lub menu" aria-label="Minimalizuj notatkę"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="18" x2="19" y2="18"/></svg></button>
-    <button id="fsFull" title="Pełny ekran" aria-label="Pełny ekran"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
-    <button id="fsClose" title="Zamknij (Esc)" aria-label="Zamknij"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg><span class="fsCloseTxt">Zamknij</span></button>
+    <button type="button" id="fsMinBtn" title="Minimalizuj notatkę, aby przejść do innych notatek lub menu" aria-label="Minimalizuj notatkę"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="18" x2="19" y2="18"/></svg></button>
+    <button type="button" id="fsRailToggle" title="Pokaż narzędzia notatki" aria-label="Pokaż narzędzia notatki" aria-expanded="false">☷</button>
+    <button type="button" id="fsFull" title="Pełny ekran" aria-label="Pełny ekran"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
+    <button type="button" id="fsClose" title="Zamknij (Esc)" aria-label="Zamknij"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg><span class="fsCloseTxt">Zamknij</span></button>
   </div>
 
   <aside id="fsInspectorRail" class="fs-inspector-rail" aria-label="Boczny panel narzędzi">
@@ -28801,8 +29144,8 @@ body.centrum-open #btnHeaderCentrum {
   <div class="fsmodal">
     <div id="fsWrap"></div>
   </div>
-  <button id="fsPrev" class="fsNav prev" title="Poprzednia notatka" aria-label="Poprzednia">‹</button>
-  <button id="fsNext" class="fsNav next" title="Następna notatka" aria-label="Następna">›</button>
+  <button type="button" id="fsPrev" class="fsNav prev" title="Poprzednia notatka" aria-label="Poprzednia">‹</button>
+  <button type="button" id="fsNext" class="fsNav next" title="Następna notatka" aria-label="Następna">›</button>
 </div>
 
 <div class="overlay" id="modalVoiceRec" role="dialog" aria-modal="true" aria-labelledby="vrTitle">
@@ -28844,7 +29187,7 @@ body.centrum-open #btnHeaderCentrum {
         <input type="file" id="mfInput" style="display:none">
       </label>
       <button class="btn" id="mfWklej" type="button" title="Gdy wybór pliku nie działa — wklej zawartość kopii">📋 Wklej treść</button>
-      <button class="btn" data-zamknij="modalFile">Anuluj</button>
+      <button type="button" class="btn" data-zamknij="modalFile">Anuluj</button>
     </div>
   </div>
 </div>
@@ -28886,7 +29229,7 @@ body.centrum-open #btnHeaderCentrum {
           <label><input id="smartImages" type="checkbox" checked> Zachowaj obrazy skanów i zrzutów ekranu</label>
         </div>
         <div class="smart-note"><b>Bezpieczny import:</b> przed zapisaniem zobaczysz listę powstających notatek. Duplikaty są pomijane, a dotychczasowe dane nie są nadpisywane. Starsze pliki Word <b>.doc</b> trzeba najpierw zapisać jako <b>.docx</b>.</div>
-        <div class="smart-actions"><button class="btn" data-zamknij="modalSmartImport">Anuluj</button><button class="btn primary" id="smartAnalyze" type="button" disabled>Rozpoznaj i pokaż podgląd</button></div>
+        <div class="smart-actions"><button type="button" class="btn" data-zamknij="modalSmartImport">Anuluj</button><button class="btn primary" id="smartAnalyze" type="button" disabled>Rozpoznaj i pokaż podgląd</button></div>
       </section>
       <section id="smartPreview" hidden>
         <div class="smart-summary" id="smartSummary"></div>
@@ -29033,10 +29376,10 @@ body.centrum-open #btnHeaderCentrum {
         </div>
 
         <div class="actions nn-studio-actions">
-          <button class="btn" data-zamknij="modalNew">Anuluj</button>
+          <button type="button" class="btn" data-zamknij="modalNew">Anuluj</button>
           <button class="btn" id="nnSaveMindMap" type="button" title="Utwórz nową notatkę od razu jako interaktywną Mapę Myśli">🧠 Mapa myśli</button>
-          <button class="btn" id="nnSave">Utwórz</button>
-          <button class="btn primary" id="nnSaveEdit"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg> Utwórz i edytuj</button>
+          <button type="button" class="btn" id="nnSave">Utwórz</button>
+          <button type="button" class="btn primary" id="nnSaveEdit"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg> Utwórz i edytuj</button>
         </div>
       </div>
     </div>
@@ -29048,8 +29391,8 @@ body.centrum-open #btnHeaderCentrum {
     <h3>Eksport do JW Library</h3>
     <p id="expInfo"></p>
     <div class="actions">
-      <button class="btn" data-zamknij="modalExport">Anuluj</button>
-      <button class="btn primary" id="expGo">Utwórz plik .jwlibrary</button>
+      <button type="button" class="btn" data-zamknij="modalExport">Anuluj</button>
+      <button type="button" class="btn primary" id="expGo">Utwórz plik .jwlibrary</button>
     </div>
   </div>
 </div>
@@ -29149,7 +29492,7 @@ body.centrum-open #btnHeaderCentrum {
           <p class="exp-modal-sub">Wybierz sekcję, zakładkę lub etykiety do wyeksportowania lub przesłania</p>
         </div>
       </div>
-      <button class="exp-close-btn" data-zamknij="modalEksportDanych" title="Zamknij">✕</button>
+      <button type="button" class="exp-close-btn" data-zamknij="modalEksportDanych" title="Zamknij">✕</button>
     </div>
 
     <!-- Pasek wyboru trybu -->
@@ -29256,7 +29599,7 @@ body.centrum-open #btnHeaderCentrum {
           <p class="exp-modal-sub">Wczytaj sekcje, zakładki, etykiety i notatki z pliku JSON lub schowka</p>
         </div>
       </div>
-      <button class="exp-close-btn" data-zamknij="modalImportDanych" title="Zamknij">✕</button>
+      <button type="button" class="exp-close-btn" data-zamknij="modalImportDanych" title="Zamknij">✕</button>
     </div>
 
     <div class="exp-modal-body">
@@ -29346,7 +29689,7 @@ body.centrum-open #btnHeaderCentrum {
           <p class="exp-modal-sub" id="qrSubtitle">Zeskanuj kod drugim urządzeniem</p>
         </div>
       </div>
-      <button class="exp-close-btn" data-zamknij="modalQrDanych" title="Zamknij">✕</button>
+      <button type="button" class="exp-close-btn" data-zamknij="modalQrDanych" title="Zamknij">✕</button>
     </div>
     <div class="exp-modal-body" style="text-align:center;padding:16px 8px;">
       <div id="qrCanvasContainer" style="display:flex;justify-content:center;margin:10px 0;"></div>
@@ -29365,8 +29708,8 @@ body.centrum-open #btnHeaderCentrum {
     <p class="trashHint">Usunięte notatki są przechowywane <b>30 dni</b>, potem znikają na stałe. Możesz je przywrócić lub usunąć od razu.</p>
     <div id="trashList"></div>
     <div class="actions">
-      <button class="btn" data-zamknij="modalTrash">Zamknij</button>
-      <button class="btn danger" id="trashEmpty">Opróżnij kosz</button>
+      <button type="button" class="btn" data-zamknij="modalTrash">Zamknij</button>
+      <button type="button" class="btn danger" id="trashEmpty">Opróżnij kosz</button>
     </div>
   </div>
 </div>
@@ -29675,7 +30018,7 @@ body.centrum-open #btnHeaderCentrum {
     <p>Wszystkie zmiany (edycje, kolory, zakładki, nowe notatki) zapisują się <b>automatycznie w pamięci Twojej przeglądarki</b> (IndexedDB) na tym komputerze — nic nie jest wysyłane do internetu.</p>
     <p>⚠️ To oznacza, że dane są powiązane z <b>tą przeglądarką i tym plikiem</b>. Wyczyszczenie danych przeglądania („ciasteczka i dane witryn”) może je usunąć. Dlatego co jakiś czas zrób kopię: <b>⚙️ Plik → Zapisz kopię danych (JSON)</b> — taki plik możesz potem wczytać z powrotem, także na innym komputerze.</p>
     <p>Trwałym archiwum jest też eksport do formatu <b>.jwlibrary</b>, który można zaimportować w aplikacji JW Library.</p>
-    <div class="actions"><button class="btn primary" data-zamknij="modalInfo">Rozumiem</button></div>
+    <div class="actions"><button type="button" class="btn primary" data-zamknij="modalInfo">Rozumiem</button></div>
   </div>
 </div>
 
@@ -29685,6 +30028,14 @@ body.centrum-open #btnHeaderCentrum {
     <div class="searchMode" role="group" aria-label="Tryb wyszukiwania">
       <button type="button" data-smode="exact">Dokładnie</button>
       <button type="button" data-smode="smart">Inteligentnie</button>
+    </div>
+    <div class="searchQuickbar" role="group" aria-label="Szybkie zakresy wyszukiwania">
+      <button type="button" data-squick="all"><span class="sq-ic">◉</span>Wszystkie</button>
+      <button type="button" data-squick="bible"><span class="sq-ic">📖</span>Biblia</button>
+      <button type="button" data-squick="own"><span class="sq-ic">📝</span>Własne</button>
+      <button type="button" data-squick="fav"><span class="sq-ic">★</span>Ulubione</button>
+      <button type="button" data-squick="pin"><span class="sq-ic">📌</span>Przypięte</button>
+      <button type="button" data-squick="attach"><span class="sq-ic">📎</span>Załączniki</button>
     </div>
     <div class="searchGrid">
       <label>Zakres<select id="sScope"><option value="current">Obecny widok</option><option value="all">Wszystkie notatki</option></select></label>
@@ -29711,7 +30062,7 @@ body.centrum-open #btnHeaderCentrum {
       <p>Tryb inteligentny rozpoznaje literówki, polskie odmiany, podobne pojęcia oraz różne zapisy wersetów. Wyniki są oceniane według tytułu, wersetu, etykiety, frazy i treści.</p>
       <p>Wyszukiwanie w tle sprawdza cały indeks wszystkich notatek. Najpierw pokazuje 50 najlepszych kart, a kolejne doładowuje automatycznie podczas przewijania. Przy każdym wyniku podaje najlepszy fragment, liczbę trafień i powód jego wysokiej pozycji.</p>
     </details>
-    <div class="actions"><button class="btn primary" data-zamknij="modalSearch">Gotowe</button></div>
+    <div class="actions"><button type="button" class="btn primary" data-zamknij="modalSearch">Gotowe</button></div>
   </div>
 </div>
 
@@ -29842,7 +30193,7 @@ body.centrum-open #btnHeaderCentrum {
       <div class="help-row"><span class="help-ic">💾</span><div><b>Kopia zapasowa</b> — rób ją regularnie (przycisk 💾 u góry). Gdy zrobi się bursztynowy, czas na kopię.<br>Kopia to <b>zdjęcie z danego dnia</b>: możesz do niego wrócić, gdy coś pójdzie nie tak. Do trzymania urządzeń w zgodzie służy <b>uzgadnianie</b> (punkt wyżej), nie kopia.</div></div>
       <div class="help-row"><span class="help-ic">⌨️</span><div><b>Skróty</b> (komputer): <code>/</code> szukaj · <code>n</code> nowa notatka · <code>Esc</code> zamknij.</div></div>
     </div>
-    <div class="actions"><button class="btn primary" data-zamknij="modalHelp">Zaczynajmy</button></div>
+    <div class="actions"><button type="button" class="btn primary" data-zamknij="modalHelp">Zaczynajmy</button></div>
   </div>
 </div>
 
@@ -29860,7 +30211,7 @@ body.centrum-open #btnHeaderCentrum {
     <div id="histLista"></div>
     <div id="histPorownanie" style="display:none"></div>
     <div class="btnrow" style="justify-content:flex-end">
-      <button class="btn primary" data-zamknij="modalHist">Zamknij</button>
+      <button type="button" class="btn primary" data-zamknij="modalHist">Zamknij</button>
     </div>
   </div>
 </div>
@@ -30283,7 +30634,7 @@ body.centrum-open #btnHeaderCentrum {
     <div class="nn-head"><h3>Ustawienia</h3></div>
     <div id="setBody"></div>
     <div class="btnrow" style="justify-content:flex-end;margin-top:18px">
-      <button class="btn primary" data-zamknij="modalSettings">Gotowe</button>
+      <button type="button" class="btn primary" data-zamknij="modalSettings">Gotowe</button>
     </div>
   </div>
 </div>
@@ -30759,9 +31110,9 @@ body.centrum-open #btnHeaderCentrum {
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v727";
-const APP_BUILD_DATE = "2026-12-04";
-const APP_FULL_VERSION = "5.0 (v727)";
+const APP_BUILD = "v765";
+const APP_BUILD_DATE = "2026-12-09";
+const APP_FULL_VERSION = "5.0 (v765)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -32861,6 +33212,15 @@ ${item.stos}
 window.addEventListener("error", function(event){
   try{
     if(!event) return;
+    // Safari raportuje błędy z obcych skryptów jako samo „Script error.”,
+    // bez pliku, linii i obiektu Error. Nie przypisuj takiego zdarzenia
+    // aplikacji przez awaryjne location.href — zapisz je wyłącznie jako ślad.
+    const anonimowyScriptError = /^Script error\.?$/i.test(String(event.message || ""))
+      && !event.filename && !event.lineno && !event.colno && !event.error;
+    if(anonimowyScriptError){
+      HistoriaBledow.dodajSlad("pominięto anonimowy błąd zewnętrznego skryptu (Safari)");
+      return;
+    }
     if(event.target && event.target !== window){
       const el = event.target;
       const tag = (el.tagName || "").toLowerCase();
@@ -33365,6 +33725,10 @@ window.createNote = createNote;
  * dowiedział się o nieudanym zapisie zamiast stracić dane po cichu.
  * @param {Note} n
  */
+/* Zapisy jednej notatki są serializowane. Bez kolejki dwa szybkie zdarzenia
+   (np. autosave + kliknięcie „Zapisz”) mogły zakończyć się w odwrotnej
+   kolejności albo pokazać błąd po faktycznym zatwierdzeniu transakcji. */
+const _kolejkiZapisuNotatek = new Map();
 function saveNote(n){
   if(typeof slad === "function") slad("zapis notatki: " + ((n && (n.t || n.g)) || "bez tytułu").slice(0, 40));
   if(typeof uniewaznijCacheOstatnioUzywanych === "function") uniewaznijCacheOstatnioUzywanych();
@@ -33375,10 +33739,22 @@ function saveNote(n){
   if(typeof unieaktualnijPowiazane==="function") unieaktualnijPowiazane();
   if(typeof workerAktualizujNotatke==="function") workerAktualizujNotatke(n);
   if(!idb){pokazBrakPamieci();return Promise.resolve(false);}
-  return idbPut("notes", n).then(()=>true).catch(e=>{
+  const guid = n && n.g ? String(n.g) : "__brak_guid__";
+  const poprzedni = _kolejkiZapisuNotatek.get(guid) || Promise.resolve();
+  /* Kopia chroni kolejkę przed późniejszą mutacją tego samego obiektu notes. */
+  let payload;
+  try{
+    payload = typeof cloneNote === "function" ? cloneNote(n) : structuredClone(n);
+  }catch(_){ payload = n; }
+  let biezacy;
+  biezacy = poprzedni.catch(()=>{}).then(()=>idbPut("notes", payload).then(()=>true).catch(e=>{
     reportSaveError(e,"notatka");
     return false;
+  })).finally(()=>{
+    if(_kolejkiZapisuNotatek.get(guid)===biezacy) _kolejkiZapisuNotatek.delete(guid);
   });
+  _kolejkiZapisuNotatek.set(guid,biezacy);
+  return biezacy;
 }
 /* sprawdzenie miejsca przed wstawieniem zdjęcia */
 async function checkSpaceForImage(bytes){
@@ -33603,6 +33979,61 @@ function odblokujWiszaceAkcjePoPowrocie(){
 }
 let _ostatnieOdblokowanieTs = 0;
 let _powrotZablokujScrollDoKursora = 0;
+let _stanEdycjiPoPowrocie = null;
+
+/* WebKit/iPadOS potrafi wyczyścić zaznaczenie contenteditable po przejściu
+   aplikacji w tło. Sam element nadal istnieje, ale przy ponownym fokusie kursor
+   ląduje na początku długiej notatki. Zapamiętujemy więc offset tekstowy oraz
+   przewinięcie niezależnie od natywnego Selection API. */
+function zapiszStanEdycjiPrzedTlem(){
+  const ce = document.querySelector('.ncard.editing .ncontent[contenteditable="true"], #modalNew.show #nnContent[contenteditable="true"]');
+  if(!ce) return;
+  const sel = getSelection();
+  let offset = null;
+  if(sel && sel.rangeCount){
+    const r = sel.getRangeAt(0);
+    if(ce.contains(r.startContainer)){
+      try { offset = kursorOffset(ce); } catch(_){}
+    }
+  }
+  if(offset == null) return;
+  const fsModal = ce.closest("#modalFs")?.querySelector(".fsmodal");
+  const scrollEl = fsModal || document.scrollingElement || document.documentElement;
+  _stanEdycjiPoPowrocie = {
+    guid: ce.closest(".ncard")?.dataset.g || "",
+    ce,
+    offset,
+    scrollEl,
+    scrollTop: scrollEl ? scrollEl.scrollTop : (window.scrollY || 0),
+    pageY: window.scrollY || 0,
+    savedAt: Date.now()
+  };
+}
+
+function przywrocStanEdycjiPoPowrocie(){
+  const stan = _stanEdycjiPoPowrocie;
+  if(!stan || Date.now() - stan.savedAt > 10 * 60 * 1000) return;
+  setTimeout(()=>{
+    const aktywny = document.activeElement;
+    /* Nie odbieraj fokusu, jeśli użytkownik po powrocie od razu wybrał inne
+       pole lub przycisk. W przeciwnym razie przywróć dokładnie edytowaną kartę. */
+    if(aktywny && aktywny !== document.body && aktywny !== document.documentElement &&
+       !aktywny.isContentEditable && !aktywny.closest?.(".ncard.editing, #modalNew")) return;
+    let ce = stan.ce && stan.ce.isConnected ? stan.ce : null;
+    if(!ce && stan.guid){
+      const karta = [...document.querySelectorAll(".ncard.editing[data-g]")].find(x=>x.dataset.g===stan.guid);
+      ce = karta ? karta.querySelector('.ncontent[contenteditable="true"]') : null;
+    }
+    if(!ce || !ce.isConnected) return;
+    try{
+      ce.focus({preventScroll:true});
+      ustawKursorOffset(ce, stan.offset);
+      if(stan.scrollEl && stan.scrollEl.isConnected) stan.scrollEl.scrollTop = stan.scrollTop;
+      else if(typeof window.scrollTo === "function") window.scrollTo({top:stan.pageY, behavior:"auto"});
+      if(typeof kbPokazKursor === "function") kbPokazKursor();
+    }catch(_){ }
+  }, 90);
+}
 function odblokujWiszaceAkcjePoPowrocieDebounced(){
   const now = Date.now();
   if(now - _ostatnieOdblokowanieTs < 400) return;
@@ -33611,7 +34042,11 @@ function odblokujWiszaceAkcjePoPowrocieDebounced(){
   // aby układ strony i pozycja czytania/pisania nie skakały pod palcem użytkownika.
   _powrotZablokujScrollDoKursora = now + 1200;
   odblokujWiszaceAkcjePoPowrocie();
+  przywrocStanEdycjiPoPowrocie();
 }
+document.addEventListener("visibilitychange", ()=>{
+  if(document.visibilityState === "hidden") zapiszStanEdycjiPrzedTlem();
+});
 document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState === "visible") odblokujWiszaceAkcjePoPowrocieDebounced(); });
 window.addEventListener("pageshow", odblokujWiszaceAkcjePoPowrocieDebounced);
 window.addEventListener("focus", odblokujWiszaceAkcjePoPowrocieDebounced);
@@ -33908,7 +34343,10 @@ async function boot(){
   purgeOldTrash();   // usuń trwale notatki, które są w koszu ponad 30 dni
   buildStatic();
   initViewBar();
-  renderAll();
+  /* Pierwszy paint ma priorytet na telefonie. Lista notatek i podstawowe
+     filtry pojawiają się od razu; panele Centrum, publikacji i cięższe
+     odświeżenia pomocnicze wykonują się po oddaniu klatki przeglądarce. */
+  renderAll(true);
   if(typeof centrWlaczone !== "undefined" && centrWlaczone && typeof centrCosWybrane === "function" && !centrCosWybrane()){
     if(typeof centrumPokaz === "function") centrumPokaz("powitanie");
   }
@@ -34661,9 +35099,9 @@ function noteMatchesCh(n){
 const SIGLA_KSIAG = {
   1: ["rdz", "gen", "genesis", "rodzaju", "rodz", "1moj"],
   2: ["wj", "ex", "exo", "exodus", "wyjscia", "wyj", "2moj"],
-  3: ["kpl", "lev", "leviticus", "kaplanska", "kapl", "3moj"],
+  3: ["kpl", "kapł", "lev", "leviticus", "kaplanska", "kapl", "3moj"],
   4: ["lb", "num", "numbers", "liczb", "licz", "4moj"],
-  5: ["pwt", "dt", "deut", "deuteronomy", "powtorzonego prawa", "ptp", "powt", "5moj"],
+  5: ["pwt", "dt", "deut", "deuteronomy", "powtorzonego prawa", "ptp", "powt", "powt pr", "5moj"],
   6: ["joz", "jos", "josh", "joshua", "jozuego"],
   7: ["sdz", "sedz", "judg", "jdg", "judges", "sedziow"],
   8: ["rt", "ruth", "rth", "rut"],
@@ -34684,7 +35122,7 @@ const SIGLA_KSIAG = {
   23: ["iz", "isa", "is", "isaiah", "izaj", "izajasza"],
   24: ["jr", "jer", "jeremiah", "jerem", "jeremiasza"],
   25: ["lm", "lam", "lamentations", "treny", "lament", "lamentacje"],
-  26: ["ezk", "ez", "ezek", "ezekiel", "ezech", "ezechiela"],
+  26: ["eze", "ezk", "ez", "ezek", "ezekiel", "ezech", "ezechiela"],
   27: ["dn", "dan", "daniel", "daniela"],
   28: ["oz", "hos", "hosea", "ozeasza"],
   29: ["jl", "joel", "joe", "joela"],
@@ -34704,8 +35142,8 @@ const SIGLA_KSIAG = {
   43: ["j", "jn", "jan", "john", "jana"],
   44: ["dz", "act", "acts", "dzieje", "dzieje apostolskie"],
   45: ["rz", "rom", "romans", "rzym", "rzymian"],
-  46: ["1 kor", "1kor", "1 co", "1co", "1 cor", "1cor", "1 koryntian", "1 corinthians"],
-  47: ["2 kor", "2kor", "2 co", "2co", "2 cor", "2cor", "2 koryntian", "2 corinthians"],
+  46: ["1ko", "1 ko", "1 kor", "1kor", "1 co", "1co", "1 cor", "1cor", "1 koryntian", "1 corinthians"],
+  47: ["2ko", "2 ko", "2 kor", "2kor", "2 co", "2co", "2 cor", "2cor", "2 koryntian", "2 corinthians"],
   48: ["gal", "ga", "galat", "galatow", "galatians"],
   49: ["ef", "eph", "ephesians", "efez", "efezjan"],
   50: ["flp", "phil", "php", "filip", "filipian", "philippians"],
@@ -34717,7 +35155,7 @@ const SIGLA_KSIAG = {
   56: ["tt", "tyt", "tit", "titus", "tytusa"],
   57: ["flm", "phlm", "philem", "philemon", "filemona"],
   58: ["hbr", "heb", "hebr", "hebrews", "hebrajczykow"],
-  59: ["jk", "jas", "jam", "james", "jakub", "jakuba"],
+  59: ["jak", "jk", "jas", "jam", "james", "jakub", "jakuba"],
   60: ["1 pt", "1pt", "1 pe", "1pe", "1 pet", "1pet", "1 p", "1p", "1 piotra", "1 peter"],
   61: ["2 pt", "2pt", "2 pe", "2pe", "2 pet", "2pet", "2 p", "2p", "2 piotra", "2 peter"],
   62: ["1 j", "1j", "1 jn", "1jn", "1 jan", "1jan", "1 john", "1 jana"],
@@ -34770,7 +35208,10 @@ function parsujSiglumBiblijne(raw){
   if(!raw || typeof raw !== "string") return null;
   let s = norm(raw).trim();
   if(!s) return null;
-  s = s.replace(/^(?:werset|ref|siglum|ksiega|księga)\s*:\s*/i, "").replace(/^["']|["']$/g, "").trim();
+  s = s.replace(/^(?:werset|ref|siglum|ksiega|księga)\s*:\s*/i, "").replace(/^["']|["']$/g, "").trim()
+    /* W publikacjach i notatkach spotyka się także zapis z kropką: „Rodz.",
+       „Rdz.". Kropka po skrócie nie jest częścią siglum. */
+    .replace(/\.(?=\s|$)/g, "").replace(/\s+/g, " ").trim();
   if(!s) return null;
 
   let matchedBook = null;
@@ -36668,128 +37109,128 @@ const THEMES_KOMPOZYCJE = [
   {
     id: "sapphire",
     name: "Królewski Szafir",
-    accent: "#2946a4",
-    dark: "#1c274f",
-    light: "rgba(41, 70, 164, 0.09)",
-    gradient: "linear-gradient(135deg, #1c274f 0%, #2946a4 55%, #3469dc 100%)",
-    desc: "Głęboki granat szafiru i krystaliczny błękit"
+    accent: "#7186a4",
+    dark: "#5b6d87",
+    light: "rgba(113, 134, 164, 0.12)",
+    gradient: "linear-gradient(135deg, #e5ebf0 0%, #cbd6e1 55%, #afbece 100%)",
+    desc: "Spokojny błękit i chłodny łupek"
   },
   {
     id: "emerald",
     name: "Szmaragd Leśny",
-    accent: "#0d6f53",
-    dark: "#0b4938",
-    light: "rgba(13, 111, 83, 0.09)",
-    gradient: "linear-gradient(135deg, #0b4938 0%, #0d6f53 55%, #108b65 100%)",
-    desc: "Czysta zieleń cedrów i dolin"
+    accent: "#6d927d",
+    dark: "#557663",
+    light: "rgba(109, 146, 125, 0.12)",
+    gradient: "linear-gradient(135deg, #e3eee7 0%, #c8dbcf 55%, #a9c3b2 100%)",
+    desc: "Stonowana zieleń i szałwia"
   },
   {
     id: "amethyst",
     name: "Głęboki Ametyst",
-    accent: "#7035cc",
-    dark: "#3a0e5d",
-    light: "rgba(112, 53, 204, 0.09)",
-    gradient: "linear-gradient(135deg, #3a0e5d 0%, #57247f 55%, #7035cc 100%)",
-    desc: "Dojrzała purpura i aksamitny fiolet"
+    accent: "#9485a8",
+    dark: "#75698a",
+    light: "rgba(148, 133, 168, 0.12)",
+    gradient: "linear-gradient(135deg, #eeeaf2 0%, #d9d0e3 55%, #c1b4cf 100%)",
+    desc: "Delikatny ametyst i lawenda"
   },
   {
     id: "amber",
     name: "Ciepły Bursztyn",
-    accent: "#a75516",
-    dark: "#703717",
-    light: "rgba(167, 85, 22, 0.09)",
-    gradient: "linear-gradient(135deg, #703717 0%, #884218 55%, #a75516 100%)",
-    desc: "Miód, pergamin i skarbnica"
+    accent: "#b29668",
+    dark: "#8f7854",
+    light: "rgba(178, 150, 104, 0.12)",
+    gradient: "linear-gradient(135deg, #f3eddf 0%, #e7d9bb 55%, #d7c39a 100%)",
+    desc: "Ciepły pergamin i miód"
   },
   {
     id: "terracotta",
     name: "Aksamitna Terakota",
-    accent: "#b4471a",
-    dark: "#74311a",
-    light: "rgba(180, 71, 26, 0.09)",
-    gradient: "linear-gradient(135deg, #74311a 0%, #90391c 55%, #b4471a 100%)",
-    desc: "Ciepła palona glina i koral"
+    accent: "#b78372",
+    dark: "#956d60",
+    light: "rgba(183, 131, 114, 0.12)",
+    gradient: "linear-gradient(135deg, #f2e7e1 0%, #e4cfc5 55%, #d4b3a5 100%)",
+    desc: "Przygaszona terakota i glina"
   },
   {
     id: "midnight",
     name: "Północny Granat",
-    accent: "#263e82",
-    dark: "#040715",
-    light: "rgba(38, 62, 130, 0.10)",
-    gradient: "linear-gradient(135deg, #040715 0%, #111828 50%, #263e82 100%)",
-    desc: "Spokój nocy, wysokie skupienie"
+    accent: "#6e7f9b",
+    dark: "#56657e",
+    light: "rgba(110, 127, 155, 0.12)",
+    gradient: "linear-gradient(135deg, #e2e8ef 0%, #c7d1df 55%, #abbace 100%)",
+    desc: "Stonowany granat i skupienie"
   },
   {
     id: "lagoon",
     name: "Morski Petrol",
-    accent: "#176e67",
-    dark: "#174a44",
-    light: "rgba(23, 110, 103, 0.09)",
-    gradient: "linear-gradient(135deg, #174a44 0%, #176e67 55%, #175854 100%)",
-    desc: "Głęboki morski petrol i laguna"
+    accent: "#6c9992",
+    dark: "#557b76",
+    light: "rgba(108, 153, 146, 0.12)",
+    gradient: "linear-gradient(135deg, #e2efed 0%, #c5deda 55%, #a7cac5 100%)",
+    desc: "Spokojny petrol i morska zieleń"
   },
   {
     id: "ruby",
     name: "Rubin Burgundzki",
-    accent: "#902424",
-    dark: "#410e0e",
-    light: "rgba(144, 36, 36, 0.09)",
-    gradient: "linear-gradient(135deg, #410e0e 0%, #782424 55%, #902424 100%)",
-    desc: "Dostojny wytrawny szkarłat"
+    accent: "#a7787c",
+    dark: "#865f64",
+    light: "rgba(167, 120, 124, 0.12)",
+    gradient: "linear-gradient(135deg, #f1e5e6 0%, #dfc9cb 55%, #cdaeb2 100%)",
+    desc: "Przygaszona róża i burgund"
   },
   {
     id: "titanium",
     name: "Tytan & Slate Pro",
-    accent: "#364152",
-    dark: "#111828",
-    light: "rgba(54, 65, 82, 0.10)",
-    gradient: "linear-gradient(135deg, #111828 0%, #202a39 55%, #364152 100%)",
-    desc: "Minimalizm iPad Pro Space Gray"
+    accent: "#78828a",
+    dark: "#606a73",
+    light: "rgba(120, 130, 138, 0.12)",
+    gradient: "linear-gradient(135deg, #e9edef 0%, #d5dce0 55%, #bdc8ce 100%)",
+    desc: "Neutralny grafit i stal"
   },
   {
     id: "rose",
     name: "Aksamitny Karmin",
-    accent: "#941d3e",
-    dark: "#470a1b",
-    light: "rgba(148, 29, 62, 0.09)",
-    gradient: "linear-gradient(135deg, #470a1b 0%, #7f1c3a 55%, #941d3e 100%)",
+    accent: "#a8798d",
+    dark: "#865f70",
+    light: "rgba(168, 121, 141, 0.12)",
+    gradient: "linear-gradient(135deg, #f1e6eb 0%, #e0cbd5 55%, #cfb0bf 100%)",
     desc: "Śliwkowy róż i różane drewno"
   },
   {
     id: "olive",
     name: "Oliwka Galaad",
-    accent: "#4c7417",
-    dark: "#364e19",
-    light: "rgba(76, 116, 23, 0.09)",
-    gradient: "linear-gradient(135deg, #364e19 0%, #4c7417 55%, #639818 100%)",
-    desc: "Drzewo oliwne, ciepła zieleń"
+    accent: "#87966a",
+    dark: "#6d7a55",
+    light: "rgba(135, 150, 106, 0.12)",
+    gradient: "linear-gradient(135deg, #edf0e3 0%, #dce3c8 55%, #c9d2a9 100%)",
+    desc: "Oliwka i ciepła zieleń"
   },
   {
     id: "cobalt",
     name: "Królewski Kobalt",
-    accent: "#4c43bf",
-    dark: "#37347b",
-    light: "rgba(76, 67, 191, 0.09)",
-    gradient: "linear-gradient(135deg, #37347b 0%, #4c43bf 55%, #5a52d9 100%)",
-    desc: "Indygo i głęboki kobalt"
+    accent: "#7d80ae",
+    dark: "#64688f",
+    light: "rgba(125, 128, 174, 0.12)",
+    gradient: "linear-gradient(135deg, #e9e9f2 0%, #d5d5e5 55%, #bfc0d6 100%)",
+    desc: "Przygaszone indygo i kobalt"
   },
   {
     id: "sienna",
     name: "Palona Siena",
-    accent: "#703717",
-    dark: "#401c08",
-    light: "rgba(112, 55, 23, 0.09)",
-    gradient: "linear-gradient(135deg, #401c08 0%, #703717 55%, #884218 100%)",
+    accent: "#a17f6b",
+    dark: "#826655",
+    light: "rgba(161, 127, 107, 0.12)",
+    gradient: "linear-gradient(135deg, #f1e9e2 0%, #dfd0c3 55%, #ccb5a4 100%)",
     desc: "Skórzane oprawy starych ksiąg"
   },
   {
     id: "arctic",
     name: "Arktyczny Błękit",
-    accent: "#117fb8",
-    dark: "#134867",
-    light: "rgba(17, 127, 184, 0.09)",
-    gradient: "linear-gradient(135deg, #134867 0%, #117fb8 55%, #0f6695 100%)",
-    desc: "Krystaliczna świeżość i lód"
+    accent: "#78a0b2",
+    dark: "#5f8191",
+    light: "rgba(120, 160, 178, 0.12)",
+    gradient: "linear-gradient(135deg, #e5eff2 0%, #cadfe5 55%, #afd0d9 100%)",
+    desc: "Chłodny błękit i świeżość"
   }
 ];
 
@@ -38000,7 +38441,7 @@ function emptyStateEl(){
   else if(filt.tag==="none"){ title="Wszystkie notatki mają etykiety"; sub="Notatki bez etykiety pojawią się tutaj."; btn=false; }
   else if(filt.tag && filt.tag!=="all"){ title="Pusta etykieta"; sub="Dodaj notatkę albo przeciągnij tu istniejącą."; }
   wrap.innerHTML = `<div class="es-ic">${icon}</div><div class="es-title">${title}</div><div class="es-sub">${sub}</div>`+
-    (btn?`<button class="btn primary es-btn">${ICO.plus} Nowa notatka</button>`:podobne?`<button class="btn primary es-similar">Pokaż podobne</button>`:"");
+    (btn?`<button type="button" class="btn primary es-btn">${ICO.plus} Nowa notatka</button>`:podobne?`<button type="button" class="btn primary es-similar">Pokaż podobne</button>`:"");
   const b=wrap.querySelector(".es-btn"); if(b) b.onclick=()=>$("btnNew").click();
   const s=wrap.querySelector(".es-similar"); if(s) s.onclick=()=>{
     searchMode="smart";searchOpts.scope="all";searchOpts.group="all";searchOpts.dateFrom="";searchOpts.dateTo="";searchOpts.highlight="all";searchOpts.extra="all";
@@ -38198,8 +38639,8 @@ function renderNotes(){
       more.className = "more-cards-wrapper";
       more.style.cssText = "grid-column:1/-1;width:100%;text-align:center;padding:14px";
       more.innerHTML = wiecejKart
-        ? `<button class="btn btn-load-more">Pokaż więcej (${arr.length-visibleCount})</button>`
-        : `<button class="btn btn-load-more">Wczytaj dalsze wyniki</button>`;
+        ? `<button type="button" class="btn btn-load-more">Pokaż więcej (${arr.length-visibleCount})</button>`
+        : `<button type="button" class="btn btn-load-more">Wczytaj dalsze wyniki</button>`;
       const dalej=()=>{
         if(wiecejKart){
           const krok = (typeof window !== "undefined" && window.innerWidth <= 768) ? 15 : 30;
@@ -38390,10 +38831,10 @@ function noteCardHead(n){
 function noteCardRef(n, ref, link){
   if(link){
     return `<a class="refbtn" href="${link}" target="_blank" rel="noopener noreferrer" data-act="openref" title="Otwórz w JW Library">${IC_BOOK} ${esc(ref||"Otwórz w JW Library")} ${IC_EXT}</a>`+
-           `<button class="refbtn edref" data-act="assignref" title="Zmień przypisany werset">${IC_PENCIL}</button>`;
+           `<button type="button" class="refbtn edref" data-act="assignref" title="Zmień przypisany werset">${IC_PENCIL}</button>`;
   }
   if(ref) return `<span class="pill ref">${IC_BOOK} ${esc(ref)}</span>`;
-  return `<button class="refbtn assign" data-act="assignref" title="Przypisz werset — utworzy link do JW Library">${IC_PIN} Przypisz werset</button>`;
+  return `<button type="button" class="refbtn assign" data-act="assignref" title="Przypisz werset — utworzy link do JW Library">${IC_PIN} Przypisz werset</button>`;
 }
 
 /* pasek metadanych: odnośnik, symbol publikacji, wydanie, akapit, data modyfikacji */
@@ -38464,20 +38905,20 @@ function listaEtykietKarty(karta){
 function noteCardTools(n){
   return `<div class="ntools">
        <div class="btnrow">
-         <button class="sbtn ico" data-act="edit" title="Edytuj notatkę">${ICO.edit}</button>
-         <button class="sbtn ico" data-act="fs" title="Otwórz na pełnym ekranie">${ICO.fs}</button>
-         <button class="sbtn ico ${n.pin?"pinon":""}" data-act="pin" title="${n.pin?"Odepnij":"Przypnij na górze"}">${ICO.pin}</button>
-         <button class="sbtn ico ${n.fav?"favon":""}" data-act="fav" title="${n.fav?"Usuń z ulubionych":"Dodaj do ulubionych"}">${ICO.star}</button>
-         <button class="sbtn ico" data-act="tagpanel" title="Etykiety (dodaj / przenieś)">${ICO.tag}</button>
-         <button class="sbtn ico more-btn" data-act="more" title="Więcej działań">${ICO.dots}</button>
-         <button class="sbtn ico card-del-btn" data-act="del" title="Usuń notatkę (Kosz)" style="margin-left:auto;">${ICO.trash}</button>
+         <button type="button" class="sbtn ico" data-act="edit" title="Edytuj notatkę">${ICO.edit}</button>
+         <button type="button" class="sbtn ico" data-act="fs" title="Otwórz na pełnym ekranie">${ICO.fs}</button>
+         <button type="button" class="sbtn ico ${n.pin?"pinon":""}" data-act="pin" title="${n.pin?"Odepnij":"Przypnij na górze"}">${ICO.pin}</button>
+         <button type="button" class="sbtn ico ${n.fav?"favon":""}" data-act="fav" title="${n.fav?"Usuń z ulubionych":"Dodaj do ulubionych"}">${ICO.star}</button>
+         <button type="button" class="sbtn ico" data-act="tagpanel" title="Etykiety (dodaj / przenieś)">${ICO.tag}</button>
+         <button type="button" class="sbtn ico more-btn" data-act="more" title="Więcej działań">${ICO.dots}</button>
+         <button type="button" class="sbtn ico card-del-btn" data-act="del" title="Usuń notatkę (Kosz)" style="margin-left:auto;">${ICO.trash}</button>
        </div>
        <div class="tagrow">
          <select data-role="tagsel" data-puste="1" title="Wybierz zakładkę"></select>
-         <button class="sbtn mini" data-act="tagtoggle" title="Dodaj do wybranej zakładki lub usuń z niej">± Dodaj/usuń</button>
-         <button class="sbtn mini" data-act="tagmove" title="Notatka zostanie tylko w wybranej zakładce">→ Przenieś</button>
+         <button type="button" class="sbtn mini" data-act="tagtoggle" title="Dodaj do wybranej zakładki lub usuń z niej">± Dodaj/usuń</button>
+         <button type="button" class="sbtn mini" data-act="tagmove" title="Notatka zostanie tylko w wybranej zakładce">→ Przenieś</button>
          <input type="text" data-role="newtag" placeholder="Nowa etykieta">
-         <button class="sbtn mini" data-act="tagcreate" title="Utwórz zakładkę i dodaj notatkę">＋ Utwórz</button>
+         <button type="button" class="sbtn mini" data-act="tagcreate" title="Utwórz zakładkę i dodaj notatkę">＋ Utwórz</button>
        </div>
      </div>`;
 }
@@ -38573,7 +39014,14 @@ function _zwinPustePrzerwyWKontenerze(cont){
       Array.from(root.children).forEach(ch => {
         if(jestPustyBlok(ch)){
           pusteZRzedu++;
-          if(poObrazku || pusteZRzedu > 1) ch.remove();
+          /* Pusty blok jest zapisaną przez przeglądarkę pustą linią
+             (<div><br></div>). Wcześniej zostawialiśmy tylko pierwszy taki
+             blok, przez co zwykły odstęp między dwiema liniami znikał po
+             ponownym zbudowaniu karty po zapisie. Zachowujemy dwa bloki —
+             jeden odstęp — i usuwamy dopiero dalsze, przypadkowe powtórzenia.
+             Po obrazku nie kasujemy pierwszej pustej linii: jest ona
+             potrzebna do oddechu i stabilnego ustawienia kursora przy edycji. */
+          if(!poObrazku && pusteZRzedu > 2) ch.remove();
         } else {
           pusteZRzedu = 0;
           if(ch.tagName === "DIV" || ch.tagName === "P") zwinWBloku(ch, maObrazek(ch));
@@ -38588,7 +39036,10 @@ function _zwinPustePrzerwyWKontenerze(cont){
           poImgNode = true;
         } else if(nd.nodeType === 1 && nd.tagName === "BR"){
           brZRzedu++;
-          if(poImgNode || brZRzedu > 1) nd.remove();
+          /* W Safari/iPadOS Enter bywa zapisywany jako ciąg <br><br>, a nie
+             jako pusty blok DIV. Drugi <br> jest wtedy właściwym pustym
+             wierszem — usuwanie go kasowało odstęp po zapisie. */
+          if(!poImgNode && brZRzedu > 2) nd.remove();
         } else if(nd.nodeType === 3){
           if(/\n{3,}/.test(nd.textContent)) nd.textContent = nd.textContent.replace(/\n{3,}/g, "\n\n");
           if(nd.textContent.replace(/[\u00a0\s]/g, "")){
@@ -38740,18 +39191,22 @@ function noteCard(n){
  * Wywoływane po każdej zmianie danych. Poszczególne funkcje same pilnują,
  * żeby nie ruszać DOM bez potrzeby.
  */
-function renderAll(){
+function renderAll(deferHeavy=false){
   resetQueryCache();        // wyniki wyszukiwania liczymy raz na przerysowanie, nie cztery razy
   if(typeof resetLicznikowZakladek==="function") resetLicznikowZakladek();
   visibleCount = query ? 25 : domyslnyVisibleCount();
   renderTags(); renderBooks(); renderNotes();
-  if(typeof renderPubPanel === "function") renderPubPanel();
-  if(typeof updateUnifiedTabsBadges === "function") updateUnifiedTabsBadges();
-  if(typeof updateSidebarTrashBadge === "function") updateSidebarTrashBadge();
+  const odswiezCiezkie = ()=>{
+    if(typeof renderPubPanel === "function") renderPubPanel();
+    if(typeof updateUnifiedTabsBadges === "function") updateUnifiedTabsBadges();
+    if(typeof updateSidebarTrashBadge === "function") updateSidebarTrashBadge();
+    if(typeof centrumOdswiez === "function") centrumOdswiez();
+  };
+  if(deferHeavy) setTimeout(odswiezCiezkie,0);
+  else odswiezCiezkie();
   /* Centrum studium albo lista — nigdy oba i nigdy żadne. Decyzja zapada TU,
      po każdej zmianie filtrów, bo tylko wtedy jest pewne, że stan filtrów
      i widok kolumny się nie rozjadą. */
-  if(typeof centrumOdswiez === "function") centrumOdswiez();
   if(fsGuid) renderFs();
   /* Nazwy dla czytnika ekranu nadajemy od razu po przerysowaniu. Obserwator
      zmian też je nada, ale dopiero po oddaniu sterowania — a wtedy przez chwilę
@@ -39215,22 +39670,22 @@ function renderFs(){
     bar.innerHTML = `<span class="fsStat">${st.words} słów · ok. ${st.mins} min czytania</span>
       <span class="fsPct" title="Postęp czytania">0%</span>
       <span class="fsBarSp"></span>
-      <button class="fsBarBtn" data-fsb="toc" title="Spis treści (nagłówki)">${ICO.ul} Spis</button>
-      <button class="fsBarBtn" data-fsb="find" title="Znajdź w notatce">${ICO.search} Znajdź</button>
-      <button class="fsBarBtn" data-fsb="marks" title="Zakładki wewnątrz tej notatki">☆ Zakładki <span data-fmark-count>${readerMarks(n).length}</span></button>
-      <button class="fsBarBtn" data-fsb="mindmap" title="Otwórz lub utwórz Mapę Myśli dla tej notatki">🧠 Mapa myśli</button>
-      <button class="fsBarBtn" data-fsb="copy" title="Kopiuj treść notatki do schowka">${ICO.copy} Kopiuj</button>
-      <button class="fsBarBtn" data-fsb="print" title="Drukuj notatkę lub zapisz jako PDF">${ICO.printer} Drukuj</button>
-      <button class="fsBarBtn" data-fsb="top" title="Przewiń na początek notatki">↑ Góra</button>
-      <button class="fsBarBtn" data-fsb="bottom" title="Przewiń na koniec notatki">↓ Dół</button>`;
+      <button type="button" class="fsBarBtn" data-fsb="toc" title="Spis treści (nagłówki)">${ICO.ul} Spis</button>
+      <button type="button" class="fsBarBtn" data-fsb="find" title="Znajdź w notatce">${ICO.search} Znajdź</button>
+      <button type="button" class="fsBarBtn" data-fsb="marks" title="Zakładki wewnątrz tej notatki">☆ Zakładki <span data-fmark-count>${readerMarks(n).length}</span></button>
+      <button type="button" class="fsBarBtn" data-fsb="mindmap" title="Otwórz lub utwórz Mapę Myśli dla tej notatki">🧠 Mapa myśli</button>
+      <button type="button" class="fsBarBtn" data-fsb="copy" title="Kopiuj treść notatki do schowka">${ICO.copy} Kopiuj</button>
+      <button type="button" class="fsBarBtn" data-fsb="print" title="Drukuj notatkę lub zapisz jako PDF">${ICO.printer} Drukuj</button>
+      <button type="button" class="fsBarBtn" data-fsb="top" title="Przewiń na początek notatki">↑ Góra</button>
+      <button type="button" class="fsBarBtn" data-fsb="bottom" title="Przewiń na koniec notatki">↓ Dół</button>`;
     card.insertBefore(bar, cont);
     // panel wyszukiwania w notatce
     const fbox = document.createElement("div"); fbox.className="fsFind"; fbox.style.display="none";
     fbox.innerHTML = `<input type="search" class="fsFindInp" placeholder="Szukaj w tej notatce…" autocomplete="off">
       <span class="fsFindCnt">0/0</span>
-      <button class="fsFindBtn" data-ff="prev" title="Poprzednie">↑</button>
-      <button class="fsFindBtn" data-ff="next" title="Następne">↓</button>
-      <button class="fsFindBtn" data-ff="close" title="Zamknij">✕</button>`;
+      <button type="button" class="fsFindBtn" data-ff="prev" title="Poprzednie">↑</button>
+      <button type="button" class="fsFindBtn" data-ff="next" title="Następne">↓</button>
+      <button type="button" class="fsFindBtn" data-ff="close" title="Zamknij">✕</button>`;
     card.insertBefore(fbox, cont);
     // spis treści
     const toc = document.createElement("div"); toc.className="fsToc"; toc.style.display="none";
@@ -39819,6 +40274,8 @@ function minimalizujNotatke(){
   if(typeof fsGuid === "undefined" || !fsGuid) return;
   const card = document.querySelector("#fsWrap .ncard");
   const wasEditing = !!(card && card.classList.contains("editing"));
+  const editContent = wasEditing && card ? card.querySelector('.ncontent[contenteditable="true"]') : null;
+  const cursorOffset = editContent && typeof kursorOffset === "function" ? kursorOffset(editContent) : null;
   const n = (typeof notes !== "undefined" && Array.isArray(notes)) ? notes.find(x => x.g === fsGuid && !x.del) : null;
   if(wasEditing && card){
     const ec = card.querySelector(".ncontent");
@@ -39829,7 +40286,7 @@ function minimalizujNotatke(){
   const tytul = ((n && n.t) ? n.t.trim() : "") || (n && typeof refLabel === "function" ? refLabel(n) : "") || "Notatka";
   const curGuid = fsGuid;
   window._fsMinimizedStack = (window._fsMinimizedStack || []).filter(x => x.guid !== curGuid);
-  window._fsMinimizedStack.push({ guid: curGuid, title: tytul, wasEditing, scrollTop });
+  window._fsMinimizedStack.push({ guid: curGuid, title: tytul, wasEditing, cursorOffset, scrollTop });
   if(window._fsMinimizedStack.length > 8) window._fsMinimizedStack.shift();
   closeFs(false);
   odswiezDockMinimalizacji();
@@ -39847,7 +40304,7 @@ function przywrocZminimalizowanaNotatke(targetGuid){
     return;
   }
   if(typeof openFs === "function") openFs(n);
-  setTimeout(() => {
+  const przywrocPozycje = () => {
     const modal = $("modalFs");
     const scEl = modal ? modal.querySelector(".fsmodal") : null;
     if(st.wasEditing){
@@ -39856,12 +40313,36 @@ function przywrocZminimalizowanaNotatke(targetGuid){
         toggleEdit(card, n);
       }
     }
-    if(scEl && st.scrollTop) scEl.scrollTop = st.scrollTop;
-  }, 60);
+    if(scEl) scEl.scrollTop = Math.max(0, st.scrollTop || 0);
+    if(st.wasEditing && st.cursorOffset != null){
+      const ce = document.querySelector('#fsWrap .ncard.editing .ncontent[contenteditable="true"]');
+      if(ce && typeof ustawKursorOffset === "function"){
+        ustawKursorOffset(ce, st.cursorOffset);
+        if(scEl) scEl.scrollTop = Math.max(0, st.scrollTop || 0);
+      }
+    }
+  };
+  /* iPadOS przelicza visualViewport i klawiaturę kilka razy po otwarciu
+     edytora. Jednorazowe ustawienie scrollTop było przez to nadpisywane,
+     zwykle przewinięciem na koniec notatki. Krótka, wygaszana seria przywraca
+     zapisane miejsce bez blokowania późniejszego ręcznego przewijania. */
+  setTimeout(przywrocPozycje, 60);
+  setTimeout(przywrocPozycje, 180);
+  setTimeout(przywrocPozycje, 420);
+  setTimeout(przywrocPozycje, 800);
 }
 (function(){
   const minBtn = $("fsMinBtn");
   if(minBtn) minBtn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); minimalizujNotatke(); };
+  const railBtn = $("fsRailToggle");
+  if(railBtn) railBtn.onclick = (e) => {
+    e.preventDefault(); e.stopPropagation();
+    const modal = $("modalFs");
+    if(!modal) return;
+    const open = modal.classList.toggle("fs-rail-open");
+    railBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    railBtn.title = open ? "Ukryj narzędzia notatki" : "Pokaż narzędzia notatki";
+  };
 })();
 /* ===== CZYTNIK: nawigacja, panel Aa, pasek postępu, wake lock ===== */
 function fsGo(dir){
@@ -39929,11 +40410,18 @@ function openReadPop(btn){
     `<div class="rp-row"><span class="rp-lbl">Gest między notatkami</span>${seg("swipe",[{v:"1",t:"Włącz",on:readerSwipe},{v:"0",t:"Wyłącz",on:!readerSwipe}])}</div>`+
     `<div class="rp-row"><span class="rp-lbl">Nie wygaszaj ekranu</span>${seg("wake",[{v:"1",t:"Włącz",on:readerWake},{v:"0",t:"Wyłącz",on:!readerWake}])}</div>`;
   pop.style.display="block";
-  const r=btn.getBoundingClientRect(), w=pop.offsetWidth||280, h=pop.offsetHeight||300;
-  const _ob = (typeof widocznyObszar==="function") ? widocznyObszar()
-            : {lewo:0, gora:0, prawo:innerWidth, dol:innerHeight, szer:innerWidth};
-  pop.style.left = Math.max(_ob.lewo+8, Math.min(r.left, _ob.prawo-w-8))+"px";
-  pop.style.top  = Math.max(_ob.gora+8, Math.min(r.top-h-10, _ob.dol-h-8))+"px";
+  /* Kotwicz menu do faktycznie klikniętego przycisku. Wcześniej wywołanie
+     z „Więcej” szukało ukrytego starego przycisku Aa, którego rect miał 0,0,
+     więc ramka lądowała w lewym górnym rogu. */
+  if(!btn || !btn.getBoundingClientRect || !btn.isConnected){
+    btn=document.querySelector("#fsWrap .ncard.editing .editbar .eb-reader") ||
+        document.querySelector("#fsWrap .ncard.editing .editbar .eb-more");
+  }
+  if(typeof placeDropdown === "function") placeDropdown(pop, btn);
+  else {
+    const r=btn&&btn.getBoundingClientRect?btn.getBoundingClientRect():{left:10,bottom:50,top:50};
+    pop.style.left=Math.max(8,r.left)+"px"; pop.style.top=Math.max(8,r.bottom+6)+"px";
+  }
 }
 $("readPop").addEventListener("pointerdown", e=>{
   const b=e.target.closest("button[data-v]"); if(!b) return;
@@ -40209,6 +40697,8 @@ function wypelnijPanelSzukania(){
   if($("sField")) $("sField").value=searchOpts.field||"all";
   $("sDateFrom").value=searchOpts.dateFrom; $("sDateTo").value=searchOpts.dateTo;
   $("sHighlight").value=String(searchOpts.highlight); $("sExtra").value=searchOpts.extra;
+  document.querySelectorAll("[data-squick]").forEach(b=>b.classList.toggle("on",
+    b.dataset.squick === (searchOpts.group!=="all" ? searchOpts.group : searchOpts.extra!=="all" ? searchOpts.extra : "all")));
   renderSavedSearches();
 }
 function zapiszOpcjeZPanelu(){
@@ -40220,6 +40710,15 @@ document.querySelectorAll("[data-smode]").forEach(b=>b.onclick=()=>{
   searchMode=b.dataset.smode; lsSet(KP+"SearchMode",searchMode); resetSearchWindow(); parseQuery($("search").value); wypelnijPanelSzukania(); renderAll();
 });
 ["sScope","sGroup","sField","sDateFrom","sDateTo","sHighlight","sExtra"].forEach(id=>{ const el=$(id); if(el) el.addEventListener("change",zapiszOpcjeZPanelu); });
+document.querySelectorAll("[data-squick]").forEach(b=>b.addEventListener("click",()=>{
+  const k=b.dataset.squick;
+  if(["all","bible","publication","own"].includes(k)){ searchOpts.group=k; searchOpts.extra="all"; }
+  else { searchOpts.group="all"; searchOpts.extra=k; }
+  lsSet(KP+"SearchOpts",JSON.stringify(searchOpts)); resetSearchWindow(); resetQueryCache();
+  wypelnijPanelSzukania();
+  if(query && typeof uruchomWorkerSzukania==="function") uruchomWorkerSzukania();
+  renderAll();
+}));
 $("sClearQuery").onclick=()=>{
   $("search").value=""; parseQuery("");
   if(sortMode==="relevance"){
@@ -40228,7 +40727,7 @@ $("sClearQuery").onclick=()=>{
   }
   renderAll();
 };
-$("sClearFilters").onclick=()=>{ searchOpts={scope:"current",group:"all",dateFrom:"",dateTo:"",highlight:"all",extra:"all"}; lsSet(KP+"SearchOpts",JSON.stringify(searchOpts)); resetSearchWindow(); resetQueryCache(); wypelnijPanelSzukania(); renderAll(); };
+$("sClearFilters").onclick=()=>{ searchOpts={scope:"current",group:"all",field:"all",dateFrom:"",dateTo:"",highlight:"all",extra:"all"}; lsSet(KP+"SearchOpts",JSON.stringify(searchOpts)); resetSearchWindow(); resetQueryCache(); wypelnijPanelSzukania(); renderAll(); };
 $("sSave").onclick=async()=>{
   const q=$("search").value.trim(); if(!q&&!aktywneOpcjeSzukania()){toast("Najpierw wpisz zapytanie albo wybierz filtr");return;}
   const name=await askText({title:"Nazwa inteligentnej zakładki",value:q||"Moje wyszukiwanie",okLabel:"Zapisz"}); if(!name)return;
@@ -40367,17 +40866,17 @@ function renderSearchStatus(arr){
   const bibleBadge = qBibleMatch ? `<span class="ssChip on" style="font-weight:700;" title="Rozpoznano werset biblijny (dopasowanie z zakresami)">📖 ${esc(qBibleMatch.label)}</span>` : "";
   const curField = searchOpts.field || "all";
   const fieldChips = [["all","Wszędzie"],["title","Tytuł"],["body","Treść"],["ref","Werset"],["tag","Etykieta"]]
-    .map(([k,l])=>`<button class="ssChip${curField===k?" on":""}" data-ssfield="${k}">${l}</button>`).join("");
+    .map(([k,l])=>`<button type="button" class="ssChip${curField===k?" on":""}" data-ssfield="${k}">${l}</button>`).join("");
   const extraNazwy = {img:"ze zdjęciem",audio:"audio",attach:"załącznik",questions:"pytania",links:"wzmianki",week:"ostatni tydzień",month:"ostatni miesiąc",year:"bieżący rok",fav:"ulubione",pin:"przypięte",edited:"edytowane"};
-  const extraBadge = (searchOpts.extra && searchOpts.extra!=="all" && extraNazwy[searchOpts.extra]) ? `<button class="ssChip on" data-ssextraclear="1" title="Usuń filtr dodatkowy">Filtr: ${extraNazwy[searchOpts.extra]} ×</button>` : "";
+  const extraBadge = (searchOpts.extra && searchOpts.extra!=="all" && extraNazwy[searchOpts.extra]) ? `<button type="button" class="ssChip on" data-ssextraclear="1" title="Usuń filtr dodatkowy">Filtr: ${extraNazwy[searchOpts.extra]} ×</button>` : "";
   box.innerHTML=`<span class="ssInfo">${searchMode==="smart"?"Inteligentnie":"Dokładnie"} · ${arr.length}${searchWasLimited?"+":""} wyników${calosc}</span>`+
     bibleBadge+
-    (zakres?`<button class="ssChip on ssZakres" data-ssfiltersclear="1" title="Usuń zawężenie">Wyniki w: ${esc(zakres)} ×</button>`:"")+
+    (zakres?`<button type="button" class="ssChip on ssZakres" data-ssfiltersclear="1" title="Usuń zawężenie">Wyniki w: ${esc(zakres)} ×</button>`:"")+
     extraBadge+
     `<span class="ssFieldGrp" title="Zakres przeszukiwanego pola notatek">${fieldChips}</span>`+
-    [["all","Wszystkie"],["bible","Biblia"],["publication","Publikacje"],["own","Własne"]].map(([k,l])=>`<button class="ssChip${searchOpts.group===k?" on":""}" data-ssgroup="${k}">${l} ${cnt[k]||0}</button>`).join("")+
-    (searchWasLimited&&!searchInProgress?`<button class="ssNav" data-ssmore="1">Wczytaj dalsze</button>`:"")+
-    `<button class="ssNav" data-ssnav="-1" title="Poprzedni wynik">↑</button><button class="ssNav" data-ssnav="1" title="Następny wynik">↓</button><button class="ssNav" data-ssexport="1" title="Eksportuj wyniki (Word / PDF)">📄 Eksportuj…</button><button class="ssNav" data-sshelp="1">Instrukcja</button><button class="ssNav" data-ssclear="1">Wyczyść</button>`;
+    [["all","Wszystkie"],["bible","Biblia"],["publication","Publikacje"],["own","Własne"]].map(([k,l])=>`<button type="button" class="ssChip${searchOpts.group===k?" on":""}" data-ssgroup="${k}">${l} ${cnt[k]||0}</button>`).join("")+
+    (searchWasLimited&&!searchInProgress?`<button type="button" class="ssNav" data-ssmore="1">Wczytaj dalsze</button>`:"")+
+    `<button type="button" class="ssNav" data-ssnav="-1" title="Poprzedni wynik">↑</button><button type="button" class="ssNav" data-ssnav="1" title="Następny wynik">↓</button><button type="button" class="ssNav" data-ssexport="1" title="Eksportuj wyniki (Word / PDF)">📄 Eksportuj…</button><button type="button" class="ssNav" data-sshelp="1">Instrukcja</button><button type="button" class="ssNav" data-ssclear="1">Wyczyść</button>`;
   box.onclick=e=>{
     if(e.target.closest("[data-ssfiltersclear]")){
       filt.tag="all";filt.book="all";filt.ch=null;filt.pub="all";persistFilt();resetSearchWindow();resetQueryCache();renderAll();return;
@@ -40618,14 +41117,14 @@ function otworzPanelWygladu(triggerEl){
 
   // 2. Kompozycje na całą aplikację (zmniejszona intensywność o 15% — szlachetne, pastelowe tony)
   const kompozycjeList = [
-    { id: "reset", name: "Domyślna", color: "#174a37", grad: "linear-gradient(135deg, #0b4938, #174a37)" },
-    { id: "sapphire", name: "Szafir", color: "#2946a4", grad: "linear-gradient(135deg, #1c274f, #2946a4, #3469dc)" },
-    { id: "emerald", name: "Szmaragd", color: "#0d6f53", grad: "linear-gradient(135deg, #0b4938, #0d6f53, #108b65)" },
-    { id: "amethyst", name: "Ametyst", color: "#7035cc", grad: "linear-gradient(135deg, #3a0e5d, #57247f, #7035cc)" },
-    { id: "amber", name: "Bursztyn", color: "#a75516", grad: "linear-gradient(135deg, #703717, #884218, #a75516)" },
-    { id: "terracotta", name: "Terakota", color: "#b4471a", grad: "linear-gradient(135deg, #74311a, #90391c, #b4471a)" },
-    { id: "midnight", name: "Północ", color: "#263e82", grad: "linear-gradient(135deg, #040715, #111828, #263e82)" },
-    { id: "slate", name: "Grafit", color: "#364152", grad: "linear-gradient(135deg, #111828, #364152, #4a5566)" }
+    { id: "reset", name: "Domyślna", color: "#557b68", grad: "linear-gradient(135deg, #dce9e0, #b9d0c0)" },
+    { id: "sapphire", name: "Szafir", color: "#7186a4", grad: "linear-gradient(135deg, #e5ebf0, #afbece)" },
+    { id: "emerald", name: "Szmaragd", color: "#6d927d", grad: "linear-gradient(135deg, #e3eee7, #a9c3b2)" },
+    { id: "amethyst", name: "Ametyst", color: "#9485a8", grad: "linear-gradient(135deg, #eeeaf2, #c1b4cf)" },
+    { id: "amber", name: "Bursztyn", color: "#b29668", grad: "linear-gradient(135deg, #f3eddf, #d7c39a)" },
+    { id: "terracotta", name: "Terakota", color: "#b78372", grad: "linear-gradient(135deg, #f2e7e1, #d4b3a5)" },
+    { id: "midnight", name: "Północ", color: "#6e7f9b", grad: "linear-gradient(135deg, #e2e8ef, #abbace)" },
+    { id: "slate", name: "Grafit", color: "#78828a", grad: "linear-gradient(135deg, #e9edef, #bdc8ce)" }
   ];
 
   const kompGridHtml = kompozycjeList.map(k => {
@@ -41369,6 +41868,7 @@ const IE_LICZ   = svgIc('<path d="M4 6.5h16M4 11h16M4 15.5h10"/><path d="M15.6 1
 const IE_MIOTLA = svgIc('<path d="M13.6 3.6l6.8 6.8"/><path d="M15.4 8.4L8.2 15.6a3 3 0 0 0-.8 1.5L6.6 21l3.9-.8a3 3 0 0 0 1.5-.8l7.2-7.2z"/><path d="M9.2 12.6l2.2 2.2"/>');
 const IE_GORNY  = svgIc('<path d="M3.5 7l7 10M10.5 7l-7 10"/><path d="M15.4 8.6c0-1.2 1-2.1 2.2-2.1s2.2.9 2.2 2.1c0 1.9-4.4 2.4-4.4 4.6h4.4"/>');
 const IE_DOLNY  = svgIc('<path d="M3.5 6l7 10M10.5 6l-7 10"/><path d="M15.4 15.4c0-1.2 1-2.1 2.2-2.1s2.2.9 2.2 2.1c0 1.9-4.4 2.4-4.4 4.6h4.4"/>');
+const IE_PAPERCLIP = svgIc('<path d="M8.2 12.7l6.4-6.4a3.1 3.1 0 0 1 4.4 4.4l-8.6 8.6a5.1 5.1 0 0 1-7.2-7.2l8.4-8.4a3.2 3.2 0 0 1 4.5 4.5l-8.1 8.1a1.4 1.4 0 0 1-2-2l7.2-7.2"/>');
 /* Style akapitu. Świadomie NIE jest to lista <select>: wybranie w niej tej samej
    pozycji co obecna nie wywołuje żadnego zdarzenia, więc na iPadzie wyglądało to
    tak, jakby opcja przestała działać. Zwykłe menu reaguje na każde dotknięcie. */
@@ -41483,31 +41983,32 @@ function buildEditbar(n){
   const fontOpts = opcja(["","Domyślna"]) +
     FONT_GRUPY.map(([grupa,kroje])=>`<optgroup label="${esc(grupa)}">${kroje.map(opcja).join("")}</optgroup>`).join("");
   bar.innerHTML = `
-    <button data-cmd="undo" title="Cofnij">${ICO.undo}</button>
-    <button data-cmd="redo" title="Ponów">${ICO.redo}</button>
+    <button type="button" data-cmd="undo" title="Cofnij">${ICO.undo}</button>
+    <button type="button" data-cmd="redo" title="Ponów">${ICO.redo}</button>
     <span class="eb-sep"></span>
-    <button class="eb-block" data-pop="blok" title="Styl akapitu, interlinia i odstępy"><span class="eb-blockLbl">Treść</span>${IE_STRZ}</button>
+    <button type="button" class="eb-block" data-pop="blok" aria-haspopup="menu" aria-label="Akapit" title="Akapit — styl, interlinia, odstęp/margines, wcięcie i wyrównanie">${ICO.alignJustify}</button>
+    <button type="button" class="eb-nav" data-pop="nav" aria-haspopup="menu" aria-label="Nawigacja" title="Nawigacja i narzędzia">${ICO.ul}</button>
     <select class="eb-font eb-mobile-extra" title="Czcionka tekstu notatki">${fontOpts}</select>
     <span class="eb-sep"></span>
-    <button data-cmd="bold" data-st="bold" title="Pogrubienie"><b>B</b></button>
-    <button data-cmd="italic" data-st="italic" title="Kursywa"><i>I</i></button>
-    <button data-cmd="underline" data-st="underline" title="Podkreślenie"><u>U</u></button>
-    <button class="eb-mobile-extra" data-cmd="strikeThrough" data-st="strikeThrough" title="Przekreślenie"><s>S</s></button>
-    <button class="eb-painter" data-painter="1" title="Malarz formatów — kopiuj, potem nałóż">🖌</button>
+    <button type="button" data-cmd="bold" data-st="bold" title="Pogrubienie"><b>B</b></button>
+    <button type="button" data-cmd="italic" data-st="italic" title="Kursywa"><i>I</i></button>
+    <button type="button" data-cmd="underline" data-st="underline" title="Podkreślenie"><u>U</u></button>
+    <button type="button" class="eb-mobile-extra" data-cmd="strikeThrough" data-st="strikeThrough" title="Przekreślenie"><s>S</s></button>
+    <button type="button" class="eb-painter" data-painter="1" title="Malarz formatów — kopiuj, potem nałóż">🖌</button>
     <span class="eb-sep"></span>
-    <button class="eb-mobile-extra" data-cmd="insertUnorderedList" data-st="insertUnorderedList" title="Lista punktowana">${ICO.ul}</button>
-    <button class="eb-mobile-extra" data-cmd="insertOrderedList" data-st="insertOrderedList" title="Lista numerowana">${ICO.ol}</button>
+    <button type="button" class="eb-mobile-extra" data-cmd="insertUnorderedList" data-st="insertUnorderedList" title="Lista punktowana">${ICO.ul}</button>
+    <button type="button" class="eb-mobile-extra" data-cmd="insertOrderedList" data-st="insertOrderedList" title="Lista numerowana">${ICO.ol}</button>
     <span class="eb-sep"></span>
-    <button class="eb-color" data-pop="color" title="Kolor / podświetlenie">${svgIc('<circle cx="12" cy="12" r="8.6"/><circle cx="9" cy="9.6" r="1" fill="currentColor" stroke="none"/><circle cx="14.6" cy="9.6" r="1" fill="currentColor" stroke="none"/><circle cx="9.6" cy="14.8" r="1" fill="currentColor" stroke="none"/>')}</button>
-    <button class="eb-ins eb-mobile-extra" data-pop="ins" title="Wstaw: odnośnik do wersetu, cytat, listę zadań, link, linię">${ICO.plus}</button>
+    <button type="button" class="eb-color" data-pop="color" title="Kolor / podświetlenie">${svgIc('<circle cx="12" cy="12" r="8.6"/><circle cx="9" cy="9.6" r="1" fill="currentColor" stroke="none"/><circle cx="14.6" cy="9.6" r="1" fill="currentColor" stroke="none"/><circle cx="9.6" cy="14.8" r="1" fill="currentColor" stroke="none"/>')}</button>
+    <button type="button" class="eb-ins eb-mobile-extra" data-pop="ins" title="Wstaw: odnośnik do wersetu, cytat, listę zadań, link, linię">${ICO.plus}</button>
     <label class="eb-img eb-mobile-extra" title="Wstaw zdjęcie / ilustrację">${ICO.image}<input type="file" accept="image/*" multiple style="display:none"></label>
-    <label class="eb-audio-btn eb-mobile-extra" title="Wstaw plik audio (.mp3, .m4a, .wav)">🎵<input type="file" class="eb-audio-input" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.webm" multiple style="display:none"></label>
-    <label class="eb-video-btn eb-mobile-extra" title="Wstaw plik wideo (.mp4, .webm, .mov)">🎬<input type="file" class="eb-video-input" accept="video/*,.mp4,.webm,.mov,.m4v" multiple style="display:none"></label>
-    <button type="button" class="eb-rec-btn eb-mobile-extra" data-rec="1" title="Dyktafon — nagraj notatkę głosową">🎙️</button>
-    <button data-outline="1" title="Spis nagłówków i zwijanie sekcji">☷</button>
-    <button class="eb-more" data-pop="more" title="Więcej: wcięcia, wyrównanie, indeks, wyczyść">${IC_DOTS}</button>`;
+    <button type="button" class="eb-media-toggle" data-pop="media" aria-label="Multimedia" title="Multimedia: audio, nagrania, filmy, zdjęcia i dokumenty">${IE_PAPERCLIP}</button>
+    <span class="eb-sep eb-note-sep"></span>
+    <button type="button" class="eb-note-save" data-unified-act="save" title="Zapisz zmiany">${ICO.save}<span class="eb-save-label">Zapisz</span></button>
+    <span class="editSaveState" data-state="saved" role="status" aria-live="polite">Zapisano</span>
+    <button type="button" class="eb-more" data-pop="more" aria-label="Więcej funkcji" title="Więcej funkcji">${IC_DOTS}</button>`;
   bar.addEventListener("pointerdown", ev=>{
-    if(ev.target.closest("select, label.eb-img, label.eb-audio-btn, label.eb-video-btn")){
+    if(ev.target.closest("select, label.eb-img")){
       edSavedRange = captureRange();
       return;
     }
@@ -41519,12 +42020,27 @@ function buildEditbar(n){
       otworzDyktafon(ce);
       return;
     }
+    const readerSettings=ev.target.closest("[data-reader-settings]");
+    if(readerSettings){ ev.preventDefault(); openReadPop(readerSettings); return; }
     const pop = ev.target.closest("[data-pop]");
     if(pop){ ev.preventDefault(); edSavedRange = captureRange(); openEbPop(pop.dataset.pop, pop, bar); return; }
     const malarz=ev.target.closest("[data-painter]");
     if(malarz){ev.preventDefault();edSavedRange=captureRange();malarzFormatKlik(bar);return;}
     const outline=ev.target.closest("[data-outline]");
     if(outline){ev.preventDefault();const ce=bar.parentElement.querySelector(".ncontent");otworzSpisNotatki(ce);return;}
+    const unified = ev.target.closest("[data-unified-act]");
+    if(unified){
+      ev.preventDefault();
+      const card = bar.closest(".ncard");
+      const nn = card && notes.find(x=>x.g===card.dataset.g);
+      const act = unified.dataset.unifiedAct;
+      if(act === "save"){
+        const saveBtn = card && card.querySelector('.ntools [data-act="edit"]');
+        if(saveBtn) saveBtn.click();
+      } else if(nn && act === "pin") togglePin(nn);
+      else if(nn && act === "fav") toggleFav(nn);
+      return;
+    }
     ev.preventDefault();                          // nie gub zaznaczenia
     const b = ev.target.closest("[data-cmd]");
     if(b) wykonajWTresci(b.dataset.cmd, bar);
@@ -41556,14 +42072,6 @@ function buildEditbar(n){
     if(!wstawione) toast("Nie udało się wczytać zdjęcia");
     else if(pliki.length > 1) toastOk("Wstawiono zdjęć: " + wstawione);
     if(wstawione) histZapisz(ceIns);
-  });
-  bar.querySelector(".eb-audio-input")?.addEventListener("change", ev=>{
-    obsluzWyborPlikowMedia(ev.target.files, "audio", bar.parentElement.querySelector(".ncontent"));
-    ev.target.value = "";
-  });
-  bar.querySelector(".eb-video-input")?.addEventListener("change", ev=>{
-    obsluzWyborPlikowMedia(ev.target.files, "video", bar.parentElement.querySelector(".ncontent"));
-    ev.target.value = "";
   });
   return bar;
 }
@@ -42068,7 +42576,7 @@ function oczyscWklejanyHtml(rawHtml, plainText, opcje){
       if(tag === "BLOCKQUOTE"){
         const kl = node.className || "";
         if(/(^|\s)callout(\s|$)/.test(kl)){
-          const rodz = (kl.match(/callout-(important|conclusion|question|example)/) || [])[1] || "important";
+          const rodz = (kl.match(/callout-(goal|gem|important|conclusion|question|example)/) || [])[1] || "important";
           const div = document.createElement("div");
           div.className = "callout callout-" + rodz;
           walk(node, div);
@@ -42708,12 +43216,16 @@ function updateEditbarState(bar){
     let on=false; try{ on=document.queryCommandState(b.dataset.st); }catch(e){}
     b.classList.toggle("active", !!on);
   });
-  /* Przycisk stylu pokazuje styl miejsca, w którym stoi kursor. */
+  /* Przycisk pozostaje jednoznacznie nazwany „Akapit”. Bieżący styl pokazujemy
+     w podpowiedzi, żeby nazwa nie zmieniała się na „Treść” i nie sugerowała,
+     że zniknęły ustawienia wcięcia oraz odstępów. */
   const etykieta = bar.querySelector(".eb-blockLbl");
   if(etykieta){
     const teraz = biezacyBlok();
     const nazwa = (BLOK_STYLE.find(x=>x[0]===teraz) || BLOK_STYLE[0])[1];
-    if(etykieta.textContent !== nazwa) etykieta.textContent = nazwa;
+    etykieta.textContent = "Akapit";
+    const blokBtn = etykieta.closest(".eb-block");
+    if(blokBtn) blokBtn.title = "Akapit — bieżący styl: " + nazwa + "; interlinia, odstęp/margines, wcięcie i wyrównanie";
   }
 }
 /** Nazwa bloku, w którym stoi kursor: DIV, H2, H3 albo BLOCKQUOTE. */
@@ -42768,15 +43280,30 @@ function openEbPop(kind, btn, bar){
     pop.innerHTML =
       `<div class="dd-lbl">Styl akapitu</div>`+ poz("blok", BLOK_STYLE, teraz)+
       `<div class="dd-sep"></div><div class="dd-lbl">${IE_INTER}Interlinia</div>`+ poz("lh", INTERLINIE, lhTeraz)+
-      `<div class="dd-sep"></div><div class="dd-lbl">${IE_ODSTEP}Odstęp przed i po akapicie</div>`+ poz("pm", ODSTEPY, pmTeraz)+
-      `<div class="dd-sep"></div><div data-narz="empty-lines">↕ Usuń nadmiar pustych wierszy</div>`;
+      `<div class="dd-sep"></div><div class="dd-lbl">${IE_ODSTEP}Odstęp / margines akapitu</div>`+ poz("pm", ODSTEPY, pmTeraz)+
+      `<div class="dd-sep"></div><div class="dd-lbl">Wcięcie i wyrównanie</div>
+       <div data-cmd="outdent">⇐ Zmniejsz wcięcie</div>
+       <div data-cmd="indent">⇒ Zwiększ wcięcie</div>
+       <div data-cmd="justifyLeft">≡ Do lewej</div>
+       <div data-cmd="justifyCenter">≡ Wyśrodkuj</div>
+       <div data-cmd="justifyFull">≡ Wyjustuj</div>
+       <div class="dd-sep"></div><div data-narz="empty-lines">↕ Usuń nadmiar pustych wierszy</div>`;
   } else if(kind==="media"){
     pop.innerHTML =
-      `<div class="dd-lbl">Multimedia i nagrania</div>
-       <div data-ins="voice-rec">🎙️ Dyktafon (nagraj notatkę głosową)…</div>
-       <div class="dd-sep"></div>
-       <label class="dd-file-item">🎵 Wstaw plik audio (.mp3, .m4a, .wav)…<input type="file" class="pop-audio-input" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.webm" multiple style="display:none"></label>
-       <label class="dd-file-item">🎬 Wstaw plik wideo (.mp4, .webm, .mov)…<input type="file" class="pop-video-input" accept="video/*,.mp4,.webm,.mov,.m4v" multiple style="display:none"></label>`;
+      `<div class="dd-lbl">Multimedia w notatce</div>
+       <label class="eb-media-row"><span class="eb-media-ico">🎵</span><span><b>Dodaj plik audio</b><small>MP3, M4A, WAV i inne</small></span><input type="file" class="pop-audio-input" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.webm" multiple style="display:none"></label>
+       <div class="eb-media-row" data-ins="voice-rec"><span class="eb-media-ico">🎙️</span><span><b>Nagraj dźwięk</b><small>Wbudowany dyktafon z odsłuchem</small></span><span aria-hidden="true">›</span></div>
+       <label class="eb-media-row"><span class="eb-media-ico">🎬</span><span><b>Dodaj film</b><small>MP4, MOV, WebM i inne</small></span><input type="file" class="pop-video-input" accept="video/*,.mp4,.webm,.mov,.m4v" multiple style="display:none"></label>
+       <div class="eb-media-row" data-media-act="image"><span class="eb-media-ico">🖼️</span><span><b>Dodaj zdjęcie</b><small>JPG, PNG, HEIC i inne</small></span><span aria-hidden="true">›</span></div>
+       <label class="eb-media-row"><span class="eb-media-ico">📄</span><span><b>Dodaj dokument</b><small>PDF, Word, TXT i inne pliki</small></span><input type="file" class="pop-doc-input" accept="application/pdf,.pdf,.doc,.docx,.odt,.rtf,.txt,.csv,.zip" multiple style="display:none"></label>`;
+  } else if(kind==="nav"){
+    pop.innerHTML =
+      `<div class="dd-lbl">Nawigacja i narzędzia</div>
+       <div data-rail-act="toc">${ICO.ul}Spis treści</div>
+       <div data-rail-act="verses">${ICO.book}Wersety</div>
+       <div data-rail-act="history">${ICO.undo}Historia</div>
+       <div data-rail-act="search">${ICO.search}Wyszukiwanie</div>
+       <div data-note-act="reader">Aa Ustawienia tekstu</div>`;
   } else if(kind==="ins"){
     pop.innerHTML =
       `<div data-ins="verse">${ICO.book}Odnośnik do wersetu (JW Library)</div>
@@ -42806,21 +43333,19 @@ function openEbPop(kind, btn, bar){
        <div data-ins="tpl">${IE_SZABLON}Szablon notatki…</div>`;
   } else {
     pop.innerHTML =
-      `<div class="ebMobileMenu" data-mobile-act="font">Aa Czcionka notatki…</div>
+      `<div class="eb-menu-group">Zarządzanie</div>
+       <div data-note-act="menu">⋯ Pozostałe działania notatki</div>
+       <div data-note-act="delete" class="dd-danger">${ICO.trash}Usuń notatkę</div>
+       <div class="dd-sep"></div>
+       <div class="ebMobileMenu" data-mobile-act="font">Aa Czcionka notatki…</div>
        <div class="ebMobileMenu" data-cmd="strikeThrough">${svgIc('<path d="M4 12h16"/><path d="M8 8c0-2 2-3 4-3s4 1 4 3"/><path d="M8 16c1 3 7 3 8-1"/>')}Przekreślenie</div>
        <div class="ebMobileMenu" data-cmd="insertUnorderedList">${ICO.ul}Lista punktowana</div>
        <div class="ebMobileMenu" data-cmd="insertOrderedList">${ICO.ol}Lista numerowana</div>
        <div class="ebMobileMenu" data-mobile-act="insert">${ICO.plus}Wstaw element…</div>
        <div class="ebMobileMenu" data-mobile-act="image">${ICO.image}Wstaw zdjęcie…</div>
        <div class="ebMobileMenu" data-mobile-act="media">🎙️ Multimedia i dyktafon…</div>
+       <div class="ebMobileMenu ebMoreAlways" data-mobile-act="painter">🖌 Kopiuj formatowanie</div>
        <div class="ebMobileMenu dd-sep"></div>
-       <div data-cmd="outdent">${ICO.outdent}Zmniejsz wcięcie</div>
-       <div data-cmd="indent">${ICO.indent}Zwiększ wcięcie</div>
-       <div class="dd-sep"></div>
-       <div data-cmd="justifyLeft">${ICO.alignLeft}Do lewej</div>
-       <div data-cmd="justifyCenter">${ICO.alignCenter}Wyśrodkuj</div>
-       <div data-cmd="justifyFull">${ICO.alignJustify}Wyjustuj</div>
-       <div class="dd-sep"></div>
        <div data-cmd="superscript">${IE_GORNY}Indeks górny</div>
        <div data-cmd="subscript">${IE_DOLNY}Indeks dolny</div>
        <div class="dd-sep"></div>
@@ -42851,7 +43376,7 @@ function openEbPop(kind, btn, bar){
        <div class="dd-sep"></div>
        <div data-clear="1">${IE_MIOTLA}Wyczyść formatowanie</div>`;
   }
-  pop.dataset.ce = ""; pop._ce = ce;
+  pop.dataset.ce = ""; pop._ce = ce; pop._anchor = btn;
   if(typeof oznaczPozycjeMenu==="function") oznaczPozycjeMenu(pop);
   pop.style.display="block";
   /* Menu bywa długie (np. „Więcej"), a na iPadzie w podzielonym oknie brakuje miejsca.
@@ -42875,17 +43400,51 @@ $("ebPop").addEventListener("change", ev=>{
     pop.style.display="none";
     obsluzWyborPlikowMedia(ev.target.files, "video", ce);
     ev.target.value = "";
+  } else if(ev.target.classList.contains("pop-doc-input")){
+    pop.style.display="none";
+    obsluzWyborPlikowDokumentow(ev.target.files, ce);
+    ev.target.value = "";
   }
 });
 $("ebPop").addEventListener("pointerdown", ev=>{
-  if(ev.target.closest("label.dd-file-item, input[type=file]")){
+  if(ev.target.closest("label.dd-file-item, label.eb-media-row, input[type=file]")){
     edSavedRange = captureRange();
     return;
   }
-  ev.preventDefault();
   const pop=$("ebPop"); const ce=pop._ce;
+  const noteAct = ev.target.closest("[data-note-act]");
+  if(noteAct){
+    ev.preventDefault();
+    pop.style.display="none";
+    const card = ce && ce.closest(".ncard");
+    const nn = card && notes.find(x=>x.g===card.dataset.g);
+    const act = noteAct.dataset.noteAct;
+    if(nn && act === "pin") togglePin(nn);
+    else if(nn && act === "fav") toggleFav(nn);
+    else if(nn && act === "tags"){
+      card.classList.toggle("showtags");
+      const b = card.querySelector('[data-act="tagpanel"]');
+      if(b) b.classList.toggle("tagon", card.classList.contains("showtags"));
+    } else if(nn && act === "reader"){
+      openReadPop(pop._anchor || card.querySelector(".eb-reader") || card.querySelector(".eb-more"));
+    } else if(nn && act === "menu"){
+      const b = card.querySelector('[data-act="more"]');
+      if(b) otworzMenuNotatki(b, nn, card);
+    } else if(nn && act === "delete"){
+      delNote(nn).then(()=>{ if(nn.del && typeof closeFs === "function") closeFs(); });
+    }
+    return;
+  }
+  const railAct = ev.target.closest("[data-rail-act]");
+  if(railAct){
+    ev.preventDefault();
+    pop.style.display="none";
+    if(typeof obsluzFsRailAkcje === "function") obsluzFsRailAkcje(railAct.dataset.railAct);
+    return;
+  }
   const mobile=ev.target.closest("[data-mobile-act]");
   if(mobile){
+    ev.preventDefault();
     const bar=ce && ce.parentElement && ce.parentElement.querySelector(".editbar");
     const act=mobile.dataset.mobileAct;
     pop.style.display="none";
@@ -42895,7 +43454,7 @@ $("ebPop").addEventListener("pointerdown", ev=>{
       openEbPop("ins",b||bar.querySelector(".eb-more"),bar);
     } else if(act==="image") bar.querySelector(".eb-img input")?.click();
     else if(act==="media"){
-      const b=bar.querySelector(".eb-media");
+      const b=bar.querySelector(".eb-media-toggle");
       openEbPop("media",b||bar.querySelector(".eb-more"),bar);
     }
     else if(act==="font"){
@@ -42904,10 +43463,27 @@ $("ebPop").addEventListener("pointerdown", ev=>{
         try{ if(s.showPicker) s.showPicker(); else { s.style.display="inline-block"; s.focus(); s.click(); } }
         catch(_){ s.style.display="inline-block"; s.focus(); }
       }
+    } else if(act==="painter"){
+      const b=bar.querySelector("[data-painter]");
+      if(b) b.click();
+    } else if(act==="outline"){
+      const b=bar.querySelector("[data-outline]");
+      if(b) b.click();
+    }
+    return;
+  }
+  const mediaAct=ev.target.closest("[data-media-act]");
+  if(mediaAct){
+    ev.preventDefault();
+    pop.style.display="none";
+    if(mediaAct.dataset.mediaAct==="image"){
+      const bar=ce && ce.parentElement && ce.parentElement.querySelector(".editbar");
+      bar?.querySelector(".eb-img input")?.click();
     }
     return;
   }
   const sw=ev.target.closest("[data-hl]");
+  if(sw) ev.preventDefault();
   if(sw){
     const range = edSavedRange;   // zapamiętane zaznaczenie z chwili otwarcia palety
     if(range && !range.collapsed && ce && ce.contains(range.commonAncestorContainer)){
@@ -44269,7 +44845,7 @@ function zamknijSpisNotatki(reset){
 function naglowkiNotatki(){return outlineCe?Array.from(outlineCe.querySelectorAll(":scope > h1,:scope > h2,:scope > h3")):[];}
 function rysujSpisNotatki(){
   const list=$("outlineList"),heads=naglowkiNotatki();if(!heads.length){list.innerHTML='<div class="outlineEmpty">Dodaj nagłówki stylem „Nagłówek 1” lub „Nagłówek 2”, aby powstał spis.</div>';return;}
-  list.innerHTML=heads.map((h,i)=>`<div class="outlineItem lv${+(h.tagName.slice(1))}${h.classList.contains("outline-collapsed")?" folded":""}" data-oi="${i}"><button class="outlineJump" data-ojump="${i}">${esc(h.textContent.trim()||"Bez tytułu")}</button><button class="outlineFold" data-ofold="${i}" title="Zwiń lub rozwiń sekcję">${h.classList.contains("outline-collapsed")?"＋":"−"}</button></div>`).join("");
+  list.innerHTML=heads.map((h,i)=>`<div class="outlineItem lv${+(h.tagName.slice(1))}${h.classList.contains("outline-collapsed")?" folded":""}" data-oi="${i}"><button type="button" class="outlineJump" data-ojump="${i}">${esc(h.textContent.trim()||"Bez tytułu")}</button><button type="button" class="outlineFold" data-ofold="${i}" title="Zwiń lub rozwiń sekcję">${h.classList.contains("outline-collapsed")?"＋":"−"}</button></div>`).join("");
 }
 function otworzSpisNotatki(ce){outlineCe=ce;rysujSpisNotatki();$("noteOutline").style.display="block";}
 function wezlySekcji(h){const poziom=+(h.tagName.slice(1)),out=[];let n=h.nextElementSibling;while(n){if(/^H[1-3]$/.test(n.tagName)&&+(n.tagName.slice(1))<=poziom)break;out.push(n);n=n.nextElementSibling;}return out;}
@@ -44326,9 +44902,9 @@ function fragmentyWlasne(){return (typeof szablony!=="undefined"?szablony:[]).fi
 function zwykleSzablonyEdytora(){return (typeof szablony!=="undefined"?szablony:[]).filter(s=>s&&s.typ!=="fragment").slice().sort((a,b)=>(a.ord||0)-(b.ord||0));}
 function rysujFragmenty(){
   const w=fragmentyWlasne(),s=zwykleSzablonyEdytora();let html="";
-  html+='<div class="fragmentGroup">Krótkie fragmenty</div>'+(w.length?w.map(x=>`<div class="fragmentItem"><button class="fragmentInsert" data-fin="f:${x.id}">${esc(x.nazwa)}<small>${esc(String(x.tresc||"").slice(0,90))}</small></button><button class="fragmentDelete" data-fdel="${x.id}" title="Usuń">✕</button></div>`).join(""):'<div class="outlineEmpty">Zaznacz tekst i zapisz pierwszy fragment.</div>');
-  html+='<div class="fragmentGroup">Moje szablony notatek</div>'+(s.length?s.map(x=>`<div class="fragmentItem"><button class="fragmentInsert" data-fin="s:${x.id}">${esc(x.nazwa)}<small>${esc(String(x.tresc||"").slice(0,90))}</small></button></div>`).join(""):'<div class="outlineEmpty">Brak własnych szablonów.</div>');
-  html+='<div class="fragmentGroup">Szablony wbudowane</div>'+NOTE_TEMPLATES.map((x,i)=>`<div class="fragmentItem"><button class="fragmentInsert" data-fin="b:${i}">${esc(x.n)}<small>Wstaw układ do bieżącej notatki</small></button></div>`).join("");$("fragmentList").innerHTML=html;
+  html+='<div class="fragmentGroup">Krótkie fragmenty</div>'+(w.length?w.map(x=>`<div class="fragmentItem"><button type="button" class="fragmentInsert" data-fin="f:${x.id}">${esc(x.nazwa)}<small>${esc(String(x.tresc||"").slice(0,90))}</small></button><button type="button" class="fragmentDelete" data-fdel="${x.id}" title="Usuń">✕</button></div>`).join(""):'<div class="outlineEmpty">Zaznacz tekst i zapisz pierwszy fragment.</div>');
+  html+='<div class="fragmentGroup">Moje szablony notatek</div>'+(s.length?s.map(x=>`<div class="fragmentItem"><button type="button" class="fragmentInsert" data-fin="s:${x.id}">${esc(x.nazwa)}<small>${esc(String(x.tresc||"").slice(0,90))}</small></button></div>`).join(""):'<div class="outlineEmpty">Brak własnych szablonów.</div>');
+  html+='<div class="fragmentGroup">Szablony wbudowane</div>'+NOTE_TEMPLATES.map((x,i)=>`<div class="fragmentItem"><button type="button" class="fragmentInsert" data-fin="b:${i}">${esc(x.n)}<small>Wstaw układ do bieżącej notatki</small></button></div>`).join("");$("fragmentList").innerHTML=html;
 }
 function openFragmenty(ce){fragmentCe=ce;fragmentRange=edSavedRange&&ce.contains(edSavedRange.commonAncestorContainer)?edSavedRange.cloneRange():null;rysujFragmenty();$("fragmentPanel").classList.add("show");}
 function closeFragmenty(){$("fragmentPanel").classList.remove("show");fragmentCe=null;fragmentRange=null;}
@@ -44593,7 +45169,14 @@ function askConfirm(title, html, opts){
   });
 }
 function matchBookPart(bookPart){
-  const np = norm(bookPart); if(!np) return 0;
+  const np = norm(bookPart).replace(/\.(?=\s|$)/g, "").replace(/\s+/g," ").trim(); if(!np) return 0;
+  /* Najpierw sprawdzamy sigla. Dzięki temu skróty używane w publikacjach
+     JW (np. Rdz, 1Ko, PnP, Obj) trafiają do właściwego numeru księgi,
+     zanim zadziała luźne dopasowanie prefiksu pełnej nazwy. */
+  if(typeof SIGLA_DO_NUMERU !== "undefined"){
+    const siglumBook = SIGLA_DO_NUMERU[np.replace(/\s+/g, " ")];
+    if(siglumBook) return siglumBook;
+  }
   let best = -1, bestScore = -1;
   for(let i=1; i<BOOKS.length; i++){
     const nb = norm(BOOKS[i]); let sc = -1;
@@ -44676,9 +45259,19 @@ function refText(r){
 /* ===== automatyczne wykrywanie odniesień do wersetów w tekście notatki ===== */
 const REF_RX = (function(){
   const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
-  const names = BOOKS.slice(1).slice().sort((a,b)=>b.length-a.length).map(esc);
-  try{ return new RegExp("(?<![\\p{L}\\p{N}])("+names.join("|")+")\\s+(\\d+)\\s*[:.,]\\s*(\\d+)(?:\\s*[-–,;]\\s*\\d+)*","gu"); }
-  catch(e){ return new RegExp("("+names.join("|")+")\\s+(\\d+)\\s*[:.,]\\s*(\\d+)(?:\\s*[-–,;]\\s*\\d+)*","g"); }
+  /* Linkowanie w treści obejmuje pełne nazwy oraz skróty z oficjalnej listy
+     i istniejącej tablicy siglów. Dłuższe warianty są pierwsze, aby „1Ko"
+     nie zostało ucięte do samego „Ko". */
+  const sigla = typeof SIGLA_KSIAG !== "undefined" ? Object.values(SIGLA_KSIAG).flat() : [];
+  const skroty = typeof BOOK_ABBR !== "undefined" ? BOOK_ABBR.filter(Boolean) : [];
+  const names = [...new Set([...BOOKS.slice(1), ...skroty, ...sigla])]
+    .sort((a,b)=>b.length-a.length)
+    .map(name=>esc(name).replace(/\s+/g,"\\.?\\s+") + "\\.?");
+  const bookPattern = "(?:"+names.join("|")+")";
+  const verseTail = "\\s*[:.,]\\s*\\d+(?:\\s*[-–,]\\s*\\d+)*";
+  const refPattern = "("+bookPattern+")\\s+\\d+"+verseTail+"(?:\\s*;\\s*\\d+"+verseTail+")*";
+  try{ return new RegExp("(?<![\\p{L}\\p{N}])"+refPattern,"giu"); }
+  catch(e){ return new RegExp(refPattern,"gi"); }
 })();
 function autolinkRefs(container){
   if(!container) return;
@@ -44699,9 +45292,20 @@ function autolinkRefs(container){
     while((m=REF_RX.exec(text))){
       const start=m.index, end=start+m[0].length;
       if(start>last) frag.appendChild(document.createTextNode(text.slice(last,start)));
-      const ref=parseRef(m[0]); const url=ref?finderUrl(ref):null;
-      if(url){ const a=document.createElement("a"); a.className="jwl-ref auto"; a.href=url; a.target="_blank"; a.rel="noopener noreferrer"; a.setAttribute("data-url",url); a.textContent=m[0]; frag.appendChild(a); }
-      else frag.appendChild(document.createTextNode(m[0]));
+      /* Jeden zapis może zawierać kilka rozdziałów tej samej księgi:
+         „Rodz. 43:32; 46:34”. Każdy fragment dostaje osobny link, a
+         nazwę księgi dopowiadamy przy kontynuacji bez powtarzania jej w tekście. */
+      const czesci=m[0].split(/(\\s*;\\s*)(?=\\d+\\s*[:.,])/);
+      let pierwsza=parseRef(czesci[0]);
+      for(let ci=0; ci<czesci.length; ci++){
+        const token=czesci[ci];
+        if(!token) continue;
+        if(ci%2===1){ frag.appendChild(document.createTextNode(token)); continue; }
+        const tekstRef=ci===0 ? token : ((pierwsza&&BOOKS[pierwsza.b] ? BOOKS[pierwsza.b]+" " : "") + token.trim());
+        const ref=parseRef(tekstRef), url=ref?finderUrl(ref):null;
+        if(url){ const a=document.createElement("a"); a.className="jwl-ref auto"; a.href=url; a.target="_blank"; a.rel="noopener noreferrer"; a.setAttribute("data-url",url); a.textContent=token; frag.appendChild(a); }
+        else frag.appendChild(document.createTextNode(token));
+      }
       last=end;
     }
     if(last<text.length) frag.appendChild(document.createTextNode(text.slice(last)));
@@ -44710,7 +45314,7 @@ function autolinkRefs(container){
 }
 async function insertVerseRef(ce){
   const savedR = edSavedRange ? edSavedRange.cloneRange() : null;
-  const txt = await askText({title:"Odnośnik do wersetu", placeholder:"np. Jan 3:16  albo  Mateusza 5:3-5", hint:"Rozpoznaje skróty: Ps, 1 Kor, oraz formy 12,2"});
+      const txt = await askText({title:"Odnośnik do wersetu", placeholder:"np. Jn 3:16  albo  Mt 5:3-5", hint:"Rozpoznaje pełne nazwy i skróty JW, np. Rdz, Ps, 1Ko, PnP, Obj"});
   if(txt===null || txt==="") return;
   const ref=parseRef(txt);
   if(!ref){ toast("Nie rozpoznano — wpisz np. Jan 3:16"); return; }
@@ -46267,6 +46871,67 @@ async function obsluzWyborPlikowMedia(plikiList, typDomyslny, ce){
   else if(wstawione > 1) toastOk("Wstawiono plików: " + wstawione);
 }
 
+function rozmiarPlikuCzytelny(bytes){
+  const n=Number(bytes)||0;
+  if(n<1024) return n+" B";
+  if(n<1048576) return (n/1024).toFixed(1)+" KB";
+  return (n/1048576).toFixed(1)+" MB";
+}
+function dokumentDozwolony(file){
+  const ext=(file.name.split(".").pop()||"").toLowerCase();
+  return /^(pdf|doc|docx|odt|rtf|txt|csv|zip)$/i.test(ext) ||
+    /^(application\/pdf|application\/msword|application\/vnd\.openxmlformats|application\/vnd\.oasis|application\/rtf|text\/plain|text\/csv|application\/zip)/i.test(file.type||"");
+}
+function insertDocumentAttachment(ce, file, dataUrl, range){
+  if(!ce || !file || !dataUrl) return null;
+  const wrap=document.createElement("div");
+  wrap.className="jw-file-attachment";
+  wrap.dataset.zalacznik="1";
+  wrap.dataset.name=String(file.name||"dokument").slice(0,180);
+  wrap.dataset.type=String(file.type||"application/octet-stream").slice(0,100);
+  wrap.dataset.size=String(file.size||0);
+  const ext=(file.name.split(".").pop()||"plik").toUpperCase();
+  wrap.innerHTML='<span class="jw-file-icon" aria-hidden="true">📄</span>'+
+    '<a class="jw-file-link" target="_blank" rel="noopener noreferrer" download>'+
+      '<span class="jw-file-name"></span><span class="jw-file-meta"></span></a>'+
+    '<a class="jw-file-open" target="_blank" rel="noopener noreferrer" download>Otwórz</a>';
+  const link=wrap.querySelector(".jw-file-link"), open=wrap.querySelector(".jw-file-open");
+  link.href=dataUrl; open.href=dataUrl; link.download=file.name; open.download=file.name;
+  wrap.querySelector(".jw-file-name").textContent=file.name;
+  wrap.querySelector(".jw-file-meta").textContent=ext+" • "+rozmiarPlikuCzytelny(file.size);
+  const r=(range && ce.contains(range.startContainer)) ? range.cloneRange() : null;
+  try{
+    const rr=r || document.createRange();
+    if(!r){ rr.selectNodeContents(ce); rr.collapse(false); }
+    rr.deleteContents(); rr.insertNode(wrap);
+    if(!wrap.nextSibling) wrap.parentNode.insertBefore(document.createElement("br"),wrap.nextSibling);
+    const sel=getSelection(), po=document.createRange(); po.setStartAfter(wrap); po.collapse(true);
+    if(sel){sel.removeAllRanges();sel.addRange(po);}
+  }catch(_){ ce.appendChild(wrap); }
+  commitLiveEdit(ce);
+  return wrap;
+}
+async function obsluzWyborPlikowDokumentow(plikiList, ce){
+  const pliki=[...(plikiList||[])].filter(dokumentDozwolony);
+  const ceTarget=ce || document.querySelector(".ncard.editing .ncontent");
+  if(!ceTarget){toast("Najpierw włącz edycję notatki");return;}
+  if(!pliki.length){toast("Wybierz PDF albo obsługiwany dokument");return;}
+  let count=0, zakres=edSavedRange;
+  for(const file of pliki){
+    if(file.size>25*1024*1024){
+      toast("Dokument "+file.name+" jest większy niż 25 MB"); continue;
+    }
+    try{
+      const dataUrl=await new Promise((resolve,reject)=>{
+        const rd=new FileReader(); rd.onload=()=>resolve(rd.result); rd.onerror=reject; rd.readAsDataURL(file);
+      });
+      const el=insertDocumentAttachment(ceTarget,file,dataUrl,zakres);
+      if(el){zakres=document.createRange();zakres.setStartAfter(el);zakres.collapse(true);count++;}
+    }catch(err){console.warn("Nie udało się wczytać dokumentu",file.name,err);}
+  }
+  if(count) toastOk("Dodano dokument"+(count>1?"y":""));
+}
+
 function wybierzPlikMedia(typ, ce){
   const inp = document.createElement("input");
   inp.type = "file";
@@ -46321,6 +46986,12 @@ async function vrRozpocznijNagrywanie(){
   }catch(err){
     console.warn("Brak uprawnień mikrofonu:", err);
     toast("Brak dostępu do mikrofonu — sprawdź uprawnienia w przeglądarce");
+    return;
+  }
+  if(typeof MediaRecorder === "undefined"){
+    _vrStream.getTracks().forEach(t=>t.stop());
+    _vrStream = null;
+    toast("Ta przeglądarka nie obsługuje nagrywania audio. Użyj Safari 14.5+ albo nowszej przeglądarki.");
     return;
   }
   _vrChunks = [];
@@ -46580,13 +47251,15 @@ function toggleEdit(card,n){
     card.insertBefore(buildEditbar(n), contEl);
     btn.innerHTML=ICO.save+'<span class="sbtnTxt">Zapisz</span>';
     btn.classList.add("saveon"); btn.title="Zapisz zmiany";
-    const stan=document.createElement("span");
-    stan.className="editSaveState"; stan.dataset.state="saved";
-    stan.setAttribute("role","status"); stan.setAttribute("aria-live","polite");
-    stan.textContent="Zapisano";
-    card.querySelector(".btnrow")?.insertBefore(stan,btn);
+    /* Status zapisu znajduje się teraz w jednej, górnej belce edytora. Nie
+       dokładamy drugiego wskaźnika do dawnej dolnej belki. */
+    const stan = card.querySelector(".editbar .editSaveState");
+    if(stan){ stan.dataset.state="saved"; stan.textContent="Zapisano"; }
     contEl.style.display="block";
-    contEl.focus();
+    /* Nie przewijaj całego czytnika do miejsca fokusu — pozycję edycji
+       przywraca mechanizm minimalizacji, a zwykły focus() w iPadOS potrafił
+       zepchnąć długą notatkę na sam dół. */
+    try{ contEl.focus({preventScroll:true}); }catch(_){ contEl.focus(); }
     if(typeof histStart==="function") histStart(contEl);   // własna historia cofania
     /* Odczyt jest asynchroniczny i nie blokuje otwarcia edytora. Jeśli poprzednia
        sesja urwała się przed „Zapisz”, użytkownik sam decyduje o przywróceniu. */
@@ -46628,10 +47301,10 @@ function toggleEdit(card,n){
     n.h = clean; n.c = plain;
     n.ed=true; n.mo=new Date().toISOString();
     ustawStanZapisu(contEl,"saving"); bumpDirty();
-    const zapisAkcja = Promise.race([
-      Promise.resolve(szkicPrzedZapisem).then(()=>saveNote(n)),
-      new Promise((_, rej)=>setTimeout(()=>rej(new Error("Limit czasu operacji zapisu")), 6000))
-    ]);
+    /* idbWrite ma własny limit czasu i obsługę abort. Nie nakładamy tu
+       drugiego Promise.race, który wcześniej mógł pokazać „Błąd zapisu”,
+       mimo że transakcja IndexedDB kończyła się chwilę później. */
+    const zapisAkcja = Promise.resolve(szkicPrzedZapisem).then(()=>saveNote(n));
     zapisAkcja.then(ok=>{
       if(ok){
         szkicUsun(n.g);
@@ -46803,6 +47476,22 @@ function sanitize(html){
         else if(tag==="LI"){ const li=document.createElement("li"); if(/(^|\s)done(\s|$)/.test(node.className||"")) li.className="done"; walk(node,li); dst.appendChild(li); }
         else if(tag==="DIV"||tag==="P"){
           const kl=node.className||"";
+          if(/(^|\s)jw-file-attachment(\s|$)/.test(kl)){
+            const srcNode=node.querySelector("a[href]");
+            const href=String(srcNode&&srcNode.getAttribute("href")||"").trim();
+            const typ=String(node.getAttribute("data-type")||"application/octet-stream").slice(0,100);
+            const allowed=/^data:(application\/pdf|application\/msword|application\/vnd\.openxmlformats|application\/vnd\.oasis|application\/rtf|text\/plain|text\/csv|application\/zip);base64,/i.test(href);
+            if(!allowed) return;
+            const d=document.createElement("div"); d.className="jw-file-attachment"; d.dataset.zalacznik="1";
+            d.dataset.name=String(node.getAttribute("data-name")||"dokument").slice(0,180);
+            d.dataset.type=typ; d.dataset.size=String(parseInt(node.getAttribute("data-size")||"0",10)||0);
+            const ext=(d.dataset.name.split(".").pop()||"plik").toUpperCase();
+            d.innerHTML='<span class="jw-file-icon" aria-hidden="true">📄</span><a class="jw-file-link" target="_blank" rel="noopener noreferrer" download><span class="jw-file-name"></span><span class="jw-file-meta"></span></a><a class="jw-file-open" target="_blank" rel="noopener noreferrer" download>Otwórz</a>';
+            d.querySelectorAll("a").forEach(a=>{a.href=href;a.download=d.dataset.name;});
+            d.querySelector(".jw-file-name").textContent=d.dataset.name;
+            d.querySelector(".jw-file-meta").textContent=ext+" • "+rozmiarPlikuCzytelny(+d.dataset.size||0);
+            dst.appendChild(d); return;
+          }
           if(/(^|\s)jw-media-player(\s|$)/.test(kl)){
             const isVid = /(^|\s)jw-media-video(\s|$)/.test(kl) || node.dataset.type==="video";
             const mediaEl = node.querySelector(isVid ? "video" : "audio");
@@ -46822,7 +47511,7 @@ function sanitize(html){
              a nie w osobnym polu — patrz decyzja 3 w 55-przypisy.js. */
           if(/(^|\s)fnlist(\s|$)/.test(kl)) d2.className="fnlist";
           else if(/(^|\s)callout(\s|$)/.test(kl)){
-            const rodz=(kl.match(/callout-(important|conclusion|question|example)/)||[])[1]||"important";
+            const rodz=(kl.match(/callout-(goal|gem|important|conclusion|question|example)/)||[])[1]||"important";
             d2.className="callout callout-"+rodz;
           }
           else if(/(^|\s)fn(\s|$)/.test(kl)){
@@ -46905,12 +47594,12 @@ function zapamietajKolor(i){
 function renderHlBar(){
   const wybrany=+(lsGet(KP+"HlColor","1")||1);
   hlBar.innerHTML = [1,2,3,4,5,6,7].map(i=>`<div class="sw${i===wybrany?" sel":""}" style="background:var(--hl${i})" data-hl="${i}" title="Podświetl"></div>`).join("") +
-    `<button class="tb" data-hl="0" title="Usuń kolor">⌫</button>
+    `<button type="button" class="tb" data-hl="0" title="Usuń kolor">⌫</button>
      <span class="sep"></span>
-     <button class="tb fmt" data-fmt="b" title="Pogrubienie"><b>B</b></button>
-     <button class="tb fmt" data-fmt="i" title="Kursywa"><i>I</i></button>
-     <button class="tb fmt" data-fmt="u" title="Podkreślenie"><u>U</u></button>
-     <button class="tb" data-search-selection title="Szukaj na podstawie zaznaczenia" aria-label="Szukaj na podstawie zaznaczenia">⌕</button>`;
+     <button type="button" class="tb fmt" data-fmt="b" title="Pogrubienie"><b>B</b></button>
+     <button type="button" class="tb fmt" data-fmt="i" title="Kursywa"><i>I</i></button>
+     <button type="button" class="tb fmt" data-fmt="u" title="Podkreślenie"><u>U</u></button>
+     <button type="button" class="tb" data-search-selection title="Szukaj na podstawie zaznaczenia" aria-label="Szukaj na podstawie zaznaczenia">⌕</button>`;
 }
 renderHlBar();
 function showHlBar(){
@@ -46957,7 +47646,11 @@ function showHlBar(){
     const dokRect=dok ? dok.getBoundingClientRect() : null;
     const dokTop=dokRect && dokRect.height>0 ? dokRect.top : ob.dol;
     const bezpiecznyDol=Math.min(ob.dol,dokTop)-8;
-    const odstep=16;
+    /* iOS pokazuje własne menu „Kopiuj / Tłumacz / …” tuż przy zaznaczeniu.
+       Gdy paleta aplikacji była tylko 16 px od tekstu, oba paski nachodziły
+       na siebie. Rezerwujemy dodatkową przestrzeń wyłącznie na iOS; na
+       Androidzie i komputerze zachowujemy dotychczasowe pozycjonowanie. */
+    const odstep=16+(isIOS()?58:0);
     const pod=granice.bottom+odstep;
     const nad=granice.top-h-odstep;
     let y=(nad>=ob.gora+8) ? nad : pod;
@@ -47835,6 +48528,18 @@ $("btnNew").onclick = ()=>{
     if($("nnTitle")) $("nnTitle").focus();
   }, 60);
 };
+
+/* Na telefonie po pojawieniu się klawiatury tytuł musi pozostać w widocznym
+   obszarze okna nowej notatki, a nie pod systemową klawiaturą. */
+document.addEventListener("focusin", e=>{
+  const el = e.target;
+  if(!el || el.id !== "nnTitle") return;
+  const modal = $("modalNew");
+  if(!modal || !modal.classList.contains("show")) return;
+  setTimeout(()=>{
+    try{ el.scrollIntoView({block:"center", inline:"nearest", behavior:"auto"}); }catch(_){ }
+  }, 80);
+}, true);
 
 /* utworzenie etykiety wprost w oknie nowej notatki */
 function nnCreateTag(){
@@ -50504,6 +51209,9 @@ function exportSearchPdf(){
   let printWin = null;
   try{
     printWin = window.open("", "_blank");
+    // Okno wydruku nie powinno zachowywać referencji do aplikacji nadrzędnej.
+    // Ogranicza to niepotrzebny dostęp przez window.opener bez zmiany działania drukowania.
+    if(printWin) printWin.opener = null;
   }catch(_){}
 
   if(printWin && printWin.document){
@@ -52435,11 +53143,11 @@ function odswiezUkryteKolumny(){
   setHtml(pas,
     '<span class="ukLbl">Ukryte:</span>' +
     ukryte.map(([id,nm])=>
-      `<button class="ukChip" data-pokaz="${id}" title="Pokaż kolumnę ${esc(nm)}">`+
+      `<button type="button" class="ukChip" data-pokaz="${id}" title="Pokaż kolumnę ${esc(nm)}">`+
       `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" `+
       `stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">`+
       `<path d="M9 6l6 6-6 6"/></svg>${esc(nm)}</button>`).join("") +
-    (ukryte.length>1 ? '<button class="ukChip ukAll" data-pokaz="*">Pokaż wszystkie</button>' : ""));
+    (ukryte.length>1 ? '<button type="button" class="ukChip ukAll" data-pokaz="*">Pokaż wszystkie</button>' : ""));
 }
 
 document.addEventListener("click", e=>{
@@ -52571,6 +53279,16 @@ if(window.innerWidth <= 900 && typeof mobileShow === "function"){
   mobileShow("colNotes");
 }
 
+/* Podczas przeciągania granicy Split View iPadOS emituje serię resize.
+   Wyłączenie przejść na czas tej serii zapobiega opóźnionemu „dobieganiu”
+   kolumn i pozwala WebKitowi przełączyć układ bez szarpnięcia. */
+let _viewportResizeTimer = 0;
+window.addEventListener("resize", ()=>{
+  document.body.classList.add("viewport-resizing");
+  clearTimeout(_viewportResizeTimer);
+  _viewportResizeTimer = setTimeout(()=>document.body.classList.remove("viewport-resizing"), 180);
+}, {passive:true});
+
 /* przycisk „Kolumny" w pasku górnym */
 if($("btnCols")) $("btnCols").onclick = e=>{
   e.stopPropagation();
@@ -52592,7 +53310,7 @@ document.querySelectorAll(".colResizer").forEach(rz=>{
     document.body.style.userSelect="none"; document.body.style.cursor="col-resize";
     try{ rz.setPointerCapture(e.pointerId); }catch(_){}
     const startX = e.clientX, startW = col.offsetWidth;
-    const min = 150, max = Math.min(560, innerWidth - 340);
+    const min = 150;
     let colRaf = 0, lastX = startX;
     const move = ev=>{
       lastX = ev.clientX;
@@ -52600,6 +53318,9 @@ document.querySelectorAll(".colResizer").forEach(rz=>{
         colRaf = requestAnimationFrame(()=>{
           colRaf = 0;
           let w = startW + (lastX - startX);
+          /* Limit licz z aktualnej szerokości okna — podczas Split View
+             iPadOS potrafi zmienić innerWidth w trakcie tego samego gestu. */
+          const max = Math.max(min, Math.min(560, innerWidth - 340));
           w = Math.max(min, Math.min(max, w));
           col.style.minWidth="0"; col.style.width = w + "px";
         });
@@ -52613,11 +53334,21 @@ document.querySelectorAll(".colResizer").forEach(rz=>{
       rz.removeEventListener("pointermove", move);
       rz.removeEventListener("pointerup", up);
       rz.removeEventListener("pointercancel", up);
+      window.removeEventListener("pointermove", move, true);
+      window.removeEventListener("pointerup", up, true);
+      window.removeEventListener("pointercancel", up, true);
+      rz.removeEventListener("lostpointercapture", up);
       saveColWidths();
     };
     rz.addEventListener("pointermove", move);
     rz.addEventListener("pointerup", up);
     rz.addEventListener("pointercancel", up);
+    /* Fallback dla Safari/iPadOS, które czasem nie dostarcza pointermove do
+       uchwytu po zmianie szerokości Split View mimo setPointerCapture. */
+    window.addEventListener("pointermove", move, true);
+    window.addEventListener("pointerup", up, true);
+    window.addEventListener("pointercancel", up, true);
+    rz.addEventListener("lostpointercapture", up, {once:true});
   });
   rz.addEventListener("dblclick", ()=>{
     const col = $(rz.dataset.c);
@@ -53101,7 +53832,7 @@ applyDensity(); applyAnim();
 /* ——— okno ustawień ——— */
 function optionGroup(group, options, current){
   return `<div class="st-row" data-grp="${group}">` +
-    options.map(([v,label])=>`<button class="st-opt${v===current?" on":""}" data-v="${v}">${esc(label)}</button>`).join("") +
+    options.map(([v,label])=>`<button type="button" class="st-opt${v===current?" on":""}" data-v="${v}">${esc(label)}</button>`).join("") +
     `</div>`;
 }
 
@@ -53119,10 +53850,10 @@ function kompozycjeHtml(){
   return THEMES_KOMPOZYCJE.map(t=>{
     const wybrana = teraz === t.accent.toLowerCase() || teraz === t.id.toLowerCase();
     return `<button type="button" class="st-kafel${wybrana?" on":""}" data-komp="${t.accent}" `+
-           `style="background:${t.gradient};color:#ffffff;box-shadow:0 3px 10px rgba(0,0,0,0.2);border:1.5px solid ${wybrana?'#ffffff':'rgba(255,255,255,0.2)'};font-weight:600;" title="${esc(t.desc)}">${esc(t.name)}`+
+           `style="background:${t.gradient};color:#314238;box-shadow:0 3px 10px rgba(38,51,44,0.08);border:1.5px solid ${wybrana?'#557b68':'rgba(61,86,72,0.18)'};font-weight:600;" title="${esc(t.desc)}">${esc(t.name)}`+
            (wybrana?'<span class="st-ptak">✓</span>':"")+`</button>`;
   }).join("") +
-  `<button type="button" class="st-kafel st-kafel-domyslny${teraz?"":" on"}" data-komp="reset" style="background:#174a37;color:#ffffff;border:1.5px solid ${teraz?'rgba(255,255,255,0.2)':'#ffffff'};font-weight:600;" title="Domyślny butelkowy szmaragd JW Study">Domyślna`+
+  `<button type="button" class="st-kafel st-kafel-domyslny${teraz?"":" on"}" data-komp="reset" style="background:linear-gradient(135deg,#dce9e0,#b9d0c0);color:#314238;border:1.5px solid ${teraz?'rgba(61,86,72,0.18)':'#557b68'};font-weight:600;" title="Domyślna, stonowana zieleń JW Study">Domyślna`+
   (teraz?"":'<span class="st-ptak">✓</span>')+`</button>`;
 }
 
@@ -53330,27 +54061,27 @@ function openSettings(){
      <div class="st-sec">
        <div class="st-lbl">Wielkość tekstu w notatkach</div>
        <div class="st-fs" data-font="note">
-         <button class="st-opt" data-fs="-">A−</button>
+         <button type="button" class="st-opt" data-fs="-">A−</button>
          <span class="st-val" id="stFsVal">${noteFs} px</span>
-         <button class="st-opt" data-fs="+">A+</button>
+         <button type="button" class="st-opt" data-fs="+">A+</button>
        </div>
        <div class="st-hint">Rozmiar treści wewnątrz notatek. Przyciski A− / A+ na górze zmieniają właśnie ten rozmiar.</div>
      </div>
      <div class="st-sec">
        <div class="st-lbl">Wielkość tekstu na listach</div>
        <div class="st-fs" data-font="list">
-         <button class="st-opt" data-fs="-">A−</button>
+         <button type="button" class="st-opt" data-fs="-">A−</button>
          <span class="st-val" id="stListFsVal">${listFs} px</span>
-         <button class="st-opt" data-fs="+">A+</button>
+         <button type="button" class="st-opt" data-fs="+">A+</button>
        </div>
        <div class="st-hint">Dotyczy list notatek oraz kolumn Biblia, Etykiety i Publikacje. Oba rozmiary można ustawić niezależnie.</div>
      </div>
      <div class="st-sec">
        <div class="st-lbl">Skala przycisków i menu</div>
        <div class="st-fs" data-font="ui">
-         <button class="st-opt" data-fs="-">−</button>
+         <button type="button" class="st-opt" data-fs="-">−</button>
          <span class="st-val" id="stUiVal">${Math.round(uiScale*100)}%</span>
-         <button class="st-opt" data-fs="+">＋</button>
+         <button type="button" class="st-opt" data-fs="+">＋</button>
        </div>
        <div class="st-hint">Zmienia tylko interfejs. Rozmiar tekstu notatek pozostaje bez zmian.</div>
      </div>
@@ -53424,7 +54155,7 @@ function openSettings(){
      </div>
      <div class="st-sec">
        <div class="st-lbl">Porządki w notatkach</div>
-       <button class="st-opt st-wide" data-act="odstepy">Uporządkuj odstępy w treści</button>
+       <button type="button" class="st-opt st-wide" data-act="odstepy">Uporządkuj odstępy w treści</button>
        <div class="st-hint">Treść notatki jest wyświetlana z zachowaniem spacji, żeby Twoje własne wcięcia wyglądały tak, jak je wpisałeś. Notatki przeniesione z innego programu niosą jednak wcięcia i podziały wierszy z <b>pliku źródłowego</b> — one też są widoczne, choć nikt ich nie pisał. To narzędzie je usuwa; tekst, listy, tabele i zdjęcia zostają nietknięte.</div>
      </div>
      <div class="st-sec" id="stGDriveSec">
@@ -53438,9 +54169,9 @@ function openSettings(){
          <button class="btn primary" data-act="syncTeraz" type="button">Uzgodnij teraz</button>
          <button class="btn" data-act="syncNazwa" type="button">Nazwa tego urządzenia…</button>
        </div>
-       <button class="st-opt st-wide" id="stSyncWskaz" data-act="syncWskaz">Wskaż plik uzgadniania (raz)</button>
-       <button class="st-opt st-wide" id="stSyncOff" data-act="syncOff" style="display:none">Przestań uzgadniać automatycznie</button>
-       <button class="st-opt st-wide" id="stSyncOdNowa" data-act="syncZapomnij" style="display:none">Zacznij uzgadnianie od nowa</button>
+       <button type="button" class="st-opt st-wide" id="stSyncWskaz" data-act="syncWskaz">Wskaż plik uzgadniania (raz)</button>
+       <button type="button" class="st-opt st-wide" id="stSyncOff" data-act="syncOff" style="display:none">Przestań uzgadniać automatycznie</button>
+       <button type="button" class="st-opt st-wide" id="stSyncOdNowa" data-act="syncZapomnij" style="display:none">Zacznij uzgadnianie od nowa</button>
        <div class="st-row" id="stSyncRecznie" style="display:none">
          <button class="btn" data-act="syncWyslij" type="button">Wyślij zmiany</button>
          <button class="btn" data-act="syncWczytaj" type="button">Wczytaj zmiany</button>
@@ -53453,14 +54184,14 @@ function openSettings(){
      <div class="st-sec">
        <div class="st-lbl">Kopia zapasowa</div>
        <div class="st-ver" id="stPlikKopii"></div>
-       <button class="st-opt st-wide" data-act="plikKopii">Wskaż stały plik kopii</button>
-       <button class="st-opt st-wide" id="stPlikKopiiOff" data-act="plikKopiiOff" style="display:none">Przestań używać tego pliku</button>
+       <button type="button" class="st-opt st-wide" data-act="plikKopii">Wskaż stały plik kopii</button>
+       <button type="button" class="st-opt st-wide" id="stPlikKopiiOff" data-act="plikKopiiOff" style="display:none">Przestań używać tego pliku</button>
        <div class="st-hint">Zamiast pobierać co dzień nowy plik, aplikacja może <b>nadpisywać jeden wskazany</b> — na dysku nie przybywa kopii. Wskazujesz go raz. Wymaga przeglądarki Chrome, Edge, Brave lub Arc na komputerze; w Safari pozostaje zwykłe pobieranie.</div>
      </div>
      <div class="st-sec">
        <div class="st-lbl">Historia wersji notatek</div>
        <div class="st-ver" id="stWersje">liczę…</div>
-       <button class="st-opt st-wide" data-act="wersjeCzysc">Wyczyść całą historię wersji</button>
+       <button type="button" class="st-opt st-wide" data-act="wersjeCzysc">Wyczyść całą historię wersji</button>
        <div class="st-hint">Przy każdym zakończeniu edycji (nie częściej niż raz na pięć minut)
          odkłada się poprzednia treść notatki. Historię otwierasz w edytorze: <b>⋯ → Historia
          wersji…</b> — z listy dat da się wrócić do dawnej treści albo porównać dwie wersje.
@@ -53510,7 +54241,7 @@ function openSettings(){
      <div class="st-sec">
        <div class="st-lbl">Wersja aplikacji</div>
        <div class="st-ver" id="stWersja"></div>
-       <button class="st-opt st-wide" data-act="odswiez">Pobierz najnowszą wersję</button>
+       <button type="button" class="st-opt st-wide" data-act="odswiez">Pobierz najnowszą wersję</button>
        <div class="st-hint">Kasuje zapisaną kopię plików aplikacji i wczytuje ją od nowa z serwera. Przydatne, gdy po wgraniu nowej wersji na GitHub wciąż widzisz starą. <b>Notatki zostają nietknięte</b> — są w osobnej bazie na urządzeniu.</div>
      </div>
      </div>`;
@@ -54423,11 +55154,23 @@ function kbPojemnik(el){
 /** Przewija tak, żeby kursor stanął nad klawiaturą ekranową lub dolną krawędzią ekranu. */
 function kbPokazKursor(){
   if(typeof _powrotZablokujScrollDoKursora !== "undefined" && Date.now() < _powrotZablokujScrollDoKursora) return;
+  /* Zaznaczanie tekstu nie jest ruchem kursora. WebKit zgłasza wtedy
+     selectionchange wielokrotnie, a przewijanie do prostokąta końca selekcji
+     potrafiło zepchnąć cały edytor na dół. Automatyczne przewijanie zostaje
+     tylko dla pojedynczego, aktywnego kursora. */
+  const aktywnaSel = window.getSelection ? window.getSelection() : null;
+  if(aktywnaSel && aktywnaSel.rangeCount && !aktywnaSel.isCollapsed) return;
   const akt = document.activeElement;
   if(!akt) return;
   const wPolu = akt.tagName === "TEXTAREA" || akt.tagName === "INPUT";
   const wTresci = !!akt.isContentEditable;
   if(!wPolu && !wTresci) return;
+  /* Nie przewijaj całej aplikacji podczas wpisywania lub kasowania zapytania.
+     Mechanizm ma pilnować wyłącznie edytora notatki i okna nowej notatki;
+     wcześniej zwykły input #search był traktowany jak pole edycji i Safari
+     przesuwało cały widok przy każdym backspace. */
+  const poleNotatki = wTresci || !!akt.closest?.("#modalNew, #nnTitle, #nnContent");
+  if(!poleNotatki) return;
 
   const h = kbWysokosc();
   const vv = window.visualViewport;
@@ -54483,6 +55226,8 @@ document.addEventListener("input", e=>{
 }, true);
 document.addEventListener("selectionchange", ()=>{
   const akt = document.activeElement;
+  const sel = window.getSelection ? window.getSelection() : null;
+  if(sel && sel.rangeCount && !sel.isCollapsed) return;
   if(akt && (akt.isContentEditable || akt.tagName === "TEXTAREA" || akt.tagName === "INPUT")) kbWkrotce();
 });
 document.addEventListener("focusin", e=>{
@@ -57370,7 +58115,7 @@ function wydZrodloNotatki(n){
   return "";
 }
 function wydIko(nazwa, ikona, opis, dodatkowe){
-  return `<button class="wydIko" ${nazwa} title="${esc(opis)}" aria-label="${esc(opis)}"`
+  return `<button type="button" class="wydIko" ${nazwa} title="${esc(opis)}" aria-label="${esc(opis)}"`
        + `${dodatkowe||""}>${ikona}</button>`;
 }
 /**
@@ -57409,7 +58154,7 @@ function ubierzKarteczke(karta){
     ? (link
         ? `<a class="wydRef" href="${link}" target="_blank" rel="noopener noreferrer" data-act="openref" title="Otwórz w JW Library">${esc(ref)}</a>`
         : `<span class="wydRef bezLinku">${esc(ref)}</span>`)
-    : `<button class="wydRef bezLinku" data-act="assignref" title="Przypisz werset — utworzy odnośnik do JW Library">Przypisz werset</button>`;
+    : `<button type="button" class="wydRef bezLinku" data-act="assignref" title="Przypisz werset — utworzy odnośnik do JW Library">Przypisz werset</button>`;
   glowa.insertAdjacentHTML("afterend",
     `<div class="wydMeta">`
     + (zrodlo ? `<div class="wydZrodlo" title="${esc(zrodlo)}">${ICO.book}<span>${esc(zrodlo)}</span></div>` : "")
@@ -57432,7 +58177,7 @@ function ubierzKarteczke(karta){
   ];
   karta.insertAdjacentHTML("beforeend",
     `<div class="wydStopka">`
-    + dol.map(x=>`<button class="wydDzialanie${x.wl ? " wl" : ""}" data-act="${x.act}" `
+    + dol.map(x=>`<button type="button" class="wydDzialanie${x.wl ? " wl" : ""}" data-act="${x.act}" `
         + `title="${esc(x.opis)}">${x.ikona}<span>${esc(x.napis)}</span></button>`).join("")
     + `</div>`);
 
@@ -65174,10 +65919,10 @@ function _centrZaktualizujPrzyciskAudioSciezki(gra){
   if(!btn) return;
   if(gra){
     btn.classList.add("is-playing");
-    btn.innerHTML = '🌲 <span id="cenSciezkaAudioIcon">🔊</span> <span class="cenSciezkaAudioTxt">Dźwięki lasu (wł.)</span>';
+    btn.innerHTML = '🌲 <span class="cenSciezkaAudioIcon">🔊</span> <span class="cenSciezkaAudioTxt">Dźwięki lasu (wł.)</span>';
   } else {
     btn.classList.remove("is-playing");
-    btn.innerHTML = '🌲 <span id="cenSciezkaAudioIcon">🔈</span> <span class="cenSciezkaAudioTxt">Dźwięki lasu</span>';
+    btn.innerHTML = '🌲 <span class="cenSciezkaAudioIcon">🔈</span> <span class="cenSciezkaAudioTxt">Dźwięki lasu</span>';
   }
 }
 
@@ -65550,7 +66295,7 @@ function _centrGenerujSciezkaSwiatlaHero(planInfo, dniDone, curDzien){
     + '</div>'
     + '<div class="cenSciezkaActions">'
     + '<button type="button" class="cenSciezkaAudioBtn' + (_cenForestAudioState.active ? ' is-playing' : '') + '" id="cenSciezkaAudioBtn" onclick="_centrPrzelaczDzwiekSciezki()" title="Włącz lub wycisz kojący ambient leśny (wiatr w koronach drzew, ptaki)">'
-    + '🌲 <span id="cenSciezkaAudioIcon">' + (_cenForestAudioState.active ? '🔊' : '🔈') + '</span> <span class="cenSciezkaAudioTxt">' + (_cenForestAudioState.active ? 'Dźwięki lasu (wł.)' : 'Dźwięki lasu') + '</span>'
+    + '🌲 <span class="cenSciezkaAudioIcon">' + (_cenForestAudioState.active ? '🔊' : '🔈') + '</span> <span class="cenSciezkaAudioTxt">' + (_cenForestAudioState.active ? 'Dźwięki lasu (wł.)' : 'Dźwięki lasu') + '</span>'
     + '</button>'
     + '<button type="button" class="cenSciezkaSiatkaBtn" data-cwidok="statystyki" data-cstat-tab="sciezka" title="Zobacz pełną siatkę ' + etap.maxWeeks + ' tygodni czytania">'
     + '🗺️ Siatka ' + etap.maxWeeks + ' tygodni ›'
@@ -67486,22 +68231,9 @@ function renderEkranPowitalny(){
       + '</div></div>';
   }
 
-  // 4. CYTAT ROZMYŚLANIA (Z PRZYCISKIEM LOSOWANIA INNEJ MYŚLI Z BIBLII DO STUDIUM)
-  const currentScripture = _CENTR_WERSY_ROZMYSLANIA[_centrWybranyWersetRozmyslaniaIdx] || _CENTR_WERSY_ROZMYSLANIA[0];
-  const scriptureHtml = '<div class="cenScriptureBanner" style="position:relative;">'
-    + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:10px;">'
-    + '<span style="font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);">Myśl przewodnia rozmyślania</span>'
-    + '<button type="button" class="cenBtnRefreshGem" onclick="_centrLosujWersetRozmyslania()" style="padding:4px 10px;font-size:11.5px;border-radius:8px;cursor:pointer;">Inny werset ↻</button>'
-    + '</div>'
-    + '<div id="cenScriptureContainer">'
-    + '<div class="cenScriptureText">' + esc(currentScripture.t) + '</div>'
-    + '<div class="cenScriptureSource">— ' + esc(currentScripture.w) + ' · <i>Pismo Święte w Przekładzie Nowego Świata (Biblia do studium)</i></div>'
-    + '</div></div>';
-
   return userBannerHtml
     + '<div class="cenWelcomeGrid">' + zadanieKartaHtml + gemHtml + '</div>'
     + celeHtml
-    + scriptureHtml
     + '<div style="display:flex;align-items:center;justify-content:center;gap:14px;margin:26px 0 16px 0;flex-wrap:wrap;">'
     + '<button type="button" class="cenPlanTodayBtn" data-cwidok="centrum" style="font-size:14px;padding:11px 22px;">Przejdź do Pulpitu Studium ➔</button>'
     + '<button type="button" class="btn" data-cakcja="lista" style="font-size:13.5px;padding:10px 20px;border-radius:13px;font-weight:700;box-shadow:0 6px 16px rgba(15,23,42,0.06);">Otwórz notatki (12 ostatnich) 📖</button>'
@@ -69022,9 +69754,9 @@ function centrOrganizator(){
     +'<div class="cenOrganGrid">'
     +'<article class="cenOrganProjekty"><h3>'+ICO.tag+'<span>Moje projekty</span><b>'+projekty.length+'</b></h3><div class="cenProjektLista">'+projektHtml+'</div></article>'
     +'<article class="cenOrganKolejka"><h3>'+ICO.bookOpen+'<span>Do przeczytania</span><b>'+kolejka.length+'</b></h3><div class="cenOrgLista">'+centrMiniLista(kolejka,"cenq")+'</div>'
-    +(kolejka.length>3?'<button class="cenOrgWiecej" data-cszyb="kolejka">Pokaż całą kolejkę</button>':'')+'</article>'
+    +(kolejka.length>3?'<button type="button" class="cenOrgWiecej" data-cszyb="kolejka">Pokaż całą kolejkę</button>':'')+'</article>'
     +'<article class="cenOrganKolejka"><h3>'+ICO.notePen+'<span>Do opracowania</span><b>'+inbox.length+'</b></h3><div class="cenOrgLista">'+centrMiniLista(inbox,"ceni")+'</div>'
-    +(inbox.length>3?'<button class="cenOrgWiecej" data-cszyb="inbox">Pokaż wszystkie</button>':'')+'</article>'
+    +(inbox.length>3?'<button type="button" class="cenOrgWiecej" data-cszyb="inbox">Pokaż wszystkie</button>':'')+'</article>'
     +'<article class="cenOrganPowrot"><h3>'+ICO.clock+'<span>Warto wrócić</span></h3><div class="cenProjektLista cenPowrotLista">'+powrotHtml+'</div></article>'
     +'</div>'+centrBezpieczenstwoMini()+'</section>';
 }
@@ -73578,6 +74310,7 @@ const GDRIVE_K_USER      = KP + "GDriveUser";
 const GDRIVE_K_FILE_ID   = KP + "GDriveFileId";
 const GDRIVE_K_LAST_SYNC = KP + "GDriveLastSync";
 const GDRIVE_K_REMOTE_MS = KP + "GDriveRemoteMs";
+const GDRIVE_K_CONFLICT  = KP + "GDriveConflict";
 const GDRIVE_K_AUTO      = KP + "GDriveAuto";
 const GDRIVE_FILE_NAME   = "jw-study-uzgadnianie.json";
 const GDRIVE_DEFAULT_CLIENT_ID = "166477124593-tfcc6htjhgmljfa9ttm482cjph2ijj39.apps.googleusercontent.com";
@@ -73587,6 +74320,21 @@ let _gdriveTokenPromise = null;
 let _gdriveSyncPracuje = false;
 let _gdriveZwloka = null;
 let _gdriveStanOpis = "";
+
+/* Zapamiętujemy wersję pliku, dla której odłożono konflikt. Dzięki temu
+   synchronizacja w tle nie pyta ponownie o tę samą rozbieżność. */
+function gdrivePobierzKonflikt(){
+  try{
+    const raw = lsGet(GDRIVE_K_CONFLICT, "");
+    return raw ? JSON.parse(raw) : null;
+  }catch(_){ return null; }
+}
+function gdriveUstawKonflikt(fileId, remoteMs, count){
+  lsSet(GDRIVE_K_CONFLICT, JSON.stringify({fileId:String(fileId||""), remoteMs:Number(remoteMs)||0, count:Number(count)||0, at:Date.now()}));
+}
+function gdriveWyczyscKonflikt(){
+  try{ localStorage.removeItem(GDRIVE_K_CONFLICT); }catch(_){ lsSet(GDRIVE_K_CONFLICT, ""); }
+}
 
 function gdrivePobierzClientId(){
   return (lsGet(GDRIVE_K_CLIENT_ID, GDRIVE_DEFAULT_CLIENT_ID) || GDRIVE_DEFAULT_CLIENT_ID).trim();
@@ -73925,6 +74673,7 @@ async function gdriveSyncTeraz(powod){
             lsSet(GDRIVE_K_REMOTE_MS, String(remoteMs));
             pobranoZdalne = true;
             if(wynik && wynik.odlozone){
+              gdriveUstawKonflikt(zdalny.id, remoteMs, wynik.konflikty);
               _gdriveStanOpis = "Wykryto rozbieżności notatek (" + wynik.konflikty + ") — kliknij Synchronizuj, aby przejrzeć.";
               if(typeof odswiezCentrumSyncUI === "function") odswiezCentrumSyncUI();
               if(typeof odswiezWskaznikSync === "function") odswiezWskaznikSync();
@@ -73975,10 +74724,12 @@ async function gdriveSyncTeraz(powod){
       }
       await syncPodstawaPoZapisie();
       if(typeof clearDirty === "function") clearDirty();
+      gdriveWyczyscKonflikt();
     }
 
     const terazIso = new Date().toISOString();
     lsSet(GDRIVE_K_LAST_SYNC, terazIso);
+    if(!wynik || !wynik.odlozone) gdriveWyczyscKonflikt();
     _gdrivePostepPct = 100;
     _gdriveStanOpis = "Zsynchronizowano pomyślnie ✓";
     if(powod === "ręcznie") {
@@ -74040,7 +74791,7 @@ setInterval(()=>{
   if(lsGet(GDRIVE_K_AUTO, "0") === "1" && !document.hidden && navigator.onLine && !syncKtosPisze()){
     gdriveSyncTeraz("odpytanie");
   }
-}, 45000);
+}, 90000);
 
 // Uruchomienie automatycznej synchronizacji po załadowaniu modułów (v658)
 setTimeout(() => {
@@ -74106,8 +74857,9 @@ function gdriveOdswiezUI(){
       avatarHtml = `<div class="gdrive-avatar" style="background-image:url('${esc(user.picture)}');"></div>`;
     }
     const tokenWazny = !!gdrivePobierzToken();
+    const oczekujeKonflikt = !!gdrivePobierzKonflikt();
     const dotClass = _gdriveSyncPracuje ? "syncing" : (tokenWazny ? "online" : "idle");
-    const statusTxt = _gdriveSyncPracuje ? "Trwa synchronizacja…" : (tokenWazny ? "Połączono z Dyskiem Google" : "Sesja Google wygasła — kliknij „Uzgodnij z Dyskiem Google”");
+    const statusTxt = _gdriveSyncPracuje ? "Trwa synchronizacja…" : (oczekujeKonflikt ? "Czeka decyzja o rozbieżnościach" : (tokenWazny ? "Połączono z Dyskiem Google" : "Sesja Google wygasła — kliknij „Uzgodnij z Dyskiem Google”"));
     const tytulKarty = user && (user.name || user.email) ? (user.name || user.email) : statusTxt;
 
     kontener.innerHTML = `
@@ -74137,7 +74889,7 @@ function gdriveOdswiezUI(){
         </div>` : ""}
         <div class="st-row" style="margin-top:4px;">
           <button type="button" class="btn primary" id="btnGDriveSyncNow" ${_gdriveSyncPracuje ? "disabled" : ""}>
-            ${_gdriveSyncPracuje ? "⏳ " + esc(_gdriveStanOpis || "Synchronizuję…") : "Uzgodnij z Dyskiem Google"}
+            ${_gdriveSyncPracuje ? "⏳ " + esc(_gdriveStanOpis || "Synchronizuję…") : (oczekujeKonflikt ? "Rozwiąż rozbieżności" : "Uzgodnij z Dyskiem Google")}
           </button>
           <button type="button" class="btn" id="btnGDriveLogout">Rozłącz konto</button>
         </div>
@@ -74294,10 +75046,11 @@ function odswiezCentrumSyncUI(){
     const userTxt = user && (user.name || user.email) ? (user.name || user.email) : "Połączono";
     const isWorking = (typeof _gdriveSyncPracuje !== "undefined") && _gdriveSyncPracuje;
     const tokenWazny = (typeof gdrivePobierzToken === "function") ? !!gdrivePobierzToken() : true;
+    const oczekujeKonflikt = (typeof gdrivePobierzKonflikt === "function") && !!gdrivePobierzKonflikt();
     const statusKolor = isWorking ? "#3b82f6" : (tokenWazny ? "#10b981" : "#ef4444");
     const statusTyt = isWorking
       ? "Dysk Google: Trwa synchronizacja…"
-      : (tokenWazny ? "Dysk Google: Aktywny i połączony" : "Dysk Google: Sesja wygasła — kliknij Synchronizuj");
+      : (oczekujeKonflikt ? "Dysk Google: oczekuje decyzja o rozbieżnościach" : (tokenWazny ? "Dysk Google: Aktywny i połączony" : "Dysk Google: Sesja wygasła — kliknij Synchronizuj"));
     const pct = (typeof _gdrivePostepPct !== "undefined" && _gdrivePostepPct) ? Math.max(10, _gdrivePostepPct) : 15;
     const opisKroku = (typeof _gdriveStanOpis !== "undefined" && _gdriveStanOpis) ? _gdriveStanOpis : "Trwa synchronizacja…";
     gdriveHtml = `
@@ -74323,7 +75076,7 @@ function odswiezCentrumSyncUI(){
         <div class="sync-card-actions">
           <button type="button" class="btn primary" id="cenSyncGdriveNow" ${isWorking ? "disabled" : ""}>
             <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;margin-right:4px;"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-            ${isWorking ? "⏳ " + esc(opisKroku) : "Synchronizuj z Google teraz"}
+            ${isWorking ? "⏳ " + esc(opisKroku) : (oczekujeKonflikt ? "Rozwiąż rozbieżności" : "Synchronizuj z Google teraz")}
           </button>
           ${isWorking ? `<button type="button" class="btn" id="cenSyncRunInBg">⬇️ Działaj w tle</button>` : `<button type="button" class="btn" id="cenSyncGdriveLogout">Rozłącz konto</button>`}
         </div>

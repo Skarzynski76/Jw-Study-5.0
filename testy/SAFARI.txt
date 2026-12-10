@@ -1,0 +1,48 @@
+Weryfikacja importu odziedziczona z JW Study 3.42 — przeglądarka na Macu, 18.09.2026
+
+PASS: PDF z warstwą tekstową.
+PASS: dokument DOCX z polskimi znakami i tabelą.
+PASS: polski OCR obrazu PNG.
+PASS: OCR skanowanego PDF.
+PASS: OCR ilustracji w DOCX.
+PASS: zmiana treści w podglądzie i zapis nowych notatek.
+PASS: po odświeżeniu nadal istnieje pięć notatek.
+PASS: ponowny import tych samych danych nie dodaje duplikatów.
+
+PASS: dotknięcie napisu „Inteligentny import” otwiera okno za pierwszym razem.
+PASS: dotknięcie ikony w menu etykiety uruchamia właściwą czynność.
+PASS: Centrum studium skaluje tekst i nie powoduje przewijania poziomego.
+PASS: Centrum przechodzi na dwie kolumny, gdy szerokość treści mieści dwa panele.
+
+Serwer testowy celowo zwracał 404 dla katalogu lib i zewnętrznych plików JSZip. Wbudowane biblioteki wersji 3.49 wystarczyły do zakończenia importu.
+Nie testowano na fizycznym iPadzie ani schowka systemowego iPada.
+
+Nowość 3.49 — tematy automatyczne: PASS w teście funkcjonalnym; ręczne etykiety pozostają niezmienione.
+
+Kontrola wizualna 3.49: PASS — podgląd 1280×720, bez nachodzenia paneli, uciętych przycisków i poziomego przewijania.
+
+Zawężanie wyników 3.49: PASS w teście scenariuszowym — księga, rozdział, etykieta i publikacja przełączają wyszukiwanie na bieżący zakres.
+
+Nowość 3.50 — wyróżnione bloki, malarz formatów, ruch wierszy, podpisy i obrót ilustracji: PASS w testach automatycznych zapisu i regresji.
+Elementy dotykowe wersji 3.50 wymagają końcowej próby na fizycznym iPadzie po publikacji.
+
+Nowość 3.51 — operacje na akapitach, linkach i tabelach: PASS w testach automatycznych zapisu i regresji.
+Obsługa dotykowa nowych pozycji menu wymaga krótkiej próby na fizycznym iPadzie.
+
+Nowość 3.52 — pasek zaznaczenia, rozbudowane Znajdź i zamień oraz polska korekta: PASS w testach automatycznych.
+Pozycję paska i słownik systemowy należy sprawdzić na fizycznym iPadzie.
+
+Nowość 3.53 — spis nagłówków, fragmenty, wybór tabeli i kontekst tabel: PASS w testach automatycznych.
+Pływające panele należy sprawdzić na fizycznym iPadzie w obu orientacjach.
+
+
+Nowość 3.54 — tytuł pełnoekranowej notatki ma dodatkowy odstęp od szkła iPadOS, nieprzezroczyste tło oraz dopasowanie do obu orientacji: PASS w testach automatycznych.
+Końcową czytelność należy sprawdzić na fizycznym iPadzie z iPadOS 27.
+
+
+Nowość 3.55 — pełny rdzeń offline, odmowa gotowości po braku zasobu oraz odczyt wyszukiwarki, JSZip i WebAssembly po odłączeniu sieci: PASS w testach automatycznych.
+Końcowy test trybu samolotowego należy wykonać po publikacji na fizycznym iPadzie.
+
+
+Nowość 3.56 — Enter wyprowadza punkt wpisywania poza pogrubienie i pozostałe style, zachowując sformatowaną prawą część tekstu: PASS w teście regresji.
+Końcowe zachowanie klawiatury ekranowej należy sprawdzić na fizycznym iPadzie.
