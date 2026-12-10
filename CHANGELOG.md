@@ -1,3 +1,11 @@
+## 5.0 — 2026-12-10 (Audyt i stabilizacja — v763)
+
+- zaktualizowano testy regresji do bieżącej wersji i przywrócono wynik 50/50;
+- rozdzielono krytyczny cache offline od ciężkich bibliotek importu PDF/OCR;
+- opóźniono cięższe panele po pierwszym renderowaniu na telefonie;
+- usunięto zduplikowany identyfikator ikony dźwięków lasu;
+- dodano kolejkę zapisów jednej notatki i usunięto konkurencyjny timeout `Promise.race`.
+
 ## 5.0 — 2026-12-09 (Naprawa ikon paska Multimedia — v757)
 
 - usunięto literalny tekst ${IE_PAPERCLIP} i ${IE_STRZ} wyświetlany zamiast ikon;
@@ -3412,4 +3420,3 @@ Wcześniejsze wydania opisane w `docs/archiwum/`.
 ## 5.0 — 2026-12-10 (Stabilne pole wyszukiwania — v763)
 - Pole wyszukiwania nie uruchamia już mechanizmu przewijania kursora dla edytora notatki.
 - Dodano ochronę przed przewijaniem całej strony podczas kasowania tekstu na iPadzie/iPhonie.
-

@@ -33695,6 +33695,10 @@ window.createNote = createNote;
  * dowiedział się o nieudanym zapisie zamiast stracić dane po cichu.
  * @param {Note} n
  */
+/* Zapisy jednej notatki są serializowane. Bez kolejki dwa szybkie zdarzenia
+   (np. autosave + kliknięcie „Zapisz”) mogły zakończyć się w odwrotnej
+   kolejności albo pokazać błąd po faktycznym zatwierdzeniu transakcji. */
+const _kolejkiZapisuNotatek = new Map();
 function saveNote(n){
   if(typeof slad === "function") slad("zapis notatki: " + ((n && (n.t || n.g)) || "bez tytułu").slice(0, 40));
   if(typeof uniewaznijCacheOstatnioUzywanych === "function") uniewaznijCacheOstatnioUzywanych();
@@ -33705,10 +33709,22 @@ function saveNote(n){
   if(typeof unieaktualnijPowiazane==="function") unieaktualnijPowiazane();
   if(typeof workerAktualizujNotatke==="function") workerAktualizujNotatke(n);
   if(!idb){pokazBrakPamieci();return Promise.resolve(false);}
-  return idbPut("notes", n).then(()=>true).catch(e=>{
+  const guid = n && n.g ? String(n.g) : "__brak_guid__";
+  const poprzedni = _kolejkiZapisuNotatek.get(guid) || Promise.resolve();
+  /* Kopia chroni kolejkę przed późniejszą mutacją tego samego obiektu notes. */
+  let payload;
+  try{
+    payload = typeof cloneNote === "function" ? cloneNote(n) : structuredClone(n);
+  }catch(_){ payload = n; }
+  let biezacy;
+  biezacy = poprzedni.catch(()=>{}).then(()=>idbPut("notes", payload).then(()=>true).catch(e=>{
     reportSaveError(e,"notatka");
     return false;
+  })).finally(()=>{
+    if(_kolejkiZapisuNotatek.get(guid)===biezacy) _kolejkiZapisuNotatek.delete(guid);
   });
+  _kolejkiZapisuNotatek.set(guid,biezacy);
+  return biezacy;
 }
 /* sprawdzenie miejsca przed wstawieniem zdjęcia */
 async function checkSpaceForImage(bytes){
@@ -34297,7 +34313,10 @@ async function boot(){
   purgeOldTrash();   // usuń trwale notatki, które są w koszu ponad 30 dni
   buildStatic();
   initViewBar();
-  renderAll();
+  /* Pierwszy paint ma priorytet na telefonie. Lista notatek i podstawowe
+     filtry pojawiają się od razu; panele Centrum, publikacji i cięższe
+     odświeżenia pomocnicze wykonują się po oddaniu klatki przeglądarce. */
+  renderAll(true);
   if(typeof centrWlaczone !== "undefined" && centrWlaczone && typeof centrCosWybrane === "function" && !centrCosWybrane()){
     if(typeof centrumPokaz === "function") centrumPokaz("powitanie");
   }
@@ -39142,18 +39161,22 @@ function noteCard(n){
  * Wywoływane po każdej zmianie danych. Poszczególne funkcje same pilnują,
  * żeby nie ruszać DOM bez potrzeby.
  */
-function renderAll(){
+function renderAll(deferHeavy=false){
   resetQueryCache();        // wyniki wyszukiwania liczymy raz na przerysowanie, nie cztery razy
   if(typeof resetLicznikowZakladek==="function") resetLicznikowZakladek();
   visibleCount = query ? 25 : domyslnyVisibleCount();
   renderTags(); renderBooks(); renderNotes();
-  if(typeof renderPubPanel === "function") renderPubPanel();
-  if(typeof updateUnifiedTabsBadges === "function") updateUnifiedTabsBadges();
-  if(typeof updateSidebarTrashBadge === "function") updateSidebarTrashBadge();
+  const odswiezCiezkie = ()=>{
+    if(typeof renderPubPanel === "function") renderPubPanel();
+    if(typeof updateUnifiedTabsBadges === "function") updateUnifiedTabsBadges();
+    if(typeof updateSidebarTrashBadge === "function") updateSidebarTrashBadge();
+    if(typeof centrumOdswiez === "function") centrumOdswiez();
+  };
+  if(deferHeavy) setTimeout(odswiezCiezkie,0);
+  else odswiezCiezkie();
   /* Centrum studium albo lista — nigdy oba i nigdy żadne. Decyzja zapada TU,
      po każdej zmianie filtrów, bo tylko wtedy jest pewne, że stan filtrów
      i widok kolumny się nie rozjadą. */
-  if(typeof centrumOdswiez === "function") centrumOdswiez();
   if(fsGuid) renderFs();
   /* Nazwy dla czytnika ekranu nadajemy od razu po przerysowaniu. Obserwator
      zmian też je nada, ale dopiero po oddaniu sterowania — a wtedy przez chwilę
@@ -47257,10 +47280,10 @@ function toggleEdit(card,n){
     n.h = clean; n.c = plain;
     n.ed=true; n.mo=new Date().toISOString();
     ustawStanZapisu(contEl,"saving"); bumpDirty();
-    const zapisAkcja = Promise.race([
-      Promise.resolve(szkicPrzedZapisem).then(()=>saveNote(n)),
-      new Promise((_, rej)=>setTimeout(()=>rej(new Error("Limit czasu operacji zapisu")), 6000))
-    ]);
+    /* idbWrite ma własny limit czasu i obsługę abort. Nie nakładamy tu
+       drugiego Promise.race, który wcześniej mógł pokazać „Błąd zapisu”,
+       mimo że transakcja IndexedDB kończyła się chwilę później. */
+    const zapisAkcja = Promise.resolve(szkicPrzedZapisem).then(()=>saveNote(n));
     zapisAkcja.then(ok=>{
       if(ok){
         szkicUsun(n.g);
@@ -65875,10 +65898,10 @@ function _centrZaktualizujPrzyciskAudioSciezki(gra){
   if(!btn) return;
   if(gra){
     btn.classList.add("is-playing");
-    btn.innerHTML = '🌲 <span id="cenSciezkaAudioIcon">🔊</span> <span class="cenSciezkaAudioTxt">Dźwięki lasu (wł.)</span>';
+    btn.innerHTML = '🌲 <span class="cenSciezkaAudioIcon">🔊</span> <span class="cenSciezkaAudioTxt">Dźwięki lasu (wł.)</span>';
   } else {
     btn.classList.remove("is-playing");
-    btn.innerHTML = '🌲 <span id="cenSciezkaAudioIcon">🔈</span> <span class="cenSciezkaAudioTxt">Dźwięki lasu</span>';
+    btn.innerHTML = '🌲 <span class="cenSciezkaAudioIcon">🔈</span> <span class="cenSciezkaAudioTxt">Dźwięki lasu</span>';
   }
 }
 
@@ -66251,7 +66274,7 @@ function _centrGenerujSciezkaSwiatlaHero(planInfo, dniDone, curDzien){
     + '</div>'
     + '<div class="cenSciezkaActions">'
     + '<button type="button" class="cenSciezkaAudioBtn' + (_cenForestAudioState.active ? ' is-playing' : '') + '" id="cenSciezkaAudioBtn" onclick="_centrPrzelaczDzwiekSciezki()" title="Włącz lub wycisz kojący ambient leśny (wiatr w koronach drzew, ptaki)">'
-    + '🌲 <span id="cenSciezkaAudioIcon">' + (_cenForestAudioState.active ? '🔊' : '🔈') + '</span> <span class="cenSciezkaAudioTxt">' + (_cenForestAudioState.active ? 'Dźwięki lasu (wł.)' : 'Dźwięki lasu') + '</span>'
+    + '🌲 <span class="cenSciezkaAudioIcon">' + (_cenForestAudioState.active ? '🔊' : '🔈') + '</span> <span class="cenSciezkaAudioTxt">' + (_cenForestAudioState.active ? 'Dźwięki lasu (wł.)' : 'Dźwięki lasu') + '</span>'
     + '</button>'
     + '<button type="button" class="cenSciezkaSiatkaBtn" data-cwidok="statystyki" data-cstat-tab="sciezka" title="Zobacz pełną siatkę ' + etap.maxWeeks + ' tygodni czytania">'
     + '🗺️ Siatka ' + etap.maxWeeks + ' tygodni ›'
