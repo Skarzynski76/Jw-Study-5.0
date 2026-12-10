@@ -6902,6 +6902,8 @@ body.centrum-open .cenProjActiveBar {
 #ebPop .ebMoreAlways{display:flex!important;align-items:center;gap:10px;padding:10px 11px;border-radius:10px;cursor:pointer;}
 @media (max-width:620px){
   #fsWrap .ncard.editing .editbar{min-height:42px;padding:4px 6px;gap:2px;}
+  #fsWrap .ncard.editing .editbar .eb-nav{min-width:36px;width:36px;padding:0 4px;}
+  #fsWrap .ncard.editing .editbar .eb-nav-label{display:none;}
   #fsWrap .ncard.editing .editbar .eb-save-label,
   #fsWrap .ncard.editing .editbar .eb-more-label{display:none;}
   #fsWrap .ncard.editing .editbar .eb-note-sep{margin-left:4px;}
@@ -8240,6 +8242,19 @@ html[data-theme="dark"] .exp-base.warn,html[data-theme="dark"] .exp-warn{backgro
   cursor:pointer;
 }
 .editbar .eb-reader:hover{border-color:var(--accent);color:var(--accent);}
+.editbar .eb-nav{
+  min-width:38px;
+  height:34px;
+  padding:0 9px;
+  border:1px solid var(--border);
+  border-radius:9px;
+  background:var(--bg);
+  color:var(--text);
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
+}
+.editbar .eb-nav:hover{border-color:var(--accent);color:var(--accent);}
 .editbar .eb-font { max-width: 130px; font-weight: 500; }
 
 .ncontent h1 {
@@ -12062,7 +12077,8 @@ body.wTrakcieChwytu .strefaPoczatku{ display:flex; }
 
 
 /* Rozwijane menu edytora: nigdy nie wychodzi poza ekran */
-#ebPop{ max-height:min(70vh, 460px); overflow-y:auto; -webkit-overflow-scrolling:touch; }
+#ebPop{ max-height:min(70vh, 460px); overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; touch-action:pan-y!important; overscroll-behavior:contain; }
+#ebPop > *{ touch-action:pan-y; }
 #ebPop .dd-lbl{
   font-size:11px; text-transform:uppercase; letter-spacing:.05em;
   opacity:.55; padding:7px 12px 3px;
@@ -28566,13 +28582,13 @@ html[data-theme="oled"] header{background:#17231d !important}
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-      <div class="sidebar-logo-box" title="JW-Study 5.0 (v763)">
+      <div class="sidebar-logo-box" title="JW-Study 5.0 (v764)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v763</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v764</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v763) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v763</small></span>
+        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v764) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v764</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28653,7 +28669,7 @@ html[data-theme="oled"] header{background:#17231d !important}
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v763</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v764</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -31080,9 +31096,9 @@ html[data-theme="oled"] header{background:#17231d !important}
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v763";
+const APP_BUILD = "v764";
 const APP_BUILD_DATE = "2026-12-09";
-const APP_FULL_VERSION = "5.0 (v763)";
+const APP_FULL_VERSION = "5.0 (v764)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -41957,7 +41973,7 @@ function buildEditbar(n){
     <button type="button" data-cmd="redo" title="Ponów">${ICO.redo}</button>
     <span class="eb-sep"></span>
     <button type="button" class="eb-block" data-pop="blok" aria-haspopup="menu" title="Akapit — styl, interlinia, odstęp/margines, wcięcie i wyrównanie"><span class="eb-blockLbl">Akapit</span>${IE_STRZ}</button>
-    <button type="button" class="eb-reader" data-reader-settings="1" title="Ustawienia tekstu czytnika">Aa</button>
+    <button type="button" class="eb-nav" data-pop="nav" aria-haspopup="menu" title="Nawigacja i narzędzia"><span class="eb-nav-label">Nawigacja</span>${IE_STRZ}</button>
     <select class="eb-font eb-mobile-extra" title="Czcionka tekstu notatki">${fontOpts}</select>
     <span class="eb-sep"></span>
     <button type="button" data-cmd="bold" data-st="bold" title="Pogrubienie"><b>B</b></button>
@@ -41973,7 +41989,6 @@ function buildEditbar(n){
     <button type="button" class="eb-ins eb-mobile-extra" data-pop="ins" title="Wstaw: odnośnik do wersetu, cytat, listę zadań, link, linię">${ICO.plus}</button>
     <label class="eb-img eb-mobile-extra" title="Wstaw zdjęcie / ilustrację">${ICO.image}<input type="file" accept="image/*" multiple style="display:none"></label>
     <button type="button" class="eb-media-toggle" data-pop="media" title="Multimedia: audio, nagrania, filmy, zdjęcia i dokumenty">${IE_PAPERCLIP}<span class="eb-media-label">Multimedia</span>${IE_STRZ}</button>
-    <button type="button" data-outline="1" title="Spis nagłówków i zwijanie sekcji">☷</button>
     <span class="eb-sep eb-note-sep"></span>
     <button type="button" class="eb-note-save" data-unified-act="save" title="Zapisz zmiany">${ICO.save}<span class="eb-save-label">Zapisz</span></button>
     <span class="editSaveState" data-state="saved" role="status" aria-live="polite">Zapisano</span>
@@ -43267,6 +43282,14 @@ function openEbPop(kind, btn, bar){
        <label class="eb-media-row"><span class="eb-media-ico">🎬</span><span><b>Dodaj film</b><small>MP4, MOV, WebM i inne</small></span><input type="file" class="pop-video-input" accept="video/*,.mp4,.webm,.mov,.m4v" multiple style="display:none"></label>
        <div class="eb-media-row" data-media-act="image"><span class="eb-media-ico">🖼️</span><span><b>Dodaj zdjęcie</b><small>JPG, PNG, HEIC i inne</small></span><span aria-hidden="true">›</span></div>
        <label class="eb-media-row"><span class="eb-media-ico">📄</span><span><b>Dodaj dokument</b><small>PDF, Word, TXT i inne pliki</small></span><input type="file" class="pop-doc-input" accept="application/pdf,.pdf,.doc,.docx,.odt,.rtf,.txt,.csv,.zip" multiple style="display:none"></label>`;
+  } else if(kind==="nav"){
+    pop.innerHTML =
+      `<div class="dd-lbl">Nawigacja i narzędzia</div>
+       <div data-rail-act="toc">${ICO.ul}Spis treści</div>
+       <div data-rail-act="verses">${ICO.book}Wersety</div>
+       <div data-rail-act="history">${ICO.undo}Historia</div>
+       <div data-rail-act="search">${ICO.search}Wyszukiwanie</div>
+       <div data-note-act="reader">Aa Ustawienia tekstu</div>`;
   } else if(kind==="ins"){
     pop.innerHTML =
       `<div data-ins="verse">${ICO.book}Odnośnik do wersetu (JW Library)</div>
@@ -43296,19 +43319,7 @@ function openEbPop(kind, btn, bar){
        <div data-ins="tpl">${IE_SZABLON}Szablon notatki…</div>`;
   } else {
     pop.innerHTML =
-      `<div class="eb-menu-group">Organizacja notatki</div>
-       <div data-note-act="pin">${ICO.pin}Przypnij notatkę</div>
-       <div data-note-act="fav">${ICO.star}Dodaj do ulubionych</div>
-       <div data-note-act="tags">${ICO.tag}Zarządzaj etykietami</div>
-       <div class="dd-sep"></div>
-       <div class="eb-menu-group">Nawigacja i narzędzia</div>
-       <div data-rail-act="toc">${ICO.ul}Spis treści</div>
-       <div data-rail-act="verses">${ICO.book}Wersety</div>
-       <div data-rail-act="history">${ICO.undo}Historia</div>
-       <div data-rail-act="search">${ICO.search}Wyszukiwanie</div>
-       <div data-note-act="reader">Aa Ustawienia tekstu</div>
-       <div class="dd-sep"></div>
-       <div class="eb-menu-group">Zarządzanie</div>
+      `<div class="eb-menu-group">Zarządzanie</div>
        <div data-note-act="menu">⋯ Pozostałe działania notatki</div>
        <div data-note-act="delete" class="dd-danger">${ICO.trash}Usuń notatkę</div>
        <div class="dd-sep"></div>
@@ -43320,15 +43331,7 @@ function openEbPop(kind, btn, bar){
        <div class="ebMobileMenu" data-mobile-act="image">${ICO.image}Wstaw zdjęcie…</div>
        <div class="ebMobileMenu" data-mobile-act="media">🎙️ Multimedia i dyktafon…</div>
        <div class="ebMobileMenu ebMoreAlways" data-mobile-act="painter">🖌 Kopiuj formatowanie</div>
-       <div class="ebMobileMenu ebMoreAlways" data-mobile-act="outline">☷ Spis treści i nagłówki</div>
        <div class="ebMobileMenu dd-sep"></div>
-       <div data-cmd="outdent">${ICO.outdent}Zmniejsz wcięcie</div>
-       <div data-cmd="indent">${ICO.indent}Zwiększ wcięcie</div>
-       <div class="dd-sep"></div>
-       <div data-cmd="justifyLeft">${ICO.alignLeft}Do lewej</div>
-       <div data-cmd="justifyCenter">${ICO.alignCenter}Wyśrodkuj</div>
-       <div data-cmd="justifyFull">${ICO.alignJustify}Wyjustuj</div>
-       <div class="dd-sep"></div>
        <div data-cmd="superscript">${IE_GORNY}Indeks górny</div>
        <div data-cmd="subscript">${IE_DOLNY}Indeks dolny</div>
        <div class="dd-sep"></div>
@@ -43394,10 +43397,10 @@ $("ebPop").addEventListener("pointerdown", ev=>{
     edSavedRange = captureRange();
     return;
   }
-  ev.preventDefault();
   const pop=$("ebPop"); const ce=pop._ce;
   const noteAct = ev.target.closest("[data-note-act]");
   if(noteAct){
+    ev.preventDefault();
     pop.style.display="none";
     const card = ce && ce.closest(".ncard");
     const nn = card && notes.find(x=>x.g===card.dataset.g);
@@ -43420,12 +43423,14 @@ $("ebPop").addEventListener("pointerdown", ev=>{
   }
   const railAct = ev.target.closest("[data-rail-act]");
   if(railAct){
+    ev.preventDefault();
     pop.style.display="none";
     if(typeof obsluzFsRailAkcje === "function") obsluzFsRailAkcje(railAct.dataset.railAct);
     return;
   }
   const mobile=ev.target.closest("[data-mobile-act]");
   if(mobile){
+    ev.preventDefault();
     const bar=ce && ce.parentElement && ce.parentElement.querySelector(".editbar");
     const act=mobile.dataset.mobileAct;
     pop.style.display="none";
@@ -43455,6 +43460,7 @@ $("ebPop").addEventListener("pointerdown", ev=>{
   }
   const mediaAct=ev.target.closest("[data-media-act]");
   if(mediaAct){
+    ev.preventDefault();
     pop.style.display="none";
     if(mediaAct.dataset.mediaAct==="image"){
       const bar=ce && ce.parentElement && ce.parentElement.querySelector(".editbar");
@@ -43463,6 +43469,7 @@ $("ebPop").addEventListener("pointerdown", ev=>{
     return;
   }
   const sw=ev.target.closest("[data-hl]");
+  if(sw) ev.preventDefault();
   if(sw){
     const range = edSavedRange;   // zapamiętane zaznaczenie z chwili otwarcia palety
     if(range && !range.collapsed && ce && ce.contains(range.commonAncestorContainer)){

@@ -1,3 +1,10 @@
+## 5.0 — 2026-12-10 (Nawigacja i krótsze menu edytora — v764)
+
+- dodano mały przycisk „Nawigacja” z menu spisu treści, wersetów, historii, wyszukiwania i ustawień tekstu;
+- pozostawiono ustawienia wcięcia i wyrównania w menu „Akapit”;
+- usunięto organizację notatki oraz duplikaty nawigacji z menu „Więcej”;
+- naprawiono przewijanie długiego menu na iPadzie.
+
 ## 5.0 — 2026-12-10 (Audyt i stabilizacja — v763)
 
 - zaktualizowano testy regresji do bieżącej wersji i przywrócono wynik 50/50;
