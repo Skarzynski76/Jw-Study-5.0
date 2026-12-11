@@ -18683,6 +18683,11 @@ body.centrum-open #centrum{ padding-top:10px; }
 .editSaveState{
   display:inline-flex; align-items:center; gap:5px; padding:0 5px;
   color:var(--muted); font-size:12px; white-space:nowrap;
+  /* Status nie może zmieniać szerokości belki przy każdym przejściu
+     Zapisano → Niezapisane → Zapisywanie. Zarezerwuj stałe miejsce i
+     obcinaj wyłącznie tekst, nigdy całego paska. */
+  inline-size:104px; min-inline-size:104px; max-inline-size:104px;
+  flex:0 0 104px; overflow:hidden; text-overflow:ellipsis;
 }
 .editSaveState::before{ content:""; width:7px; height:7px; border-radius:50%; background:#8e8e93; }
 .editSaveState[data-state="dirty"]{ color:#9a6700; }
@@ -18695,7 +18700,54 @@ body.centrum-open #centrum{ padding-top:10px; }
 .editSaveState[data-state="error"]{ color:#b42318; font-weight:650; }
 .editSaveState[data-state="error"]::before{ background:#d92d20; }
 @keyframes savePulse{ to{ opacity:.25; } }
-@media (max-width:420px){ .editSaveState{ max-width:78px; overflow:hidden; text-overflow:ellipsis; } }
+@media (max-width:420px){
+  .editSaveState{
+    inline-size:78px; min-inline-size:78px; max-inline-size:78px;
+    flex-basis:78px; overflow:hidden; text-overflow:ellipsis;
+  }
+}
+
+/* Stabilna geometria belki edytora (v766). Aktywny B/I/U/lista może zmieniać
+   kolor i tło, ale nie może zmienić szerokości przy zmianie font-weight ani
+   statusu zapisu. Dzięki temu kursor pozostaje przy tej samej osi podczas
+   pisania, formatowania i automatycznego szkicu. */
+#fsWrap .ncard.editing .editbar button[data-st],
+#fsWrap .ncard.editing .editbar .eb-color,
+#fsWrap .ncard.editing .editbar .eb-ins,
+#fsWrap .ncard.editing .editbar .eb-media-toggle{
+  box-sizing:border-box!important;
+  flex:0 0 36px!important;
+  width:36px!important;
+  min-width:36px!important;
+  max-width:36px!important;
+}
+#fsWrap .ncard.editing .editbar button[data-st],
+#fsWrap .ncard.editing .editbar button[data-cmd]{
+  transition:background-color .14s ease,color .14s ease,box-shadow .14s ease!important;
+}
+#fsWrap .ncard.editing .editbar .eb-note-save{
+  box-sizing:border-box!important;
+  flex:0 0 76px!important;
+  width:76px!important;
+  min-width:76px!important;
+  max-width:76px!important;
+  white-space:nowrap!important;
+}
+@media (max-width:620px){
+  #fsWrap .ncard.editing .editbar button[data-st],
+  #fsWrap .ncard.editing .editbar .eb-color,
+  #fsWrap .ncard.editing .editbar .eb-ins,
+  #fsWrap .ncard.editing .editbar .eb-media-toggle{
+    flex-basis:32px!important; width:32px!important; min-width:32px!important; max-width:32px!important;
+  }
+  #fsWrap .ncard.editing .editbar .eb-note-save{
+    flex-basis:36px!important; width:36px!important; min-width:36px!important; max-width:36px!important;
+  }
+  #fsWrap .ncard.editing .editbar .editSaveState{
+    inline-size:78px!important; min-inline-size:78px!important; max-inline-size:78px!important;
+    flex-basis:78px!important;
+  }
+}
 
 /* Dok ma zawsze własną rezerwę w dokumencie, również bez sekcji powiązań. */
 #fsWrap .ncard:not(.editing){ padding-bottom:calc(var(--readerDockH, 58px) + 40px + env(safe-area-inset-bottom,0px))!important; }
@@ -28596,13 +28648,13 @@ html[data-theme="oled"] header{background:#17231d !important}
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-      <div class="sidebar-logo-box" title="JW-Study 5.0 (v765)">
+      <div class="sidebar-logo-box" title="JW-Study 5.0 (v766)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v765</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v766</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v765) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v765</small></span>
+        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v766) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v766</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28683,7 +28735,7 @@ html[data-theme="oled"] header{background:#17231d !important}
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v765</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v766</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -31110,9 +31162,9 @@ html[data-theme="oled"] header{background:#17231d !important}
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v765";
+const APP_BUILD = "v766";
 const APP_BUILD_DATE = "2026-12-09";
-const APP_FULL_VERSION = "5.0 (v765)";
+const APP_FULL_VERSION = "5.0 (v766)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
