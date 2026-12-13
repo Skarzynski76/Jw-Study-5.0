@@ -28658,13 +28658,13 @@ html[data-theme="oled"] header{background:#17231d !important}
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-      <div class="sidebar-logo-box" title="JW-Study 5.0 (v770)">
+      <div class="sidebar-logo-box" title="JW-Study 5.0 (v771)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v770</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v771</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v770) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v770</small></span>
+        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v771) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v771</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28745,7 +28745,7 @@ html[data-theme="oled"] header{background:#17231d !important}
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v770</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v771</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -31172,9 +31172,9 @@ html[data-theme="oled"] header{background:#17231d !important}
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v770";
+const APP_BUILD = "v771";
 const APP_BUILD_DATE = "2026-12-13";
-const APP_FULL_VERSION = "5.0 (v770)";
+const APP_FULL_VERSION = "5.0 (v771)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -74480,6 +74480,8 @@ async function gdriveZapewnijBiblioteke(){
         resolve(true);
       } else if(Date.now() - t0 > 8000){
         clearInterval(timer);
+        _gdriveStanOpis = "Nie udało się załadować logowania Google — sprawdź połączenie z internetem i blokadę treści.";
+        if(typeof gdriveOdswiezUI === "function") gdriveOdswiezUI();
         resolve(false);
       }
     }, 100);
@@ -74539,6 +74541,11 @@ async function gdriveZapewnijWaznyToken(wymus = false, interaktywne = false){
     };
 
     const timer = setTimeout(()=>{
+      _gdriveStanOpis = "Logowanie Google nie odpowiedziało. Spróbuj ponownie.";
+      if(interaktywne){
+        toastErr("Logowanie Google nie odpowiedziało — spróbuj ponownie");
+      }
+      if(typeof gdriveOdswiezUI === "function") gdriveOdswiezUI();
       zakoncz(null);
     }, 14000);
 
@@ -74550,9 +74557,12 @@ async function gdriveZapewnijWaznyToken(wymus = false, interaktywne = false){
           clearTimeout(timer);
           if(resp && resp.error){
             console.warn("Google Auth refresh error:", resp.error, resp.error_description);
+            const opis = resp.error_description || resp.error;
+            _gdriveStanOpis = "Google odrzuciło logowanie: " + opis;
             if(interaktywne && resp.error !== "popup_closed_by_user"){
-              toastErr("Błąd logowania Google: " + (resp.error_description || resp.error));
+              toastErr("Błąd logowania Google: " + opis);
             }
+            if(typeof gdriveOdswiezUI === "function") gdriveOdswiezUI();
             return zakoncz(null);
           }
           if(resp && resp.access_token){
@@ -74569,6 +74579,10 @@ async function gdriveZapewnijWaznyToken(wymus = false, interaktywne = false){
         error_callback: (err) => {
           clearTimeout(timer);
           console.warn("Google Auth error_callback:", err);
+          const typ = err && (err.type || err.error) ? (err.type || err.error) : "nieznany błąd";
+          _gdriveStanOpis = "Google nie otworzyło autoryzacji: " + typ;
+          if(interaktywne) toastErr("Google nie otworzyło okna logowania (" + typ + ")");
+          if(typeof gdriveOdswiezUI === "function") gdriveOdswiezUI();
           zakoncz(null);
         }
       });
@@ -74595,6 +74609,9 @@ async function gdriveZaloguj(promptConsent){
     toastOk("Połączono z Dyskiem Google");
     gdriveOdswiezUI();
     setTimeout(()=> gdriveSyncTeraz("login"), 400);
+  } else {
+    if(!_gdriveStanOpis) _gdriveStanOpis = "Nie udało się połączyć z kontem Google.";
+    gdriveOdswiezUI();
   }
 }
 
