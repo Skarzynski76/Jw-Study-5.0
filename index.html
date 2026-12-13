@@ -28648,13 +28648,13 @@ html[data-theme="oled"] header{background:#17231d !important}
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-      <div class="sidebar-logo-box" title="JW-Study 5.0 (v767)">
+      <div class="sidebar-logo-box" title="JW-Study 5.0 (v768)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v767</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v768</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v767) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v767</small></span>
+        <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v768) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v768</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28735,7 +28735,7 @@ html[data-theme="oled"] header{background:#17231d !important}
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v767</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v768</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -31162,9 +31162,9 @@ html[data-theme="oled"] header{background:#17231d !important}
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v767";
-const APP_BUILD_DATE = "2026-12-09";
-const APP_FULL_VERSION = "5.0 (v767)";
+const APP_BUILD = "v768";
+const APP_BUILD_DATE = "2026-12-13";
+const APP_FULL_VERSION = "5.0 (v768)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -36621,7 +36621,9 @@ function renderTags(){
 
       // 1. Zakładki i podfoldery secTabs w tym folderze
       sTabs.forEach(z => {
-        const subTags = insideTags.filter(t => t.stb === z.id && !t.parent);
+      /* Dane z importu/synchronizacji mogą mieć identyfikatory jako tekst,
+         mimo że nowe rekordy zapisujemy jako liczby. */
+      const subTags = insideTags.filter(t => t.stb != null && String(t.stb) === String(z.id) && !t.parent);
         const zMatches = tagQueryNorm ? norm(z.name).includes(tagQueryNorm) : true;
         const subTagsMatch = tagQueryNorm ? subTags.some(t => norm(t.name).includes(tagQueryNorm)) : false;
         if(tagQueryNorm && !zMatches && !subTagsMatch) return;
@@ -36801,8 +36803,19 @@ function renderTags(){
     const id = +it.dataset.stb;
     it.onclick = e => {
       if(e.target.closest(".more, .stbMore")) return;
+      /* iPadOS potrafi dostarczyć drugie zdarzenie po odrysowaniu listy.
+         Bez blokady drugie wywołanie przełączało filtr z powrotem na „Wszystkie”. */
+      const teraz = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+      if(it._jwStbTapAt && teraz - it._jwStbTapAt < 450){
+        e.preventDefault(); e.stopPropagation();
+        return;
+      }
+      it._jwStbTapAt = teraz;
+      e.preventDefault();
+      e.stopPropagation();
       wlaczZawezenieWynikow();
-      filt.tag = String(filt.tag) === ("stb:" + id) ? "all" : ("stb:" + id);
+      const wanted = "stb:" + String(id);
+      filt.tag = String(filt.tag) === wanted ? "all" : wanted;
       if(quickFilter === "fav" || quickFilter === "recent"){
         quickFilter = "all";
       }
@@ -55352,7 +55365,7 @@ function kolorZakladki(z){
   return (z && typeof kolorBezpieczny==="function" && kolorBezpieczny(z.color)) ? z.color : "";
 }
 function secTabsFor(secId){
-  return secTabs.filter(z=>z.sec===secId).sort((a,b)=>(a.ord??0)-(b.ord??0));
+  return secTabs.filter(z=>z.sec!=null && String(z.sec)===String(secId)).sort((a,b)=>(a.ord??0)-(b.ord??0));
 }
 /** Ile notatek trafia do zakładki — wrzuconych wprost i przez etykiety. */
 /* ==========================================================================
@@ -55377,19 +55390,22 @@ function licznikiZakladek(){
   const wynik = new Map();
   /* Etykieta → zakładka, żeby przy notatce nie przeszukiwać listy etykiet. */
   const zakladkaEtykiety = new Map();
-  for(const t of tags) if(t.stb) zakladkaEtykiety.set(t.id, t.stb);
+  for(const t of tags) if(t.stb!=null) zakladkaEtykiety.set(String(t.id), String(t.stb));
   for(const z of secTabs) wynik.set(z.id, 0);
   for(const n of notes){
     if(n.del) continue;
     /* Notatka liczy się do zakładki raz, nawet gdy trafia do niej i wprost,
        i przez kilka swoich etykiet. */
     const trafione = new Set();
-    if(n.stb!=null) trafione.add(n.stb);
+    if(n.stb!=null) trafione.add(String(n.stb));
     if(n.tg) for(const idE of n.tg){
-      const z = zakladkaEtykiety.get(idE);
+      const z = zakladkaEtykiety.get(String(idE));
       if(z!=null) trafione.add(z);
     }
-    trafione.forEach(z=>{ if(wynik.has(z)) wynik.set(z, wynik.get(z)+1); });
+    trafione.forEach(z=>{
+      const key = [...wynik.keys()].find(k=>String(k)===String(z));
+      if(key!==undefined) wynik.set(key, wynik.get(key)+1);
+    });
   }
   _licznikiZakladek = wynik;
   return wynik;
@@ -55400,9 +55416,11 @@ function secTabCount(id){
 }
 /** Czy notatka należy do zakładki — wprost albo przez którąś ze swoich etykiet. */
 function notatkaWZakladce(n, id){
-  if(n.stb===id) return true;
+  const sid = String(id);
+  if(n.stb!=null && String(n.stb)===sid) return true;
   if(!n.tg || !n.tg.length) return false;
-  return tags.some(t=>t.stb===id && n.tg.includes(t.id));
+  return tags.some(t=>t.stb!=null && String(t.stb)===sid &&
+    n.tg.some(tagId=>String(tagId)===String(t.id)));
 }
 
 /* ===== TWORZENIE I ZARZĄDZANIE ===== */
