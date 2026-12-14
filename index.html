@@ -28677,13 +28677,13 @@ html[data-theme="oled"] header{background:#17231d !important}
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v780)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v781)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v780</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v781</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v780) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v780</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v781) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v781</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28764,7 +28764,7 @@ html[data-theme="oled"] header{background:#17231d !important}
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v780</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v781</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -31191,9 +31191,9 @@ html[data-theme="oled"] header{background:#17231d !important}
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v780";
+const APP_BUILD = "v781";
 const APP_BUILD_DATE = "2026-12-13";
-const APP_FULL_VERSION = "5.0 (v780)";
+const APP_FULL_VERSION = "5.0 (v781)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -57398,19 +57398,30 @@ function czynneZawezenia(){
 /** Czyści wszystkie zawężenia naraz i wraca do pełnej listy. */
 function pokazWszystkieNotatki(){
   trybOstatnie12 = false;
+  const wracamyDoWynikow = !!query;
+  const zachowaneZapytanie = String($("search")?.value || query || "");
   /* Przycisk jest jawnie widoczny, gdy interfejs uważa widok za zawężony.
      Nie wolno tu kończyć funkcji na podstawie drugiego, chwilowo opóźnionego
      stanu (np. po zmianie Publikacje na iPadzie), bo wtedy naciśnięcie wygląda
      jak martwe. Reset ma być idempotentny: kliknięcie zawsze przywraca bazowy
      widok, także gdy część filtrów została już wyzerowana. */
-  query = "";
   const pole = $("search");
-  if(pole) pole.value = "";
   const sug = $("searchSug");
   if(sug){ sug.style.display = "none"; setHtml(sug, ""); }
   filt.tag = "all"; filt.book = "all"; filt.ch = null; filt.pub = "all";
   if(typeof quickFilter!=="undefined") quickFilter = "all";
-  if(typeof searchOpts !== "undefined"){
+  if(wracamyDoWynikow){
+    /* W trakcie wyszukiwania „Wszystkie” oznacza wszystkie wyniki tego
+       zapytania, a nie wszystkie notatki w bazie. Zakres typu Publikacje/Biblia
+       pozostaje zachowany, ale filtr wybranej księgi lub publikacji znika. */
+    if(pole) pole.value = zachowaneZapytanie;
+    if(typeof searchOpts !== "undefined"){
+      searchOpts = Object.assign({}, searchOpts, {scope:"all"});
+      lsSet(KP+"SearchOpts",JSON.stringify(searchOpts));
+    }
+  } else if(typeof searchOpts !== "undefined"){
+    query = "";
+    if(pole) pole.value = "";
     searchOpts={scope:"current",group:"all",field:"all",dateFrom:"",dateTo:"",highlight:"all",extra:"all"};
     lsSet(KP+"SearchOpts",JSON.stringify(searchOpts));
   }
@@ -57418,13 +57429,14 @@ function pokazWszystkieNotatki(){
   if(typeof searchMeaning !== "undefined") searchMeaning=[];
   if(typeof searchDuplicateSet !== "undefined") searchDuplicateSet=null;
   if(typeof anulujWorkerSzukania === "function") anulujWorkerSzukania();
-  if(typeof parseQuery === "function") parseQuery("");
+  if(typeof parseQuery === "function") parseQuery(wracamyDoWynikow ? zachowaneZapytanie : "");
   if(typeof _searchCountsKey !== "undefined") _searchCountsKey="";
   if(typeof resetSearchWindow === "function") resetSearchWindow();
   if(typeof resetQueryCache === "function") resetQueryCache();
+  if(wracamyDoWynikow && typeof uruchomWorkerSzukania === "function") uruchomWorkerSzukania();
   renderAll();
   const ile = notes.filter(n=>!n.del).length;
-  toastOk("Wszystkie notatki (" + ile + ")");
+  toastOk(wracamyDoWynikow ? "Pokazuję wszystkie wyniki wyszukiwania" : "Wszystkie notatki (" + ile + ")");
 }
 /** Pokazuje przycisk tylko wtedy, gdy jest z czego wracać. */
 function odswiezPrzyciskWszystkie(){
@@ -57432,6 +57444,8 @@ function odswiezPrzyciskWszystkie(){
   const zaw = czynneZawezenia();
   b.hidden = !zaw.length;
   if(!zaw.length) return;
+  const txt = b.querySelector(".bwTxt");
+  if(txt) txt.textContent = query ? "Wszystkie wyniki" : "Wszystkie notatki";
   const ile = notes.filter(n=>!n.del).length;
   /* LICZBY NIE POWTARZAMY NA JEDNYM PASKU.
      Przycisk pokazywał ją w bąbelku, a podpis pod nazwą aplikacji — „16617
@@ -57441,13 +57455,23 @@ function odswiezPrzyciskWszystkie(){
      gdzie jest zawsze widoczna, i w podpowiedzi tego przycisku. */
   /* W tytule wypisujemy, co zostanie zdjęte — inaczej przycisk kasujący kilka
      rzeczy naraz bywa niespodzianką. */
-  b.title = "Wróć do wszystkich notatek (" + ile + ") — zdejmie: " + zaw.join(", ") + "   [0]";
+  b.title = query
+    ? "Pokaż wszystkie wyniki dla „" + String($("search")?.value || query) + "” — usuń zawężenia"
+    : "Wróć do wszystkich notatek (" + ile + ") — zdejmie: " + zaw.join(", ") + "   [0]";
 }
-document.addEventListener("click", e=>{
-  if(e.target.closest && e.target.closest("#btnWszystkie")){
-    e.preventDefault(); pokazWszystkieNotatki();
-  }
-});
+const btnWszystkieReset = $("btnWszystkie");
+if(btnWszystkieReset){
+  let ostatniResetWszystkich = 0;
+  const resetZPrzycisku = e=>{
+    const teraz = Date.now();
+    if(teraz - ostatniResetWszystkich < 450) return;
+    ostatniResetWszystkich = teraz;
+    e.preventDefault(); e.stopPropagation();
+    pokazWszystkieNotatki();
+  };
+  btnWszystkieReset.addEventListener("pointerup", resetZPrzycisku);
+  btnWszystkieReset.addEventListener("click", resetZPrzycisku);
+}
 
 /* ==========================================================================
    SZUKANIE ZAWSZE PO CAŁOŚCI (v2.75)
