@@ -28677,13 +28677,13 @@ html[data-theme="oled"] header{background:#17231d !important}
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v781)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v782)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v781</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v782</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v781) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v781</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v782) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v782</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28764,7 +28764,7 @@ html[data-theme="oled"] header{background:#17231d !important}
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v781</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v782</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -31191,9 +31191,9 @@ html[data-theme="oled"] header{background:#17231d !important}
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v781";
+const APP_BUILD = "v782";
 const APP_BUILD_DATE = "2026-12-13";
-const APP_FULL_VERSION = "5.0 (v781)";
+const APP_FULL_VERSION = "5.0 (v782)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -36560,7 +36560,14 @@ function renderTreeTagNode(t, level, counts, baseNotes, activeKey, queryNorm, ma
 
 function renderTags(){
   if(typeof normalizujKolejnoscSekcji === "function") normalizujKolejnoscSekcji();
-  const base = notes.filter(n=>!n.del && noteMatchesBook(n,filt.book) && noteMatchesCh(n) && noteMatchesPub(n,filt.pub) && noteMatchesQuery(n));
+  /* Etykiety muszą liczyć dokładnie ten sam zbiór, który trafia do listy
+     wyników. Własne, równoległe filtrowanie pomijało zakres wyszukiwania i po
+     wyjściu z Publikacji pokazywało liczby z całej bazy (np. 12 tysięcy).
+     baseNotes uwzględnia worker, zakres Biblia/Publikacje/Własne i aktywne
+     zapytanie, ale nadal nie stosuje szybkiego filtra — tak jak lista etykiet. */
+  const base = typeof baseNotes === "function"
+    ? baseNotes()
+    : notes.filter(n=>!n.del && noteMatchesBook(n,filt.book) && noteMatchesCh(n) && noteMatchesPub(n,filt.pub) && noteMatchesQuery(n));
   const counts = {}; let untagged=0;
   base.forEach(n=>{ if(!n.tg.length)untagged++; n.tg.forEach(t=>counts[t]=(counts[t]||0)+1); });
   const el = $("tagList");
@@ -57400,6 +57407,12 @@ function pokazWszystkieNotatki(){
   trybOstatnie12 = false;
   const wracamyDoWynikow = !!query;
   const zachowaneZapytanie = String($("search")?.value || query || "");
+  /* Bez zapytania „Wszystkie” z nagłówka nie powinno wyrywać użytkownika z
+     aktywnej publikacji/zakładki do całej bazy. To jest reset etykiety, księgi
+     lub rozdziału w obrębie oglądanego kontekstu. Pełną bazę wybiera się przez
+     Centrum albo przez wyczyszczenie kontekstu Publikacje. */
+  const zachowanaPublikacja = !wracamyDoWynikow && filt && filt.pub && filt.pub !== "all"
+    ? filt.pub : "all";
   /* Przycisk jest jawnie widoczny, gdy interfejs uważa widok za zawężony.
      Nie wolno tu kończyć funkcji na podstawie drugiego, chwilowo opóźnionego
      stanu (np. po zmianie Publikacje na iPadzie), bo wtedy naciśnięcie wygląda
@@ -57408,7 +57421,8 @@ function pokazWszystkieNotatki(){
   const pole = $("search");
   const sug = $("searchSug");
   if(sug){ sug.style.display = "none"; setHtml(sug, ""); }
-  filt.tag = "all"; filt.book = "all"; filt.ch = null; filt.pub = "all";
+  filt.tag = "all"; filt.book = "all"; filt.ch = null;
+  filt.pub = wracamyDoWynikow ? "all" : zachowanaPublikacja;
   if(typeof quickFilter!=="undefined") quickFilter = "all";
   if(wracamyDoWynikow){
     /* W trakcie wyszukiwania „Wszystkie” oznacza wszystkie wyniki tego
@@ -57436,7 +57450,9 @@ function pokazWszystkieNotatki(){
   if(wracamyDoWynikow && typeof uruchomWorkerSzukania === "function") uruchomWorkerSzukania();
   renderAll();
   const ile = notes.filter(n=>!n.del).length;
-  toastOk(wracamyDoWynikow ? "Pokazuję wszystkie wyniki wyszukiwania" : "Wszystkie notatki (" + ile + ")");
+  toastOk(wracamyDoWynikow
+    ? "Pokazuję wszystkie wyniki wyszukiwania"
+    : (zachowanaPublikacja !== "all" ? "Pokazuję wszystkie notatki w bieżącej publikacji" : "Wszystkie notatki (" + ile + ")"));
 }
 /** Pokazuje przycisk tylko wtedy, gdy jest z czego wracać. */
 function odswiezPrzyciskWszystkie(){
