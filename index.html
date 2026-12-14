@@ -28677,13 +28677,13 @@ html[data-theme="oled"] header{background:#17231d !important}
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v782)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v783)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v782</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v783</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v782) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v782</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v783) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v783</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28764,7 +28764,7 @@ html[data-theme="oled"] header{background:#17231d !important}
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v782</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v783</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -31191,9 +31191,9 @@ html[data-theme="oled"] header{background:#17231d !important}
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v782";
+const APP_BUILD = "v783";
 const APP_BUILD_DATE = "2026-12-13";
-const APP_FULL_VERSION = "5.0 (v782)";
+const APP_FULL_VERSION = "5.0 (v783)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -36522,6 +36522,11 @@ function renderTreeTagNode(t, level, counts, baseNotes, activeKey, queryNorm, ma
   if(queryNorm && !isSelfMatch && !hasMatchingDescendant) return "";
   
   const cnt = tagTotalCount(t.id, counts, baseNotes);
+  /* Przy wyszukiwaniu treści nie pokazuj pustych etykiet. Wcześniej drzewo
+     nadal renderowało całą strukturę, mimo że licznik wynosił 0, co sprawiało
+     wrażenie, że wyszukiwanie nie działa w kolumnie Etykiety. Folder nadrzędny
+     zostaje, jeśli ma choć jedną pasującą etykietę potomną. */
+  if(query && cnt===0) return "";
   const active = String(activeKey) === String(t.id);
   const bezpieczny = (typeof kolorBezpieczny === "function" && kolorBezpieczny(t.color)) ? t.color : "";
   
@@ -36690,7 +36695,10 @@ function renderTags(){
         } else {
           // Jeśli z nie ma etykiet: jest bezpośrednio ETYKIETĄ z notatkami!
           const akt = String(filt.tag) === ("stb:" + z.id);
-          const ile = (typeof secTabCount==="function") ? secTabCount(z.id) : 0;
+          const ile = query
+            ? base.filter(n => typeof notatkaWZakladce === "function" && notatkaWZakladce(n, z.id)).length
+            : ((typeof secTabCount==="function") ? secTabCount(z.id) : 0);
+          if(query && ile===0) return;
           branchHtml += `
             <div class="item stbItem tagItem${akt?" active":""}${ile?"":" zero"}" data-stb="${z.id}">
               <span class="tagIco">🏷️</span>
@@ -36707,6 +36715,10 @@ function renderTags(){
       luzne.sort(cmpTags).forEach(t => {
         branchHtml += renderTreeTagNode(t, 1, counts, base, filt.tag, tagQueryNorm, matching, visibleParents);
       });
+
+      /* Przy wyszukiwaniu treści nie zostawiaj pustych folderów. Jeśli żaden
+         węzeł w tej sekcji nie ma trafienia, sekcja nie jest częścią wyniku. */
+      if(query && !branchHtml.trim()) return;
 
       if(!sTabs.length && !luzne.length){
         branchHtml += `<div class="secEmpty">Pusty folder — kliknij ⋯ przy nazwie, aby dodać etykietę lub podfolder</div>`;
