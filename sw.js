@@ -1,6 +1,6 @@
 /* JW Study — Service Worker (Obsługa trybu offline) */
 const CACHE_PREFIX = 'jwstudy-' + encodeURIComponent(self.registration.scope) + '-';
-const BUILD = 'v791';
+const BUILD = 'v792';
 const CACHE = CACHE_PREFIX + BUILD;
 
 const CORE = [

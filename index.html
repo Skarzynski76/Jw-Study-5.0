@@ -28707,13 +28707,13 @@ html[data-theme="oled"] header{background:#17231d !important}
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v791)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v792)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v791</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v792</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v791) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v791</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v792) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v792</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28794,7 +28794,7 @@ html[data-theme="oled"] header{background:#17231d !important}
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v791</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v792</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -31221,9 +31221,9 @@ html[data-theme="oled"] header{background:#17231d !important}
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v791";
+const APP_BUILD = "v792";
 const APP_BUILD_DATE = "2026-12-13";
-const APP_FULL_VERSION = "5.0 (v791)";
+const APP_FULL_VERSION = "5.0 (v792)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -51102,12 +51102,31 @@ function notesExportHtml(list, heading, customSub){
 <div class="doc-sub">${esc(sub)}</div>
 ${list.map(exportNoteSection).join("")}`);
 }
+function xmlEscWord(s){ return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;"); }
+async function notesExportDocx(list, heading){
+  const Z = await getZipLib(), zip = new Z();
+  const para = (text,bold=false)=>`<w:p><w:r>${bold?"<w:rPr><w:b/></w:rPr>":""}<w:t xml:space="preserve">${xmlEscWord(text)}</w:t></w:r></w:p>`;
+  let body = para(heading,true);
+  list.forEach((n,i)=>{
+    body += para(`${i+1}. ${n.t || refLabel(n) || "Notatka"}`,true);
+    body += para(exportMetaLine(n));
+    const text = htmlToPlain(n.h || n.c || "").trim();
+    text.split(/\n+/).filter(Boolean).forEach(line=>{ body += para(line); });
+    body += para("");
+  });
+  const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr></w:body></w:document>`;
+  zip.file("[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`);
+  zip.file("_rels/.rels", `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`);
+  zip.file("word/document.xml", documentXml);
+  return zip.generateAsync({type:"blob", mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+}
 function safeName(s){ return (s||"zakladka").replace(/[^\p{L}\p{N} ,-]/gu,"").trim().substring(0,50)||"zakladka"; }
-function exportTagWord(t){
+async function exportTagWord(t){
   const list = tagNotesSorted(t);
   if(!list.length){ toast("Ta zakładka nie ma notatek"); return; }
-  const blob = new Blob(["﻿"+notesExportHtml(list, t.name)], {type:"application/msword"});
-  saveFile(blob, safeName(t.name)+".doc", "Zakładka „"+t.name+"” (Word)");
+  const ios = isIOS();
+  const blob = ios ? await notesExportDocx(list, t.name) : new Blob(["﻿"+notesExportHtml(list, t.name)], {type:"application/msword"});
+  await saveFile(blob, safeName(t.name)+(ios?".docx":".doc"), "Zakładka „"+t.name+"” (Word)");
   toast("Przygotowano Word — "+list.length+" notatek");
 }
 function exportTagPdf(t){
@@ -51415,9 +51434,10 @@ async function exportSearchWord(){
   }
   const q = ($("search") ? $("search").value : (typeof query!=="undefined"?query:"")).trim();
   const safeQ = safeName(q) || "wyniki";
+  const ios = isIOS();
   const html = searchExportHtml(list, true);
-  const blob = new Blob(["\ufeff" + html], {type: "application/msword"});
-  await saveFile(blob, `Wyniki-${safeQ}-${new Date().toISOString().substring(0,10)}.doc`, "Wyniki wyszukiwania (Word)");
+  const blob = ios ? await notesExportDocx(list, `Wyniki wyszukiwania: ${q || "wszystkie"}`) : new Blob(["\ufeff" + html], {type: "application/msword"});
+  await saveFile(blob, `Wyniki-${safeQ}-${new Date().toISOString().substring(0,10)}.${ios ? "docx" : "doc"}`, "Wyniki wyszukiwania (Word)");
   toast(`Przygotowano dokument Word — ${list.length} notatek`);
   closeModal("modalExportSearch");
 }
@@ -56439,8 +56459,9 @@ async function eksportujZaznaczoneNotatki(){
   if(!wybor) return;
 
   if(wybor === "word"){
-    const blob = new Blob(["\ufeff" + notesExportHtml(wybrane, `Zaznaczone notatki (${wybrane.length})`)], { type: "application/msword" });
-    await saveFile(blob, "zaznaczone-notatki.doc", "Zaznaczone notatki (Word)");
+    const ios = isIOS();
+    const blob = ios ? await notesExportDocx(wybrane, `Zaznaczone notatki (${wybrane.length})`) : new Blob(["\ufeff" + notesExportHtml(wybrane, `Zaznaczone notatki (${wybrane.length})`)], { type: "application/msword" });
+    await saveFile(blob, ios ? "zaznaczone-notatki.docx" : "zaznaczone-notatki.doc", "Zaznaczone notatki (Word)");
     toastOk("Przygotowano dokument Word");
   } else if(wybor === "md"){
     let md = `# Zaznaczone notatki (${wybrane.length})\n\n`;
