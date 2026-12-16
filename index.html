@@ -28769,13 +28769,13 @@ html[data-theme="oled"] header{background:#17231d !important}
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v800)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v801)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v800</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v801</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v800) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v800</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v801) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v801</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28856,7 +28856,7 @@ html[data-theme="oled"] header{background:#17231d !important}
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v800</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v801</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -31283,9 +31283,9 @@ html[data-theme="oled"] header{background:#17231d !important}
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v800";
+const APP_BUILD = "v801";
 const APP_BUILD_DATE = "2026-12-13";
-const APP_FULL_VERSION = "5.0 (v800)";
+const APP_FULL_VERSION = "5.0 (v801)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -39330,6 +39330,39 @@ function _zwinPustePrzerwyWKontenerze(cont){
   } catch(_){}
 }
 
+/* Miniatura nie jest edytorem: pusty akapit/BR zachowany po obrazku tylko
+   powiększa optyczną dziurę pod grafiką. Usuwamy go z DOM-u karty, nigdy z
+   n.c/n.h, dzięki czemu po otwarciu notatki i przy kolejnym zapisie treść nie
+   jest zmieniana. */
+function _usunPustaPrzerwePoObrazieMiniatury(cont){
+  if(!cont) return;
+  try{
+    const pustyBlok = el => el && el.nodeType===1 &&
+      (el.tagName==="DIV" || el.tagName==="P") &&
+      !el.textContent.replace(/[\u00a0\s]/g,"") &&
+      !el.querySelector("img,figure,svg,video,iframe,table,hr");
+    const pustyBr = el => el && el.nodeType===1 && el.tagName==="BR";
+    const usunPo = node => {
+      if(!node || !node.parentNode) return;
+      /* BR-y zapisane w tym samym akapicie co obrazek. */
+      let sib = node.nextSibling;
+      while(sib && ((sib.nodeType===3 && !sib.textContent.trim()) || pustyBr(sib))){
+        const next=sib.nextSibling; sib.remove(); sib=next;
+      }
+      /* Puste DIV/P po obrazku lub figurze. */
+      let el = node.nextElementSibling;
+      while(pustyBlok(el)){
+        const next=el.nextElementSibling; el.remove(); el=next;
+      }
+    };
+    cont.querySelectorAll("img, figure.note-figure").forEach(node=>{
+      const cel = node.tagName==="IMG" && node.closest("figure.note-figure")
+        ? node.closest("figure.note-figure") : node;
+      usunPo(cel);
+    });
+  }catch(_){ }
+}
+
 function noteCard(n){
   const d = document.createElement("div");
   d.className = "ncard" + (n.pin?" pinned":"");
@@ -39383,6 +39416,7 @@ function noteCard(n){
   }
   const _contEl = d.querySelector(".ncontent");
   _zwinPustePrzerwyWKontenerze(_contEl);
+  if(noteView === "tablica") _usunPustaPrzerwePoObrazieMiniatury(_contEl);
   autolinkRefs(_contEl);
   if(typeof podepnijOdtwarzaczeWKontenerze==="function") podepnijOdtwarzaczeWKontenerze(_contEl);
   /* Odsyłacze do notatek dostają napis z BIEŻĄCEGO tytułu, a przypisy numery
