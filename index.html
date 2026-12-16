@@ -28761,6 +28761,15 @@ html[data-theme="oled"] header{background:#17231d !important}
    rozmiaru), a treść nadal przewija się wewnątrz karty. */
 #noteList.v-tablica{ align-items:start!important; }
 #noteList.v-tablica .ncard{ align-self:start!important; }
+/* Komunikat nie może zasłaniać ostatniego rzędu miniaturek. Zapas jest
+   dodawany tylko na czas widocznego komunikatu, więc nie zmienia stałego
+   układu tablicy ani wysokości kart. */
+body.note-grid-open.toast-on-grid #noteList.v-tablica{
+  padding-bottom:max(120px, calc(96px + env(safe-area-inset-bottom, 0px)))!important;
+}
+body.note-grid-open #toast{
+  bottom:calc(76px + env(safe-area-inset-bottom, 0px))!important;
+}
 </style>
 </head>
 <body>
@@ -28769,13 +28778,13 @@ html[data-theme="oled"] header{background:#17231d !important}
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v801)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v802)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v801</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v802</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v801) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v801</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v802) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v802</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28856,7 +28865,7 @@ html[data-theme="oled"] header{background:#17231d !important}
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v801</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v802</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -31283,9 +31292,9 @@ html[data-theme="oled"] header{background:#17231d !important}
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v801";
+const APP_BUILD = "v802";
 const APP_BUILD_DATE = "2026-12-13";
-const APP_FULL_VERSION = "5.0 (v801)";
+const APP_FULL_VERSION = "5.0 (v802)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -36139,6 +36148,7 @@ function applyNoteView(){
   if(noteView !== "tablica") noteView = "list";
   el.classList.remove("v-list","v-medium","v-compact","v-tablica");
   el.classList.add("v-"+noteView);
+  document.body.classList.toggle("note-grid-open", noteView === "tablica");
   const selKol = $("kolTablicy"), selRoz = $("rozmiarTablicy");
   if(noteView === "tablica"){
     if(typeof zastosujKolumnyTablicy==="function") zastosujKolumnyTablicy();
@@ -52607,12 +52617,17 @@ function esc(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",
    typ „err" — znak ostrzeżenia i dłuższy czas wyświetlania, bo błąd trzeba zdążyć przeczytać. */
 function toast(msg, typ){
   const t=$("toast");
+  const naTablicy = document.body.classList.contains("note-grid-open");
+  document.body.classList.toggle("toast-on-grid", naTablicy);
   t.className = "show" + (typ ? " t-"+typ : "");
   const ikona = typ==="ok" ? '<span class="t-ic ok"></span>' : typ==="err" ? '<span class="t-ic err"></span>' : "";
   t.innerHTML = ikona + '<span class="t-txt"></span>';
   t.querySelector(".t-txt").textContent = msg;
   clearTimeout(t._h);
-  t._h = setTimeout(()=>t.classList.remove("show"), typ==="err" ? 5200 : 2600);
+  t._h = setTimeout(()=>{
+    t.classList.remove("show");
+    document.body.classList.remove("toast-on-grid");
+  }, typ==="err" ? 5200 : 2600);
 }
 function toastOk(msg){ toast(msg, "ok"); }
 function toastErr(msg){ toast(msg, "err"); }
