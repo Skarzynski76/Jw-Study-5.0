@@ -14072,7 +14072,9 @@ header #btnWszystkie{ flex:0 1 auto; max-width:230px; overflow:hidden; }
   /* --kolTablicy = 0 znaczy „dopasuj sam"; wtedy siatka liczy kolumny
      z dostępnej szerokości i karteczka nie schodzi poniżej 190 px. */
   grid-template-columns:repeat(var(--kolTablicy, 0), minmax(0, 1fr));
-  gap:10px;
+  /* Stały oddech między karteczkami — także wtedy, gdy treść jednej z nich
+     jest dużo dłuższa od pozostałych. */
+  gap:12px;
   align-content:start;
   /* Odstęp u góry MUSI zawierać rezerwę pod pasek (--wysPaska). Skrót `padding`
      ustawiał tu 10 px i kasował rezerwę nadaną wcześniej regułą ogólną — przez
@@ -14111,9 +14113,13 @@ header #btnWszystkie{ flex:0 1 auto; max-width:230px; overflow:hidden; }
   position:relative;
   margin:0;
   display:flex; flex-direction:column;
-  /* Wysokość karteczki bierze się z wybranej wielkości (--kartaWys). */
-  min-height:calc(var(--kartaWys, 240px) * .78);
+  /* Wysokość karteczki bierze się wyłącznie z rozmiaru wybranego w menu.
+     Wcześniej min-height wynosiło 78% max-height, więc rzędy miały różne
+     wysokości i krótsze karty wyglądały jak nachodzące na siebie. */
+  height:var(--kartaWys, 240px);
+  min-height:var(--kartaWys, 240px);
   max-height:var(--kartaWys, 240px);
+  box-sizing:border-box;
   overflow:hidden;
   padding:0 0 0;
   border-radius:12px;
@@ -26766,13 +26772,13 @@ body:not(.centrum-open) #noteList.v-tablica[style*="--kolTablicy:5"]:not([hidden
   body:not(.centrum-open) #noteList.v-tablica[style*="--kolTablicy:4"]:not([hidden]),
   body:not(.centrum-open) #noteList.v-tablica[style*="--kolTablicy:5"]:not([hidden]) {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 8px !important;
+    gap: 10px !important;
   }
 }
 @container notatki (max-width: 340px) {
   body:not(.centrum-open) #noteList.v-tablica:not([hidden]) {
     grid-template-columns: 1fr !important;
-    gap: 8px !important;
+    gap: 10px !important;
   }
 }
 
@@ -28818,13 +28824,13 @@ body.note-grid-open #toast{
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v805)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v806)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v805</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v806</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v805) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v805</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v806) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v806</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28905,7 +28911,7 @@ body.note-grid-open #toast{
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v805</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v806</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -31332,9 +31338,9 @@ body.note-grid-open #toast{
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v805";
-const APP_BUILD_DATE = "2026-12-13";
-const APP_FULL_VERSION = "5.0 (v805)";
+const APP_BUILD = "v806";
+const APP_BUILD_DATE = "2026-12-16";
+const APP_FULL_VERSION = "5.0 (v806)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
