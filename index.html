@@ -14164,10 +14164,25 @@ header #btnWszystkie{ flex:0 1 auto; max-width:230px; overflow:hidden; }
   background:rgba(0,0,0,.22); border-radius:3px;
 }
 #noteList.v-tablica .ncontent img{
-  width:auto!important; height:auto!important;
+  height:auto!important;
   max-width:100%!important; max-height:70px;
   object-fit:contain;
-  float:none!important; display:block; margin:5px 0;
+}
+/* Podgląd nie może nadpisywać układu wybranego przez użytkownika.  Wcześniejsze
+   float:none/width:auto powodowały, że ten sam obraz opływał tekst inaczej w
+   kafelku i inaczej po otwarciu notatki, a przy każdym ponownym renderze tekst
+   „przeskakiwał”. */
+#noteList.v-tablica .ncontent img.img-left{
+  float:left!important; display:block!important; margin:5px 12px 8px 0!important;
+}
+#noteList.v-tablica .ncontent img.img-right{
+  float:right!important; display:block!important; margin:5px 0 8px 12px!important;
+}
+#noteList.v-tablica .ncontent img.img-center{
+  float:none!important; display:block!important; margin:5px auto!important;
+}
+#noteList.v-tablica .ncontent img.img-inline{
+  float:none!important; display:inline!important; vertical-align:middle; margin:0 4px!important;
 }
 /* W wydobytej karteczce jest miejsce na większy podgląd. */
 #noteList.v-tablica .ncard.wydobyta .ncontent img{ max-height:150px; }
@@ -28824,13 +28839,13 @@ body.note-grid-open #toast{
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v806)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v807)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v806</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v807</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v806) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v806</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v807) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v807</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28911,7 +28926,7 @@ body.note-grid-open #toast{
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v806</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v807</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -31338,9 +31353,9 @@ body.note-grid-open #toast{
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v806";
+const APP_BUILD = "v807";
 const APP_BUILD_DATE = "2026-12-16";
-const APP_FULL_VERSION = "5.0 (v806)";
+const APP_FULL_VERSION = "5.0 (v807)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -39484,8 +39499,13 @@ function noteCard(n){
     });
   }
   const _contEl = d.querySelector(".ncontent");
-  _zwinPustePrzerwyWKontenerze(_contEl);
-  if(noteView === "tablica") _usunPustaPrzerwePoObrazieMiniatury(_contEl);
+  /* W notatce z ilustracją każdy BR/pusty blok może być częścią świadomie
+     ustawionego miejsca kursora. Nie przebudowuj takiego DOM-u przy każdym
+     renderze karty — właśnie to powodowało inne łamanie tekstu po powrocie do
+     notatki. Notatki tekstowe zachowują dotychczasowe porządkowanie. */
+  if(_contEl && !_contEl.querySelector("img,figure.note-figure")){
+    _zwinPustePrzerwyWKontenerze(_contEl);
+  }
   autolinkRefs(_contEl);
   if(typeof podepnijOdtwarzaczeWKontenerze==="function") podepnijOdtwarzaczeWKontenerze(_contEl);
   /* Odsyłacze do notatek dostają napis z BIEŻĄCEGO tytułu, a przypisy numery
@@ -46237,7 +46257,24 @@ function przeniesObrazDoRange(img,range,ce){
 /* wstawienie zdjęcia (z pliku, wklejenia lub upuszczenia) — jedna wspólna funkcja */
 function insertImageUrl(ce, url, range){
   if(!ce) return null;
-  const img=document.createElement("img"); img.src=url; img.alt="Ilustracja"; img.loading="lazy";
+  const img=document.createElement("img"); img.src=url; img.alt="Ilustracja";
+  /* Obraz jest częścią układu tekstu. Lazy-load w edytorze i kafelkach
+     powodował późne doładowanie oraz jednorazowe przesunięcie kolejnych linii. */
+  img.loading="eager"; img.decoding="sync";
+  /* Zapamiętaj naturalny rozmiar bitmapy.  Atrybuty width/height rezerwują
+     proporcjonalne miejsce zanim Safari zakończy dekodowanie obrazu, więc
+     ponowne zbudowanie kafelka nie przesuwa już tekstu po chwili. */
+  const utrwalWymiary=()=>{
+    try{
+      const w=Number(img.naturalWidth)||0, h=Number(img.naturalHeight)||0;
+      if(!w||!h) return;
+      let zmieniono=false;
+      if(!img.getAttribute("width")){ img.setAttribute("width",String(Math.min(w,10000))); zmieniono=true; }
+      if(!img.getAttribute("height")){ img.setAttribute("height",String(Math.min(h,10000))); zmieniono=true; }
+      if(zmieniono && ce.isContentEditable) commitLiveEdit(ce);
+    }catch(_){ }
+  };
+  img.addEventListener("load",utrwalWymiary,{once:true});
   /* Bezpieczny układ startowy: ilustracja jest osobnym, środkowym blokiem.
      Oblewanie tekstem można włączyć jednym przyciskiem po zaznaczeniu obrazu. */
   img.classList.add("img-center"); img.style.width="60%";
@@ -46253,6 +46290,7 @@ function insertImageUrl(ce, url, range){
     const sel=getSelection(),po=document.createRange();po.setStartAfter(img);po.collapse(true);
     if(sel){sel.removeAllRanges();sel.addRange(po);}
   }catch(_){ try{ ce.appendChild(img); }catch(__){} }
+  if(img.complete) setTimeout(utrwalWymiary,0);
   if(typeof histZapisz==="function")histZapisz(ce);
   commitLiveEdit(ce); showImgBar(img); toast("Wstawiono ilustrację — przeciągnij ją albo użyj przycisku przenoszenia");
   return img;
@@ -47925,6 +47963,13 @@ function sanitize(html){
             if(wFigurze)w="100%";
             else if(!(w && /^(?:\d{1,3}(?:\.\d+)?%|\d{1,4}px)$/.test(w)) && !keep.some(c=>/^img-(s|m|l)$/.test(c))) w="45%";
             if(w && /^(?:\d{1,3}(?:\.\d+)?%|\d{1,4}px)$/.test(w)) im.style.width=w;
+            /* Bezpieczne wymiary numeryczne są częścią stabilnego układu:
+               przeglądarka może zarezerwować proporcjonalne miejsce zanim
+               bitmapa zostanie zdekodowana. Nie przyjmujemy żadnych jednostek
+               ani wartości spoza rozsądnego zakresu. */
+            const iw=parseInt(node.getAttribute("width")||"",10), ih=parseInt(node.getAttribute("height")||"",10);
+            if(Number.isFinite(iw) && iw>0 && iw<=10000) im.setAttribute("width",String(iw));
+            if(Number.isFinite(ih) && ih>0 && ih<=10000) im.setAttribute("height",String(ih));
             dst.appendChild(im);
           }
         }
