@@ -28716,6 +28716,46 @@ html[data-theme="oled"] header{background:#17231d !important}
   #modalFs:has(#fsWrap .ncard.editing) #fsWrap .ncard.editing .editbar .eb-more{min-width:38px!important;width:38px!important;padding:0!important;}
 }
 </style>
+<style id="responsive-topbar-v798">
+/* Pasek górny: końcowa warstwa responsywna. Wszystkie elementy pierwszego
+   rzędu mogą się kurczyć tylko tam, gdzie ma to sens — pole wyszukiwania.
+   Dzięki temu przyciski nie nachodzą na siebie w telefonie ani w iPad Split View. */
+@media (max-width:700px) and (pointer:coarse){
+  header .searchwrap{
+    flex:1 1 0!important;
+    width:auto!important;
+    max-width:none!important;
+    min-width:0!important;
+  }
+  header #search{ min-width:0!important; }
+  header #btnNew{
+    flex:0 0 40px!important;
+    width:40px!important;
+    min-width:40px!important;
+    max-width:40px!important;
+    padding:0!important;
+  }
+  header #btnNew .tb-txt{ display:none!important; }
+  header #btnNew .ic{ margin:0!important; }
+  header #sortSel{
+    flex:1 1 120px!important;
+    min-width:96px!important;
+    max-width:160px!important;
+    font-size:clamp(12px,3.8vw,14px)!important;
+  }
+  /* Podpowiedzi pozostają przy polu, ale nie rozciągają paska na całą szerokość
+     ekranu i nie zabierają całej wysokości w orientacji poziomej. */
+  header #searchSug{
+    width:min(360px,calc(100vw - 16px));
+    max-height:min(300px,42dvh);
+  }
+}
+@media (max-width:430px){
+  header #btnWszystkie:not([hidden]){ max-width:104px!important; }
+  header #btnWszystkie .bwTxt::after{ font-size:12px!important; }
+  header .fontctl button{ padding-left:7px!important; padding-right:7px!important; }
+}
+</style>
 </head>
 <body>
 <div id="loading" role="status" aria-live="polite"><div class="spinner" aria-hidden="true"></div><div id="loadMsg">Wczytywanie notatek…</div></div>
@@ -28723,13 +28763,13 @@ html[data-theme="oled"] header{background:#17231d !important}
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v798)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v799)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v798</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v799</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v798) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v798</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v799) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v799</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28810,7 +28850,7 @@ html[data-theme="oled"] header{background:#17231d !important}
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v798</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v799</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -31237,9 +31277,9 @@ html[data-theme="oled"] header{background:#17231d !important}
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v798";
+const APP_BUILD = "v799";
 const APP_BUILD_DATE = "2026-12-13";
-const APP_FULL_VERSION = "5.0 (v798)";
+const APP_FULL_VERSION = "5.0 (v799)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
