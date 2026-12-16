@@ -28723,13 +28723,13 @@ html[data-theme="oled"] header{background:#17231d !important}
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v796)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v797)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v796</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v797</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v796) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v796</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v797) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v797</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28810,7 +28810,7 @@ html[data-theme="oled"] header{background:#17231d !important}
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v796</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v797</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -31237,9 +31237,9 @@ html[data-theme="oled"] header{background:#17231d !important}
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v796";
+const APP_BUILD = "v797";
 const APP_BUILD_DATE = "2026-12-13";
-const APP_FULL_VERSION = "5.0 (v796)";
+const APP_FULL_VERSION = "5.0 (v797)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -34002,6 +34002,16 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
  * Zapobiega zablokowaniu przycisków, przerwanych transakcji IndexedDB i zamrożeniu edytora.
  */
 function odblokujWiszaceAkcjePoPowrocie(){
+  const otwartyOverlay = document.querySelector(".overlay.show");
+  if(!otwartyOverlay){
+    document.documentElement.classList.remove("modal-open");
+    document.body.classList.remove("modal-open");
+    const app = $("appContainer");
+    if(app && app.hasAttribute("data-modal-inert")){
+      app.removeAttribute("aria-hidden");
+      app.removeAttribute("data-modal-inert");
+    }
+  }
   // 1. Zdejmij wszelkie wiszące blokady zapisu z kart notatek
   document.querySelectorAll('.ncard[data-saving="1"]').forEach(card=>{
     delete card.dataset.saving;
@@ -34079,6 +34089,9 @@ function odblokujWiszaceAkcjePoPowrocie(){
         }
         el.style.webkitUserSelect = "text";
         el.style.userSelect = "text";
+        el.style.pointerEvents = "auto";
+        el.inert = false;
+        el.removeAttribute("aria-disabled");
       });
     });
   }
@@ -34101,7 +34114,26 @@ function odblokujWiszaceAkcjePoPowrocie(){
       }
       el.style.webkitUserSelect = "text";
       el.style.userSelect = "text";
+      el.style.pointerEvents = "auto";
+      el.inert = false;
+      el.removeAttribute("aria-disabled");
     });
+  }
+  aktywneKarty.forEach(card=>{
+    card.style.pointerEvents = "auto";
+    card.inert = false;
+    card.removeAttribute("aria-hidden");
+  });
+  const fsEditor = $("modalFs");
+  if(fsEditor && fsEditor.classList.contains("show") && aktywneKarty.length){
+    fsEditor.style.pointerEvents = "auto";
+    fsEditor.removeAttribute("aria-hidden");
+    const fsPane = fsEditor.querySelector(".fsmodal");
+    if(fsPane) fsPane.style.pointerEvents = "auto";
+  }
+  if(modalNew && modalNew.classList.contains("show")){
+    modalNew.style.pointerEvents = "auto";
+    modalNew.removeAttribute("aria-hidden");
   }
 }
 let _ostatnieOdblokowanieTs = 0;
@@ -47564,7 +47596,13 @@ function toggleEdit(card,n){
         delete card.dataset.saving;
         btn.disabled=false;
         btn.innerHTML=ICO.edit; btn.classList.remove("saveon"); btn.title="Edytuj notatkę";
-        ustawStanZapisu(contEl,"saved"); renderAll(); toastOk("Zapisano zmiany");
+        ustawStanZapisu(contEl,"saved");
+        /* W czytniku pełnoekranowym nie przebudowuj listy pod aktywną kartą:
+           ponowny render potrafił zmienić wysokość obrazów i pozycję czytania.
+           Lista zostanie odświeżona przy zamknięciu czytnika. */
+        if(typeof fsGuid !== "undefined" && fsGuid) fsListDirty = true;
+        else renderAll();
+        toastOk("Zapisano zmiany");
         // krótkie mrugnięcie zapisanej karty — widać od razu, której notatki dotyczyła zmiana
         flashOk(document.querySelector('#noteList .ncard[data-g="'+CSS.escape(n.g)+'"]'));
       }else{
@@ -47683,7 +47721,7 @@ function sanitize(html){
         else if(tag==="FIGURE" && /(^|\s)note-figure(\s|$)/.test(node.className||"")){
           const f=document.createElement("figure");f.className="note-figure";
           const al=(node.className||"").match(/img-(left|right|center|inline)/);if(al)f.classList.add(al[0]);
-          const fw=node.style&&node.style.width;if(fw&&/^\d{1,3}(\.\d+)?%$/.test(fw))f.style.width=fw;
+          const fw=node.style&&node.style.width;if(fw&&/^(?:\d{1,3}(?:\.\d+)?%|\d{1,4}px)$/.test(fw))f.style.width=fw;
           walk(node,f);dst.appendChild(f);
         }
         else if(tag==="FIGCAPTION"){
@@ -47711,8 +47749,8 @@ function sanitize(html){
             im.className=keep.join(" ");
             let w=node.style && node.style.width;
             if(wFigurze)w="100%";
-            else if(!(w && /^\d{1,3}(\.\d+)?%$/.test(w)) && !keep.some(c=>/^img-(s|m|l)$/.test(c))) w="45%";
-            if(w && /^\d{1,3}(\.\d+)?%$/.test(w)) im.style.width=w;
+            else if(!(w && /^(?:\d{1,3}(?:\.\d+)?%|\d{1,4}px)$/.test(w)) && !keep.some(c=>/^img-(s|m|l)$/.test(c))) w="45%";
+            if(w && /^(?:\d{1,3}(?:\.\d+)?%|\d{1,4}px)$/.test(w)) im.style.width=w;
             dst.appendChild(im);
           }
         }
