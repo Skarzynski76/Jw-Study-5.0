@@ -28723,13 +28723,13 @@ html[data-theme="oled"] header{background:#17231d !important}
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v797)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v798)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v797</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v798</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v797) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v797</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v798) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v798</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28810,7 +28810,7 @@ html[data-theme="oled"] header{background:#17231d !important}
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v797</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v798</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -31237,9 +31237,9 @@ html[data-theme="oled"] header{background:#17231d !important}
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v797";
+const APP_BUILD = "v798";
 const APP_BUILD_DATE = "2026-12-13";
-const APP_FULL_VERSION = "5.0 (v797)";
+const APP_FULL_VERSION = "5.0 (v798)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -36113,6 +36113,8 @@ function applyNoteView(){
 function setNoteView(v){
   noteView = (v === "tablica") ? "tablica" : "list";
   lsSet(KP+"View", noteView);
+  const lista = $("noteList");
+  if(lista) lista.scrollTop = 0;
   applyNoteView(); renderNotes();
 }
 function initViewBar(){
@@ -38661,6 +38663,10 @@ function emptyStateEl(){
    „odcisk" tego, co widać na karcie. Jeśli odcisk się nie zmienił, karta jest przestawiana,
    a nie budowana od zera. Przy zmianie jednej notatki powstaje jedna nowa karta zamiast stu. */
 const _cardCache = new Map();       // guid → { node, sig }
+/* Zapamiętujemy kontekst siatki, żeby zmiana filtra/publikacji nie zostawiała
+   listy przewiniętej do starego miejsca. Nie resetujemy scrolla przy zwykłym
+   zapisie notatki — użytkownik może wtedy spokojnie kontynuować oglądanie. */
+let _ostatniKontekstListy = "";
 let _tagsVer = 0;                   // rośnie przy zmianie etykiet (wpływa na chipy i listę wyboru)
 function bumpTagsVer(){
   _tagsVer++;
@@ -38756,6 +38762,25 @@ function renderNotes(){
   let _alive=0; for(let i=0;i<notes.length;i++) if(!notes[i].del) _alive++;
   setText($("hCount"), _alive + " notatek · " + tags.length + " etykiet");
   const el = $("noteList");
+  /* Filtry i zakresy wyszukiwania tworzą nowy widok. Wyczyść pozycję
+     przewinięcia tylko wtedy, gdy rzeczywiście zmienił się kontekst — dzięki
+     temu pierwsze kafelki nie chowają się pod absolutnym paskiem filtrów,
+     a zwykłe autosave nie wyrzuca użytkownika z aktualnego miejsca. */
+  const kontekstListy = JSON.stringify({
+    q: query || "",
+    filt: filt || {},
+    quick: quickFilter || "",
+    recent: !!trybOstatnie12,
+    sort: typeof sortMode !== "undefined" ? sortMode : "",
+    view: noteView || "",
+    cols: typeof tablicaKol !== "undefined" ? tablicaKol : "",
+    size: typeof tablicaRozmiar !== "undefined" ? tablicaRozmiar : ""
+  });
+  if(_ostatniKontekstListy && _ostatniKontekstListy !== kontekstListy){
+    el.scrollTop = 0;
+  }
+  _ostatniKontekstListy = kontekstListy;
+  if(typeof zmierzPaski === "function") requestAnimationFrame(zmierzPaski);
 
   if(_moreObserver){ _moreObserver.disconnect(); _moreObserver = null; }   // stary obserwator do kosza
 
@@ -58616,6 +58641,10 @@ function schowajKarteczke(natychmiast){
 function wydobadzKarteczke(karta){
   const lista = $("noteList");
   if(!lista || !lista.classList.contains("v-tablica")) return;
+  /* Pasek filtrów ma zmienną wysokość (szczególnie na iPadzie). Zmierz go
+     synchronicznie przed wyliczeniem pozycji, żeby powiększona karta i pierwszy
+     rząd miniaturek nie weszły pod pasek podczas animacji. */
+  if(typeof zmierzPaski === "function") zmierzPaski();
   /* Karta jest już otwarta/wydobyta — absolutnie jej nie zwijamy! */
   if(_wydobyta && _wydobyta.karta === karta) return;
   if(_wydobyta) schowajKarteczke(true);
