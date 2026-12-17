@@ -346,6 +346,13 @@ test('Wyszukiwanie tworzy ciąg: księga, rozdział, etykieta i publikacja',()=>
  const rs=fn('renderSearchStatus');
  assert(rs.includes('data-ssfiltersclear'),'Nad wynikami powinien być widoczny cały aktywny zakres');
 });
+test('Odnośniki wersetowe kierują bezpośrednio do JW Library',()=>{
+ const finder=fn('finderUrl'),deep=fn('jwLibraryRefUrl'),auto=fn('autolinkRefs'),sito=fn('sanitize');
+ assert(deep.includes('jwpub://b/NWTR/')&&deep.includes('wersety'),'Musi istnieć głęboki odnośnik jwpub dla wersetów');
+ assert(auto.includes('jwLibraryRefUrl(ref)')&&auto.includes('data-web-url'),'Automatyczne wersety muszą używać odnośnika aplikacji');
+ assert(sito.includes('jwpub:'),'Sito zapisu musi zachować schemat jwpub');
+ assert(finder.includes('https://www.jw.org/finder?'),'Adres webowy powinien pozostać dostępny do udostępniania');
+});
 test('Enter tworzy pojedynczy wiersz bez bloku i odstępu akapitowego',()=>{
  const enter=fn('wstawPojedynczyWiersz'),obsluga=fn('obsluzEnterBezOdstepu'),hist=fn('histStart');
  assert(enter.includes('document.createElement("br")'),'Enter powinien wstawiać BR');

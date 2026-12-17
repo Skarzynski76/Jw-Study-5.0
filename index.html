@@ -28859,13 +28859,13 @@ body.note-grid-open #toast{
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v811)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v812)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v811</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v812</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v811) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v811</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v812) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v812</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28946,7 +28946,7 @@ body.note-grid-open #toast{
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v811</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v812</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -31373,9 +31373,9 @@ body.note-grid-open #toast{
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v811";
+const APP_BUILD = "v812";
 const APP_BUILD_DATE = "2026-12-17";
-const APP_FULL_VERSION = "5.0 (v811)";
+const APP_FULL_VERSION = "5.0 (v812)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -38746,6 +38746,24 @@ function finderUrl(n){
   }
   return null;
 }
+/* Bezpośredni odnośnik obsługiwany przez JW Library. Adres jw.org/finder jest
+   dobry do udostępniania, ale na iPadOS może zostać w Safari. Schemat jwpub
+   przekazuje werset bezpośrednio do zainstalowanej aplikacji JW Library. */
+function jwLibraryRefUrl(n){
+  if(!n || !n.b || !n.ch) return null;
+  const b=Number(n.b), ch=Number(n.ch), v=Number(n.v)||0;
+  if(!Number.isFinite(b)||!Number.isFinite(ch)||b<1||ch<1) return null;
+  if(n.ch2 && Number(n.ch2)>ch){
+    return `jwpub://b/NWTR/${b}:${ch}-${b}:${Number(n.ch2)}`;
+  }
+  if(!v) return `jwpub://b/NWTR/${b}:${ch}`;
+  const wersety=Array.isArray(n.verses)&&n.verses.length
+    ? [...new Set(n.verses.map(Number).filter(x=>x>0))].sort((a,b)=>a-b)
+    : (n.v2&&Number(n.v2)>v ? Array.from({length:Number(n.v2)-v+1},(_,i)=>v+i) : [v]);
+  const ciagly=wersety.length>1 && wersety.every((x,i)=>i===0||x===wersety[i-1]+1);
+  const koniec=ciagly?wersety[wersety.length-1]:wersety[0];
+  return `jwpub://b/NWTR/${b}:${ch}:${wersety[0]}-${b}:${ch}:${koniec}`;
+}
 function isIOS(){
   return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
          (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
@@ -43031,7 +43049,7 @@ function oczyscWklejanyHtml(rawHtml, plainText, opcje){
             return;
           }
         }
-        if(/^(https?:\/\/|mailto:|jwlibrary:)/i.test(href)){
+        if(/^(https?:\/\/|mailto:|jwlibrary:|jwpub:)/i.test(href)){
           const a = document.createElement("a");
           a.setAttribute("href", href);
           a.setAttribute("target", "_blank");
@@ -45822,8 +45840,8 @@ function autolinkRefs(container){
         if(!token) continue;
         if(ci%2===1){ frag.appendChild(document.createTextNode(token)); continue; }
         const tekstRef=ci===0 ? token : ((pierwsza&&BOOKS[pierwsza.b] ? BOOKS[pierwsza.b]+" " : "") + token.trim());
-        const ref=parseRef(tekstRef), url=ref?finderUrl(ref):null;
-        if(url){ const a=document.createElement("a"); a.className="jwl-ref auto"; a.href=url; a.target="_blank"; a.rel="noopener noreferrer"; a.setAttribute("data-url",url); a.textContent=token; frag.appendChild(a); }
+        const ref=parseRef(tekstRef), url=ref?jwLibraryRefUrl(ref):null;
+        if(url){ const a=document.createElement("a"); a.className="jwl-ref auto"; a.href=url; a.target="_self"; a.setAttribute("data-url",url); a.setAttribute("data-web-url",finderUrl(ref)||""); a.textContent=token; frag.appendChild(a); }
         else frag.appendChild(document.createTextNode(token));
       }
       last=end;
@@ -45838,10 +45856,10 @@ async function insertVerseRef(ce){
   if(txt===null || txt==="") return;
   const ref=parseRef(txt);
   if(!ref){ toast("Nie rozpoznano — wpisz np. Jan 3:16"); return; }
-  const url=finderUrl(ref);
+  const url=jwLibraryRefUrl(ref);
   if(!url){ toast("Brak linku do tego miejsca"); return; }
   const a=document.createElement("a");
-  a.className="jwl-ref"; a.href=url; a.target="_blank"; a.rel="noopener noreferrer"; a.setAttribute("data-url",url); a.textContent=refText(ref);
+  a.className="jwl-ref"; a.href=url; a.target="_self"; a.setAttribute("data-url",url); a.setAttribute("data-web-url",finderUrl(ref)||""); a.textContent=refText(ref);
   insertNodeAtRange(a, ce, savedR);
   commitLiveEdit(ce);
   toast("Wstawiono odnośnik");
@@ -47961,10 +47979,10 @@ function sanitize(html){
             walk(node,dst); return;
           }
           const href=node.getAttribute("href")||"";
-          if(/^(https?:\/\/|mailto:|jwlibrary:)/i.test(href)){
+          if(/^(https?:\/\/|mailto:|jwlibrary:|jwpub:)/i.test(href)){
             const a=document.createElement("a"); a.setAttribute("href",href);
             const jwl=(node.className||"").indexOf("jwl-ref")>=0;
-            if(jwl){ a.className="jwl-ref"; a.setAttribute("data-url", node.getAttribute("data-url")||href); a.setAttribute("target","_blank"); a.setAttribute("rel","noopener noreferrer"); }
+            if(jwl){ a.className="jwl-ref"; a.setAttribute("data-url", node.getAttribute("data-url")||href); a.setAttribute("target",/^jwpub:/i.test(href)?"_self":"_blank"); if(!/^jwpub:/i.test(href)) a.setAttribute("rel","noopener noreferrer"); }
             else { a.setAttribute("target","_blank"); a.setAttribute("rel","noopener noreferrer"); }
             walk(node,a); if(!a.textContent) a.textContent=href; dst.appendChild(a);
           } else { walk(node,dst); }
@@ -49562,7 +49580,7 @@ function appleInline(tekst, obrazy){
   });
   s=s.replace(/\[([^\]]+)\]\(([^)]+)\)/g,(_,label,href)=>{
     const h=String(href||"").trim();
-    if(!/^(https?:\/\/|mailto:|jwlibrary:)/i.test(h)) return String(label||"");
+    if(!/^(https?:\/\/|mailto:|jwlibrary:|jwpub:)/i.test(h)) return String(label||"");
     return token('<a href="'+appleEsc(h)+'">'+appleEsc(label)+'</a>');
   });
   s=appleEsc(s)
@@ -50708,6 +50726,10 @@ function importFromDb(db, opcje){
 /* ===== podkreślenia: kolory, etykieta, link ===== */
 function openUrlJWL(url){
   if(!url) return;
+  if(/^jwpub:|^jwlibrary:/i.test(url)){
+    window.location.href = url;
+    return;
+  }
   // Na iPad / iPhone: target="_blank" wymusza otwarcie nowej karty Safari i blokuje Universal Link do JW Library.
   // Bezpośrednie przejście pozwala systemowi iOS/iPadOS natychmiast przekierować wywołanie do zainstalowanej aplikacji JW Library!
   const isAppleMobile = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
@@ -50733,7 +50755,7 @@ document.addEventListener("click", e=>{
   const a=e.target && e.target.closest ? e.target.closest("a.jwl-ref") : null;
   if(!a || a.closest('[contenteditable="true"]')) return;
   const url=String(a.getAttribute("data-url")||a.getAttribute("href")||"").trim();
-  if(!/^https:\/\/www\.jw\.org\/finder\?/i.test(url) && !/^jwlibrary:/i.test(url)) return;
+  if(!/^https:\/\/www\.jw\.org\/finder\?/i.test(url) && !/^jwlibrary:|^jwpub:/i.test(url)) return;
   e.preventDefault();
   e.stopPropagation();
   openUrlJWL(url);
