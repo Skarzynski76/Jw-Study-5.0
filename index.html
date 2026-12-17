@@ -28859,13 +28859,13 @@ body.note-grid-open #toast{
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v809)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v810)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v809</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v810</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v809) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v809</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v810) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v810</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28946,7 +28946,7 @@ body.note-grid-open #toast{
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v809</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v810</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -31373,9 +31373,9 @@ body.note-grid-open #toast{
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v809";
+const APP_BUILD = "v810";
 const APP_BUILD_DATE = "2026-12-17";
-const APP_FULL_VERSION = "5.0 (v809)";
+const APP_FULL_VERSION = "5.0 (v810)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -34323,10 +34323,14 @@ function przywrocStanEdycjiPoPowrocie(){
   if(!stan || Date.now() - stan.savedAt > 10 * 60 * 1000) return;
   setTimeout(()=>{
     const aktywny = document.activeElement;
-    /* Nie odbieraj fokusu, jeśli użytkownik po powrocie od razu wybrał inne
-       pole lub przycisk. W przeciwnym razie przywróć dokładnie edytowaną kartę. */
+    /* iPadOS po wznowieniu często zostawia fokus na body, przycisku zamykania
+       albo elemencie pomocniczym. Traktowanie każdego takiego elementu jako
+       świadomego wyboru blokowało później pisanie aż do ponownego uruchomienia
+       aplikacji. Ustąp tylko wtedy, gdy użytkownik faktycznie jest już w innym
+       polu edycyjnym; przycisk nie może anulować wznowienia notatki. */
     if(aktywny && aktywny !== document.body && aktywny !== document.documentElement &&
-       !aktywny.isContentEditable && !aktywny.closest?.(".ncard.editing, #modalNew")) return;
+       (aktywny.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(aktywny.tagName)) &&
+       !aktywny.closest?.(".ncard.editing, #modalNew")) return;
     let ce = stan.ce && stan.ce.isConnected ? stan.ce : null;
     if(!ce && stan.guid){
       const karta = [...document.querySelectorAll(".ncard.editing[data-g]")].find(x=>x.dataset.g===stan.guid);
@@ -34342,6 +34346,22 @@ function przywrocStanEdycjiPoPowrocie(){
     }catch(_){ }
   }, 90);
 }
+/* Pierwsze dotknięcie po powrocie jest dodatkowym punktem odzyskania fokusu.
+   WebKit potrafi pominąć focusin, mimo że dotknięto tekstu contenteditable. */
+document.addEventListener("pointerdown", e=>{
+  const stan = _stanEdycjiPoPowrocie;
+  if(!stan || Date.now() - stan.savedAt > 10 * 60 * 1000) return;
+  const ce = e.target && e.target.closest ? e.target.closest('.ncard.editing .ncontent[contenteditable="true"], #modalNew.show #nnContent[contenteditable="true"]') : null;
+  if(!ce) return;
+  setTimeout(()=>{
+    if(!ce.isConnected || !ce.isContentEditable) return;
+    try{
+      if(document.activeElement !== ce) ce.focus({preventScroll:true});
+      const sel=getSelection();
+      if(sel && !sel.rangeCount){ const r=document.createRange(); r.selectNodeContents(ce); r.collapse(false); sel.removeAllRanges(); sel.addRange(r); }
+    }catch(_){ }
+  },0);
+},true);
 function odblokujWiszaceAkcjePoPowrocieDebounced(){
   const now = Date.now();
   if(now - _ostatnieOdblokowanieTs < 400) return;
@@ -34362,6 +34382,7 @@ document.addEventListener("visibilitychange", ()=>{
 document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState === "visible") odblokujWiszaceAkcjePoPowrocieDebounced(); });
 window.addEventListener("pageshow", odblokujWiszaceAkcjePoPowrocieDebounced);
 window.addEventListener("focus", odblokujWiszaceAkcjePoPowrocieDebounced);
+window.addEventListener("resume", odblokujWiszaceAkcjePoPowrocieDebounced);
 
 // Obsługa natychmiastowego pisania z klawiatury fizycznej (Magic Keyboard / Smart Folio)
 (function zainstalujReaktywacjeKlawiaturyIOS(){
