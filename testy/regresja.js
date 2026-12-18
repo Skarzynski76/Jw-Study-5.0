@@ -358,6 +358,11 @@ test('Powrót z tła zachowuje pole edycji nawet bez aktywnego zaznaczenia',()=>
  assert(!zapis.includes('if(offset == null) return;'),'Brak zaznaczenia po powrocie nie może kasować stanu edytora');
  assert(przywroc.includes('stan.pole')&&przywroc.includes('pole.focus'),'Powrót musi przywrócić fokus do zapamiętanego pola');
 });
+test('Nagłówek przełamuje się w dwóch rzędach według szerokości panelu',()=>{
+ assert(html.includes('container-name:jwstudy-main'),'Nagłówek musi reagować na szerokość panelu Split View');
+ assert(html.includes('@container jwstudy-main (max-width:900px)'),'Brak reguły dla wąskiego panelu iPada');
+ assert(html.includes('#appMainContent>header #btnNew .tb-txt{display:inline'),'Napis Nowa notatka nie może znikać w panelu dzielonym');
+});
 test('Enter tworzy pojedynczy wiersz bez bloku i odstępu akapitowego',()=>{
  const enter=fn('wstawPojedynczyWiersz'),obsluga=fn('obsluzEnterBezOdstepu'),hist=fn('histStart');
  assert(enter.includes('document.createElement("br")'),'Enter powinien wstawiać BR');
