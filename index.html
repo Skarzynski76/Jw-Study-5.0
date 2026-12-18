@@ -28859,13 +28859,13 @@ body.note-grid-open #toast{
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v813)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v814)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v813</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v814</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v813) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v813</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v814) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v814</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28946,7 +28946,7 @@ body.note-grid-open #toast{
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v813</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v814</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -31373,9 +31373,9 @@ body.note-grid-open #toast{
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v813";
+const APP_BUILD = "v814";
 const APP_BUILD_DATE = "2026-12-17";
-const APP_FULL_VERSION = "5.0 (v813)";
+const APP_FULL_VERSION = "5.0 (v814)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -75192,10 +75192,37 @@ function gdriveWyloguj(){
   gdriveOdswiezUI();
 }
 
+/* Google może pozostawić fetch w stanie oczekiwania, szczególnie po powrocie
+   Safari/iPadOS z tła. Każde żądanie dostaje limit czasu i najwyżej dwa ciche
+   ponowienia dla chwilowych odpowiedzi 429/5xx. Dzięki temu kolejka nie blokuje
+   się bez końca i pozostaje jeden konkretny komunikat diagnostyczny. */
+async function gdriveFetch(url, options, etap){
+  const maxProb=3, limitMs=20000;
+  let ostatni=null;
+  for(let prob=0; prob<maxProb; prob++){
+    const ctrl=typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer=setTimeout(()=>{ if(ctrl) ctrl.abort(); }, limitMs);
+    try{
+      const op=Object.assign({}, options||{});
+      if(ctrl) op.signal=ctrl.signal;
+      const res=await fetch(url, op);
+      if(res.ok || ![408,429,500,502,503,504].includes(res.status) || prob===maxProb-1) return res;
+      ostatni=new Error("Google chwilowo niedostępne ("+res.status+")");
+    }catch(err){
+      ostatni=err && err.name === "AbortError"
+        ? new Error("Przekroczono 20 s podczas "+(etap||"operacji")+" Dysku Google")
+        : err;
+      if(prob===maxProb-1) break;
+    }finally{ clearTimeout(timer); }
+    await new Promise(resolve=>setTimeout(resolve, 700*(prob+1)));
+  }
+  throw ostatni || new Error("Nie udało się połączyć z Dyskiem Google");
+}
+
 async function gdriveSzukajPliku(token){
   const url = "https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=name%3D%27" +
               encodeURIComponent(GDRIVE_FILE_NAME) + "%27+and+trashed%3Dfalse&fields=files(id%2Cname%2CmodifiedTime%2Csize)&pageSize=1";
-  const res = await fetch(url, { headers: { Authorization: "Bearer " + token } });
+  const res = await gdriveFetch(url, { headers: { Authorization: "Bearer " + token } }, "wyszukiwanie pliku");
   if(!res.ok){
     if(res.status === 401) throw new Error("TOKEN_EXPIRED");
     throw new Error("Błąd wyszukiwania pliku (" + res.status + ")");
@@ -75205,9 +75232,9 @@ async function gdriveSzukajPliku(token){
 }
 
 async function gdrivePobierzTresc(fileId, token){
-  const res = await fetch("https://www.googleapis.com/drive/v3/files/" + fileId + "?alt=media", {
+  const res = await gdriveFetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(fileId) + "?alt=media", {
     headers: { Authorization: "Bearer " + token }
-  });
+  }, "pobieranie danych");
   if(!res.ok){
     if(res.status === 401) throw new Error("TOKEN_EXPIRED");
     throw new Error("Błąd pobierania pliku (" + res.status + ")");
@@ -75217,14 +75244,14 @@ async function gdrivePobierzTresc(fileId, token){
 
 async function gdriveZapiszPlik(trescJson, fileId, token){
   if(fileId){
-    const res = await fetch("https://www.googleapis.com/upload/drive/v3/files/" + fileId + "?uploadType=media&fields=id,name,modifiedTime", {
+    const res = await gdriveFetch("https://www.googleapis.com/upload/drive/v3/files/" + encodeURIComponent(fileId) + "?uploadType=media&fields=id,name,modifiedTime", {
       method: "PATCH",
       headers: {
         Authorization: "Bearer " + token,
         "Content-Type": "application/json; charset=UTF-8"
       },
       body: trescJson
-    });
+    }, "wysyłanie danych");
     if(!res.ok){
       if(res.status === 401) throw new Error("TOKEN_EXPIRED");
       throw new Error("Błąd zapisu pliku (" + res.status + ")");
@@ -75245,14 +75272,14 @@ async function gdriveZapiszPlik(trescJson, fileId, token){
       trescJson + "\r\n" +
       "--" + boundary + "--";
 
-    const res = await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,modifiedTime", {
+    const res = await gdriveFetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,modifiedTime", {
       method: "POST",
       headers: {
         Authorization: "Bearer " + token,
         "Content-Type": "multipart/related; boundary=" + boundary
       },
       body: multipartBody
-    });
+    }, "tworzenie pliku");
     if(!res.ok){
       if(res.status === 401) throw new Error("TOKEN_EXPIRED");
       throw new Error("Błąd tworzenia pliku (" + res.status + ")");

@@ -346,6 +346,12 @@ test('Wyszukiwanie tworzy ciąg: księga, rozdział, etykieta i publikacja',()=>
  const rs=fn('renderSearchStatus');
  assert(rs.includes('data-ssfiltersclear'),'Nad wynikami powinien być widoczny cały aktywny zakres');
 });
+test('Synchronizacja Google ma limit czasu i ponawia błędy chwilowe',()=>{
+ const fetcher=fn('gdriveFetch'),szukaj=fn('gdriveSzukajPliku'),pobierz=fn('gdrivePobierzTresc'),zapisz=fn('gdriveZapiszPlik');
+ assert(fetcher.includes('AbortController')&&fetcher.includes('20000'),'Żądanie Drive musi mieć limit 20 sekund');
+ assert(fetcher.includes('429,500,502,503,504'),'Chwilowe błędy Google muszą być ponawiane');
+ assert(szukaj.includes('gdriveFetch')&&pobierz.includes('gdriveFetch')&&zapisz.includes('gdriveFetch'),'Każda operacja Drive musi korzystać z kontrolowanego żądania');
+});
 test('Enter tworzy pojedynczy wiersz bez bloku i odstępu akapitowego',()=>{
  const enter=fn('wstawPojedynczyWiersz'),obsluga=fn('obsluzEnterBezOdstepu'),hist=fn('histStart');
  assert(enter.includes('document.createElement("br")'),'Enter powinien wstawiać BR');
