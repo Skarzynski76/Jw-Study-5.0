@@ -75229,8 +75229,8 @@ function gdriveWyloguj(){
    Safari/iPadOS z tła. Każde żądanie dostaje limit czasu i najwyżej dwa ciche
    ponowienia dla chwilowych odpowiedzi 429/5xx. Dzięki temu kolejka nie blokuje
    się bez końca i pozostaje jeden konkretny komunikat diagnostyczny. */
-async function gdriveFetch(url, options, etap){
-  const maxProb=3, limitMs=20000;
+async function gdriveFetch(url, options, etap, customLimitMs){
+  const maxProb=3, limitMs=Number(customLimitMs) > 0 ? Number(customLimitMs) : 45000;
   let ostatni=null;
   for(let prob=0; prob<maxProb; prob++){
     const ctrl=typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -75242,14 +75242,33 @@ async function gdriveFetch(url, options, etap){
       if(res.ok || ![408,429,500,502,503,504].includes(res.status) || prob===maxProb-1) return res;
       ostatni=new Error("Google chwilowo niedostępne ("+res.status+")");
     }catch(err){
-      ostatni=err && err.name === "AbortError"
-        ? new Error("Przekroczono 20 s podczas "+(etap||"operacji")+" Dysku Google")
-        : err;
+      if(err && err.name === "AbortError"){
+        throw new Error("Przekroczono " + Math.round(limitMs/1000) + " s podczas "+(etap||"operacji")+" Dysku Google");
+      }
+      ostatni=err;
       if(prob===maxProb-1) break;
     }finally{ clearTimeout(timer); }
     await new Promise(resolve=>setTimeout(resolve, 700*(prob+1)));
   }
   throw ostatni || new Error("Nie udało się połączyć z Dyskiem Google");
+}
+
+// Operacje lokalne wykonywane po udanym uploadzie nie mają własnego sygnału
+// przerwania. Limit jest potrzebny, żeby synchronizacja nie wisiała w UI na
+// zawsze, gdy IndexedDB nie domknie transakcji po powrocie aplikacji z tła.
+async function gdriveCzekajZLimitem(promise, etap, limitMs){
+  const limit = Number(limitMs) > 0 ? Number(limitMs) : 30000;
+  let timer = null;
+  try{
+    return await Promise.race([
+      Promise.resolve(promise),
+      new Promise((_, reject)=>{
+        timer = setTimeout(()=>reject(new Error("Przekroczono " + Math.round(limit/1000) + " s podczas " + etap)), limit);
+      })
+    ]);
+  }finally{
+    if(timer) clearTimeout(timer);
+  }
 }
 
 async function gdriveSzukajPliku(token){
@@ -75438,8 +75457,9 @@ async function gdriveSyncTeraz(powod){
       || (dirty > 0 && (powod === "start" || (wynik && wynik.st && wynik.st.doPliku > 0)));
 
     if(trzebaWyslac){
-      _gdriveUstawPostep(80, "Wysyłanie zmian na Dysk Google…");
+      _gdriveUstawPostep(72, "Przygotowywanie zmian do wysłania…");
       const exportData = await syncEksport();
+      _gdriveUstawPostep(80, "Wysyłanie zmian na Dysk Google…");
       const fileId = zdalny ? zdalny.id : (lsGet(GDRIVE_K_FILE_ID, "") || null);
       let saved = null;
       try {
@@ -75461,7 +75481,8 @@ async function gdriveSyncTeraz(powod){
         const remoteTime = saved.modifiedTime ? Date.parse(saved.modifiedTime) : Date.now();
         lsSet(GDRIVE_K_REMOTE_MS, String(remoteTime));
       }
-      await syncPodstawaPoZapisie();
+      _gdriveUstawPostep(94, "Zapisywanie potwierdzenia synchronizacji…");
+      await gdriveCzekajZLimitem(syncPodstawaPoZapisie(), "zapisywaniem potwierdzenia synchronizacji", 15000);
       if(typeof clearDirty === "function") clearDirty();
       lsSet(GDRIVE_K_PENDING, "0");
       gdriveWyczyscKonflikt();
