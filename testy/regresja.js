@@ -352,6 +352,12 @@ test('Synchronizacja Google ma limit czasu i ponawia błędy chwilowe',()=>{
  assert(fetcher.includes('429,500,502,503,504'),'Chwilowe błędy Google muszą być ponawiane');
  assert(szukaj.includes('gdriveFetch')&&pobierz.includes('gdriveFetch')&&zapisz.includes('gdriveFetch'),'Każda operacja Drive musi korzystać z kontrolowanego żądania');
 });
+test('Powrót z tła zachowuje pole edycji nawet bez aktywnego zaznaczenia',()=>{
+ const zapis=fn('zapiszStanEdycjiPrzedTlem'),przywroc=fn('przywrocStanEdycjiPoPowrocie');
+ assert(zapis.includes('activePole')&&zapis.includes('pole,'),'Stan musi zapamiętać rzeczywiste pole aktywne, nie tylko Selection');
+ assert(!zapis.includes('if(offset == null) return;'),'Brak zaznaczenia po powrocie nie może kasować stanu edytora');
+ assert(przywroc.includes('stan.pole')&&przywroc.includes('pole.focus'),'Powrót musi przywrócić fokus do zapamiętanego pola');
+});
 test('Enter tworzy pojedynczy wiersz bez bloku i odstępu akapitowego',()=>{
  const enter=fn('wstawPojedynczyWiersz'),obsluga=fn('obsluzEnterBezOdstepu'),hist=fn('histStart');
  assert(enter.includes('document.createElement("br")'),'Enter powinien wstawiać BR');
