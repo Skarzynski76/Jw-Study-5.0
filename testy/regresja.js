@@ -347,10 +347,20 @@ test('Wyszukiwanie tworzy ciąg: księga, rozdział, etykieta i publikacja',()=>
  assert(rs.includes('data-ssfiltersclear'),'Nad wynikami powinien być widoczny cały aktywny zakres');
 });
 test('Synchronizacja Google ma limit czasu i ponawia błędy chwilowe',()=>{
- const fetcher=fn('gdriveFetch'),szukaj=fn('gdriveSzukajPliku'),pobierz=fn('gdrivePobierzTresc'),zapisz=fn('gdriveZapiszPlik');
- assert(fetcher.includes('AbortController')&&fetcher.includes('20000'),'Żądanie Drive musi mieć limit 20 sekund');
+ const fetcher=fn('gdriveFetch'),czekaj=fn('gdriveCzekajZLimitem'),szukaj=fn('gdriveSzukajPliku'),pobierz=fn('gdrivePobierzTresc'),zapisz=fn('gdriveZapiszPlik');
+ assert(fetcher.includes('AbortController')&&fetcher.includes('45000'),'Żądanie Drive musi mieć kontrolowany limit czasu');
  assert(fetcher.includes('429,500,502,503,504'),'Chwilowe błędy Google muszą być ponawiane');
+ assert(czekaj.includes('Promise.race')&&czekaj.includes('Przekroczono'),'Potwierdzenie lokalnego zapisu musi mieć własny limit');
+ const sync=fn('gdriveSyncTeraz');
+ assert(sync.includes('Przygotowywanie zmian do wysłania')&&sync.includes('Zapisywanie potwierdzenia synchronizacji'),'Postęp musi rozróżniać przygotowanie, upload i zapis lokalny');
  assert(szukaj.includes('gdriveFetch')&&pobierz.includes('gdriveFetch')&&zapisz.includes('gdriveFetch'),'Każda operacja Drive musi korzystać z kontrolowanego żądania');
+});
+test('Eksport PDF dzieli tekst normalnie i nie uruchamia drugiego eksportu po błędzie zapisu',()=>{
+ const pdf=fn('exportNotePdf');
+ assert(pdf.includes('pagebreak: { mode: ["css", "legacy"] }'),'PDF nie może używać avoid-all, bo tworzy puste połowy stron');
+ assert(!pdf.includes('pagebreak: { mode: ["avoid-all"'),'Usunięto ryzykowny tryb avoid-all');
+ assert(pdf.includes('Błąd zapisu pliku PDF'),'Błąd zapisu powinien mieć osobną obsługę');
+ assert(pdf.includes('return;')&&pdf.includes('printNote(n);'),'Drukowanie awaryjne ma być tylko po błędzie generowania, nie zapisu');
 });
 test('Powrót z tła zachowuje pole edycji nawet bez aktywnego zaznaczenia',()=>{
  const zapis=fn('zapiszStanEdycjiPrzedTlem'),przywroc=fn('przywrocStanEdycjiPoPowrocie');
