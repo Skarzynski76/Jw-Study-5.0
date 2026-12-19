@@ -28893,13 +28893,13 @@ body.note-grid-open #toast{
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v825)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v826)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v825</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v826</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v825) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v825</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v826) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v826</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28980,7 +28980,7 @@ body.note-grid-open #toast{
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v825</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v826</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -31408,9 +31408,9 @@ body.note-grid-open #toast{
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v825";
+const APP_BUILD = "v826";
 const APP_BUILD_DATE = "2026-12-17";
-const APP_FULL_VERSION = "5.0 (v825)";
+const APP_FULL_VERSION = "5.0 (v826)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -51255,18 +51255,23 @@ function chooseSaveOrShare(blob, filename, title){
 }
 async function exportNoteWord(n){
   const ios = (typeof isIOS === "function") && isIOS();
-  const fname = exportFileName(n) + (ios ? ".docx" : ".doc");
-  try{
-    const blob = (ios && typeof notesExportDocx === "function")
-      ? await notesExportDocx([n], n.t || refLabel(n) || "Notatka")
-      : new Blob(["\ufeff"+noteExportHtml(n, true)], {type:"application/msword"});
-    await saveFile(blob, fname, "Notatka (Word)");
-    toast("Przygotowano dokument Word (" + (ios ? "DOCX" : "DOC") + ")");
-  }catch(e){
-    const blob = new Blob(["\ufeff"+noteExportHtml(n, true)], {type:"application/msword"});
-    await saveFile(blob, exportFileName(n)+".doc", "Notatka (Word)");
-    toast("Przygotowano dokument Word");
+  let blob = null;
+  let ext = ".doc";
+  if(ios && typeof notesExportDocx === "function"){
+    try{
+      blob = await notesExportDocx([n], n.t || refLabel(n) || "Notatka");
+      ext = ".docx";
+    }catch(_){
+      blob = null;
+    }
   }
+  if(!blob){
+    blob = new Blob(["\ufeff"+noteExportHtml(n, true)], {type:"application/msword"});
+    ext = ".doc";
+  }
+  const fname = exportFileName(n) + ext;
+  await saveFile(blob, fname, "Notatka (Word)");
+  toast("Przygotowano dokument Word (" + (ext === ".docx" ? "DOCX" : "DOC") + ")");
 }
 function exportNotePdf(n){
   const ref = refLabel(n);
