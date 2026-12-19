@@ -28893,13 +28893,13 @@ body.note-grid-open #toast{
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v822)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v823)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v822</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v823</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v822) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v822</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v823) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v823</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28980,7 +28980,7 @@ body.note-grid-open #toast{
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v822</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v823</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -31408,9 +31408,9 @@ body.note-grid-open #toast{
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v822";
+const APP_BUILD = "v823";
 const APP_BUILD_DATE = "2026-12-17";
-const APP_FULL_VERSION = "5.0 (v822)";
+const APP_FULL_VERSION = "5.0 (v823)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -51089,24 +51089,41 @@ async function assignVerse(n){
    Wcześniej ten sam zestaw reguł był wpisany osobno w eksporcie pojedynczej notatki
    i w eksporcie całej etykiety. Teraz jest jeden komplet plus krótkie różnice. */
 const EXPORT_CSS_BASE = `
-body{font-family:Arial,Helvetica,sans-serif;line-height:1.6;margin:24px auto;padding:0 18px;color:#222}
-.meta{color:#777;font-size:12px}
-mark{padding:0 2px;border-radius:3px}
+@page{size:A4;margin:16mm 18mm}
+*{box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,Helvetica,sans-serif;font-size:10.5pt;line-height:1.65;margin:0 auto;padding:24px 20px;color:#1e293b;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.meta{color:#64748b;font-size:9pt;margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid #e2e8f0}
+p{margin:0 0 0.75em}
+mark{padding:0 2px;border-radius:3px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 mark.hl1{background:#ffe97d}mark.hl2{background:#b7e4a7}mark.hl3{background:#a8d5f2}mark.hl4{background:#d9b8f0}
 mark.hl5{background:#f5b0b0}mark.hl6{background:#ffcf8f}mark.hl7{background:#9fe3d5}
-blockquote{margin:6px 0 6px 22px;padding-left:10px;border-left:3px solid #ccc}
-h3{font-size:15px;margin:10px 0 3px}
-ul,ol{margin:4px 0 4px 24px}
-.content{white-space:pre-wrap}
+blockquote{margin:14px 18px;padding:10px 16px;border-left:3px solid #2e7a5f;border-radius:6px;background:#f4f8f6;font-style:italic;font-size:9.8pt;line-height:1.58;color:#334155;break-inside:avoid;page-break-inside:avoid}
+.callout{margin:16px 18px;padding:12px 16px;border-left:3px solid var(--callout,#2563eb);border-radius:8px;background:#f8fafc;font-size:9.8pt;line-height:1.58;break-inside:avoid;page-break-inside:avoid}
+.callout b:first-child{color:var(--callout,#1e5b46)}
+.callout-goal{--callout:#2563eb;background:#f0f6ff}
+.callout-gem{--callout:#7c3aed;background:#f5f2ff}
+.callout-important{--callout:#d97706;background:#fff8eb}
+.callout-conclusion{--callout:#059669;background:#effaf5}
+.callout-question{--callout:#0284c7;background:#f0f8fc}
+.callout-example{--callout:#7c3aed;background:#f6f3ff}
+h1,h2,h3{break-after:avoid;page-break-after:avoid}
+h3{font-size:12pt;color:#0f172a;margin:14px 0 4px}
+ul,ol{margin:6px 0 10px 22px;padding:0}
+li{margin-bottom:4px}
+img{max-width:100%;height:auto;border-radius:6px;break-inside:avoid;page-break-inside:avoid}
+.content{word-wrap:break-word;overflow-wrap:break-word}
+.content.plain-text{white-space:pre-wrap}
 .content::after{content:"";display:block;clear:both}
-@media print{.note{page-break-inside:avoid}}`;
-/* pojedyncza notatka — węższa kolumna, większy tytuł */
+@media print{
+  body{padding:0;max-width:none}
+  .note{page-break-inside:avoid}
+}`;
+/* pojedyncza notatka — czytelna kolumna, elegancki nagłówek */
 const EXPORT_CSS_ONE = EXPORT_CSS_BASE + `
-body{max-width:720px}
-h1{font-size:22px;color:#1e5b46;border-bottom:2px solid #2e7a5f;padding-bottom:6px;margin:0 0 6px}
-.meta{margin-bottom:16px}
-img{max-width:100%}
-h2{font-size:18px;color:#5b4636;margin:12px 0 4px}`;
+body{max-width:700px}
+h1{font-size:18pt;line-height:1.25;color:#1e5b46;border-bottom:2px solid #2e7a5f;padding-bottom:6px;margin:0 0 6px}
+.meta{margin-bottom:18px}
+h2{font-size:14pt;color:#334155;margin:16px 0 6px}`;
 /* cała etykieta — nagłówek zbioru, notatki oddzielone linią, oblewanie zdjęć */
 const EXPORT_CSS_MANY = EXPORT_CSS_BASE + `
 body{max-width:760px}
@@ -51137,12 +51154,20 @@ function exportMetaLine(n){
 /* treść jednej notatki — HTML z edytora, a gdy go brak, tekst z ucieczką znaków */
 function exportNoteBody(n){ return n.h || esc(n.c||""); }
 
-function noteExportHtml(n){
+function noteExportHtml(n, isWord = false){
   const ref = refLabel(n);
-  return exportDocHtml(n.t||ref||"Notatka", EXPORT_CSS_ONE,
-`<h1>${esc(n.t||"")}</h1>
+  const title = n.t || ref || "Notatka";
+  const isPlain = !n.h;
+  const body = `<h1>${esc(n.t||ref||"Notatka")}</h1>
 <div class="meta">${exportMetaLine(n)}</div>
-<div class="content">${exportNoteBody(n)}</div>`);
+<div class="content${isPlain ? " plain-text" : ""}">${exportNoteBody(n)}</div>`;
+  if(isWord){
+    return `<!DOCTYPE html><html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40' lang="pl">` +
+      `<head><meta charset="utf-8"><title>${esc(title)}</title>` +
+      `<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom><w:DoNotOptimizeForBrowser/></w:WordDocument></xml><![endif]-->` +
+      `<style>${EXPORT_CSS_ONE}</style></head><body>${body}</body></html>`;
+  }
+  return exportDocHtml(title, EXPORT_CSS_ONE, body);
 }
 function exportFileName(n){
   return ((refLabel(n)||n.t||"notatka").replace(/[^\p{L}\p{N} ,-]/gu,"").trim().substring(0,50)||"notatka");
@@ -51228,23 +51253,56 @@ function chooseSaveOrShare(blob, filename, title){
   };
 }
 function exportNoteWord(n){
-  const blob = new Blob(["\ufeff"+noteExportHtml(n)], {type:"application/msword"});
+  const blob = new Blob(["\ufeff"+noteExportHtml(n, true)], {type:"application/msword"});
   saveFile(blob, exportFileName(n)+".doc", "Notatka (Word)");
   toast("Przygotowano dokument Word");
 }
 function exportNotePdf(n){
-  const ifr = document.createElement("iframe");
-  ifr.style.cssText = "position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0";
-  document.body.appendChild(ifr);
-  ifr.srcdoc = noteExportHtml(n);
-  ifr.onload = ()=>{
+  const html = noteExportHtml(n, false);
+  // Strategia 1: nowe okno bez srcdoc (najbardziej niezawodne na macOS / Safari / Chrome)
+  let printWin = null;
+  try{
+    printWin = window.open("", "_blank");
+    if(printWin) printWin.opener = null;
+  }catch(_){}
+
+  if(printWin && printWin.document){
+    try{
+      printWin.document.open();
+      printWin.document.write(html);
+      printWin.document.close();
+      toast("W oknie drukowania wybierz „Zapisz jako PDF”");
+      setTimeout(()=>{
+        try{ printWin.focus(); printWin.print(); }
+        catch(e){ console.warn("printWin.print error:", e); }
+      }, 350);
+      return;
+    }catch(err){
+      console.warn("Błąd zapisu do okna drukowania:", err);
+    }
+  }
+
+  // Strategia 2: fallback do pełnowymiarowego ukrytego iframe bez srcdoc
+  try{
+    let ifr = document.getElementById("notePdfPrintIfr");
+    if(ifr) ifr.remove();
+    ifr = document.createElement("iframe");
+    ifr.id = "notePdfPrintIfr";
+    ifr.style.cssText = "position:fixed;top:-9999px;left:-9999px;width:1024px;height:768px;border:0;opacity:0.01;pointer-events:none;z-index:-1";
+    document.body.appendChild(ifr);
+    const doc = ifr.contentWindow.document;
+    doc.open();
+    doc.write(html);
+    doc.close();
+    toast("W oknie drukowania wybierz „Zapisz jako PDF”");
     setTimeout(()=>{
       try{ ifr.contentWindow.focus(); ifr.contentWindow.print(); }
       catch(e){ toast("Nie udało się otworzyć okna drukowania."); }
-      setTimeout(()=>ifr.remove(), 3000);
-    }, 300);
-  };
-  toast("W oknie drukowania wybierz „Zapisz jako PDF”");
+      setTimeout(()=>{ try{ ifr.remove(); }catch(_){} }, 60000);
+    }, 350);
+  }catch(e){
+    toast("Nie udało się otworzyć okna drukowania.");
+  }
 }
 
 /* ===== UDOSTĘPNIJ / WYŚLIJ ZE STYLEM (PNG dla SMS, Rich HTML dla E-mail) ===== */
