@@ -28446,9 +28446,10 @@ html[data-theme="dark"] .mm-verse-chip, html[data-theme="oled"] .mm-verse-chip {
   width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff;
   box-shadow: 0 0 0 1px rgba(0,0,0,0.2); cursor: pointer;
 }
-.mm-items-list { display: flex; flex-direction: column; gap: 6px; }
-.mm-item-row { display: flex; gap: 5px; align-items: center; }
-.mm-item-row input { flex: 1; min-width: 0; }
+.mm-items-list { display: flex; flex-direction: column; gap: 8px; }
+.mm-item-row { display: flex; flex-direction: column; gap: 5px; padding: 6px; border: 1px solid var(--border); border-radius: 8px; background: color-mix(in srgb, var(--panel) 85%, transparent); }
+.mm-item-row textarea { width: 100%; min-height: 42px; resize: vertical; font-family: inherit; font-size: 12.5px; line-height: 1.35; padding: 5px 7px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--text); box-sizing: border-box; }
+.mm-item-actions { display: flex; justify-content: flex-end; gap: 4px; }
 .pill.mm-badge {
   background: color-mix(in srgb, var(--accent) 12%, var(--panel));
   color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
@@ -28892,13 +28893,13 @@ body.note-grid-open #toast{
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v821)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v822)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v821</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v822</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v821) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v821</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v822) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v822</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28979,7 +28980,7 @@ body.note-grid-open #toast{
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v821</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v822</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -30153,6 +30154,7 @@ body.note-grid-open #toast{
         <button type="button" class="btn" id="mmZoomInBtn" title="Przybliż">🔍＋</button>
         <button type="button" class="btn" id="mmZoomOutBtn" title="Oddal">🔍－</button>
         <button type="button" class="btn" id="mmResetViewBtn">⟲ Reset</button>
+        <button type="button" class="btn" id="mmFitViewBtn" title="Dopasuj całą mapę do ekranu">⛶ Dopasuj</button>
       </div>
       <div class="mm-btn-row">
         <button type="button" class="btn" id="mmTalkTemplateBtn" title="Utwórz gotową strukturę szkicu wystąpienia (Wstęp, Rozwinięcie, Zakończenie)">🎤 Szkic</button>
@@ -31406,9 +31408,9 @@ body.note-grid-open #toast{
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v821";
+const APP_BUILD = "v822";
 const APP_BUILD_DATE = "2026-12-17";
-const APP_FULL_VERSION = "5.0 (v821)";
+const APP_FULL_VERSION = "5.0 (v822)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -79387,10 +79389,12 @@ window.GranularSync = (function() {
         c2x = b.x; c2y = (sy + ey) / 2;
       } else {
         const side = (b.x - px) < 0 ? -1 : 1;
-        sx = px + side * (parent ? (cw / 2) : 102);
-        sy = py;
+        const pH = parent ? _mmCardHeight(parent) : 92;
+        const bH = _mmCardHeight(b);
+        sx = px + side * (parent ? (cw / 2) : 104);
+        sy = parent ? Math.min(py, py - pH / 2 + 42) : py;
         ex = b.x - side * (cw / 2);
-        ey = b.y;
+        ey = Math.min(b.y, b.y - bH / 2 + 42);
         c1x = (sx + ex) / 2; c1y = sy;
         c2x = (sx + ex) / 2; c2y = ey;
       }
@@ -79688,8 +79692,8 @@ window.GranularSync = (function() {
       (b.items || []).forEach((it, idx) => {
         const row = document.createElement("div");
         row.className = "mm-item-row";
-        const inp = document.createElement("input");
-        inp.type = "text";
+        const inp = document.createElement("textarea");
+        inp.rows = 2;
         inp.value = it;
         inp.placeholder = "Treść punktu…";
         inp.oninput = () => {
@@ -79700,6 +79704,8 @@ window.GranularSync = (function() {
           }
           _mmDraw();
         };
+        const actions = document.createElement("div");
+        actions.className = "mm-item-actions";
         const up = document.createElement("button");
         up.type = "button"; up.className = "btn small"; up.textContent = "▲";
         up.disabled = (idx === 0);
@@ -79724,11 +79730,13 @@ window.GranularSync = (function() {
         del.type = "button";
         del.className = "btn small";
         del.textContent = "✕";
+        del.title = "Usuń punkt";
         del.onclick = () => { _mmPushUndo(); b.items.splice(idx, 1); _mmSyncSidePanel(); _mmDraw(); };
+        actions.appendChild(up);
+        actions.appendChild(dn);
+        actions.appendChild(del);
         row.appendChild(inp);
-        row.appendChild(up);
-        row.appendChild(dn);
-        row.appendChild(del);
+        row.appendChild(actions);
         listEl.appendChild(row);
       });
     }
@@ -80148,6 +80156,8 @@ window.GranularSync = (function() {
     document.getElementById("mmZoomInBtn").onclick = () => { _mmAnimateTo(Math.min(2.4, _mmZoom * 1.12), _mmPanX, _mmPanY); };
     document.getElementById("mmZoomOutBtn").onclick = () => { _mmAnimateTo(Math.max(0.30, _mmZoom * 0.89), _mmPanX, _mmPanY); };
     document.getElementById("mmResetViewBtn").onclick = () => { _mmAnimateTo(1, 0, 0); };
+    const fitBtn = document.getElementById("mmFitViewBtn");
+    if(fitBtn) fitBtn.onclick = () => { _mmFitPending = true; _mmDraw(); };
 
     document.getElementById("mmFromNoteBtn").onclick = () => {
       if(!_mmNote) return;
