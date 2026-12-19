@@ -1,6 +1,6 @@
 /* JW Study — Service Worker (Obsługa trybu offline) */
 const CACHE_PREFIX = 'jwstudy-' + encodeURIComponent(self.registration.scope) + '-';
-const BUILD = 'v826';
+const BUILD = 'v827';
 const CACHE = CACHE_PREFIX + BUILD;
 
 const CORE = [
@@ -30,6 +30,7 @@ const CORE = [
    podczas instalacji PWA. Dzięki temu pierwszy start na telefonie nie wymaga
    od razu kilku megabajtów PDF/OCR/WASM. */
 const OPTIONAL = [
+  './lib/html2pdf.bundle.min.js',
   './lib/smart-import/mammoth.browser.min.js',
   './lib/smart-import/pdf.min.js',
   './lib/smart-import/pdf.worker.min.js',
