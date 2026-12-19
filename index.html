@@ -28893,13 +28893,13 @@ body.note-grid-open #toast{
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v823)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v824)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v823</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v824</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v823) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v823</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v824) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v824</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28980,7 +28980,7 @@ body.note-grid-open #toast{
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v823</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v824</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -31408,9 +31408,9 @@ body.note-grid-open #toast{
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v823";
+const APP_BUILD = "v824";
 const APP_BUILD_DATE = "2026-12-17";
-const APP_FULL_VERSION = "5.0 (v823)";
+const APP_FULL_VERSION = "5.0 (v824)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -40204,7 +40204,8 @@ function renderFs(){
       }else if(act==="copy"){
         copyNoteContent(n, cont);
       }else if(act==="print"){
-        window.print();
+        if(typeof exportNotePdf === "function") exportNotePdf(n);
+        else window.print();
       }else if(act==="top"){
         const fm=$("modalFs").querySelector(".fsmodal");
         if(fm) fm.scrollTo({top:0, behavior:"smooth"});
@@ -51258,51 +51259,83 @@ function exportNoteWord(n){
   toast("Przygotowano dokument Word");
 }
 function exportNotePdf(n){
-  const html = noteExportHtml(n, false);
-  // Strategia 1: nowe okno bez srcdoc (najbardziej niezawodne na macOS / Safari / Chrome)
-  let printWin = null;
-  try{
-    printWin = window.open("", "_blank");
-    if(printWin) printWin.opener = null;
-  }catch(_){}
+  const ref = refLabel(n);
+  const title = n.t || ref || "Notatka";
+  const isPlain = !n.h;
 
-  if(printWin && printWin.document){
-    try{
-      printWin.document.open();
-      printWin.document.write(html);
-      printWin.document.close();
-      toast("W oknie drukowania wybierz „Zapisz jako PDF”");
-      setTimeout(()=>{
-        try{ printWin.focus(); printWin.print(); }
-        catch(e){ console.warn("printWin.print error:", e); }
-      }, 350);
-      return;
-    }catch(err){
-      console.warn("Błąd zapisu do okna drukowania:", err);
-    }
+  // Usuń poprzedni kontener druku i styl
+  let styleEl = document.getElementById("jwPrintOnlyStyle");
+  if(!styleEl){
+    styleEl = document.createElement("style");
+    styleEl.id = "jwPrintOnlyStyle";
+    styleEl.textContent = `
+      #jwPrintOnly{display:none}
+      @media print{
+        @page{size:A4;margin:16mm 18mm}
+        html,body{height:auto!important;overflow:visible!important;background:#fff!important;margin:0!important;padding:0!important}
+        body.jw-printing-note > *:not(#jwPrintOnly){display:none!important}
+        body.jw-printing-note #jwPrintOnly{
+          display:block!important;
+          position:static!important;
+          width:100%!important;
+          max-width:700px!important;
+          margin:0 auto!important;
+          padding:0!important;
+          background:#fff!important;
+          color:#1e293b!important;
+          font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif!important;
+          font-size:10.5pt!important;
+          line-height:1.65!important;
+          -webkit-print-color-adjust:exact!important;
+          print-color-adjust:exact!important;
+        }
+        #jwPrintOnly h1{font-size:18pt!important;line-height:1.25!important;color:#1e5b46!important;border-bottom:2px solid #2e7a5f!important;padding-bottom:6px!important;margin:0 0 6px!important;break-after:avoid;page-break-after:avoid}
+        #jwPrintOnly .meta{color:#64748b!important;font-size:9pt!important;margin-bottom:18px!important;padding-bottom:10px!important;border-bottom:1px solid #e2e8f0!important}
+        #jwPrintOnly p{margin:0 0 0.75em!important}
+        #jwPrintOnly mark{padding:0 2px!important;border-radius:3px!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+        #jwPrintOnly mark.hl1{background:#ffe97d!important}#jwPrintOnly mark.hl2{background:#b7e4a7!important}#jwPrintOnly mark.hl3{background:#a8d5f2!important}#jwPrintOnly mark.hl4{background:#d9b8f0!important}
+        #jwPrintOnly mark.hl5{background:#f5b0b0!important}#jwPrintOnly mark.hl6{background:#ffcf8f!important}#jwPrintOnly mark.hl7{background:#9fe3d5!important}
+        #jwPrintOnly blockquote{margin:14px 18px!important;padding:10px 16px!important;border-left:3px solid #2e7a5f!important;border-radius:6px!important;background:#f4f8f6!important;font-style:italic!important;font-size:9.8pt!important;line-height:1.58!important;color:#334155!important;break-inside:avoid;page-break-inside:avoid}
+        #jwPrintOnly .callout{margin:16px 18px!important;padding:12px 16px!important;border:none!important;border-left:3px solid var(--callout,#2563eb)!important;border-radius:8px!important;background:#f8fafc!important;font-size:9.8pt!important;line-height:1.58!important;break-inside:avoid;page-break-inside:avoid}
+        #jwPrintOnly .callout::before{display:none!important}
+        #jwPrintOnly .callout b:first-child{color:var(--callout,#1e5b46)!important}
+        #jwPrintOnly .callout-goal{--callout:#2563eb;background:#f0f6ff!important}
+        #jwPrintOnly .callout-gem{--callout:#7c3aed;background:#f5f2ff!important}
+        #jwPrintOnly .callout-important{--callout:#d97706;background:#fff8eb!important}
+        #jwPrintOnly .callout-conclusion{--callout:#059669;background:#effaf5!important}
+        #jwPrintOnly .callout-question{--callout:#0284c7;background:#f0f8fc!important}
+        #jwPrintOnly .callout-example{--callout:#7c3aed;background:#f6f3ff!important}
+        #jwPrintOnly ul,#jwPrintOnly ol{margin:6px 0 10px 22px!important;padding:0!important}
+        #jwPrintOnly li{margin-bottom:4px!important}
+        #jwPrintOnly img{max-width:100%!important;height:auto!important;border-radius:6px!important;break-inside:avoid;page-break-inside:avoid}
+        #jwPrintOnly .content.plain-text{white-space:pre-wrap!important}
+      }
+    `;
+    document.head.appendChild(styleEl);
   }
 
-  // Strategia 2: fallback do pełnowymiarowego ukrytego iframe bez srcdoc
-  try{
-    let ifr = document.getElementById("notePdfPrintIfr");
-    if(ifr) ifr.remove();
-    ifr = document.createElement("iframe");
-    ifr.id = "notePdfPrintIfr";
-    ifr.style.cssText = "position:fixed;top:-9999px;left:-9999px;width:1024px;height:768px;border:0;opacity:0.01;pointer-events:none;z-index:-1";
-    document.body.appendChild(ifr);
-    const doc = ifr.contentWindow.document;
-    doc.open();
-    doc.write(html);
-    doc.close();
-    toast("W oknie drukowania wybierz „Zapisz jako PDF”");
-    setTimeout(()=>{
-      try{ ifr.contentWindow.focus(); ifr.contentWindow.print(); }
-      catch(e){ toast("Nie udało się otworzyć okna drukowania."); }
-      setTimeout(()=>{ try{ ifr.remove(); }catch(_){} }, 60000);
-    }, 350);
-  }catch(e){
-    toast("Nie udało się otworzyć okna drukowania.");
-  }
+  let box = document.getElementById("jwPrintOnly");
+  if(box) box.remove();
+  box = document.createElement("div");
+  box.id = "jwPrintOnly";
+  box.innerHTML = `<h1>${esc(title)}</h1><div class="meta">${exportMetaLine(n)}</div><div class="content${isPlain ? " plain-text" : ""}">${exportNoteBody(n)}</div>`;
+  document.body.appendChild(box);
+  document.body.classList.add("jw-printing-note");
+
+  const cleanup = () => {
+    document.body.classList.remove("jw-printing-note");
+    const el = document.getElementById("jwPrintOnly");
+    if(el) el.remove();
+    window.removeEventListener("afterprint", cleanup);
+  };
+  window.addEventListener("afterprint", cleanup);
+
+  toast("W oknie drukowania kliknij ikonę udostępniania, aby zapisać PDF lub wysłać");
+  setTimeout(()=>{
+    try{ window.print(); }
+    catch(e){ toast("Nie udało się otworzyć okna drukowania."); cleanup(); }
+    setTimeout(cleanup, 60000);
+  }, 80);
 }
 
 /* ===== UDOSTĘPNIJ / WYŚLIJ ZE STYLEM (PNG dla SMS, Rich HTML dla E-mail) ===== */
