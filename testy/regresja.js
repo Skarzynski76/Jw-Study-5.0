@@ -268,7 +268,7 @@ test('Kolorowanie nie przebudowuje listy i zastępuje wcześniejszy kolor',()=>{
  assert(kolor.includes('przebudujKolory'));assert(usun.includes('przebudujKolory'));
  assert(przebudowa.includes('Uint8Array'));assert(przebudowa.includes('reverse()'));
  assert(!przebudowa.includes('extractContents'));
- assert(/mark\{padding:0\s+2px;border-radius:3px\}/.test(html));
+ assert(/mark\{padding:0\s+2px;border-radius:3px;/.test(html));
 });
 test('Centrum skaluje tekst, układa dolne panele w siatce i pokazuje zakładki sekcji',()=>{
  assert(html.includes('r.setProperty("--cenScale"'));
@@ -355,12 +355,10 @@ test('Synchronizacja Google ma limit czasu i ponawia błędy chwilowe',()=>{
  assert(sync.includes('Przygotowywanie zmian do wysłania')&&sync.includes('Zapisywanie potwierdzenia synchronizacji'),'Postęp musi rozróżniać przygotowanie, upload i zapis lokalny');
  assert(szukaj.includes('gdriveFetch')&&pobierz.includes('gdriveFetch')&&zapisz.includes('gdriveFetch'),'Każda operacja Drive musi korzystać z kontrolowanego żądania');
 });
-test('Eksport PDF dzieli tekst normalnie i nie uruchamia drugiego eksportu po błędzie zapisu',()=>{
+test('Eksport PDF używa ostrego tekstu systemowego i tworzy jeden dokument',()=>{
  const pdf=fn('exportNotePdf');
- assert(pdf.includes('pagebreak: { mode: ["css", "legacy"] }'),'PDF nie może używać avoid-all, bo tworzy puste połowy stron');
- assert(!pdf.includes('pagebreak: { mode: ["avoid-all"'),'Usunięto ryzykowny tryb avoid-all');
- assert(pdf.includes('Błąd zapisu pliku PDF'),'Błąd zapisu powinien mieć osobną obsługę');
- assert(pdf.includes('return;')&&pdf.includes('printNote(n);'),'Drukowanie awaryjne ma być tylko po błędzie generowania, nie zapisu');
+ assert(pdf.includes('printNote(n);'),'Eksport PDF powinien korzystać z systemowego drukowania');
+ assert(!pdf.includes('loadHtml2Pdf')&&!pdf.includes('outputPdf'),'PDF nie może być generowany jako bitmapowy eksport html2canvas');
 });
 test('Powrót z tła zachowuje pole edycji nawet bez aktywnego zaznaczenia',()=>{
  const zapis=fn('zapiszStanEdycjiPrzedTlem'),przywroc=fn('przywrocStanEdycjiPoPowrocie');

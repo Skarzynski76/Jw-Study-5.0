@@ -28893,13 +28893,13 @@ body.note-grid-open #toast{
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v828)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v829)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v828</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v829</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v828) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v828</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v829) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v829</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28980,7 +28980,7 @@ body.note-grid-open #toast{
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v828</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v829</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -31408,9 +31408,9 @@ body.note-grid-open #toast{
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v828";
+const APP_BUILD = "v829";
 const APP_BUILD_DATE = "2026-12-19";
-const APP_FULL_VERSION = "5.0 (v828)";
+const APP_FULL_VERSION = "5.0 (v829)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -51292,72 +51292,12 @@ function loadHtml2Pdf(){
   return _html2pdfPromise;
 }
 
-async function exportNotePdf(n){
-  const ref = refLabel(n);
-  const title = n.t || ref || "Notatka";
-  const isPlain = !n.h;
-  const fname = exportFileName(n) + ".pdf";
-  toast("Przygotowuję plik PDF…");
-  let wrap = null;
-  let blob = null;
-  try{
-    const h2p = await loadHtml2Pdf();
-    wrap = document.createElement("div");
-    wrap.style.cssText = "position:fixed;left:-9999px;top:0;width:680px;background:#ffffff;color:#1e293b;padding:0;margin:0;z-index:-1;";
-    wrap.innerHTML = `<style>
-      .pdf-root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:10.5pt;line-height:1.65;color:#1e293b;background:#fff;padding:4px 2px}
-      .pdf-root *{box-sizing:border-box}
-      .pdf-root h1{font-size:18pt;line-height:1.25;color:#1e5b46;border-bottom:2px solid #2e7a5f;padding-bottom:6px;margin:0 0 6px}
-      .pdf-root .meta{color:#64748b;font-size:9pt;margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid #e2e8f0}
-      .pdf-root p{margin:0 0 0.7em}
-      .pdf-root mark{padding:0 2px;border-radius:3px}
-      .pdf-root mark.hl1{background:#ffe97d}.pdf-root mark.hl2{background:#b7e4a7}.pdf-root mark.hl3{background:#a8d5f2}.pdf-root mark.hl4{background:#d9b8f0}
-      .pdf-root mark.hl5{background:#f5b0b0}.pdf-root mark.hl6{background:#ffcf8f}.pdf-root mark.hl7{background:#9fe3d5}
-      .pdf-root blockquote{margin:12px 16px;padding:10px 14px;border-left:3px solid #2e7a5f;border-radius:6px;background:#f4f8f6;font-style:italic;font-size:9.8pt;line-height:1.58;color:#334155;page-break-inside:avoid;break-inside:avoid}
-      .pdf-root .callout{margin:14px 16px;padding:10px 14px;border:none;border-left:3px solid var(--callout,#2563eb);border-radius:8px;background:#f8fafc;font-size:9.8pt;line-height:1.58;page-break-inside:avoid;break-inside:avoid}
-      .pdf-root .callout::before{display:none}
-      .pdf-root .callout b:first-child{color:var(--callout,#1e5b46)}
-      .pdf-root .callout-goal{--callout:#2563eb;background:#f0f6ff}
-      .pdf-root .callout-gem{--callout:#7c3aed;background:#f5f2ff}
-      .pdf-root .callout-important{--callout:#d97706;background:#fff8eb}
-      .pdf-root .callout-conclusion{--callout:#059669;background:#effaf5}
-      .pdf-root .callout-question{--callout:#0284c7;background:#f0f8fc}
-      .pdf-root .callout-example{--callout:#7c3aed;background:#f6f3ff}
-      .pdf-root ul,.pdf-root ol{margin:6px 0 10px 22px;padding:0}
-      .pdf-root li{margin-bottom:4px}
-      .pdf-root img{max-width:100%;height:auto;border-radius:6px;page-break-inside:avoid;break-inside:avoid}
-      .pdf-root .content.plain-text{white-space:pre-wrap}
-    </style><div class="pdf-root"><h1>${esc(title)}</h1><div class="meta">${exportMetaLine(n)}</div><div class="content${isPlain ? " plain-text" : ""}">${exportNoteBody(n)}</div></div>`;
-    document.body.appendChild(wrap);
-    const target = wrap.querySelector(".pdf-root");
-    blob = await h2p().set({
-      margin: [14, 14, 14, 14],
-      filename: fname,
-      image: { type: "jpeg", quality: 0.96 },
-      html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" },
-      jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-      // Nie używamy „avoid-all”: przy dłuższych akapitach html2pdf potrafi
-      // zostawić pół strony pustej, przenosząc cały blok na następną stronę.
-      // CSS nadal chroni obrazy, cytaty i callouty oznaczone jako nierozdzielne.
-      pagebreak: { mode: ["css", "legacy"] }
-    }).from(target).outputPdf("blob");
-    wrap.remove();
-    wrap = null;
-  }catch(err){
-    if(wrap) wrap.remove();
-    console.warn("Błąd generowania PDF:", err);
-    toast("Nie udało się wygenerować pliku PDF — otwieram podgląd druku.");
-    printNote(n);
-    return;
-  }
-  // Błąd zapisu nie może uruchamiać drugiego eksportu (PDF + drukowanie).
-  try{
-    const zapisano = await saveFile(blob, fname, "Notatka (PDF)");
-    if(zapisano) toast("Gotowy plik PDF");
-  }catch(err){
-    console.warn("Błąd zapisu pliku PDF:", err);
-    toast("Nie udało się zapisać pliku PDF.");
-  }
+function exportNotePdf(n){
+  // PDF z html2canvas był bitmapą: tekst tracił ostrość, a przy błędzie zapisu
+  // potrafił powstać drugi plik. Systemowy druk zapisuje prawdziwy tekst
+  // wektorowo i tworzy dokładnie jeden dokument po wybraniu „Zapisz jako PDF”.
+  toast("Otwieram drukowanie — wybierz „Zapisz jako PDF”");
+  printNote(n);
 }
 
 function printNote(n){
