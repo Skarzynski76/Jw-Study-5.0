@@ -359,7 +359,7 @@ test('Synchronizacja Google ma limit czasu i ponawia błędy chwilowe',()=>{
 test('Document Export Engine tworzy jeden DOCX/PDF i nie dotyka JW Library Export',()=>{
  const pdf=fn('exportNotePdf');
   assert(pdf.includes('DocumentExportEngine.exportOne("pdf", n)'),'Eksport PDF musi korzystać z nowego silnika');
-  assert(!pdf.includes('printNote(n);'),'Pojedynczy eksport PDF nie może uruchamiać drugiej ścieżki druku');
+  assert(pdf.includes('printNote(n);')&&pdf.includes('\\u0100-\\u017F'),'Polskie znaki muszą korzystać z ostrego druku HTML');
   const engine=fs.readFileSync(path.join(root,'export-engine.js'),'utf8');
   assert(engine.includes('doc.output(\'blob\')'),'PDF musi powstać bezpośrednio jako Blob');
   assert(!engine.includes('worker.from(')&&!engine.includes('toCanvas('),'PDF nie może rasteryzować treści przez html2canvas');
