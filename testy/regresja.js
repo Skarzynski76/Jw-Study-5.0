@@ -359,6 +359,9 @@ test('Eksport PDF używa ostrego tekstu systemowego i tworzy jeden dokument',()=
  const pdf=fn('exportNotePdf');
  assert(pdf.includes('printNote(n);'),'Eksport PDF powinien korzystać z systemowego drukowania');
  assert(!pdf.includes('loadHtml2Pdf')&&!pdf.includes('outputPdf'),'PDF nie może być generowany jako bitmapowy eksport html2canvas');
+ const dispatcher=fn('uruchomEksportPojedynczejNotatki');
+ assert(dispatcher.includes('_eksportPojedynczejNotatkiTrwa')&&dispatcher.includes('finally'),'Pojedynczy eksport musi mieć blokadę zwalnianą także po błędzie');
+ assert(html.includes('uruchomEksportPojedynczejNotatki("word", n)')&&html.includes('uruchomEksportPojedynczejNotatki("pdf", n)'),'Menu Word/PDF musi korzystać ze wspólnego dispatchera');
 });
 test('Powrót z tła zachowuje pole edycji nawet bez aktywnego zaznaczenia',()=>{
  const zapis=fn('zapiszStanEdycjiPrzedTlem'),przywroc=fn('przywrocStanEdycjiPoPowrocie');
