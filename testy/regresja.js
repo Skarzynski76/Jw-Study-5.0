@@ -46,6 +46,7 @@ const file=(name,bytes)=>({name,size:bytes.length,arrayBuffer:async()=>Uint8Arra
 test('Składnia wszystkich skryptów i zgodność wersji',()=>{
  let count=0;for(const m of html.matchAll(/^<script(?:\s[^>]*)?>\s*\n([\s\S]*?)<\/script>/gm)){new vm.Script(m[1]);count++;}assert(count>=50,'Liczba blokow script: '+count);
  for(const name of ['sw.js','search-worker.js'])new vm.Script(fs.readFileSync(path.join(root,name),'utf8'));
+ new vm.Script(fs.readFileSync(path.join(root,'export-engine.js'),'utf8'));
  for(const m of fs.readFileSync(path.join(root,'onenote.html'),'utf8').matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g))if(!m[1].includes('src='))new vm.Script(m[2]);
  const wersja=fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim();
  const build=/v(\d+)/.exec(wersja)?.[1];
@@ -355,13 +356,24 @@ test('Synchronizacja Google ma limit czasu i ponawia błędy chwilowe',()=>{
  assert(sync.includes('Przygotowywanie zmian do wysłania')&&sync.includes('Zapisywanie potwierdzenia synchronizacji'),'Postęp musi rozróżniać przygotowanie, upload i zapis lokalny');
  assert(szukaj.includes('gdriveFetch')&&pobierz.includes('gdriveFetch')&&zapisz.includes('gdriveFetch'),'Każda operacja Drive musi korzystać z kontrolowanego żądania');
 });
-test('Eksport PDF używa ostrego tekstu systemowego i tworzy jeden dokument',()=>{
+test('Document Export Engine tworzy jeden DOCX/PDF i nie dotyka JW Library Export',()=>{
  const pdf=fn('exportNotePdf');
- assert(pdf.includes('printNote(n);'),'Eksport PDF powinien korzystać z systemowego drukowania');
- assert(!pdf.includes('loadHtml2Pdf')&&!pdf.includes('outputPdf'),'PDF nie może być generowany jako bitmapowy eksport html2canvas');
+  assert(pdf.includes('DocumentExportEngine.exportOne("pdf", n)'),'Eksport PDF musi korzystać z nowego silnika');
+  assert(!pdf.includes('printNote(n);'),'Pojedynczy eksport PDF nie może uruchamiać drugiej ścieżki druku');
+  const engine=fs.readFileSync(path.join(root,'export-engine.js'),'utf8');
+  assert(engine.includes('doc.output(\'blob\')'),'PDF musi powstać bezpośrednio jako Blob');
+  assert(!engine.includes('worker.from(')&&!engine.includes('toCanvas('),'PDF nie może rasteryzować treści przez html2canvas');
+  assert(engine.includes('DOCX_MIME')&&engine.includes('word/document.xml'),'Word musi być prawdziwym DOCX');
+  assert(engine.includes('global.saveFile(blob,name'),'Silnik musi zapisywać dokładnie jeden artefakt');
  const dispatcher=fn('uruchomEksportPojedynczejNotatki');
  assert(dispatcher.includes('_eksportPojedynczejNotatkiTrwa')&&dispatcher.includes('finally'),'Pojedynczy eksport musi mieć blokadę zwalnianą także po błędzie');
  assert(html.includes('uruchomEksportPojedynczejNotatki("word", n)')&&html.includes('uruchomEksportPojedynczejNotatki("pdf", n)'),'Menu Word/PDF musi korzystać ze wspólnego dispatchera');
+  assert(html.includes('DocumentExportEngine.exportMany("word", list')&&html.includes('DocumentExportEngine.exportMany("pdf", list'),'Eksport etykiet i wyszukiwania musi korzystać z tego samego silnika');
+  assert(html.includes('DocumentExportEngine.exportMany("word", wybrane'),'Eksport zaznaczonych notatek musi tworzyć DOCX przez silnik');
+  const apply=fn('applyChangesToDb');
+  assert(html.includes('chooseSaveOrShare(blob, manifest.name, "Kopia JW Library")'),'JW Library Export musi zachować własny zapis');
+  assert(apply.includes('Note')&&apply.includes('Tag')&&apply.includes('Location'),'JW Library Export musi zachować mechanizm bazy JW Library');
+  assert(!engine.includes('global.startExport')&&!engine.includes('global.applyChangesToDb')&&!engine.includes('global.chooseSaveOrShare'),'Document Export Engine nie może zależeć od JW Library Export');
 });
 test('Powrót z tła zachowuje pole edycji nawet bez aktywnego zaznaczenia',()=>{
  const zapis=fn('zapiszStanEdycjiPrzedTlem'),przywroc=fn('przywrocStanEdycjiPoPowrocie');

@@ -1,6 +1,6 @@
 /* JW Study — Service Worker (Obsługa trybu offline) */
 const CACHE_PREFIX = 'jwstudy-' + encodeURIComponent(self.registration.scope) + '-';
-const BUILD = 'v830';
+const BUILD = 'v832';
 const CACHE = CACHE_PREFIX + BUILD;
 
 const CORE = [
@@ -21,6 +21,7 @@ const CORE = [
   './public/images/bible-journey/forest-morning.webp',
   './public/audio/las-ambient.mp3',
   './lib/jszip.min.js',
+  './export-engine.js',
   './lib/sql-wasm.js',
   './lib/sql-wasm.wasm'
 ];

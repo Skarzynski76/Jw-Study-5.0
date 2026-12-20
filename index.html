@@ -31408,9 +31408,9 @@ body.note-grid-open #toast{
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v830";
+const APP_BUILD = "v832";
 const APP_BUILD_DATE = "2026-12-19";
-const APP_FULL_VERSION = "5.0 (v830)";
+const APP_FULL_VERSION = "5.0 (v832)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -51255,24 +51255,9 @@ function chooseSaveOrShare(blob, filename, title){
   };
 }
 async function exportNoteWord(n){
-  const ios = (typeof isIOS === "function") && isIOS();
-  let blob = null;
-  let ext = ".doc";
-  if(ios && typeof notesExportDocx === "function"){
-    try{
-      blob = await notesExportDocx([n], n.t || refLabel(n) || "Notatka");
-      ext = ".docx";
-    }catch(_){
-      blob = null;
-    }
-  }
-  if(!blob){
-    blob = new Blob(["\ufeff"+noteExportHtml(n, true)], {type:"application/msword"});
-    ext = ".doc";
-  }
-  const fname = exportFileName(n) + ext;
-  await saveFile(blob, fname, "Notatka (Word)");
-  toast("Przygotowano dokument Word (" + (ext === ".docx" ? "DOCX" : "DOC") + ")");
+  if(!window.DocumentExportEngine) throw new Error("Silnik eksportu dokumentów nie jest gotowy");
+  await window.DocumentExportEngine.exportOne("word", n);
+  toast("Przygotowano dokument Word (DOCX)");
 }
 let _html2pdfPromise = null;
 function loadHtml2Pdf(){
@@ -51292,12 +51277,10 @@ function loadHtml2Pdf(){
   return _html2pdfPromise;
 }
 
-function exportNotePdf(n){
-  // PDF z html2canvas był bitmapą: tekst tracił ostrość, a przy błędzie zapisu
-  // potrafił powstać drugi plik. Systemowy druk zapisuje prawdziwy tekst
-  // wektorowo i tworzy dokładnie jeden dokument po wybraniu „Zapisz jako PDF”.
-  toast("Otwieram drukowanie — wybierz „Zapisz jako PDF”");
-  printNote(n);
+async function exportNotePdf(n){
+  if(!window.DocumentExportEngine) throw new Error("Silnik eksportu dokumentów nie jest gotowy");
+  await window.DocumentExportEngine.exportOne("pdf", n);
+  toast("Przygotowano dokument PDF");
 }
 
 /* Jedno wejście dla eksportu pojedynczej notatki. Safari/iPadOS potrafi w
@@ -51314,7 +51297,7 @@ async function uruchomEksportPojedynczejNotatki(format, n){
   _eksportPojedynczejNotatkiTrwa = true;
   try{
     if(format === "word") await exportNoteWord(n);
-    else if(format === "pdf") exportNotePdf(n);
+    else if(format === "pdf") await exportNotePdf(n);
     else return false;
     return true;
   }finally{
@@ -51674,26 +51657,14 @@ function safeName(s){ return (s||"zakladka").replace(/[^\p{L}\p{N} ,-]/gu,"").tr
 async function exportTagWord(t){
   const list = tagNotesSorted(t);
   if(!list.length){ toast("Ta zakładka nie ma notatek"); return; }
-  const ios = isIOS();
-  const blob = ios ? await notesExportDocx(list, t.name) : new Blob(["﻿"+notesExportHtml(list, t.name)], {type:"application/msword"});
-  await saveFile(blob, safeName(t.name)+(ios?".docx":".doc"), "Zakładka „"+t.name+"” (Word)");
+  await DocumentExportEngine.exportMany("word", list, t.name, safeName(t.name), "Zakładka „"+t.name+"” (Word)");
   toast("Przygotowano Word — "+list.length+" notatek");
 }
-function exportTagPdf(t){
+async function exportTagPdf(t){
   const list = tagNotesSorted(t);
   if(!list.length){ toast("Ta zakładka nie ma notatek"); return; }
-  const ifr = document.createElement("iframe");
-  ifr.style.cssText = "position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0";
-  document.body.appendChild(ifr);
-  ifr.srcdoc = notesExportHtml(list, t.name);
-  ifr.onload = ()=>{
-    setTimeout(()=>{
-      try{ ifr.contentWindow.focus(); ifr.contentWindow.print(); }
-      catch(e){ toast("Nie udało się otworzyć okna drukowania."); }
-      setTimeout(()=>ifr.remove(), 4000);
-    }, 350);
-  };
-  toast("W oknie drukowania wybierz „Zapisz jako PDF” — "+list.length+" notatek");
+  await DocumentExportEngine.exportMany("pdf", list, t.name, safeName(t.name), "Zakładka „"+t.name+"” (PDF)");
+  toast("Przygotowano PDF — "+list.length+" notatek");
 }
 
 /* ===== EKSPORT WYNIKÓW WYSZUKIWANIA (Word / PDF) ===== */
@@ -51984,79 +51955,25 @@ async function exportSearchWord(){
   }
   const q = ($("search") ? $("search").value : (typeof query!=="undefined"?query:"")).trim();
   const safeQ = safeName(q) || "wyniki";
-  const ios = isIOS();
-  const html = searchExportHtml(list, true);
-  const blob = ios ? await notesExportDocx(list, `Wyniki wyszukiwania: ${q || "wszystkie"}`) : new Blob(["\ufeff" + html], {type: "application/msword"});
-  await saveFile(blob, `Wyniki-${safeQ}-${new Date().toISOString().substring(0,10)}.${ios ? "docx" : "doc"}`, "Wyniki wyszukiwania (Word)");
+  await DocumentExportEngine.exportMany("word", list, `Wyniki wyszukiwania: ${q || "wszystkie"}`, `Wyniki-${safeQ}-${new Date().toISOString().substring(0,10)}`, "Wyniki wyszukiwania (Word)");
   toast(`Przygotowano dokument Word — ${list.length} notatek`);
   closeModal("modalExportSearch");
 }
 
-function exportSearchPdf(){
+async function exportSearchPdf(){
   const list = pobierzNotatkiDoEksportu();
   if(!list.length){
     toast("Wybierz przynajmniej jedną notatkę do wydruku");
     return;
   }
-  const html = searchExportHtml(list, false);
   closeModal("modalExportSearch");
 
-  // Strategia 1: Otwarcie w nowym oknie (najbardziej niezawodne na macOS / Safari / Chrome)
-  let printWin = null;
+  const q = ($("search") ? $("search").value : (typeof query!=="undefined"?query:"" )).trim();
+  const safeQ = safeName(q) || "wyniki";
   try{
-    printWin = window.open("", "_blank");
-    // Okno wydruku nie powinno zachowywać referencji do aplikacji nadrzędnej.
-    // Ogranicza to niepotrzebny dostęp przez window.opener bez zmiany działania drukowania.
-    if(printWin) printWin.opener = null;
-  }catch(_){}
-
-  if(printWin && printWin.document){
-    try{
-      printWin.document.open();
-      printWin.document.write(html);
-      printWin.document.close();
-      toast(`W oknie drukowania wybierz „Zapisz jako PDF” — ${list.length} notatek`);
-      setTimeout(()=>{
-        try{
-          printWin.focus();
-          printWin.print();
-        }catch(e){
-          console.warn("printWin.print error:", e);
-        }
-      }, 350);
-      return;
-    }catch(err){
-      console.warn("Błąd zapisu do okna drukowania:", err);
-    }
-  }
-
-  // Strategia 2: Bezpieczny fallback do iframe z bezpośrednim document.write (same-origin, bez srcdoc)
-  try{
-    let ifr = document.getElementById("searchPdfPrintIfr");
-    if(ifr) ifr.remove();
-    ifr = document.createElement("iframe");
-    ifr.id = "searchPdfPrintIfr";
-    ifr.style.cssText = "position:fixed;top:-9999px;left:-9999px;width:1024px;height:768px;border:none;opacity:0.01;pointer-events:none;z-index:-1";
-    document.body.appendChild(ifr);
-
-    const doc = ifr.contentWindow.document;
-    doc.open();
-    doc.write(html);
-    doc.close();
-
-    toast(`W oknie drukowania wybierz „Zapisz jako PDF” — ${list.length} notatek`);
-    setTimeout(()=>{
-      try{
-        ifr.contentWindow.focus();
-        ifr.contentWindow.print();
-      }catch(e){
-        toast("Nie udało się otworzyć okna drukowania. Użyj eksportu Word.");
-      }
-      setTimeout(()=>ifr && ifr.remove(), 12000);
-    }, 400);
-  }catch(err){
-    toast("Błąd drukowania: " + (err.message || err));
-  }
+    await DocumentExportEngine.exportMany("pdf", list, `Wyniki wyszukiwania: ${q || "wszystkie"}`, `Wyniki-${safeQ}-${new Date().toISOString().substring(0,10)}`, "Wyniki wyszukiwania (PDF)");
+    toast(`Przygotowano PDF — ${list.length} notatek`);
+  }catch(err){ console.warn("Błąd eksportu PDF wyników:",err); toast("Nie udało się przygotować PDF."); }
 }
 
 function setupExportSearchUI(){
@@ -57014,9 +56931,7 @@ async function eksportujZaznaczoneNotatki(){
   if(!wybor) return;
 
   if(wybor === "word"){
-    const ios = isIOS();
-    const blob = ios ? await notesExportDocx(wybrane, `Zaznaczone notatki (${wybrane.length})`) : new Blob(["\ufeff" + notesExportHtml(wybrane, `Zaznaczone notatki (${wybrane.length})`)], { type: "application/msword" });
-    await saveFile(blob, ios ? "zaznaczone-notatki.docx" : "zaznaczone-notatki.doc", "Zaznaczone notatki (Word)");
+    await DocumentExportEngine.exportMany("word", wybrane, `Zaznaczone notatki (${wybrane.length})`, "zaznaczone-notatki", "Zaznaczone notatki (Word)");
     toastOk("Przygotowano dokument Word");
   } else if(wybor === "md"){
     let md = `# Zaznaczone notatki (${wybrane.length})\n\n`;
@@ -80643,5 +80558,6 @@ window.GranularSync = (function() {
   window.otworzMapeMysli = otworzMapeMysli;
 })();
 </script>
+<script src="./export-engine.js"></script>
 </body>
 </html>
