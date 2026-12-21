@@ -365,6 +365,7 @@ test('Document Export Engine tworzy jeden DOCX/PDF i nie dotyka JW Library Expor
   assert(!engine.includes('worker.from(')&&!engine.includes('toCanvas('),'PDF nie może rasteryzować treści przez html2canvas');
   assert(engine.includes('DOCX_MIME')&&engine.includes('word/document.xml'),'Word musi być prawdziwym DOCX');
   assert(engine.includes('global.saveFile(blob,name'),'Silnik musi zapisywać dokładnie jeden artefakt');
+  assert(engine.includes('printHtmlDocument')&&engine.includes('notesExportHtml(items,heading||\'Notatki\')'),'PDF zbiorczy z polskimi znakami musi korzystać z ostrego druku HTML');
  const dispatcher=fn('uruchomEksportPojedynczejNotatki');
  assert(dispatcher.includes('_eksportPojedynczejNotatkiTrwa')&&dispatcher.includes('finally'),'Pojedynczy eksport musi mieć blokadę zwalnianą także po błędzie');
  assert(html.includes('uruchomEksportPojedynczejNotatki("word", n)')&&html.includes('uruchomEksportPojedynczejNotatki("pdf", n)'),'Menu Word/PDF musi korzystać ze wspólnego dispatchera');

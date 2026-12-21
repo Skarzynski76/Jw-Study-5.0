@@ -143,6 +143,18 @@
     });
     return doc.output('blob');
   }
+  function printHtmlDocument(html){
+    return new Promise(resolve=>{
+      const ifr=document.createElement("iframe");
+      ifr.style.cssText="position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0.01;pointer-events:none";
+      document.body.appendChild(ifr);
+      let done=false;
+      const finish=()=>{ if(done) return; done=true; try{ifr.contentWindow.focus();ifr.contentWindow.print();}catch(_){} setTimeout(()=>ifr.remove(),5000); resolve(true); };
+      ifr.onload=()=>setTimeout(finish,350);
+      ifr.srcdoc=html;
+      setTimeout(finish,2500);
+    });
+  }
   async function exportOne(format,n){
     const m=model(n), isWord=format==='word', blob=isWord?await buildDocx(m):await buildPdf(m), ext=isWord?'.docx':'.pdf', name=filename(n,ext);
     if(typeof global.saveFile!=="function") throw new Error("Brak funkcji zapisu pliku");
@@ -153,6 +165,9 @@
     if(!items.length) throw new Error("Brak notatek do eksportu");
     const html=items.map((n,i)=>'<h2>'+xml((i+1)+'. '+(n.t||'Notatka'))+'</h2><p><em>'+xml(typeof global.exportMetaLine==='function'?global.exportMetaLine(n):'')+'</em></p>'+(n.h||'<p>'+xml(n.c||'')+'</p>')).join('');
     const m={title:heading||'Notatki',meta:'',html};
+    if(format==='pdf' && /[\u0100-\u017F]/.test(heading+html) && typeof global.notesExportHtml==='function'){
+      return printHtmlDocument(global.notesExportHtml(items,heading||'Notatki'));
+    }
     const blob=format==='word'?await buildDocx(m):await buildPdf(m), ext=format==='word'?'.docx':'.pdf';
     if(typeof global.saveFile!=="function") throw new Error("Brak funkcji zapisu pliku");
     return global.saveFile(blob,(name||'notatki').replace(/\.(docx|doc|pdf)$/i,'')+ext,title||(format==='word'?'Notatki (Word)':'Notatki (PDF)'));
