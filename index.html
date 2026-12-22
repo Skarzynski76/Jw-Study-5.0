@@ -31414,9 +31414,9 @@ body.note-grid-open #toast{
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v845";
+const APP_BUILD = "v846";
 const APP_BUILD_DATE = "2026-12-22";
-const APP_FULL_VERSION = "5.0 (v845)";
+const APP_FULL_VERSION = "5.0 (v846)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -32180,17 +32180,6 @@ const HistoriaBledow = (function(){
   // --- TAB 1: SUMMARY ---
   async function odswiezPodsumowanie(){
     odswiezBadge();
-    const edDiag = (typeof _jwEditorDiagEvents !== "undefined") ? _jwEditorDiagEvents : [];
-    rep += "[2A. ZDARZENIA EDYTORA I KLAWIATURY]\n";
-    if(!edDiag.length){
-      rep += "  Brak zarejestrowanych zdarzeń edytora. Otwórz notatkę, wróć z innej aplikacji i ponów próbę wpisania znaku przed skopiowaniem raportu.\n";
-    } else {
-      edDiag.slice(-60).forEach(x=>{
-        rep += "  " + x.czas + " | " + x.typ + " | klawisz=" + (x.key||"-") + " | input=" + (x.inputType||"-") + " | cel=" + x.target + " | aktywny=" + x.active + " | editable=" + x.contentEditable + "/" + x.isContentEditable + " | inert=" + x.inert + " | pointer=" + x.pointerEvents + " | prevented=" + x.defaultPrevented + " | modal=" + x.modal + " | widoczność=" + x.widocznosc + "\n";
-      });
-    }
-    rep += "\n";
-
     const allNotes = (typeof notes !== "undefined" && Array.isArray(notes)) ? notes : [];
     const aktywne = allNotes.filter(n => n && !n.del).length;
     const wKoszu = allNotes.filter(n => n && n.del).length;
@@ -33114,6 +33103,17 @@ const HistoriaBledow = (function(){
     }
     rep += `
 `;
+
+    const edDiag = (typeof _jwEditorDiagEvents !== "undefined") ? _jwEditorDiagEvents : [];
+    rep += "[2A. ZDARZENIA EDYTORA I KLAWIATURY]\n";
+    if(!edDiag.length){
+      rep += "  Brak zarejestrowanych zdarzeń edytora. Otwórz notatkę, wróć z innej aplikacji i ponów próbę wpisania znaku przed skopiowaniem raportu.\n";
+    } else {
+      edDiag.slice(-60).forEach(x=>{
+        rep += "  " + x.czas + " | " + x.typ + " | klawisz=" + (x.key||"-") + " | input=" + (x.inputType||"-") + " | cel=" + x.target + " | aktywny=" + x.active + " | editable=" + x.contentEditable + "/" + x.isContentEditable + " | inert=" + x.inert + " | pointer=" + x.pointerEvents + " | prevented=" + x.defaultPrevented + " | modal=" + x.modal + " | widoczność=" + x.widocznosc + "\n";
+      });
+    }
+    rep += "\n";
 
     if(_ostatniAudytSpojnosci){
       rep += `[3. AUDYT SPÓJNOŚCI BAZY (${new Date(_ostatniAudytSpojnosci.data).toLocaleTimeString("pl-PL")})]
