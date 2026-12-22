@@ -31414,9 +31414,9 @@ body.note-grid-open #toast{
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v842";
+const APP_BUILD = "v843";
 const APP_BUILD_DATE = "2026-12-22";
-const APP_FULL_VERSION = "5.0 (v842)";
+const APP_FULL_VERSION = "5.0 (v843)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -34467,6 +34467,38 @@ window.addEventListener("resume", odblokujWiszaceAkcjePoPowrocieDebounced);
 (function zainstalujReaktywacjeKlawiaturyIOS(){
   if(window._kbIosReaktywatorZainstalowany) return;
   window._kbIosReaktywatorZainstalowany = true;
+
+  /* iPadOS po powrocie z innej aplikacji potrafi dostarczyć keydown z
+     klawiatury sprzętowej, ale nie wykonać domyślnego insertText dla
+     contenteditable. Dotykowa klawiatura działa wtedy poprawnie, bo korzysta
+     z beforeinput. Ten most dotyczy wyłącznie iPadOS bez otwartej klawiatury
+     ekranowej; Mac i zwykła ścieżka Safari pozostają nietknięte. */
+  const jestIPadOS = () => {
+    const ua = navigator.userAgent || "";
+    return navigator.maxTouchPoints > 1 && (/iPad|iPhone|iPod/.test(ua) || /Macintosh/.test(ua));
+  };
+  document.addEventListener("keydown", e => {
+    if(!jestIPadOS() || document.documentElement.classList.contains("kb-open")) return;
+    if(e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || !e.key || e.key.length !== 1) return;
+    const ce = e.target && e.target.closest ? e.target.closest('.ncontent[contenteditable="true"]') : null;
+    const pole = ce || document.querySelector('#fsWrap .ncard.editing .ncontent[contenteditable="true"], .ncard.editing .ncontent[contenteditable="true"]');
+    if(!pole || !pole.isConnected) return;
+    try{
+      if(document.activeElement !== pole) pole.focus({preventScroll:true});
+      const sel = getSelection();
+      if(!sel || !sel.rangeCount || !pole.contains(sel.anchorNode)){
+        const r = document.createRange(); r.selectNodeContents(pole); r.collapse(false);
+        sel.removeAllRanges(); sel.addRange(r);
+      }
+      e.preventDefault();
+      const inserted = document.execCommand("insertText", false, e.key);
+      if(!inserted){
+        const r = sel.getRangeAt(0); r.deleteContents(); r.insertNode(document.createTextNode(e.key));
+        r.collapse(false); sel.removeAllRanges(); sel.addRange(r);
+        pole.dispatchEvent(new InputEvent("input", {bubbles:true, inputType:"insertText", data:e.key}));
+      }
+    }catch(_){ }
+  }, true);
 
   // Obsługa pisania z klawiatury zewnętrznej po powrocie z innej aplikacji
   document.addEventListener("keydown", (e) => {
