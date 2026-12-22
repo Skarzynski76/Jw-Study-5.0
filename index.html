@@ -28886,6 +28886,77 @@ body.note-grid-open #toast{
   bottom:calc(76px + env(safe-area-inset-bottom, 0px))!important;
 }
 </style>
+<style id="v835-stabilizacja-kart-split-edit">
+/* v835: podgląd kafelka jest niezależny od sposobu ułożenia obrazu w edytorze.
+   Float w małej karcie zostawiał tekst obok zdjęcia, a dalsze akapity chowały
+   się pod maską/stałą wysokością. Pełna notatka nadal zachowuje swój układ. */
+#noteList.v-tablica .ncontent img,
+#noteList.v-tablica .ncontent img.img-left,
+#noteList.v-tablica .ncontent img.img-right,
+#noteList.v-tablica .ncontent img.img-center,
+#noteList.v-tablica .ncontent img.img-inline{
+  float:none!important;
+  display:block!important;
+  clear:both!important;
+  width:auto!important;
+  max-width:100%!important;
+  height:auto!important;
+  max-height:96px!important;
+  margin:7px auto 10px!important;
+  object-fit:contain!important;
+}
+#noteList.v-tablica .ncontent{
+  min-width:0!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  white-space:pre-wrap!important;
+}
+
+/* Split View iPadOS: nagłówek ma zawsze przewidywalną siatkę. Wszystkie
+   elementy mogą się kurczyć, więc żaden przycisk nie wypycha wyszukiwarki
+   poza okno aplikacji. */
+#appMainContent,#appMainContent>header,#appMainContent>header>*{min-width:0!important;box-sizing:border-box!important;}
+@container jwstudy-main (max-width:900px){
+  #appMainContent>header{
+    display:grid!important;
+    grid-template-columns:40px minmax(0,1fr) auto auto auto!important;
+    grid-template-rows:auto auto!important;
+    grid-template-areas:"menu search search search new" "back back sort history font"!important;
+    align-items:center!important;
+    gap:7px!important;
+    overflow:visible!important;
+  }
+  #appMainContent>header .mobile-menu-btn{grid-area:menu!important;width:40px!important;min-width:40px!important;}
+  #appMainContent>header .searchwrap{grid-area:search!important;width:auto!important;min-width:0!important;max-width:none!important;flex:none!important;}
+  #appMainContent>header #btnNew{grid-area:new!important;width:auto!important;min-width:0!important;max-width:100%!important;white-space:nowrap!important;}
+  #appMainContent>header #btnWszystkie:not([hidden]),
+  #appMainContent>header #btnHeaderCentrum:not([hidden]),
+  #appMainContent>header #btnHeaderWrocDoNotatek:not([hidden]){
+    grid-area:back!important;min-width:0!important;width:100%!important;max-width:100%!important;
+    overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+  }
+  #appMainContent>header #sortSel{grid-area:sort!important;width:100%!important;min-width:0!important;max-width:none!important;}
+  #appMainContent>header .ikony-grupa{grid-area:history!important;min-width:0!important;justify-self:stretch!important;}
+  #appMainContent>header .fontctl{grid-area:font!important;min-width:0!important;justify-self:stretch!important;}
+  #appMainContent>header .fontctl button{min-width:0!important;padding-left:8px!important;padding-right:8px!important;}
+}
+@container jwstudy-main (max-width:520px){
+  #appMainContent>header{
+    grid-template-columns:40px minmax(0,1fr) 42px!important;
+    grid-template-rows:auto auto auto!important;
+    grid-template-areas:"search search search" "menu back new" "sort history font"!important;
+  }
+  #appMainContent>header .searchwrap{min-width:0!important;width:100%!important;}
+  #appMainContent>header #btnNew{width:42px!important;min-width:42px!important;padding:0!important;justify-self:end!important;}
+  #appMainContent>header #btnNew .tb-txt{display:none!important;}
+  #appMainContent>header .mobile-menu-btn{justify-self:start!important;}
+  #appMainContent>header #btnWszystkie:not([hidden]),
+  #appMainContent>header #btnHeaderCentrum:not([hidden]),
+  #appMainContent>header #btnHeaderWrocDoNotatek:not([hidden]){grid-area:back!important;width:100%!important;}
+  #appMainContent>header #btnWszystkie .bwTxt{font-size:0!important;}
+  #appMainContent>header #btnWszystkie .bwTxt::after{content:"Wszystkie";font-size:12px!important;}
+  #appMainContent>header #sortSel{font-size:12px!important;}
+}
 </head>
 <body>
 <div id="loading" role="status" aria-live="polite"><div class="spinner" aria-hidden="true"></div><div id="loadMsg">Wczytywanie notatek…</div></div>
@@ -28893,13 +28964,13 @@ body.note-grid-open #toast{
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v830)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v835)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v830</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v835</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v830) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v830</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v835) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v835</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28980,7 +29051,7 @@ body.note-grid-open #toast{
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v830</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v835</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -31408,9 +31479,9 @@ body.note-grid-open #toast{
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v834";
-const APP_BUILD_DATE = "2026-12-19";
-const APP_FULL_VERSION = "5.0 (v834)";
+const APP_BUILD = "v835";
+const APP_BUILD_DATE = "2026-12-22";
+const APP_FULL_VERSION = "5.0 (v835)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -34401,6 +34472,31 @@ document.addEventListener("pointerdown", e=>{
     }catch(_){ }
   },0);
 },true);
+/* Ostatnia warstwa ochronna dla WebKit: po wznowieniu procesu iPadOS potrafi
+   zostawić contenteditable z poprawnym wyglądem, ale z wyłączonym responderem
+   klawiatury. Przy pierwszym dotknięciu przywracamy wyłącznie właściwości pola
+   (bez sztucznego focus() w fazie pointerdown, który psuje pozycję kursora). */
+function reaktywujPoleEdycjiPoPowrocie(target){
+  if(document.visibilityState === "hidden" || !target || !target.closest) return;
+  const pole = target.closest(".ncard.editing .ntitle[contenteditable='true'], .ncard.editing .ncontent[contenteditable='true'], #modalNew.show #nnTitle, #modalNew.show #nnContent");
+  if(!pole) return;
+  const card = pole.closest && pole.closest(".ncard.editing");
+  if(card){
+    delete card.dataset.saving;
+    card.style.pointerEvents = "auto";
+    card.inert = false;
+    card.removeAttribute("aria-hidden");
+  }
+  pole.contentEditable = "true";
+  pole.setAttribute("contenteditable", "true");
+  pole.inert = false;
+  pole.removeAttribute("aria-disabled");
+  pole.style.pointerEvents = "auto";
+  pole.style.userSelect = "text";
+  pole.style.webkitUserSelect = "text";
+}
+document.addEventListener("pointerdown", e=>reaktywujPoleEdycjiPoPowrocie(e.target), true);
+document.addEventListener("focusin", e=>reaktywujPoleEdycjiPoPowrocie(e.target), true);
 function odblokujWiszaceAkcjePoPowrocieDebounced(){
   const now = Date.now();
   if(now - _ostatnieOdblokowanieTs < 400) return;

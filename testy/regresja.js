@@ -381,11 +381,14 @@ test('Powrót z tła zachowuje pole edycji nawet bez aktywnego zaznaczenia',()=>
  assert(zapis.includes('activePole')&&zapis.includes('pole,'),'Stan musi zapamiętać rzeczywiste pole aktywne, nie tylko Selection');
  assert(!zapis.includes('if(offset == null) return;'),'Brak zaznaczenia po powrocie nie może kasować stanu edytora');
  assert(przywroc.includes('stan.pole')&&przywroc.includes('pole.focus'),'Powrót musi przywrócić fokus do zapamiętanego pola');
+ assert(html.includes('reaktywujPoleEdycjiPoPowrocie')&&html.includes('pole.contentEditable = "true"'),'Pierwsze dotknięcie po wznowieniu musi reaktywować WebKit responder');
 });
 test('Nagłówek przełamuje się w dwóch rzędach według szerokości panelu',()=>{
  assert(html.includes('container-name:jwstudy-main'),'Nagłówek musi reagować na szerokość panelu Split View');
  assert(html.includes('@container jwstudy-main (max-width:900px)'),'Brak reguły dla wąskiego panelu iPada');
  assert(html.includes('#appMainContent>header #btnNew .tb-txt{display:inline'),'Napis Nowa notatka nie może znikać w panelu dzielonym');
+ assert(html.includes('v835-stabilizacja-kart-split-edit')&&html.includes('@container jwstudy-main (max-width:520px)'),'Bardzo wąski Split View musi mieć bezpieczny wariant bez nakładania');
+ assert(html.includes('#noteList.v-tablica .ncontent img.img-left')&&html.includes('float:none!important'),'Podgląd kafelka nie może opływać obrazu i chować tekstu pod zdjęciem');
 });
 test('Enter tworzy pojedynczy wiersz bez bloku i odstępu akapitowego',()=>{
  const enter=fn('wstawPojedynczyWiersz'),obsluga=fn('obsluzEnterBezOdstepu'),hist=fn('histStart');
