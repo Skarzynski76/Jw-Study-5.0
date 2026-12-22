@@ -380,7 +380,8 @@ test('Powrót z tła zachowuje pole edycji nawet bez aktywnego zaznaczenia',()=>
  const zapis=fn('zapiszStanEdycjiPrzedTlem'),przywroc=fn('przywrocStanEdycjiPoPowrocie');
  assert(zapis.includes('activePole')&&zapis.includes('pole,'),'Stan musi zapamiętać rzeczywiste pole aktywne, nie tylko Selection');
  assert(!zapis.includes('if(offset == null) return;'),'Brak zaznaczenia po powrocie nie może kasować stanu edytora');
- assert(przywroc.includes('stan.pole')&&przywroc.includes('pole.focus'),'Powrót musi przywrócić fokus do zapamiętanego pola');
+ assert(przywroc.includes('stan.pole')&&przywroc.includes('pole.contentEditable = "true"'),'Powrót musi przywrócić edytowalność zapamiętanego pola');
+ assert(html.includes('pole.focus({preventScroll:true})'),'Fokus po powrocie może być ustawiony dopiero po rzeczywistym dotknięciu pola');
 });
 test('Nagłówek przełamuje się w dwóch rzędach według szerokości panelu',()=>{
  assert(html.includes('container-name:jwstudy-main'),'Nagłówek musi reagować na szerokość panelu Split View');
