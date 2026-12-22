@@ -31414,9 +31414,9 @@ body.note-grid-open #toast{
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v843";
+const APP_BUILD = "v844";
 const APP_BUILD_DATE = "2026-12-22";
-const APP_FULL_VERSION = "5.0 (v843)";
+const APP_FULL_VERSION = "5.0 (v844)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -32180,6 +32180,17 @@ const HistoriaBledow = (function(){
   // --- TAB 1: SUMMARY ---
   async function odswiezPodsumowanie(){
     odswiezBadge();
+    const edDiag = (typeof _jwEditorDiagEvents !== "undefined") ? _jwEditorDiagEvents : [];
+    rep += "[2A. ZDARZENIA EDYTORA I KLAWIATURY]\n";
+    if(!edDiag.length){
+      rep += "  Brak zarejestrowanych zdarzeń edytora. Otwórz notatkę, wróć z innej aplikacji i ponów próbę wpisania znaku przed skopiowaniem raportu.\n";
+    } else {
+      edDiag.slice(-60).forEach(x=>{
+        rep += "  " + x.czas + " | " + x.typ + " | klawisz=" + (x.key||"-") + " | input=" + (x.inputType||"-") + " | cel=" + x.target + " | aktywny=" + x.active + " | editable=" + x.contentEditable + "/" + x.isContentEditable + " | inert=" + x.inert + " | pointer=" + x.pointerEvents + " | modal=" + x.modal + " | widoczność=" + x.widocznosc + "\n";
+      });
+    }
+    rep += "\n";
+
     const allNotes = (typeof notes !== "undefined" && Array.isArray(notes)) ? notes : [];
     const aktywne = allNotes.filter(n => n && !n.del).length;
     const wKoszu = allNotes.filter(n => n && n.del).length;
@@ -33186,6 +33197,7 @@ ${item.stos}
         standalone: (typeof navigator !== "undefined" && (navigator.standalone || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches))) || false,
         online: typeof navigator !== "undefined" ? navigator.onLine : true
       },
+      edytorKlawiatura: (typeof _jwEditorDiagEvents !== "undefined") ? _jwEditorDiagEvents.slice(-120) : [],
       statystykiBazy: {
         notatkiWszystkie: allNotes.length,
         notatkiAktywne: allNotes.filter(n => n && !n.del).length,
@@ -34184,6 +34196,39 @@ function szkicFlushKarty(){
     }
   });
 }
+
+/* Diagnostyka ścieżki wpisywania — zapisuje wyłącznie stan zdarzeń, nigdy
+   tekst notatki. Dzięki temu raport pokaże, czy iPad po powrocie wysłał
+   keydown/beforeinput/input oraz jaki był stan aktywnego contenteditable. */
+const _jwEditorDiagEvents = [];
+function zapiszDiagEdytora(typ, e){
+  try{
+    const target = e && e.target && e.target.closest ? e.target.closest('.ncard.editing .ncontent, .ncard.editing .ntitle, #modalNew.show #nnContent, #modalNew.show #nnTitle') : null;
+    const active = document.activeElement;
+    const pole = target || (active && active.matches && active.matches('.ncard.editing .ncontent, .ncard.editing .ntitle, #modalNew.show #nnContent, #modalNew.show #nnTitle') ? active : null);
+    if(!pole && !document.querySelector('.ncard.editing')) return;
+    const modal = document.querySelector('.overlay.show');
+    _jwEditorDiagEvents.push({
+      czas:new Date().toISOString(), typ,
+      key:e && e.key ? String(e.key) : "",
+      inputType:e && e.inputType ? String(e.inputType) : "",
+      target:pole ? (pole.id || pole.className || pole.tagName) : "brak",
+      active:active ? (active.id || active.className || active.tagName) : "brak",
+      contentEditable:pole ? pole.getAttribute('contenteditable') : "",
+      isContentEditable:pole ? !!pole.isContentEditable : false,
+      inert:pole ? !!pole.inert : false,
+      pointerEvents:pole ? getComputedStyle(pole).pointerEvents : "",
+      modal:modal ? modal.id : "brak",
+      widocznosc:document.visibilityState
+    });
+    if(_jwEditorDiagEvents.length > 120) _jwEditorDiagEvents.splice(0, _jwEditorDiagEvents.length - 120);
+  }catch(_){ }
+}
+window.jwEditorDiagEvents = _jwEditorDiagEvents;
+["keydown","beforeinput","input","focusin","focusout","pointerdown","touchstart"].forEach(typ=>{
+  document.addEventListener(typ, e=>zapiszDiagEdytora(typ,e), true);
+});
+
 addEventListener("pagehide",szkicFlushKarty);
 /* iPadOS/PWA może wysłać pagehide bez visibilitychange przy przełączeniu
    aplikacji lub zmianie układu Split View. Stan aktywnego pola zapisujemy
