@@ -31408,9 +31408,9 @@ body.note-grid-open #toast{
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v839";
+const APP_BUILD = "v840";
 const APP_BUILD_DATE = "2026-12-22";
-const APP_FULL_VERSION = "5.0 (v839)";
+const APP_FULL_VERSION = "5.0 (v840)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -34393,16 +34393,21 @@ function przywrocStanEdycjiPoPowrocie(){
 }
 /* Pierwsze dotknięcie po powrocie jest dodatkowym punktem odzyskania fokusu.
    WebKit potrafi pominąć focusin, mimo że dotknięto tekstu contenteditable. */
-document.addEventListener("pointerdown", e=>{
-  const stan = _stanEdycjiPoPowrocie;
-  if(!stan || Date.now() - stan.savedAt > 10 * 60 * 1000) return;
+function reaktywujPolePoDotknieciu(e){
   const pole = e.target && e.target.closest ? e.target.closest('.ncard.editing .ntitle, .ncard.editing .ncontent, #modalNew.show #nnTitle, #modalNew.show #nnContent') : null;
   if(!pole) return;
-  /* To musi wydarzyć się synchronicznie w pointerdown. Wywołanie focus()
-     z setTimeout(0) jest już poza gestem użytkownika i iPadOS/Safari potrafi
-     wtedy nie przywrócić natywnego respondera klawiatury. */
+  /* Nie uzależniamy naprawy od visibilitychange/pagehide. iPadOS potrafi
+     pominąć oba zdarzenia, a pole nadal musi dać się dotknąć i pisać. */
   if(!pole.isConnected) return;
   try{
+    const karta = pole.closest(".ncard");
+    const okno = pole.closest(".overlay");
+    [karta, okno, okno && okno.querySelector(".fsmodal")].forEach(el=>{
+      if(!el) return;
+      el.inert = false;
+      el.removeAttribute("aria-hidden");
+      el.style.pointerEvents = "auto";
+    });
     pole.contentEditable = "true";
     pole.setAttribute("contenteditable","true");
     pole.inert = false;
@@ -34414,7 +34419,9 @@ document.addEventListener("pointerdown", e=>{
     const sel=getSelection();
     if(sel && !sel.rangeCount && pole.matches(".ncontent")){ const r=document.createRange(); r.selectNodeContents(pole); r.collapse(false); sel.removeAllRanges(); sel.addRange(r); }
   }catch(_){ }
-},true);
+}
+document.addEventListener("pointerdown", reaktywujPolePoDotknieciu, true);
+document.addEventListener("touchstart", reaktywujPolePoDotknieciu, true);
 function odblokujWiszaceAkcjePoPowrocieDebounced(){
   const now = Date.now();
   if(now - _ostatnieOdblokowanieTs < 400) return;
