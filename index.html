@@ -31408,9 +31408,9 @@ body.note-grid-open #toast{
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v838";
+const APP_BUILD = "v839";
 const APP_BUILD_DATE = "2026-12-22";
-const APP_FULL_VERSION = "5.0 (v838)";
+const APP_FULL_VERSION = "5.0 (v839)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -34183,6 +34183,9 @@ addEventListener("pagehide",szkicFlushKarty);
    aplikacji lub zmianie układu Split View. Stan aktywnego pola zapisujemy
    wcześniej, aby pageshow mogło odtworzyć edytor także w tym cyklu życia. */
 addEventListener("pagehide",()=>{ try { zapiszStanEdycjiPrzedTlem(); } catch(_){} });
+/* WebKit używa również freeze/resume przy usypianiu WebProcessu, zwłaszcza
+   gdy PWA traci miejsce w pamięci. To ten sam stan co pagehide/pageshow. */
+addEventListener("freeze",()=>{ try { zapiszStanEdycjiPrzedTlem(); } catch(_){} });
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden") szkicFlushKarty();});
 
 /**
