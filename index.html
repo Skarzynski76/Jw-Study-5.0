@@ -6898,6 +6898,18 @@ body.centrum-open .cenProjActiveBar {
   box-shadow:0 6px 20px rgba(20,40,28,.08); overflow-x:hidden; overflow-y:hidden;
 }
 #fsWrap .ncard.editing .editbar::-webkit-scrollbar{display:none;}
+/* v857: przycisk wznowienia sesji pisania po powrocie z innej aplikacji (iPad).
+   Pływa nad dolną belką, nie zasłania treści; cel dotykowy min. 44 px;
+   kolory z zmiennych motywu (jasny/ciemny/OLED). */
+#kbWznowPisanie{position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(env(safe-area-inset-bottom,0px) + 84px);z-index:100160;
+  display:none;align-items:center;gap:8px;min-height:44px;max-width:calc(100vw - 32px);
+  padding:10px 18px;border-radius:999px;border:1px solid var(--border);
+  background:var(--panel);color:var(--text);font:inherit;font-size:15px;font-weight:650;
+  box-shadow:0 10px 30px rgba(0,0,0,.22);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#kbWznowPisanie.show{display:inline-flex}
+#kbWznowPisanie:active{transform:translateX(-50%) scale(.98)}
+#kbWznowPisanie .kb-wznow-ic{color:var(--accent);font-size:17px;line-height:1}
 #fsWrap .ncard.editing .ntools,
 #modalFs #fsInspectorRail{display:none!important;}
 #fsWrap .ncard.editing .editbar .eb-note-sep{margin-left:auto;}
@@ -29168,7 +29180,7 @@ html[data-theme="oled"] .ncontent div.callout::before{
 <header id="appHeader">
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v856</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v857</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -29223,13 +29235,13 @@ html[data-theme="oled"] .ncontent div.callout::before{
   <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v856)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v857)">
         <img src="icon-192.png" width="44" height="44" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v856</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v857</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v856) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v856</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v857) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v857</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -31687,9 +31699,9 @@ html[data-theme="oled"] .ncontent div.callout::before{
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v856";
+const APP_BUILD = "v857";
 const APP_BUILD_DATE = "2026-12-23";
-const APP_FULL_VERSION = "5.0 (v856)";
+const APP_FULL_VERSION = "5.0 (v857)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -32041,19 +32053,23 @@ function czyAutokorektaWlaczona(){
 function zastosujAutokorekteDoElementu(el, wlaczona){
   if(!el) return;
   const auto = (wlaczona !== undefined) ? !!wlaczona : czyAutokorektaWlaczona();
-  el.setAttribute("lang", "pl");
+  /* v857: nie mutuj atrybutow aktywnego pola edycji, jesli wartosc juz jest
+     ustawiona — kazda mutacja w WebKicie to zbedne ryzyko dla sesji
+     klawiatury po powrocie z innej aplikacji. */
+  const ustaw = (nazwa, wartosc)=>{ if(el.getAttribute(nazwa) !== wartosc) el.setAttribute(nazwa, wartosc); };
+  ustaw("lang", "pl");
   if(auto){
-    el.setAttribute("spellcheck", "true");
-    el.setAttribute("autocorrect", "on");
-    el.setAttribute("autocapitalize", "sentences");
-    el.removeAttribute("autocomplete");
-    el.spellcheck = true;
+    ustaw("spellcheck", "true");
+    ustaw("autocorrect", "on");
+    ustaw("autocapitalize", "sentences");
+    if(el.hasAttribute("autocomplete")) el.removeAttribute("autocomplete");
+    if(el.spellcheck !== true) el.spellcheck = true;
   } else {
-    el.setAttribute("spellcheck", "false");
-    el.setAttribute("autocorrect", "off");
-    el.setAttribute("autocapitalize", "none");
-    el.setAttribute("autocomplete", "off");
-    el.spellcheck = false;
+    ustaw("spellcheck", "false");
+    ustaw("autocorrect", "off");
+    ustaw("autocapitalize", "none");
+    ustaw("autocomplete", "off");
+    if(el.spellcheck !== false) el.spellcheck = false;
   }
 }
 
@@ -34540,7 +34556,7 @@ addEventListener("pagehide",szkicFlushKarty);
 /* iPadOS/PWA może wysłać pagehide bez visibilitychange przy przełączeniu
    aplikacji lub zmianie układu Split View. Stan aktywnego pola zapisujemy
    wcześniej, aby pageshow mogło odtworzyć edytor także w tym cyklu życia. */
-addEventListener("pagehide",()=>{ try { zapiszStanEdycjiPrzedTlem(); } catch(_){} });
+addEventListener("pagehide",()=>{ try { zapiszStanEdycjiPrzedTlem(); zamknijSesjeKlawiaturyPrzedTlem(); } catch(_){} });
 /* WebKit używa również freeze/resume przy usypianiu WebProcessu, zwłaszcza
    gdy PWA traci miejsce w pamięci. To ten sam stan co pagehide/pageshow. */
 addEventListener("freeze",()=>{ try { zapiszStanEdycjiPrzedTlem(); } catch(_){} });
@@ -34636,11 +34652,11 @@ function odblokujWiszaceAkcjePoPowrocie(){
           el.setAttribute("autocorrect", "on");
           el.setAttribute("autocapitalize", "sentences");
         }
-        el.style.webkitUserSelect = "text";
-        el.style.userSelect = "text";
-        el.style.pointerEvents = "auto";
-        el.inert = false;
-        el.removeAttribute("aria-disabled");
+        if(el.style.webkitUserSelect !== "text") el.style.webkitUserSelect = "text";
+        if(el.style.userSelect !== "text") el.style.userSelect = "text";
+        if(el.style.pointerEvents !== "auto") el.style.pointerEvents = "auto";
+        if(el.inert) el.inert = false;
+        if(el.hasAttribute("aria-disabled")) el.removeAttribute("aria-disabled");
       });
     });
   }
@@ -34663,11 +34679,11 @@ function odblokujWiszaceAkcjePoPowrocie(){
         el.setAttribute("autocorrect", "on");
         el.setAttribute("autocapitalize", "sentences");
       }
-      el.style.webkitUserSelect = "text";
-      el.style.userSelect = "text";
-      el.style.pointerEvents = "auto";
-      el.inert = false;
-      el.removeAttribute("aria-disabled");
+      if(el.style.webkitUserSelect !== "text") el.style.webkitUserSelect = "text";
+      if(el.style.userSelect !== "text") el.style.userSelect = "text";
+      if(el.style.pointerEvents !== "auto") el.style.pointerEvents = "auto";
+      if(el.inert) el.inert = false;
+      if(el.hasAttribute("aria-disabled")) el.removeAttribute("aria-disabled");
     });
   }
   aktywneKarty.forEach(card=>{
@@ -34709,6 +34725,18 @@ function zapiszStanEdycjiPrzedTlem(){
       try { offset = kursorOffset(ce); } catch(_){}
     }
   }
+  let poleOffset = null, poleOffsetKoniec = null;
+  if(pole && (pole.tagName === "INPUT" || pole.tagName === "TEXTAREA")){
+    try { poleOffset = pole.selectionStart; poleOffsetKoniec = pole.selectionEnd; } catch(_){}
+  } else if(pole && sel && sel.rangeCount && pole.contains(sel.getRangeAt(0).startContainer)){
+    try {
+      const r = sel.getRangeAt(0);
+      const przed = r.cloneRange(); przed.selectNodeContents(pole); przed.setEnd(r.startContainer, r.startOffset);
+      poleOffset = przed.toString().length;
+      const przedK = r.cloneRange(); przedK.selectNodeContents(pole); przedK.setEnd(r.endContainer, r.endOffset);
+      poleOffsetKoniec = przedK.toString().length;
+    } catch(_){}
+  }
   const fsModal = ce?.closest("#modalFs")?.querySelector(".fsmodal");
   const scrollEl = fsModal || document.scrollingElement || document.documentElement;
   _stanEdycjiPoPowrocie = {
@@ -34716,6 +34744,8 @@ function zapiszStanEdycjiPrzedTlem(){
     ce,
     pole,
     offset,
+    poleOffset,
+    poleOffsetKoniec,
     scrollEl,
     scrollTop: scrollEl ? scrollEl.scrollTop : (window.scrollY || 0),
     pageY: window.scrollY || 0,
@@ -34746,16 +34776,181 @@ function przywrocStanEdycjiPoPowrocie(){
         pole.contentEditable = "true";
         pole.setAttribute("contenteditable","true");
       }
-      pole.inert = false;
-      pole.removeAttribute("aria-disabled");
-      pole.style.pointerEvents = "auto";
-      pole.style.userSelect = "text";
-      pole.style.webkitUserSelect = "text";
+      if(pole.inert) pole.inert = false;
+      if(pole.hasAttribute("aria-disabled")) pole.removeAttribute("aria-disabled");
+      if(pole.style.pointerEvents !== "auto") pole.style.pointerEvents = "auto";
+      if(pole.style.userSelect !== "text") pole.style.userSelect = "text";
+      if(pole.style.webkitUserSelect !== "text") pole.style.webkitUserSelect = "text";
       if(stan.scrollEl && stan.scrollEl.isConnected) stan.scrollEl.scrollTop = stan.scrollTop;
       else if(typeof window.scrollTo === "function") window.scrollTo({top:stan.pageY, behavior:"auto"});
     }catch(_){ }
   }, 90);
 }
+
+/* v857: WZNOWIENIE SESJI PISANIA NA iPADZIE PO POWROCIE Z INNEJ APLIKACJI.
+   Raport [2A] z v856 dowiodl, ze samo nieingerowanie nie wystarcza: po
+   powrocie aktywny nadal byl edytor (brak focusout/focusin), dotkniecia
+   tekstu nie wywolywaly focusin (brak przejscia fokusu) i nie docieral
+   zaden keydown z klawiatury Bluetooth — "zombie input session" WebKit/UIKit.
+   Dlatego: (1) przy przejsciu w tlo czysto zamykamy sesje blur() po zapisie
+   stanu, (2) po powrocie pokazujemy przycisk "Wznow pisanie", ktorego klik
+   w geście uzytkownika otwiera sesje od zera i odtwarza kursor, (3) dotkniecie
+   tekstu dziala natywnie jako pierwszy fokus, (4) fallback na wypadek, gdyby
+   blur przy ukryciu nie nastapil, a sesja nadal byla zombie. */
+let _kbWymagaWznowienia = null;
+let _kbPointerDownAktywne = null;
+const _KB_POLE_SEL = '.ncard.editing .ncontent[contenteditable="true"], .ncard.editing .ntitle[contenteditable="true"], #modalNew.show #nnContent, #modalNew.show #nnTitle';
+function czyIOSdoKlawiatury(){
+  try{
+    const ua = navigator.userAgent || "";
+    return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  }catch(_){ return false; }
+}
+function kbPoleAktywneEdycji(el){
+  return !!(el && el.matches && el.matches(_KB_POLE_SEL) && el.isConnected);
+}
+function kbZnajdzPoleWznowienia(){
+  const st = _kbWymagaWznowienia;
+  if(!st) return null;
+  if(kbPoleAktywneEdycji(st.pole)) return st.pole;
+  if(st.guid){
+    const karta = [...document.querySelectorAll(".ncard.editing[data-g]")].find(x=>x.dataset.g===st.guid);
+    if(karta) return karta.querySelector(st.pole && st.pole.classList.contains("ntitle") ? '.ntitle[contenteditable="true"]' : '.ncontent[contenteditable="true"]');
+  }
+  if(st.nowaNotatka){
+    const el = $(st.pole && st.pole.id === "nnTitle" ? "nnTitle" : "nnContent");
+    if(kbPoleAktywneEdycji(el)) return el;
+  }
+  return null;
+}
+function kbSchowajPrzyciskWznowienia(){
+  const btn = $("kbWznowPisanie");
+  if(btn) btn.classList.remove("show");
+}
+function kbWyczyscWznowienie(){
+  _kbWymagaWznowienia = null;
+  _kbPointerDownAktywne = null;
+  kbSchowajPrzyciskWznowienia();
+}
+function kbPokazPrzyciskWznowienia(){
+  if(!_kbWymagaWznowienia) return;
+  if(!kbZnajdzPoleWznowienia()){ kbWyczyscWznowienie(); return; }
+  let btn = $("kbWznowPisanie");
+  if(!btn){
+    btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "kbWznowPisanie";
+    btn.setAttribute("aria-label", "Wznów pisanie z klawiatury");
+    btn.innerHTML = '<span class="kb-wznow-ic" aria-hidden="true">⌨</span><span>Wznów pisanie</span>';
+    btn.addEventListener("click", kbWznowPisanieKlik);
+    document.body.appendChild(btn);
+  }
+  btn.classList.add("show");
+}
+function kbOdtworzKursor(pole){
+  const st = _kbWymagaWznowienia || _stanEdycjiPoPowrocie || {};
+  const start = (st.poleOffset != null ? st.poleOffset : st.offset);
+  const koniec = (st.poleOffsetKoniec != null ? st.poleOffsetKoniec : start);
+  if(start == null) return;
+  try{
+    if(pole.tagName === "INPUT" || pole.tagName === "TEXTAREA"){
+      pole.setSelectionRange(start, koniec);
+    } else if(typeof ustawKursorOffset === "function"){
+      ustawKursorOffset(pole, start);
+      if(koniec != null && koniec !== start){
+        const sel = getSelection();
+        if(sel && sel.rangeCount){
+          const r = sel.getRangeAt(0);
+          let licznik = 0, wezel = null, przesun = 0;
+          const chodzik = document.createTreeWalker(pole, NodeFilter.SHOW_TEXT, null);
+          let n;
+          while((n = chodzik.nextNode())){
+            const dl = n.textContent.length;
+            if(licznik + dl >= koniec){ wezel = n; przesun = koniec - licznik; break; }
+            licznik += dl;
+          }
+          if(wezel){ r.setEnd(wezel, Math.min(przesun, wezel.textContent.length)); sel.removeAllRanges(); sel.addRange(r); }
+        }
+      }
+    }
+  }catch(_){}
+}
+function kbWznowPisanieKlik(){
+  const pole = kbZnajdzPoleWznowienia();
+  if(!pole){ kbWyczyscWznowienie(); return; }
+  /* Synchronicznie w geście użytkownika: prawdziwe przejście fokusu otwiera
+     sesję klawiatury sprzętowej od zera. */
+  try{ pole.focus({preventScroll:true}); }catch(_){ try{ pole.focus(); }catch(__){} }
+  kbOdtworzKursor(pole);
+  zapiszDiagEdytora("kb-resume-button", {target:pole});
+  kbWyczyscWznowienie();
+}
+function zamknijSesjeKlawiaturyPrzedTlem(){
+  if(!czyIOSdoKlawiatury()) return;
+  const active = document.activeElement;
+  if(!kbPoleAktywneEdycji(active)) return;
+  const stan = _stanEdycjiPoPowrocie || {};
+  _kbWymagaWznowienia = {
+    pole: active,
+    guid: active.closest(".ncard")?.dataset.g || stan.guid || "",
+    nowaNotatka: !!active.closest("#modalNew"),
+    poleOffset: stan.pole === active ? stan.poleOffset : null,
+    poleOffsetKoniec: stan.pole === active ? stan.poleOffsetKoniec : null,
+    offset: stan.offset,
+    hiddenAt: Date.now(),
+    focusinPoPowrocie: false
+  };
+  zapiszDiagEdytora("kb-hide-blur", {target:active});
+  /* Czyste zamknięcie sesji: focusout zapisze treść (commitLiveEdit),
+     edycja zostaje otwarta, kursor odtwarzamy po powrocie z offsetu. */
+  try{ active.blur(); }catch(_){}
+}
+function kbPoPowrociePokazWznowienie(){
+  if(!_kbWymagaWznowienia) return;
+  if(Date.now() - _kbWymagaWznowienia.hiddenAt > 30 * 60 * 1000){ kbWyczyscWznowienie(); return; }
+  _kbWymagaWznowienia.focusinPoPowrocie = false;
+  const pole = kbZnajdzPoleWznowienia();
+  zapiszDiagEdytora("kb-return", {target:pole || document.body});
+  kbPokazPrzyciskWznowienia();
+}
+/* Dotknięcie tekstu po powrocie = natywny pierwszy fokus; focusin czyści
+   flagę i chowa przycisk. Fallback zombie: flaga ustawiona, element był już
+   aktywny przy pointerdown i od powrotu nie było focusin — wymuszamy
+   przejście fokusu blur -> focus po krótkiej przerwie. */
+document.addEventListener("pointerdown", e=>{
+  if(!_kbWymagaWznowienia) return;
+  const pole = e.target && e.target.closest ? e.target.closest(_KB_POLE_SEL) : null;
+  _kbPointerDownAktywne = (pole && document.activeElement === pole) ? pole : null;
+}, true);
+document.addEventListener("focusin", e=>{
+  if(!_kbWymagaWznowienia) return;
+  const pole = e.target && e.target.closest ? e.target.closest(_KB_POLE_SEL) : null;
+  if(pole){
+    _kbWymagaWznowienia.focusinPoPowrocie = true;
+    kbWyczyscWznowienie();
+  }
+}, true);
+document.addEventListener("click", e=>{
+  if(!_kbWymagaWznowienia || _kbWymagaWznowienia.focusinPoPowrocie) return;
+  const pole = e.target && e.target.closest ? e.target.closest(_KB_POLE_SEL) : null;
+  if(!pole || _kbPointerDownAktywne !== pole) return;
+  _kbPointerDownAktywne = null;
+  zapiszDiagEdytora("kb-resume-click-blurfocus", {target:pole});
+  try{ pole.blur(); }catch(_){}
+  setTimeout(()=>{
+    if(!kbPoleAktywneEdycji(pole)) return;
+    try{ pole.focus({preventScroll:true}); }catch(_){ try{ pole.focus(); }catch(__){} }
+    kbOdtworzKursor(pole);
+    kbWyczyscWznowienie();
+  }, 90);
+}, true);
+/* Zamknięcie edycji/notatki bez focusin na polu: przycisk nie może zostać. */
+document.addEventListener("pointerdown", e=>{
+  if(!_kbWymagaWznowienia) return;
+  if(e.target && e.target.closest && e.target.closest("#kbWznowPisanie")) return;
+  setTimeout(()=>{ if(_kbWymagaWznowienia && !kbZnajdzPoleWznowienia()) kbWyczyscWznowienie(); }, 350);
+}, true);
+window.kbWymagaWznowieniaStan = ()=>_kbWymagaWznowienia;
 /* v856: dotkniecie tekstu po powrocie dziala NATYWNIE. Wczesniejszy handler
    pointerdown/touchstart w fazie capture robil sztuczne blur()/focus() jeszcze
    przed natywna obsluga dotyku przez WebKit (widac to w raporcie [2A]:
@@ -34788,9 +34983,12 @@ function odblokujWiszaceAkcjePoPowrocieDebounced(){
   _powrotZablokujScrollDoKursora = now + 5000;
   odblokujWiszaceAkcjePoPowrocie();
   przywrocStanEdycjiPoPowrocie();
+  /* v857: niczego nie fokusujemy programowo; pokazujemy przycisk
+     "Wznow pisanie", jesli sesja zostala zamknieta przy ukryciu. */
+  kbPoPowrociePokazWznowienie();
 }
 document.addEventListener("visibilitychange", ()=>{
-  if(document.visibilityState === "hidden") zapiszStanEdycjiPrzedTlem();
+  if(document.visibilityState === "hidden"){ zapiszStanEdycjiPrzedTlem(); zamknijSesjeKlawiaturyPrzedTlem(); }
 });
 document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState === "visible") odblokujWiszaceAkcjePoPowrocieDebounced(); });
 window.addEventListener("pageshow", odblokujWiszaceAkcjePoPowrocieDebounced);
@@ -67893,8 +68091,20 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
-          <span class="cl-ver-num">v856</span>
+          <span class="cl-ver-num">v857</span>
           <span class="cl-ver-tag latest">Najnowsza</span>
+          <span class="cl-ver-date">23 grudnia 2026</span>
+        </div>
+        <div class="cl-ver-title">Wznowienie pisania na iPadzie po przełączeniu aplikacji</div>
+        <ul class="cl-ver-list">
+          <li><b>Przycisk „Wznów pisanie”:</b> po powrocie z innej aplikacji podczas edycji notatki pojawia się przycisk, który jednym dotknięciem przywraca pisanie z klawiatury zewnętrznej i kursor w zapisane miejsce — bez usuwania aplikacji z tła.</li>
+          <li><b>Czyste zamykanie sesji:</b> przy przejściu aplikacji w tło sesja pisania jest zamykana po zapisaniu szkicu i miejsca kursora, więc iPadOS nie zostawia jej w stanie „zombie”, w którym klawisze nie docierały do notatki.</li>
+          <li><b>Dotknięcie tekstu też działa:</b> po powrocie możesz po prostu dotknąć tekstu; przycisk zniknie sam. Dotyczy też okna nowej notatki.</li>
+        </ul>
+      </div>
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v856</span>
           <span class="cl-ver-date">23 grudnia 2026</span>
         </div>
         <div class="cl-ver-title">Klawiatura zewnętrzna na iPadzie po powrocie do aplikacji</div>
