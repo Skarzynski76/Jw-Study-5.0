@@ -1,3 +1,11 @@
+## 5.0 — 2026-12-23 (Poprawki układu — v852)
+
+- **Nagłówek na całą szerokość:** górny pasek ciągnie się do samej lewej krawędzi okna, a pionowy pasek ikon zaczyna się pod nim. Usunięto ciemny prostokąt (`::before` o stałej wysokości 82 px), który udawał przedłużenie nagłówka nad paskiem ikon i wystawał poniżej niego jako „ząb” w lewym górnym rogu. Szkielet: nagłówek 100% szerokości, pod nim wiersz `#appBody` (pasek ikon + treść); safe-area obsługuje tylko nagłówek.
+- **Dzielenie ekranu na iPadzie (≤900 px):** naprawiono konflikt reguł — późniejsza reguła iPadowa nadpisywała `position:fixed` drawera, więc przy Split View / Slide Over panel znikał z widoku, ale nadal zajmował 280 px, zostawiając pusty pas i ściskając treść. Panel jest teraz wysuwanym drawerem z przyciemnieniem tła i zamykaniem (przycisk, tło, Esc, poszerzenie okna), a treść zajmuje całą szerokość. Zwinięty tryb ikon nie zwęża drawera.
+- **Przyciski nagłówka bez nachodzeń:** siatka nagłówka przy ≤900 px daje osobne komórki przyciskom „Wszystkie” oraz „Centrum”/„Notatki” (wcześniej dzieliły jedną komórkę container query i nachodziły na siebie); na telefonie (≤430 px) „Notatki” ma własną komórkę, a kolumny mieszczą cele dotykowe 44 px.
+- **Niższa karta powitalna:** awatar 104→72 px, data i plan czytania w jednym rzędzie z powitaniem, ciaśniejsze odstępy — „Zadanie na dziś” widać bez przewijania przy pełnym tablecie. Wszystkie informacje zachowane, chipy dni tygodnia wyższe.
+- Bez zmian: funkcje, dane, format IndexedDB i kopii zapasowych, bezpieczeństwo Google Drive z v850/v851.
+
 ## 5.0 — 2026-12-23 (Naprawa łączenia z Dyskiem Google — v851)
 
 - **Łączenie z Dyskiem Google na tablecie:** biblioteka logowania Google wczytuje się teraz wyprzedzająco po otwarciu Centrum Synchronizacji (lub ustawień synchronizacji), a nie dopiero po kliknięciu „Połącz”. Dzięki temu okno logowania otwiera się w ramach gestu użytkownika i Safari/iPadOS nie blokuje go jako okna podręcznego spoza gestu. Przy starcie aplikacji biblioteka nadal się nie ładuje.

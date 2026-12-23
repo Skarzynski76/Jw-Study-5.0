@@ -296,7 +296,7 @@ test('Menu etykiety reaguje także na ikonę wewnątrz pozycji',()=>{
 });
 test('iPadOS otrzymuje pusty odstęp pod systemowym szkłem',()=>{
  assert(html.includes('apple-mobile-web-app-status-bar-style'));
- assert(html.includes('body.ipad-standalone #modernSidebar::before'));
+ assert(!html.includes('#modernSidebar::before'),'Narożnik nad paskiem ikon nie może wracać (v852: nagłówek na całą szerokość)');
  assert(html.includes('body.ipad-standalone header'));
  assert(html.includes('--ipad-reader-clearance'));
  assert(html.includes('color-mix(in srgb,var(--accent)'));
@@ -383,10 +383,9 @@ test('Powrót z tła zachowuje pole edycji nawet bez aktywnego zaznaczenia',()=>
  assert(przywroc.includes('stan.pole')&&przywroc.includes('pole.contentEditable = "true"'),'Powrót musi przywrócić edytowalność zapamiętanego pola');
  assert(html.includes('pole.focus({preventScroll:true})'),'Fokus po powrocie może być ustawiony dopiero po rzeczywistym dotknięciu pola');
 });
-test('Nagłówek przełamuje się w dwóch rzędach według szerokości panelu',()=>{
- assert(html.includes('container-name:jwstudy-main'),'Nagłówek musi reagować na szerokość panelu Split View');
- assert(html.includes('@container jwstudy-main (max-width:900px)'),'Brak reguły dla wąskiego panelu iPada');
- assert(html.includes('#appMainContent>header #btnNew .tb-txt{display:inline'),'Napis Nowa notatka nie może znikać w panelu dzielonym');
+test('Nagłówek przełamuje się w dwóch rzędach przy dzieleniu ekranu',()=>{
+ assert(html.includes('@media (min-width:431px) and (max-width:900px)'),'Brak reguły nagłówka dla wąskiego okna iPada');
+ assert(html.includes('header#appHeader #btnNew .tb-txt{display:inline'),'Napis Nowa notatka nie może znikać w panelu dzielonym');
 });
 test('Enter tworzy pojedynczy wiersz bez bloku i odstępu akapitowego',()=>{
  const enter=fn('wstawPojedynczyWiersz'),obsluga=fn('obsluzEnterBezOdstepu'),hist=fn('histStart');
@@ -523,7 +522,7 @@ test('v850: aktualizacja PWA dopiero po zgodzie użytkownika',()=>{
  assert(!/self\.skipWaiting\(\)/.test(install),'Install service workera nie może sam przejmować kontroli');
  assert(sw.includes("e.data === 'SKIP_WAITING'"),'Komunikat SKIP_WAITING musi istnieć');
  assert(html.includes('postMessage("SKIP_WAITING")'),'Strona musi wysyłać SKIP_WAITING po kliknięciu Aktualizuj');
- assert(sw.includes("const BUILD = 'v851'"),'BUILD service workera ma być v851');
+ assert(sw.includes("const BUILD = 'v852'"),'BUILD service workera ma być v852');
 });
 test('v850: skróty manifestu, theme_color i ikona maskable',()=>{
  const manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.webmanifest'),'utf8'));
@@ -597,11 +596,43 @@ test('v851: błędy logowania Google są widoczne, modal zostaje otwarty',()=>{
  assert(token.includes("prompt: wymusZgode ? 'consent' : ''"),'Zwykłe łączenie ma używać prompt: \'\' zamiast wymuszania zgody');
  assert(!html.includes('gdriveZaloguj(true)'),'Żadne wywołanie logowania nie może wymuszać zgody');
 });
-test('v851: wersja podbita we wszystkich miejscach',()=>{
- assert(html.includes('const APP_BUILD = "v851"'),'APP_BUILD ma być v851');
- assert(html.includes('const APP_FULL_VERSION = "5.0 (v851)"'),'APP_FULL_VERSION ma być 5.0 (v851)');
+test('v851: karta historii zmian i wpis w CHANGELOG zachowane',()=>{
  assert(html.includes('<span class="cl-ver-num">v851</span>'),'Historia zmian w aplikacji ma kartę v851');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
- assert(changelog.startsWith('## 5.0 — 2026-12-23 (Naprawa łączenia z Dyskiem Google — v851)'),'CHANGELOG ma wpis v851 na górze');
+ assert(changelog.includes('## 5.0 — 2026-12-23 (Naprawa łączenia z Dyskiem Google — v851)'),'CHANGELOG ma wpis v851');
+});
+test('v852: nagłówek na całą szerokość, pasek ikon pod nim, bez ciemnego prostokąta',()=>{
+ const iHeader=html.indexOf('<header id="appHeader">'),iBody=html.indexOf('<div id="appBody">'),iSidebar=html.indexOf('<aside id="modernSidebar">'),iMain=html.indexOf('<div id="appMainContent">');
+ assert(iHeader>0&&iHeader<iBody&&iBody<iSidebar&&iSidebar<iMain,'Nagłówek ma być pierwszym elementem kontenera, pasek ikon i treść w wierszu pod nim');
+ assert(!html.includes('#modernSidebar::before'),'Ciemny prostokąt nad paskiem ikon ma być usunięty');
+ assert(!html.includes('max(82px'),'Stała wysokość 82 px narożnika ma zniknąć');
+ assert(html.includes('#appBody {'),'Wiersz pod nagłówkiem ma mieć własną regułę');
+ assert(/flex-direction: column;\n  width: 100%;/.test(html),'Kontener aplikacji ma układać nagłówek nad wierszem treści');
+});
+test('v852: drawer przy dzieleniu ekranu bez pustego pasa',()=>{
+ assert(html.includes('@media (min-width: 901px) {\n  html.ipad-standalone #modernSidebar'),'Pozycjonowanie względne paska iPada tylko przy szerokim oknie');
+ assert(!/@media \(max-width: 900px\) \{[\s\S]{0,200}html\.is-ipad #modernSidebar \{[^}]*position: relative/.test(html),'Reguła iPadowa nie może nadpisywać drawera przy <=900 px');
+ assert(html.includes('transform: translateX(-105%) !important'),'Drawer ma być wysuwany spoza ekranu');
+ assert(html.includes('body.mobile-sidebar-open #modernSidebar'),'Otwarty drawer ma wjeżdżać na ekran');
+ assert(html.includes('#appContainer.sidebar-collapsed #modernSidebar{\n    width:280px!important'),'Zwinięty tryb ikon nie może zwężać drawera');
+ assert(html.includes('window.innerWidth > 900 && document.body.classList.contains("mobile-sidebar-open")'),'Poszerzenie okna ma zamykać drawer');
+});
+test('v852: przyciski nagłówka nie nachodzą na siebie',()=>{
+ assert(html.includes('"menu search search search search new"'),'Siatka nagłówka <=900 px: pierwszy rząd');
+ assert(html.includes('"all centrum sort sort hist font"'),'Siatka nagłówka <=900 px: osobne komórki Wszystkie i Centrum/Notatki');
+ assert(html.includes('header#appHeader #btnHeaderWrocDoNotatek:not([hidden]){grid-area:centrum!important;'),'Przycisk Notatki ma własną komórkę siatki');
+ assert(html.includes('header #btnHeaderWrocDoNotatek:not([hidden]){grid-area:centrum!important;}'),'Na telefonie Notatki nie dzielą komórki z Wszystkie');
+ assert(!html.includes('@container jwstudy-main'),'Container query nagłówka zastąpione progiem szerokości okna');
+ assert(html.includes('grid-template-columns:44px 44px minmax(0,1fr) auto auto!important'),'Kompaktowa siatka Slide Over/telefonu mieści cele dotykowe 44 px');
+});
+test('v852: niższa karta powitalna i wersja podbita wszędzie',()=>{
+ assert(html.includes('width: 72px;\n  height: 72px;\n  min-width: 72px;'),'Awatar karty powitalnej ma 72 px');
+ assert(html.includes('.cenUserHeroRight {\n  display: flex;\n  flex-direction: row;'),'Data i plan czytania w jednym rzędzie');
+ assert(html.includes('padding: 12px 18px 10px;'),'Karta powitalna ma ciaśniejsze odstępy');
+ assert(html.includes('const APP_BUILD = "v852"'),'APP_BUILD ma być v852');
+ assert(html.includes('const APP_FULL_VERSION = "5.0 (v852)"'),'APP_FULL_VERSION ma być 5.0 (v852)');
+ assert(html.includes('<span class="cl-ver-num">v852</span>'),'Historia zmian w aplikacji ma kartę v852');
+ const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
+ assert(changelog.startsWith('## 5.0 — 2026-12-23 (Poprawki układu — v852)'),'CHANGELOG ma wpis v852 na górze');
 });
 (async()=>{let failed=0;for(const t of tests){try{let timer;try{await Promise.race([Promise.resolve().then(t.fn),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Przekroczono czas testu')),10000);})]);}finally{clearTimeout(timer);}console.log('OK  '+t.name);}catch(e){failed++;console.error('FAIL '+t.name+'\n'+e.stack);}}console.log('\n'+(tests.length-failed)+'/'+tests.length+' testów OK');if(failed)process.exitCode=1;})();
