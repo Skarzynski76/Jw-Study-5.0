@@ -13,7 +13,7 @@ Wydanie **JW-Study 5.0** integruje kluczowe usprawnienia architektury PWA, inter
   - Ochrona przed zacinaniem klawiatury po powrocie z innych aplikacji (np. JW Library) – dynamiczne przywracanie fokusowania (`re-attach responder`).
   - Odpowiedni margines górny (`env(safe-area-inset-top)`) zapobiegający nakładaniu się paska menu na wskaźniki systemowe zegara, baterii i sieci Apple.
 - **Filtr Anty-Mojibake:** automatyczne czyszczenie błędnie zdekodowanych polskich znaków diakrytycznych przy wklejaniu ze schowka.
-- **Gotowość Offline-First:** pełne buforowanie aplikacji przez Service Worker, brak zewnętrznych zależności CDN blokowanych przy braku sieci.
+- **Gotowość Offline-First:** pełne buforowanie aplikacji przez Service Worker; biblioteki są lokalne, a jedyny zewnętrzny skrypt (logowanie Google) ładuje się na żądanie i nie jest potrzebny offline.
 - **Audyt bezpieczeństwa:** usunięcie poświadczeń z konfiguracji `.git/config` i wdrożenie globalnego menedżera poświadczeń.
 
 ---
@@ -24,7 +24,7 @@ Wydanie **JW-Study 5.0** integruje kluczowe usprawnienia architektury PWA, inter
 Przed wdrożeniem upewnij się, że:
 1. Plik `WERSJA` zawiera numer `5.0`.
 2. W `manifest.webmanifest` nazwa aplikacji to `JW-Study 5.0`.
-3. W pliku `sw.js` identyfikator pamięci podręcznej odpowiada bieżącemu wydaniu (np. `jw-study-cache-v584`).
+3. W pliku `sw.js` stała `BUILD` odpowiada bieżącemu wydaniu (np. `v850`) i zgadza się z `APP_BUILD` w `index.html` oraz plikiem `WERSJA`.
 4. Kod JavaScript w `index.html` nie zawiera błędów składniowych.
 
 ### Krok 2: Wypchnięcie zmian do repozytorium GitHub
@@ -43,7 +43,7 @@ git push origin main
 
 1. **Uruchomienie aplikacji:** Otwórz aplikację pod adresem hostingu GitHub Pages przy aktywnym połączeniu internetowym.
 2. **Powiadomienie o aktualizacji:** Service Worker w tle wykryje nowy plik `sw.js` i pobierze zaktualizowane zasoby do nowej pamięci podręcznej. Na ekranie pojawi się komunikat o dostępności nowej wersji.
-3. **Akceptacja aktualizacji:** Kliknij przycisk „Zaktualizuj” lub zamknij i ponownie otwórz aplikację PWA.
+3. **Akceptacja aktualizacji:** Kliknij przycisk „Aktualizuj” — dopiero wtedy nowa wersja przejmuje kontrolę. Wybranie „Później” wstrzymuje podmianę plików do następnej zgody.
 4. **Weryfikacja wersji:**
    - W stopce bocznego menu lub w oknie informacyjnym upewnij się, że wyświetlana jest wersja **5.0**.
 

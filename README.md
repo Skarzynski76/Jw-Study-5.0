@@ -2,10 +2,10 @@
 
 > Zaawansowana, w pełni autonomiczna aplikacja Progressive Web App (PWA) przeznaczona do osobistego studium Pisma Świętego, przygotowywania zebrań i przemówień, tworzenia uporządkowanych notatek oraz wygodnego zarządzania materiałami multimedialnymi.
 
-[![Wersja](https://img.shields.io/badge/wersja-5.0-blue.svg)](file:///Users/grzegorzskarzynski/Desktop/Aplikacja%20JW%20/JW-Study-5.0/WERSJA)
-[![PWA Ready](https://img.shields.io/badge/PWA-Offline--First-success.svg)](file:///Users/grzegorzskarzynski/Desktop/Aplikacja%20JW%20/JW-Study-5.0/sw.js)
-[![Platformy](https://img.shields.io/badge/platformy-iPadOS%20%7C%20macOS%20%7C%20iOS%20%7C%20Windows%20%7C%20Android-informational.svg)](file:///Users/grzegorzskarzynski/Desktop/Aplikacja%20JW%20/JW-Study-5.0/manifest.webmanifest)
-[![Prywatność](https://img.shields.io/badge/dane-100%25%20lokalne%20(IndexedDB)-green.svg)](file:///Users/grzegorzskarzynski/Desktop/Aplikacja%20JW%20/JW-Study-5.0/index.html)
+[![Wersja](https://img.shields.io/badge/wersja-5.0-blue.svg)](./WERSJA)
+[![PWA Ready](https://img.shields.io/badge/PWA-Offline--First-success.svg)](./sw.js)
+[![Platformy](https://img.shields.io/badge/platformy-iPadOS%20%7C%20macOS%20%7C%20iOS%20%7C%20Windows%20%7C%20Android-informational.svg)](./manifest.webmanifest)
+[![Prywatność](https://img.shields.io/badge/dane-lokalne%20(IndexedDB)-green.svg)](./index.html)
 
 ---
 
@@ -71,7 +71,7 @@ JW-Study 5.0 zawiera dedykowane usprawnienia dla użytkowników iPadów i komput
                                         │
                     ┌───────────────────┴────────────────────┐
                     │             Service Worker             │
-                    │        (Offline-First Cache v584)       │
+                    │        (Offline-First Cache v850)       │
                     └─────────┬────────────────────┬─────────┘
                               │                    │
               ┌───────────────┴──────┐      ┌──────┴───────────────┐
@@ -82,14 +82,15 @@ JW-Study 5.0 zawiera dedykowane usprawnienia dla użytkowników iPadów i komput
 ```
 
 - **Offline-First:** Cała aplikacja działa bez aktywnego połączenia z internetem dzięki rejestracji Service Workera buforującego niezbędne skrypty, szablony i style.
-- **Brak zewnętrznych zależności CDN:** Wszystkie kluczowe biblioteki (PDF.js, Tesseract WASM, Mammoth, JSZip) są wbudowane lokalnie w aplikację.
+- **Biblioteki lokalnie, bez CDN:** Kluczowe biblioteki (PDF.js, Tesseract WASM, Mammoth, JSZip) są wbudowane w aplikację. Jedyny zewnętrzny skrypt to biblioteka logowania Google, ładowana wyłącznie na żądanie przy łączeniu z Dyskiem Google.
 - **Lokalna baza IndexedDB:** Zapewnia natychmiastowy odczyt i zapis nawet przy dziesiątkach tysięcy notatek.
 
 ---
 
 ## Prywatność i bezpieczeństwo
 
-- **100% Prywatności:** Twoje notatki, przemyślenia i nagrania nigdy nie opuszczają Twojego urządzenia. Aplikacja nie posiada serwera zbierającego dane, nie używa zewnętrznych skryptów śledzących ani analitycznych.
+- **Prywatność domyślnie lokalna:** Notatki, przemyślenia i nagrania są przechowywane na Twoim urządzeniu (IndexedDB). Aplikacja nie posiada serwera zbierającego dane ani skryptów śledzących/analitycznych.
+- **Opcjonalna synchronizacja:** Jeśli sam włączysz synchronizację z Dyskiem Google, kopia notatek trafia do ukrytego folderu aplikacji na **Twoim** koncie Google (zakres `drive.appdata`, bez dostępu do prywatnych plików). Każdy użytkownik loguje się na własne konto; token dostępu jest trzymany tylko w pamięci uruchomionej aplikacji, a biblioteka logowania Google ładuje się dopiero przy łączeniu konta. Obrazy w notatkach mogą pochodzić z `*.jw.org`.
 - **Bezpieczne repozytorium:** Konfiguracja repozytorium i mechanizm wdrożenia nie przechowują tokenów ani haseł w plikach konfiguracyjnych – autoryzacja odbywa się za pośrednictwem bezpiecznego menedżera poświadczeń systemu.
 
 ---
@@ -133,6 +134,6 @@ Wystarczy otworzyć adres wdrożonej aplikacji w dowolnej nowoczesnej przegląda
 
 ## Dokumentacja i historia wydań
 
-- Pełna historia zmian znajduje się w pliku [CHANGELOG.md](file:///Users/grzegorzskarzynski/Desktop/Aplikacja%20JW%20/JW-Study-5.0/CHANGELOG.md).
-- Instrukcje wdrażania wydań opisano w [docs/WYDANIE.md](file:///Users/grzegorzskarzynski/Desktop/Aplikacja%20JW%20/JW-Study-5.0/docs/WYDANIE.md).
-- Raporty z przeprowadzonych audytów znajdują się w katalogu [docs/audyty/](file:///Users/grzegorzskarzynski/Desktop/Aplikacja%20JW%20/JW-Study-5.0/docs/audyty/).
+- Pełna historia zmian znajduje się w pliku [CHANGELOG.md](./CHANGELOG.md).
+- Instrukcje wdrażania wydań opisano w [docs/WYDANIE.md](./docs/WYDANIE.md).
+- Raporty z przeprowadzonych audytów znajdują się w katalogu [docs/audyty/](./docs/audyty/).

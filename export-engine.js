@@ -10,9 +10,11 @@
   const PDF_MIME = "application/pdf";
 
   function plain(s){
-    const box=document.createElement("div");
-    box.innerHTML=String(s||"");
-    return (box.textContent||"").replace(/\u00a0/g," ");
+    /* Parsowanie bezwładne jak w blocks(): treść notatki nigdy nie trafia
+       do żywego dokumentu przez innerHTML. */
+    const doc=new DOMParser().parseFromString("<div>"+String(s||"")+"</div>","text/html");
+    const box=doc.body && doc.body.firstElementChild;
+    return ((box && box.textContent)||"").replace(/\u00a0/g," ");
   }
   function xml(s){ return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;"); }
   function filename(n,ext){
