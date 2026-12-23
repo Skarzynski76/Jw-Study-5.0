@@ -22259,10 +22259,27 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
    ========================================================================== */
 #appContainer {
   display: flex;
+  flex-direction: column;
   width: 100%;
   max-width: 100%;
   height: 100%;
   height: var(--appWysokosc, 100dvh);
+  overflow: hidden;
+  position: relative;
+  box-sizing: border-box;
+}
+
+/* v852: nagłówek zajmuje całą szerokość okna (do samej lewej krawędzi),
+   a pasek ikon, panel menu i treść stoją w wierszu pod nim. Dzięki temu
+   narożnik jest jednym paskiem z jednym gradientem — bez ciemnego
+   prostokąta udającego przedłużenie nagłówka nad paskiem ikon. */
+#appBody {
+  flex: 1 1 auto;
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+  min-height: 0;
+  min-width: 0;
   overflow: hidden;
   position: relative;
   box-sizing: border-box;
@@ -22290,7 +22307,7 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
     width: 58px !important;
     min-width: 58px !important;
     max-width: 58px !important;
-    padding: max(48px, calc(40px + env(safe-area-inset-top, 0px))) 6px 12px 6px !important;
+    padding: 12px 6px 12px 6px !important;
     position: static !important;
     transform: none !important;
     display: flex !important;
@@ -22341,7 +22358,7 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
   width: 58px !important;
   min-width: 58px !important;
   max-width: 58px !important;
-  padding: max(48px, calc(40px + env(safe-area-inset-top, 0px))) 6px 12px 6px !important;
+  padding: 12px 6px 12px 6px !important;
   opacity: 1 !important;
   transform: none !important;
   pointer-events: auto !important;
@@ -22666,9 +22683,9 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 20px 22px 16px;
-  margin-bottom: 20px;
+  gap: 8px;
+  padding: 12px 18px 10px;
+  margin-bottom: 14px;
   border-radius: 22px;
   color: #ffffff;
   background:
@@ -22768,29 +22785,31 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
   position: relative;
   z-index: 1;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px 16px;
+  flex-wrap: wrap;
 }
 .cenUserHeroLeft {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 14px;
   min-width: 0;
+  flex: 1 1 300px;
 }
 .cenUserAvatar {
-  width: 104px;
-  height: 104px;
-  min-width: 104px;
+  width: 72px;
+  height: 72px;
+  min-width: 72px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.22);
   color: #ffffff;
-  border: 3px solid rgba(255, 255, 255, 0.88);
+  border: 2.5px solid rgba(255, 255, 255, 0.88);
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 800;
-  font-size: 34px;
+  font-size: 24px;
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28), 0 0 0 4px rgba(255, 255, 255, 0.14);
   flex-shrink: 0;
   cursor: pointer;
@@ -22826,10 +22845,12 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
 }
 .cenUserHeroRight {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
   flex-shrink: 0;
+  flex-wrap: wrap;
 }
 .cenHeroDateChip {
   display: inline-flex;
@@ -22840,7 +22861,7 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
   color: #ffffff;
   background: rgba(255, 255, 255, 0.16);
   border: 1px solid rgba(255, 255, 255, 0.28);
-  padding: 6px 14px;
+  padding: 5px 12px;
   border-radius: 999px;
   white-space: nowrap;
 }
@@ -22855,9 +22876,9 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
 .cenHeroProgressCard {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  border-radius: 16px;
+  gap: 10px;
+  padding: 7px 12px;
+  border-radius: 14px;
   background: rgba(0, 0, 0, 0.22);
   border: 1px solid rgba(255, 255, 255, 0.18);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
@@ -22869,8 +22890,8 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
   background: rgba(0, 0, 0, 0.30);
 }
 .cenHeroRing3d {
-  width: 46px;
-  height: 46px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -22878,8 +22899,8 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
   flex-shrink: 0;
 }
 .cenHeroRing3dInner {
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   background: color-mix(in srgb, var(--accent) 82%, #08120e);
   display: grid;
@@ -22922,7 +22943,7 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
 .cenHeroGlassBar {
   position: relative;
   z-index: 1;
-  padding: 9px 14px;
+  padding: 6px 12px;
   background: rgba(8, 24, 18, 0.34);
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 14px;
@@ -22934,7 +22955,10 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
 }
 .cenHeroWeekDots { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 .cenHeroWd {
-  padding: 4px 8px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 4px 9px;
   border-radius: 8px;
   font-size: 11px;
   font-weight: 700;
@@ -23113,7 +23137,7 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
 
 @media (max-width: 768px) {
   .cenUserHeroBanner {
-    padding: 16px 15px 14px;
+    padding: 12px 14px 11px;
     border-radius: 18px;
     flex-direction: column;
     align-items: stretch;
@@ -23127,12 +23151,13 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
   .cenUserHeroLeft {
     gap: 14px;
     align-items: center;
+    flex: none;
   }
   .cenUserAvatar {
-    width: 78px;
-    height: 78px;
-    min-width: 78px;
-    font-size: 26px;
+    width: 64px;
+    height: 64px;
+    min-width: 64px;
+    font-size: 22px;
     border-width: 2.5px;
   }
   .cenUserGreeting {
@@ -23991,8 +24016,7 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
   flex: 1 1 0;
   display: flex;
   flex-direction: column;
-  height: 100%;
-  height: var(--appWysokosc, 100dvh);
+  height: auto;
   overflow: hidden;
   min-width: 0;
   width: 100%;
@@ -25449,54 +25473,17 @@ html.is-ipad header .searchwrap #btnSearchTools {
   }
 }
 
-html.ipad-standalone #modernSidebar, body.ipad-standalone #modernSidebar,
-html.is-ipad #modernSidebar, body.is-ipad #modernSidebar {
-  /* Dock stoi obok kolumny zawierającej nagłówek, dlatego jego zawartość
-     musi zaczynać się dopiero pod nagłówkiem, a nie w jego połowie. */
-  padding-top: max(82px, calc(76px + env(safe-area-inset-top, 0px))) !important;
-  position: relative !important;
-}
-
-/* Zwinięty dock ma własną regułę o większej sile. Bez tego zostawało w nim
-   stare 48 px i powstawał fioletowy narożnik niezależny od nagłówka. */
-html.is-ipad #appContainer.sidebar-collapsed #modernSidebar,
-body.is-ipad #appContainer.sidebar-collapsed #modernSidebar,
-html.ipad-standalone #appContainer.sidebar-collapsed #modernSidebar {
-  padding-top: max(82px, calc(76px + env(safe-area-inset-top, 0px))) !important;
-}
-
-/* Wypełnienie obszaru status baru Apple nad lewym dockiem — eliminuje białą mgłę w lewym rogu ekranu iPada */
-html.ipad-standalone #modernSidebar::before,
-html.is-ipad #modernSidebar::before,
-body.ipad-standalone #modernSidebar::before,
-body.is-ipad #modernSidebar::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: max(82px, calc(76px + env(safe-area-inset-top, 0px)));
-  background: var(--accent, #134e38);
-  pointer-events: none;
-  z-index: 10;
-}
-html[data-theme="dark"].ipad-standalone #modernSidebar::before,
-html[data-theme="dark"].is-ipad #modernSidebar::before,
-body[data-theme="dark"].ipad-standalone #modernSidebar::before,
-body[data-theme="dark"].is-ipad #modernSidebar::before {
-  background: #0d1217;
-}
-html[data-theme="oled"].ipad-standalone #modernSidebar::before,
-html[data-theme="oled"].is-ipad #modernSidebar::before,
-body[data-theme="oled"].ipad-standalone #modernSidebar::before,
-body[data-theme="oled"].is-ipad #modernSidebar::before {
-  background: #000000;
-}
-html[data-theme="sepia"].ipad-standalone #modernSidebar::before,
-html[data-theme="sepia"].is-ipad #modernSidebar::before,
-body[data-theme="sepia"].ipad-standalone #modernSidebar::before,
-body[data-theme="sepia"].is-ipad #modernSidebar::before {
-  background: #574020;
+/* v852: pasek ikon stoi POD nagłówkiem na całą szerokość, więc nie trzeba
+   już ciemnego prostokąta (::before) wypełniającego narożnik nad paskiem
+   ani odsuwania jego zawartości o stałe 82 px. Pozycjonowanie względne
+   dotyczy tylko szerokiego układu; przy <=900 px pasek jest wysuwanym
+   drawerem (position:fixed) także na iPadzie — wcześniejsza reguła
+   nadpisywała fixed i przy dzieleniu ekranu zostawiała pusty pas 280 px. */
+@media (min-width: 901px) {
+  html.ipad-standalone #modernSidebar, body.ipad-standalone #modernSidebar,
+  html.is-ipad #modernSidebar, body.is-ipad #modernSidebar {
+    position: relative;
+  }
 }
 
 #modernSidebar .sidebar-brand {
@@ -28837,7 +28824,7 @@ html[data-theme="oled"] header{background:#17231d !important}
     justify-self:start!important; display:inline-flex!important;
     align-items:center!important; justify-content:center!important;
   }
-  header #btnHeaderWrocDoNotatek:not([hidden]){grid-area:all!important;}
+  header #btnHeaderWrocDoNotatek:not([hidden]){grid-area:centrum!important;}
   header #btnHeaderCentrum:not([hidden]){grid-area:centrum!important;}
   header #btnHeaderWrocDoNotatek .bwTxt,
   header #btnHeaderCentrum .bwTxt{
@@ -28864,34 +28851,93 @@ html[data-theme="oled"] header{background:#17231d !important}
    rozmiaru), a treść nadal przewija się wewnątrz karty. */
 #noteList.v-tablica{ align-items:start!important; }
 #noteList.v-tablica .ncard{ align-self:start!important; }
-/* Split View na iPadzie: szerokość okna aplikacji jest mniejsza niż szerokość
-   viewportu Safari, dlatego zwykłe @media nie wystarczało. Kontener nagłówka
-   dostaje własny punkt przełamania i układa sterowanie w dwa równe rzędy. */
-#appMainContent{container-type:inline-size;container-name:jwstudy-main;}
-@container jwstudy-main (max-width:900px){
-  #appMainContent>header{
+/* v852: dzielenie ekranu (Split View / Slide Over) i wąskie okna.
+   Nagłówek ma teraz szerokość całego okna, więc zwykły próg szerokości
+   wystarcza — nie trzeba już container query na kolumnie treści.
+   Każdy przycisk nawigacji ma własną komórkę siatki: „Wszystkie” oraz
+   „Centrum”/„Notatki” nigdy nie lądują w tym samym miejscu (wcześniej
+   wszystkie trzy dzieliły jedną komórkę i nachodziły na siebie). */
+@media (min-width:431px) and (max-width:900px){
+  header#appHeader{
     display:grid!important;
-    grid-template-columns:42px minmax(0,1fr) minmax(0,1fr) auto auto!important;
-    grid-template-rows:auto auto!important;
-    grid-auto-flow:row!important;
+    grid-template-columns:auto auto minmax(0,1fr) minmax(0,1fr) auto auto!important;
+    grid-template-areas:
+      "menu search search search search new"
+      "all centrum sort sort hist font"!important;
     align-items:center!important;
+    justify-content:stretch!important;
     gap:7px!important;
     row-gap:7px!important;
   }
-  #appMainContent>header .mobile-menu-btn{grid-column:1;grid-row:1;justify-self:start;}
-  #appMainContent>header .searchwrap{grid-column:2 / 4;grid-row:1;min-width:0!important;width:auto!important;max-width:none!important;flex:none!important;}
-  #appMainContent>header #btnNew{grid-column:5;grid-row:1;justify-self:end;width:auto!important;min-width:112px!important;max-width:none!important;padding-left:12px!important;padding-right:12px!important;white-space:nowrap!important;}
-  #appMainContent>header #btnNew .tb-txt{display:inline!important;font-size:13px!important;}
-  #appMainContent>header #btnWszystkie:not([hidden]),
-  #appMainContent>header #btnHeaderCentrum:not([hidden]),
-  #appMainContent>header #btnHeaderWrocDoNotatek:not([hidden]){grid-column:1 / 3;grid-row:2;justify-self:start;min-width:0!important;width:100%!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;}
-  #appMainContent>header #btnWszystkie:not([hidden]){padding-left:11px!important;padding-right:11px!important;}
-  #appMainContent>header #btnWszystkie .bwTxt{display:inline!important;font-size:13px!important;}
-  #appMainContent>header #btnHeaderCentrum .bwTxt{font-size:13px!important;}
-  #appMainContent>header #btnHeaderCentrum .bwTxt::after{display:none!important;}
-  #appMainContent>header #sortSel{grid-column:3;grid-row:2;width:100%;max-width:none!important;min-width:0!important;font-size:12px!important;}
-  #appMainContent>header .ikony-grupa{grid-column:4;grid-row:2;min-width:0;}
-  #appMainContent>header .fontctl{grid-column:5;grid-row:2;justify-self:end;min-width:0;}
+  header#appHeader .mobile-menu-btn{grid-area:menu!important;display:inline-flex!important;justify-self:start;}
+  header#appHeader .searchwrap{grid-area:search!important;min-width:0!important;width:auto!important;max-width:none!important;flex:none!important;margin:0!important;}
+  header#appHeader #btnNew{grid-area:new!important;justify-self:end;width:auto!important;min-width:104px!important;max-width:none!important;padding-left:12px!important;padding-right:12px!important;white-space:nowrap!important;}
+  header#appHeader #btnNew .tb-txt{display:inline!important;font-size:13px!important;}
+  header#appHeader #btnNew .tb-txt::after{display:none!important;content:""!important;}
+  header#appHeader #btnWszystkie:not([hidden]){grid-area:all!important;justify-self:start;min-width:0!important;max-width:100%!important;overflow:hidden!important;white-space:nowrap!important;}
+  header#appHeader #btnHeaderCentrum:not([hidden]),
+  header#appHeader #btnHeaderWrocDoNotatek:not([hidden]){grid-area:centrum!important;justify-self:start;min-width:0!important;max-width:100%!important;overflow:hidden!important;white-space:nowrap!important;}
+  header#appHeader #btnHeaderCentrum .bwTxt{font-size:13px!important;}
+  header#appHeader #btnHeaderCentrum .bwTxt::after{display:none!important;}
+  header#appHeader #sortSel{grid-area:sort!important;width:100%!important;max-width:none!important;min-width:0!important;font-size:12.5px!important;}
+  header#appHeader .ikony-grupa{grid-area:hist!important;justify-self:end;min-width:0;}
+  header#appHeader .fontctl{grid-area:font!important;justify-self:end;min-width:0;}
+}
+/* v852: bardzo wąskie okno (Slide Over, telefon) — ta sama siatka, ale
+   przyciski nawigacji i „Nowa notatka” jako ikony 44 px, żeby sortowanie
+   zachowało użyteczną szerokość i nic nie wychodziło poza ekran. */
+@media (max-width:560px){
+  header#appHeader{
+    display:grid!important;
+    grid-template-columns:44px 44px minmax(0,1fr) auto auto!important;
+    grid-template-areas:
+      "menu search search search new"
+      "all centrum sort hist font"!important;
+    align-items:center!important;
+    justify-content:stretch!important;
+    gap:6px!important;
+    row-gap:6px!important;
+  }
+  header#appHeader .mobile-menu-btn{grid-area:menu!important;display:inline-flex!important;justify-self:start;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;margin:0!important;}
+  header#appHeader .searchwrap{grid-area:search!important;min-width:0!important;width:auto!important;max-width:none!important;flex:none!important;margin:0!important;min-height:44px!important;}
+  header#appHeader #btnNew{grid-area:new!important;justify-self:end;width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;}
+  header#appHeader #btnNew .tb-txt{display:none!important;}
+  header#appHeader #btnWszystkie:not([hidden]),
+  header#appHeader #btnHeaderCentrum:not([hidden]),
+  header#appHeader #btnHeaderWrocDoNotatek:not([hidden]){
+    width:44px!important;min-width:44px!important;max-width:44px!important;
+    height:44px!important;min-height:44px!important;padding:0!important;
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  }
+  header#appHeader #btnWszystkie:not([hidden]){grid-area:all!important;justify-self:start;}
+  header#appHeader #btnHeaderCentrum:not([hidden]),
+  header#appHeader #btnHeaderWrocDoNotatek:not([hidden]){grid-area:centrum!important;justify-self:start;}
+  header#appHeader #btnWszystkie .bwTxt,
+  header#appHeader #btnHeaderCentrum .bwTxt,
+  header#appHeader #btnHeaderWrocDoNotatek span{display:none!important;}
+  header#appHeader #btnHeaderWrocDoNotatek .ic,
+  header#appHeader #btnHeaderCentrum .ic{margin:0!important;}
+  header#appHeader #sortSel{grid-area:sort!important;width:100%!important;max-width:none!important;min-width:0!important;min-height:44px!important;font-size:12.5px!important;}
+  header#appHeader .ikony-grupa{grid-area:hist!important;justify-self:end;min-width:0;min-height:44px!important;align-items:center!important;}
+  header#appHeader .fontctl{grid-area:font!important;justify-self:end;min-width:0;min-height:44px!important;align-items:stretch!important;}
+  header#appHeader .fontctl button{min-width:44px!important;min-height:44px!important;}
+}
+/* v852: zwinięty pasek (tryb ikon) nie może zwężać drawera przy <=900 px —
+   drawer zawsze pokazuje pełne menu z podpisami. */
+@media (max-width:900px){
+  #appContainer.sidebar-collapsed #modernSidebar{
+    width:280px!important;min-width:280px!important;max-width:86vw!important;
+    padding:max(16px, calc(10px + env(safe-area-inset-top, 0px))) 14px max(74px, calc(env(safe-area-inset-bottom, 0px) + 64px)) 14px!important;
+  }
+  #appContainer.sidebar-collapsed .sidebar-brand{justify-content:flex-start!important;padding:6px 4px 14px 4px!important;}
+  #appContainer.sidebar-collapsed .sidebar-brand-title,
+  #appContainer.sidebar-collapsed .sidebar-new-btn span,
+  #appContainer.sidebar-collapsed .sidebar-nav-item .sidebar-nav-lbl,
+  #appContainer.sidebar-collapsed .sidebar-user-info{display:inline!important;}
+  #appContainer.sidebar-collapsed .sidebar-nav-badge{display:inline-flex!important;}
+  #appContainer.sidebar-collapsed .sidebar-user-card{justify-content:flex-start!important;width:100%!important;margin:6px 0!important;padding:8px 10px!important;}
+  #appContainer.sidebar-collapsed .sidebar-new-btn{justify-content:center!important;width:100%!important;margin:12px 0 6px 0!important;padding:11px 14px!important;}
+  #appContainer.sidebar-collapsed .sidebar-nav-item{justify-content:flex-start!important;width:100%!important;margin:0 0 3px 0!important;padding:10px 12px!important;}
 }
 /* Komunikat nie może zasłaniać ostatniego rzędu miniaturek. Zapas jest
    dodawany tylko na czas widocznego komunikatu, więc nie zmienia stałego
@@ -28948,8 +28994,9 @@ html[data-theme="oled"] #search::placeholder{color:#9db3a6 !important;opacity:1}
   body.is-iphone header,
   html.iphone-standalone header,
   body.iphone-standalone header{
-    grid-template-columns:44px 44px minmax(96px,1fr) 54px 72px!important;
+    grid-template-columns:44px 44px minmax(64px,1fr) auto auto!important;
   }
+  header #btnNew{justify-self:end!important;}
   header #btnHeaderWrocDoNotatek:not([hidden]),
   header #btnHeaderCentrum:not([hidden]),
   header #btnWszystkie:not([hidden]){
@@ -28963,15 +29010,71 @@ html[data-theme="oled"] #search::placeholder{color:#9db3a6 !important;opacity:1}
 <div id="loading" role="status" aria-live="polite"><div class="spinner" aria-hidden="true"></div><div id="loadMsg">Wczytywanie notatek…</div></div>
 
 <div id="appContainer">
+<header id="appHeader">
+  <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v852</span>
+    <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
+  </button>
+  <div class="searchwrap">
+    <svg class="ic search-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+    <div id="searchSug"></div>
+    <input id="search" type="search" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" aria-label="Szukaj w notatkach" placeholder='Szukaj w notatkach…' title='Wyszukiwanie rozszerzone:&#10;• bez ogonków też działa: milosc znajdzie miłość&#10;• kilka słów — wszystkie muszą wystąpić&#10;• gwiazdka: miłos* znajdzie miłość, miłosierdzie…&#10;• "w cudzysłowie" — dokładna fraza&#10;• (słowo|inne) — którekolwiek z nich&#10;• tytuł:pokora · etykieta:studium · werset:Jan'>
+    <button id="btnSearchTools" type="button" aria-label="Inteligentne wyszukiwanie i instrukcja" title="Inteligentne wyszukiwanie">⌄</button>
+  </div>
+  <button type="button" class="btn" id="btnWszystkie" hidden title="Wróć do wszystkich notatek — czyści szukanie, etykietę, księgę i szybki filtr (0)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5L4 12l5 7"/><path d="M4 12h9a6 6 0 0 1 0 12"/></svg> <span class="bwTxt">Wszystkie notatki</span></button>
+  <button type="button" class="btn" id="btnHeaderCentrum" hidden title="Centrum Studium"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:5px;"><path d="M3.5 11.5 12 4l8.5 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg> <span class="bwTxt">Centrum</span></button>
+  <button type="button" class="btn primary cenWrocDoNotatekBtn" id="btnHeaderWrocDoNotatek" hidden title="Wróć do listy notatek"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px;margin-right:4px;vertical-align:-1.5px;"><path d="M19 12H5M12 19l-7-7 7-7"/></svg><span>Notatki</span></button>
+  <select id="sortSel" aria-label="Kolejność notatek na liście" title="Kolejność notatek na liście">
+    <optgroup label="Według zmiany">
+      <option value="new">Ostatnio zmienione</option>
+      <option value="old">Najdawniej zmienione</option>
+      <option value="edited">Tylko edytowane — najpierw</option>
+    </optgroup>
+    <optgroup label="Według utworzenia">
+      <option value="createdNew">Ostatnio utworzone</option>
+      <option value="createdOld">Najdawniej utworzone</option>
+    </optgroup>
+    <optgroup label="Inne">
+      <option value="relevance">Najtrafniejsze wyniki</option>
+      <option value="pub">Kolejność w publikacji</option>
+      <option value="bible">Kolejność biblijna</option>
+      <option value="alpha">Alfabetycznie</option>
+      <option value="recent">Ostatnio otwierane</option>
+      <option value="custom">Własna kolejność (przeciąganie)</option>
+    </optgroup>
+  </select>
+  <div class="ikony-grupa" role="group" aria-label="Historia">
+    <button type="button" class="btn ico-btn" id="btnUndo" title="Cofnij ostatnią zmianę (Ctrl+Z)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7L4 12l5 5"/><path d="M4 12h11a5 5 0 0 1 0 10h-3"/></svg></button>
+    <button type="button" class="btn ico-btn" id="btnRedo" title="Ponów cofniętą zmianę (Ctrl+Y)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7l5 5-5 5"/><path d="M20 12H9a5 5 0 0 0 0 10h3"/></svg></button>
+  </div>
+  <div class="fontctl" title="Rozmiar tekstu w notatkach">
+    <button type="button" id="fMinus" aria-label="Zmniejsz rozmiar tekstu w notatkach" title="Zmniejsz rozmiar tekstu (A−)">A−</button>
+    <button type="button" id="fPlus" aria-label="Zwiększ rozmiar tekstu w notatkach" title="Zwiększ rozmiar tekstu (A+)" style="font-size:15px">A+</button>
+  </div>
+  <button type="button" class="btn primary" id="btnNew"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> <span class="tb-txt">Nowa notatka</span></button>
+
+  <!-- Niewidoczne elementy proxy podtrzymujące zgodność skryptów -->
+  <div style="display:none;" aria-hidden="true">
+    <button type="button" id="btnCentrum" tabindex="-1" aria-hidden="true" title="Centrum"></button>
+    <button type="button" id="btnSettings" tabindex="-1" aria-hidden="true" title="Ustawienia"></button>
+    <button type="button" id="btnTheme" tabindex="-1" aria-hidden="true" title="Motyw"></button>
+    <button type="button" id="btnCols" tabindex="-1" aria-hidden="true" title="Kolumny"></button>
+    <button type="button" id="btnColors" tabindex="-1" aria-hidden="true" title="Kolory"></button>
+    <button type="button" id="btnBackup" tabindex="-1" aria-hidden="true" title="Kopia zapasowa"></button>
+    <button type="button" id="btnMenu" tabindex="-1" aria-hidden="true" title="Menu"></button>
+  </div>
+</header>
+  <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v851)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v852)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v851</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v852</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v851) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v851</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v852) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v852</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -29049,61 +29152,6 @@ html[data-theme="oled"] #search::placeholder{color:#9db3a6 !important;opacity:1}
   </aside>
   <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
   <div id="appMainContent">
-<header>
-  <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
-    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v851</span>
-    <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
-  </button>
-  <div class="searchwrap">
-    <svg class="ic search-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-    <div id="searchSug"></div>
-    <input id="search" type="search" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" aria-label="Szukaj w notatkach" placeholder='Szukaj w notatkach…' title='Wyszukiwanie rozszerzone:&#10;• bez ogonków też działa: milosc znajdzie miłość&#10;• kilka słów — wszystkie muszą wystąpić&#10;• gwiazdka: miłos* znajdzie miłość, miłosierdzie…&#10;• "w cudzysłowie" — dokładna fraza&#10;• (słowo|inne) — którekolwiek z nich&#10;• tytuł:pokora · etykieta:studium · werset:Jan'>
-    <button id="btnSearchTools" type="button" aria-label="Inteligentne wyszukiwanie i instrukcja" title="Inteligentne wyszukiwanie">⌄</button>
-  </div>
-  <button type="button" class="btn" id="btnWszystkie" hidden title="Wróć do wszystkich notatek — czyści szukanie, etykietę, księgę i szybki filtr (0)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5L4 12l5 7"/><path d="M4 12h9a6 6 0 0 1 0 12"/></svg> <span class="bwTxt">Wszystkie notatki</span></button>
-  <button type="button" class="btn" id="btnHeaderCentrum" hidden title="Centrum Studium"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:5px;"><path d="M3.5 11.5 12 4l8.5 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg> <span class="bwTxt">Centrum</span></button>
-  <button type="button" class="btn primary cenWrocDoNotatekBtn" id="btnHeaderWrocDoNotatek" hidden title="Wróć do listy notatek"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px;margin-right:4px;vertical-align:-1.5px;"><path d="M19 12H5M12 19l-7-7 7-7"/></svg><span>Notatki</span></button>
-  <select id="sortSel" aria-label="Kolejność notatek na liście" title="Kolejność notatek na liście">
-    <optgroup label="Według zmiany">
-      <option value="new">Ostatnio zmienione</option>
-      <option value="old">Najdawniej zmienione</option>
-      <option value="edited">Tylko edytowane — najpierw</option>
-    </optgroup>
-    <optgroup label="Według utworzenia">
-      <option value="createdNew">Ostatnio utworzone</option>
-      <option value="createdOld">Najdawniej utworzone</option>
-    </optgroup>
-    <optgroup label="Inne">
-      <option value="relevance">Najtrafniejsze wyniki</option>
-      <option value="pub">Kolejność w publikacji</option>
-      <option value="bible">Kolejność biblijna</option>
-      <option value="alpha">Alfabetycznie</option>
-      <option value="recent">Ostatnio otwierane</option>
-      <option value="custom">Własna kolejność (przeciąganie)</option>
-    </optgroup>
-  </select>
-  <div class="ikony-grupa" role="group" aria-label="Historia">
-    <button type="button" class="btn ico-btn" id="btnUndo" title="Cofnij ostatnią zmianę (Ctrl+Z)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7L4 12l5 5"/><path d="M4 12h11a5 5 0 0 1 0 10h-3"/></svg></button>
-    <button type="button" class="btn ico-btn" id="btnRedo" title="Ponów cofniętą zmianę (Ctrl+Y)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7l5 5-5 5"/><path d="M20 12H9a5 5 0 0 0 0 10h3"/></svg></button>
-  </div>
-  <div class="fontctl" title="Rozmiar tekstu w notatkach">
-    <button type="button" id="fMinus" aria-label="Zmniejsz rozmiar tekstu w notatkach" title="Zmniejsz rozmiar tekstu (A−)">A−</button>
-    <button type="button" id="fPlus" aria-label="Zwiększ rozmiar tekstu w notatkach" title="Zwiększ rozmiar tekstu (A+)" style="font-size:15px">A+</button>
-  </div>
-  <button type="button" class="btn primary" id="btnNew"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> <span class="tb-txt">Nowa notatka</span></button>
-
-  <!-- Niewidoczne elementy proxy podtrzymujące zgodność skryptów -->
-  <div style="display:none;" aria-hidden="true">
-    <button type="button" id="btnCentrum" tabindex="-1" aria-hidden="true" title="Centrum"></button>
-    <button type="button" id="btnSettings" tabindex="-1" aria-hidden="true" title="Ustawienia"></button>
-    <button type="button" id="btnTheme" tabindex="-1" aria-hidden="true" title="Motyw"></button>
-    <button type="button" id="btnCols" tabindex="-1" aria-hidden="true" title="Kolumny"></button>
-    <button type="button" id="btnColors" tabindex="-1" aria-hidden="true" title="Kolory"></button>
-    <button type="button" id="btnBackup" tabindex="-1" aria-hidden="true" title="Kopia zapasowa"></button>
-    <button type="button" id="btnMenu" tabindex="-1" aria-hidden="true" title="Menu"></button>
-  </div>
-</header>
 
 <div id="mobileTabs">
   <button type="button" data-p="colBooks">Biblia</button>
@@ -29338,6 +29386,7 @@ html[data-theme="oled"] #search::placeholder{color:#9db3a6 !important;opacity:1}
   </div>
 </main>
   </div> <!-- #appMainContent -->
+  </div> <!-- #appBody -->
 </div> <!-- #appContainer -->
 
 <div id="hlBar"></div>
@@ -31483,9 +31532,9 @@ html[data-theme="oled"] #search::placeholder{color:#9db3a6 !important;opacity:1}
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v851";
+const APP_BUILD = "v852";
 const APP_BUILD_DATE = "2026-12-23";
-const APP_FULL_VERSION = "5.0 (v851)";
+const APP_FULL_VERSION = "5.0 (v852)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -67778,8 +67827,20 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
-          <span class="cl-ver-num">v851</span>
+          <span class="cl-ver-num">v852</span>
           <span class="cl-ver-tag latest">Najnowsza</span>
+          <span class="cl-ver-date">23 grudnia 2026</span>
+        </div>
+        <div class="cl-ver-title">Poprawki układu: pasek na całą szerokość i dzielenie ekranu</div>
+        <ul class="cl-ver-list">
+          <li><b>Górny pasek do samej krawędzi:</b> fioletowy nagłówek ciągnie się teraz przez całą szerokość okna, a pionowy pasek ikon zaczyna się pod nim — zniknął ciemny „ząb” w lewym górnym rogu.</li>
+          <li><b>Dzielenie ekranu na iPadzie:</b> w Split View i Slide Over menu wysuwa się jako drawer spod przycisku menu, treść zajmuje całe okno, a przyciski w nagłówku nie nachodzą już na siebie.</li>
+          <li><b>Niższa karta powitalna:</b> mniejszy awatar, data i plan czytania w jednym rzędzie — „Zadanie na dziś” widać bez przewijania.</li>
+        </ul>
+      </div>
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v851</span>
           <span class="cl-ver-date">23 grudnia 2026</span>
         </div>
         <div class="cl-ver-title">Naprawa łączenia z Dyskiem Google na tablecie</div>
@@ -78218,6 +78279,14 @@ document.querySelector(".searchHelp").appendChild(helpMore);
   }
   window.toggleMobileSidebar = toggleMobileSidebar;
 
+  /* Po poszerzeniu okna ponad próg drawera (np. koniec Split View) otwarty
+     drawer nie może zostać jako nakładka na szerokim układzie. */
+  window.addEventListener("resize", () => {
+    if (window.innerWidth > 900 && document.body.classList.contains("mobile-sidebar-open")) {
+      toggleMobileSidebar(false);
+    }
+  }, { passive: true });
+
   function updateSidebarActiveStates() {
     const isCentrumOpen = document.body.classList.contains("centrum-open");
     const navCentrum = document.getElementById("navItemCentrum");
@@ -78282,7 +78351,7 @@ document.querySelector(".searchHelp").appendChild(helpMore);
         if (typeof pokazChangelogModal === "function") pokazChangelogModal();
         return;
       }
-      if (window.innerWidth > 768) {
+      if (window.innerWidth > 900) {
         toggleSidebar();
       }
     });
