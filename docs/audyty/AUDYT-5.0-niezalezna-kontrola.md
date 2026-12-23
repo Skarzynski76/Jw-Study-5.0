@@ -38,7 +38,7 @@ Plik `.git/config` zawiera token osobisty (PAT) w adresie zdalnym:
 
 ```
 [remote "origin"]
-    url = https://github_pat_11BOZAXSA…<zredagowane>…@github.com/Skarzynski76/Jw-Study-5.0.git
+    url = https://<token-usunięty-z-dokumentacji>@github.com/Skarzynski76/Jw-Study-5.0.git
 ```
 
 - Dowód: `grep -rl github_pat .git` → tylko `.git/config`.

@@ -1,8 +1,9 @@
 # Biblioteki do importu z JW Library
 
-Te trzy pliki są **częścią aplikacji** i wgrywa się je razem z nią. Aplikacja
-nie pobiera niczego z obcych serwerów — nie potrafi tego zrobić, bo polityka
-bezpieczeństwa treści dopuszcza wyłącznie adresy z tego samego miejsca.
+Te pliki są **częścią aplikacji** i wgrywa się je razem z nią. Biblioteki
+importu nie pobierają niczego z obcych serwerów; polityka bezpieczeństwa
+treści dopuszcza zewnętrznie wyłącznie logowanie Google na żądanie
+(synchronizacja z Dyskiem) oraz obrazy z `*.jw.org`.
 
 | Plik | Rozmiar | Do czego |
 |---|---:|---|
@@ -26,6 +27,7 @@ Z oficjalnego rejestru npm, czyli wprost od autorów bibliotek:
 
 - **JSZip 3.10.1** — <https://www.npmjs.com/package/jszip>
 - **sql.js 1.14.1** — <https://www.npmjs.com/package/sql.js>
+- **html2pdf.bundle.min.js** — pakiet eksportu PDF (html2pdf.js z jsPDF i html2canvas), ładowany dopiero przy eksporcie; dokładnej wersji pakietu nie da się wiarygodnie odczytać z minifikowanego pliku, więc nie jest tu zgadywana — przy aktualizacji wymień cały plik na oficjalne wydanie i dopisz wersję.
 
 Obie mają otwarty kod.
 

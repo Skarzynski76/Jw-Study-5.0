@@ -1,6 +1,6 @@
 /* JW Study — Service Worker (Obsługa trybu offline) */
 const CACHE_PREFIX = 'jwstudy-' + encodeURIComponent(self.registration.scope) + '-';
-const BUILD = 'v849';
+const BUILD = 'v850';
 const CACHE = CACHE_PREFIX + BUILD;
 
 const CORE = [
@@ -53,7 +53,9 @@ self.addEventListener('message', e=>{
 });
 
 self.addEventListener('install', e=>{
-  self.skipWaiting();
+  /* Bez skipWaiting(): nowa wersja czeka w stanie "waiting", aż użytkownik
+     kliknie „Aktualizuj" w aplikacji (komunikat SKIP_WAITING powyżej).
+     Dzięki temu wybór „Później" naprawdę wstrzymuje podmianę plików. */
   e.waitUntil(caches.open(CACHE).then(async c=>{
     // Główny dokument index.html
     try{

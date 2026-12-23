@@ -1,3 +1,17 @@
+## 5.0 — 2026-12-23 (Poprawki po audycie — v850)
+
+- **Dysk Google bezpieczniej:** token dostępu jest trzymany wyłącznie w pamięci uruchomionej aplikacji (nie w `localStorage`), a biblioteka logowania Google ładuje się dopiero przy łączeniu konta. Każdy użytkownik nadal loguje się na własne konto; po ponownym otwarciu aplikacji sesję odnawia kliknięcie „Uzgodnij z Dyskiem Google”. Starszy token zapisany przez poprzednie wersje jest usuwany przy starcie.
+- **Aktualizacja PWA dopiero po zgodzie:** service worker nie wywołuje już bezwarunkowo `skipWaiting()` — nowa wersja czeka na kliknięcie „Aktualizuj”, a „Później” naprawdę wstrzymuje podmianę plików.
+- **Grafika i dostępność:** naprawiono kontrast wyszukiwarki w motywach ciemnym/OLED, powiększono cele dotykowe w nagłówku telefonu do min. 44 px, przyciemniono tekst pomocniczy (`--muted`) do kontrastu powyżej 4,5:1 i podniesiono najmniejsze etykiety.
+- **Skróty z ikony aplikacji** (`?v=centrum`, `?v=plan`) prowadzą do właściwych widoków; manifest ma `theme_color`, a ikona maskable ma pełne tło i bezpieczną strefę.
+- **Centrum bezpieczeństwa** pokazuje status pamięci trwałej oraz rozmiar zasobów importu (PDF/OCR) w cache z możliwością ich usunięcia bez ruszania notatek.
+- **Limity importu na telefonie:** kopia JSON do 80 MB i plik synchronizacji do 100 MB (na komputerze bez zmian), z czytelnym komunikatem zamiast zawieszenia karty.
+- **Powiadomienia:** jasna informacja, że przypomnienia są lokalne i działają, gdy aplikacja jest otwarta — to nie jest Web Push z serwera.
+- **Eksport i OneNote:** parsowanie HTML w silniku eksportu przez `DOMParser`; wyraźne ostrzeżenie, by token OneNote wklejać wyłącznie na stronie importu.
+- **Porządki:** meta description/Open Graph, aktualne etykiety wersji, naprawione linki w dokumentacji, usunięte nieużywane grafiki PNG i plik podglądu z katalogu głównego, usunięty fragment z dawnym tokenem z dokumentacji audytu.
+- **Testy:** dodano workflow GitHub Actions uruchamiający testy regresji przy pushu i pull requeście oraz testy nowych zachowań.
+- Świadomie odłożono: odchudzenie ciężkiego startu (precache i podział `index.html`), aktualizację PDF.js do nowej linii, pełne logowanie OAuth dla OneNote, Web Push z serwerem i ekrany startowe iOS.
+
 ## 5.0 — 2026-12-10 (Nawigacja i krótsze menu edytora — v764)
 
 - dodano mały przycisk „Nawigacja” z menu spisu treści, wersetów, historii, wyszukiwania i ustawień tekstu;

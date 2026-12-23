@@ -506,4 +506,66 @@ test('Pełny ekran iPada odsuwa tytuł poniżej szkła systemowego',()=>{
  assert(html.includes('body.ipad-standalone #modalFs #fsWrap .nhead'),'Tytuł notatki musi mieć regułę dla iPada');
  assert(html.includes('safe-area-inset-top'),'Przycisk zamknięcia i nagłówek muszą uwzględniać safe area');
 });
+
+test('v850: token Google tylko w pamięci, skrypt Google na żądanie',()=>{
+ assert(!/<script[^>]+src=["']https:\/\/accounts\.google\.com/.test(html),'Biblioteka Google nie może ładować się przy starcie');
+ assert(html.includes('gdriveZapewnijBiblioteke'),'Dynamiczny loader Google musi istnieć');
+ assert(!html.includes('lsSet(GDRIVE_K_TOKEN'),'Token Google nie może trafiać do localStorage');
+ assert(!html.includes('lsSet(GDRIVE_K_EXP'),'Czas ważności tokenu nie może trafiać do localStorage');
+ assert(html.includes('_gdriveToken = resp.access_token'),'Token ma być trzymany w pamięci');
+ assert(html.includes('localStorage.removeItem(GDRIVE_K_TOKEN)'),'Migracja musi usuwać stary token z localStorage');
+ assert(fn('gdriveCzyZalogowany').includes('GDRIVE_K_AUTO'),'Po restarcie konto ma pozostać połączone (flaga AUTO)');
+ assert(html.includes('drive.appdata'),'Zakres uprawnień Google ma pozostać drive.appdata');
+});
+test('v850: aktualizacja PWA dopiero po zgodzie użytkownika',()=>{
+ const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
+ const install=sw.slice(sw.indexOf("addEventListener('install'"),sw.indexOf("addEventListener('activate'"));
+ assert(!/self\.skipWaiting\(\)/.test(install),'Install service workera nie może sam przejmować kontroli');
+ assert(sw.includes("e.data === 'SKIP_WAITING'"),'Komunikat SKIP_WAITING musi istnieć');
+ assert(html.includes('postMessage("SKIP_WAITING")'),'Strona musi wysyłać SKIP_WAITING po kliknięciu Aktualizuj');
+ assert(sw.includes("const BUILD = 'v850'"),'BUILD service workera ma być v850');
+});
+test('v850: skróty manifestu, theme_color i ikona maskable',()=>{
+ const manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.webmanifest'),'utf8'));
+ assert.equal(manifest.theme_color,'#134e38');
+ assert(manifest.shortcuts.some(x=>x.url.includes('?v=centrum')),'Skrót Centrum w manifeście');
+ assert(manifest.shortcuts.some(x=>x.url.includes('?v=plan')),'Skrót Plan w manifeście');
+ assert(html.includes('new URLSearchParams(location.search).get("v")'),'Obsługa parametru v przy starcie');
+ assert(html.includes('"czytanie-chronologiczne" : "centrum"'),'Mapowanie skrótów na widoki Centrum');
+ assert(manifest.icons.some(i=>i.src==='./icon-maskable.svg'&&i.purpose==='maskable'),'Manifest wskazuje ikonę maskable SVG');
+ const svg=fs.readFileSync(path.join(root,'icon-maskable.svg'),'utf8');
+ assert(svg.includes('<rect width="512" height="512"'),'Ikona maskable ma tło do krawędzi (pełne płótno)');
+ const maskable=fs.readFileSync(path.join(root,'icon-maskable-512.png'));
+ assert.equal(maskable.subarray(1,4).toString(),'PNG');
+});
+test('v850: kontrast wyszukiwarki, cele dotykowe i tekst pomocniczy',()=>{
+ assert(html.includes('html[data-theme="dark"] .searchwrap'),'Reguła wyszukiwarki dla motywu ciemnego');
+ assert(html.includes('html[data-theme="oled"] .searchwrap'),'Reguła wyszukiwarki dla motywu OLED');
+ assert(html.includes('--muted:#55677c'),'Kontrast --muted w motywie jasnym');
+ assert(html.includes('--muted:#6f5f45'),'Kontrast --muted w sepii');
+ assert(html.includes('header #btnUndo, header #btnRedo{\n    width:44px'),'Cele dotykowe cofnij/ponów 44 px');
+ assert(html.includes('height:44px!important; min-height:44px!important'),'Cele dotykowe nagłówka telefonu 44 px');
+});
+test('v850: limity importu mobilnego, pamięć trwała i cache importu',()=>{
+ assert(html.includes('MAX_KOPIA_JSON_MOBILE = 80 * 1024 * 1024'),'Limit kopii JSON na telefonie');
+ assert(html.includes('SYNC_MAX_PLIK_MOBILE = 100 * 1024 * 1024'),'Limit pliku synchronizacji na telefonie');
+ assert(html.includes('komunikatLimituKopii')&&html.includes('komunikatLimituSync'),'Czytelne komunikaty limitów');
+ assert(html.includes('id="bezpPersistDetail"')&&html.includes('navigator.storage.persisted()'),'Status pamięci trwałej w Centrum bezpieczeństwa');
+ assert(html.includes('id="bezpClearCache"')&&html.includes('bezpUsunZasobyImportu'),'Czyszczenie zasobów importu z cache');
+ assert(html.includes('Powiadomienia przeglądarki (lokalne)'),'Powiadomienia opisane jako lokalne');
+ assert(!html.includes('Powiadomienia przeglądarki (Web Push)'),'Powiadomienia nie mogą udawać Web Push');
+});
+test('v850: eksport bez innerHTML, ostrzeżenie OneNote i porządki',()=>{
+ const exp=fs.readFileSync(path.join(root,'export-engine.js'),'utf8');
+ assert(!exp.includes('box.innerHTML'),'plain() nie może używać innerHTML');
+ assert(exp.includes('new DOMParser()'),'plain() ma parsować przez DOMParser');
+ const one=fs.readFileSync(path.join(root,'onenote.html'),'utf8');
+ assert(one.includes('wyłącznie na tej stronie'),'Ostrzeżenie o wklejaniu tokenu OneNote');
+ assert(html.includes('property="og:title"')&&html.includes('name="description"'),'Meta description i Open Graph');
+ assert(!html.includes('(v830)')&&!html.includes('>v830<'),'Statyczne etykiety wersji zaktualizowane');
+ for(const rel of ['public/images/bible-journey/forest-dawn.png','public/images/bible-journey/forest-morning.png','public/images/bible-journey/forest-night.png','podglad_grafiki.html'])
+  assert(!fs.existsSync(path.join(root,rel)),rel+' ma być usunięty');
+ const wf=fs.readFileSync(path.join(root,'.github/workflows/testy.yml'),'utf8');
+ assert(wf.includes('node testy/regresja.js'),'Workflow CI uruchamia testy regresji');
+});
 (async()=>{let failed=0;for(const t of tests){try{let timer;try{await Promise.race([Promise.resolve().then(t.fn),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Przekroczono czas testu')),10000);})]);}finally{clearTimeout(timer);}console.log('OK  '+t.name);}catch(e){failed++;console.error('FAIL '+t.name+'\n'+e.stack);}}console.log('\n'+(tests.length-failed)+'/'+tests.length+' testów OK');if(failed)process.exitCode=1;})();

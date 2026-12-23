@@ -6,12 +6,17 @@
 
      Nie zastępuje filtrowania treści notatek — jest drugą warstwą na wypadek,
      gdyby coś się przez filtr przedostało. Najważniejsze skutki:
-       • skrypt z JAKIEGOKOLWIEK obcego serwera nie zostanie wykonany — aplikacja
-         nie łączy się z niczym poza własnym adresem,
+       • jedyny dopuszczony skrypt z obcego serwera to biblioteka logowania
+         Google (accounts.google.com/gsi/client), ładowana wyłącznie na żądanie
+         użytkownika przy łączeniu z Dyskiem Google — nie przy starcie,
+       • połączenia sieciowe są ograniczone do własnego adresu oraz — tylko dla
+         opcjonalnej synchronizacji — serwerów Google (accounts.google.com,
+         www.googleapis.com, oauth2.googleapis.com); obrazy mogą pochodzić
+         dodatkowo z *.jw.org i *.googleusercontent.com,
        • object-src 'none' — brak wtyczek i osadzonych obiektów,
        • base-uri 'self' — nie da się podmienić adresu bazowego strony,
        • form-action 'none' — wstrzyknięty formularz nie wyśle nigdzie danych,
-       • frame-src 'none' — brak ramek.
+       • ramki dozwolone wyłącznie dla logowania Google.
 
      'unsafe-inline' dla skryptów jest konieczne w wersji jednoplikowej, gdzie
      cały kod siedzi w znacznikach script wewnątrz strony.
@@ -19,7 +24,6 @@
      SQLite z kopii JW Library — biblioteka leży w katalogu lib/ obok aplikacji,
      nie na obcym serwerze. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https://*.jw.org https://*.googleusercontent.com https://accounts.google.com; font-src 'self' data:; connect-src 'self' https://accounts.google.com https://www.googleapis.com https://oauth2.googleapis.com; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'self' https://accounts.google.com;">
-<script src="https://accounts.google.com/gsi/client" async defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -30,6 +34,13 @@
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#11171e">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="manifest" href="./manifest.webmanifest">
+<meta name="description" content="JW-Study 5.0 — osobiste notatki do studium Biblii. Działa offline, integruje się z JW Library, a notatki zostają na Twoim urządzeniu.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:title" content="JW-Study 5.0">
+<meta property="og:description" content="Osobiste notatki do studium Biblii — działa offline, integruje się z JW Library.">
+<meta property="og:image" content="./icon-512.png">
+<meta name="twitter:card" content="summary">
 <title>JW-Study 5.0</title>
 <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -77,7 +88,7 @@
    Zmienne kolorów, motywy (dzień/sepia), reset, nagłówek, wyszukiwarka
    ========================================================================== */
 :root{
-  --bg:#f4f5f8; --panel:#ffffff; --border:rgba(0,0,0,.08); --text:#111827; --muted:#64748b;
+  --bg:#f4f5f8; --panel:#ffffff; --border:rgba(0,0,0,.08); --text:#111827; --muted:#55677c;
   --accent:#1b6348; --accent2:#22a06b; --sel:#f1f5f9;
   --c1bg:#1e293b; --c1item:#f8fafc; --c1hover:#334155; --c1active:#8c6f52;
   --c2bg:#334155; --c2item:#f8fafc; --c2hover:#475569; --c2active:#8c6f52;
@@ -90,7 +101,7 @@
 }
 /* motyw SEPIA (czytnik) */
 html[data-theme="sepia"]{
-  --bg:#f2ebd9; --panel:#faf4e6; --border:#e2d6be; --text:#3e3323; --muted:#827357;
+  --bg:#f2ebd9; --panel:#faf4e6; --border:#e2d6be; --text:#3e3323; --muted:#6f5f45;
   --accent:#846231; --accent2:#a68149; --sel:#ebdcc2;
 }
 html[data-theme="sepia"] main{background:linear-gradient(180deg,#eee6d3,#e5dcbe)}
@@ -140,7 +151,7 @@ html,body{height:100%;height:var(--appWysokosc, 100dvh);margin:0;-webkit-text-si
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;overflow:hidden;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;touch-action:manipulation}
 header{width:100%;flex-shrink:0;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:9px 16px;padding-left:max(16px, calc(16px + env(safe-area-inset-left, 0px)));padding-right:max(16px, calc(16px + env(safe-area-inset-right, 0px)));padding-top:max(9px, calc(9px + env(safe-area-inset-top, 0px)));padding-bottom:9px;background:#134e38;background:linear-gradient(180deg,#114632 0%,#16563e 100%);border-bottom:1px solid rgba(0,0,0,.18);box-shadow:0 4px 18px -2px rgba(10,35,25,.22);flex-wrap:wrap;position:relative;z-index:20;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;isolation:isolate}
 .brand-name{color:#fff!important}
-.brand-name .ver{color:rgba(255,255,255,.6)!important}
+.brand-name .ver{color:rgba(255,255,255,.82)!important}
 .brand-sub{color:rgba(255,255,255,.72)!important}
 .brand-logo{border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.2);transition:transform .16s ease}
 .brand-logo:hover{transform:scale(1.05)}
@@ -163,8 +174,8 @@ header #sortSel option{color:#1e293b;background:#fff}
 .brand{display:flex;align-items:center;gap:10px;flex-shrink:0}
 .brand-txt{display:flex;flex-direction:column;line-height:1.15}
 .brand-name{font-size:16px;font-weight:700;color:var(--accent);white-space:nowrap;letter-spacing:-.01em}
-.brand-name .ver{font-size:10.5px;font-weight:400;color:var(--muted);opacity:.7;letter-spacing:0}
-.brand-sub{font-size:11px;color:var(--muted);white-space:nowrap}
+.brand-name .ver{font-size:12px;font-weight:400;color:var(--muted);opacity:.7;letter-spacing:0}
+.brand-sub{font-size:12px;color:var(--muted);white-space:nowrap}
 .searchwrap{flex:1;min-width:180px;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.96);border:1px solid rgba(255,255,255,.35);border-radius:12px;padding:0 13px;box-shadow:0 2px 6px rgba(0,0,0,.06);transition:border-color .15s ease,box-shadow .15s ease,background .15s ease}
 .searchwrap:focus-within{background:#ffffff;border-color:var(--accent2);box-shadow:0 0 0 3px rgba(34,160,107,.25),0 4px 14px rgba(0,0,0,.10)}
 .searchwrap{position:relative}
@@ -28892,6 +28903,61 @@ body.note-grid-open #toast{
   bottom:calc(76px + env(safe-area-inset-bottom, 0px))!important;
 }
 </style>
+<style id="audyt-v850">
+/* v850 (audyt W1): późniejsza warstwa jasnego motywu nadpisywała tło
+   wyszukiwarki na niemal białe także w motywach ciemnych, a tekst był biały.
+   Ta reguła jest ostatnia i wygrywa w dark/oled. */
+html[data-theme="dark"] .searchwrap,
+html[data-theme="oled"] .searchwrap{
+  background:#17231d !important;
+  border-color:rgba(255,255,255,.16) !important;
+  box-shadow:0 2px 8px rgba(0,0,0,.35) !important;
+}
+html[data-theme="dark"] .searchwrap:focus-within,
+html[data-theme="oled"] .searchwrap:focus-within{
+  border-color:#8eae9c !important;
+  box-shadow:0 0 0 3px rgba(142,174,156,.30),0 4px 12px rgba(0,0,0,.4) !important;
+}
+html[data-theme="dark"] .search-ic,
+html[data-theme="oled"] .search-ic,
+html[data-theme="dark"] #btnSearchTools,
+html[data-theme="oled"] #btnSearchTools{color:#b7c8be !important}
+html[data-theme="dark"] #search::placeholder,
+html[data-theme="oled"] #search::placeholder{color:#9db3a6 !important;opacity:1}
+/* v850 (audyt W2): cele dotykowe w nagłówku telefonu min. 44 px wysokości.
+   Ikony wizualnie bez zmian — rośnie tylko obszar dotyku. */
+@media (max-width:700px) and (pointer:coarse){
+  header #btnUndo, header #btnRedo{
+    width:44px !important; min-width:44px !important; height:44px !important;
+  }
+  header #btnNew{
+    flex:0 0 44px !important; width:44px !important;
+    min-width:44px !important; max-width:44px !important; height:44px !important;
+  }
+  header .mobile-menu-btn{min-width:44px !important;min-height:44px !important}
+  header .fontctl{height:44px !important;display:inline-flex !important;align-items:stretch !important}
+  header .fontctl button{min-height:44px !important;min-width:44px !important;height:44px !important}
+  header .ikony-grupa{height:44px !important;align-items:center !important}
+  header #sortSel{min-height:44px !important}
+  header .searchwrap{min-height:44px !important}
+  header #btnSearchTools{min-width:44px !important;min-height:44px !important}
+}
+@media (max-width:430px) and (pointer:coarse){
+  html:not(.is-ipad) header,
+  html.is-iphone header,
+  body.is-iphone header,
+  html.iphone-standalone header,
+  body.iphone-standalone header{
+    grid-template-columns:44px 44px minmax(96px,1fr) 54px 72px!important;
+  }
+  header #btnHeaderWrocDoNotatek:not([hidden]),
+  header #btnHeaderCentrum:not([hidden]),
+  header #btnWszystkie:not([hidden]){
+    width:44px!important; min-width:44px!important; max-width:44px!important;
+    height:44px!important; min-height:44px!important;
+  }
+}
+</style>
 </head>
 <body>
 <div id="loading" role="status" aria-live="polite"><div class="spinner" aria-hidden="true"></div><div id="loadMsg">Wczytywanie notatek…</div></div>
@@ -28899,13 +28965,13 @@ body.note-grid-open #toast{
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v830)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v850)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v830</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v850</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v830) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v830</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v850) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v850</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -28986,7 +29052,7 @@ body.note-grid-open #toast{
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v830</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v850</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -30298,6 +30364,9 @@ body.note-grid-open #toast{
       <div class="bezp-row"><b id="bezpPamTyt">Pamięć urządzenia</b><span class="bezp-stan" id="bezpStorageState">Sprawdzam…</span></div>
       <div class="bezp-detail" id="bezpStorageDetail">Odczytuję zajęte i dostępne miejsce.</div>
       <div class="bezp-meter" id="bezpStorageMeter" aria-hidden="true"><span></span></div>
+      <div class="bezp-detail" id="bezpPersistDetail" style="margin-top:8px">Sprawdzam, czy przeglądarka chroni dane przed automatycznym usunięciem…</div>
+      <div class="bezp-detail" id="bezpCacheDetail" style="margin-top:8px">Sprawdzam rozmiar zasobów importu w pamięci podręcznej…</div>
+      <button class="btn" id="bezpClearCache" type="button" style="margin-top:10px" disabled>Usuń zasoby importu z cache</button>
     </section>
     <section class="bezp-wide" aria-labelledby="bezpBazaTyt">
       <div class="bezp-row"><b id="bezpBazaTyt">Poprawność bazy</b><span class="bezp-stan" id="bezpDbState">Jeszcze niesprawdzona</span></div>
@@ -31414,9 +31483,9 @@ body.note-grid-open #toast{
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v849";
-const APP_BUILD_DATE = "2026-12-22";
-const APP_FULL_VERSION = "5.0 (v849)";
+const APP_BUILD = "v850";
+const APP_BUILD_DATE = "2026-12-23";
+const APP_FULL_VERSION = "5.0 (v850)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -34887,7 +34956,9 @@ async function boot(){
     idb.onclose=()=>{idb=null;pokazBrakPamieci();};
     if(navigator.storage && navigator.storage.persist){
       navigator.storage.persist().then(trwaly=>{
+        window._pamiecTrwala = !!trwaly;
         if(trwaly) console.info("Pamięć trwała IndexedDB aktywna.");
+        else console.warn("Przeglądarka nie przyznała pamięci trwałej — kopie zapasowe są szczególnie ważne.");
       }).catch(()=>{});
     }
   }catch(e){ console.warn("IndexedDB niedostępne", e); pokazBrakPamieci(); }
@@ -34992,6 +35063,16 @@ async function boot(){
     });
     obserwuj.observe(okno, {attributes:true, attributeFilter:["class"]});
   }, 400);
+  /* Skróty z ikony aplikacji (manifest): ?v=centrum / ?v=plan.
+     Parametr usuwamy z adresu, żeby odświeżenie nie wymuszało widoku. */
+  try{
+    const _skrot = new URLSearchParams(location.search).get("v");
+    if((_skrot === "centrum" || _skrot === "plan") && typeof centrumPokaz === "function"){
+      centrumPokaz(_skrot === "plan" ? "czytanie-chronologiczne" : "centrum");
+      const _u = new URL(location.href); _u.searchParams.delete("v");
+      history.replaceState(null, "", _u.pathname + _u.search + _u.hash);
+    }
+  }catch(e){ console.warn("Skrót z ikony aplikacji:", e); }
   // tryb offline: zapamiętaj aplikację w pamięci podręcznej urządzenia
   if(location.protocol.indexOf("http")===0 && "serviceWorker" in navigator) zarejestrujSW();
   /* Uzgadnianie z drugim urządzeniem — dopiero po pierwszym renderowaniu, żeby
@@ -52354,6 +52435,20 @@ const KLUCZ_UCHWYT_KOPII = "kopiaPlik";
    Zapory przed plikiem, który nie jest kopią notatek, i przed spreparowanym
    plikiem, który miałby zapchać pamięć urządzenia. */
 const MAX_KOPIA_JSON = 300 * 1024 * 1024;
+const MAX_KOPIA_JSON_MOBILE = 80 * 1024 * 1024;
+/* Na telefonie cały plik kopii jest wczytywany do pamięci i parsowany jako
+   JSON — limit 300 MB ubiłby kartę zamiast pokazać komunikat. */
+function limitKopiiJson(){
+  return (typeof importNaUrzadzeniuMobilnym==="function" && importNaUrzadzeniuMobilnym())
+    ? MAX_KOPIA_JSON_MOBILE : MAX_KOPIA_JSON;
+}
+function komunikatLimituKopii(rozmiar){
+  const limit = limitKopiiJson();
+  return "Plik ma "+ludzkiRozmiar(rozmiar)+", a na tym urządzeniu dopuszczalne jest do "+
+    ludzkiRozmiar(limit)+(limit===MAX_KOPIA_JSON_MOBILE
+      ? " — tak dużą kopię wczytaj na komputerze, żeby telefon nie zawiesił się przy parsowaniu"
+      : " — to nie wygląda na kopię notatek");
+}
 const MAX_NOTATEK    = 200000;
 const MAX_ETYKIET    = 5000;
 /* Zakładki i szablony też potrzebują kresu. Nie ze względu na miejsce — jest ich
@@ -52537,6 +52632,76 @@ async function bezpPokazPamiec(){
     bezpStan("bezpStorageState","warn","Brak danych");
   }
 }
+/* Zasoby importu pobierane przy pierwszym użyciu (lista OPTIONAL w sw.js).
+   Można je usunąć z cache bez ryzyka dla notatek — pobiorą się ponownie
+   przy następnym imporcie. */
+const BEZP_ZASOBY_IMPORTU = [
+  "./lib/html2pdf.bundle.min.js",
+  "./lib/smart-import/mammoth.browser.min.js",
+  "./lib/smart-import/pdf.min.js",
+  "./lib/smart-import/pdf.worker.min.js",
+  "./lib/smart-import/tesseract.min.js",
+  "./lib/smart-import/tesseract.worker.min.js",
+  "./lib/smart-import/tesseract-core-lstm.wasm.js",
+  "./lib/smart-import/lang/pol.traineddata.gz"
+];
+async function bezpPokazTrwalosc(){
+  const det=$("bezpPersistDetail"); if(!det) return;
+  try{
+    if(!(navigator.storage && navigator.storage.persisted)) throw new Error("brak persisted");
+    const trwala = await navigator.storage.persisted();
+    window._pamiecTrwala = !!trwala;
+    det.innerHTML = trwala
+      ? "Pamięć trwała: <strong>przyznana</strong> — przeglądarka nie powinna sama usuwać danych aplikacji."
+      : "Pamięć trwała: <strong>nieprzyznana</strong> — przeglądarka (zwłaszcza iOS przy dłuższym nieużywaniu) może usunąć dane witryny. <strong>Rób kopie zapasowe lub włącz synchronizację</strong>, a aplikację trzymaj pod tym samym adresem.";
+  }catch(e){
+    det.textContent = "Ta przeglądarka nie informuje, czy dane są chronione przed automatycznym usunięciem. Rób kopie zapasowe.";
+  }
+}
+async function bezpRozmiarZasobowImportu(){
+  if(!window.caches) return null;
+  let suma=0, ile=0;
+  const nazwy = await caches.keys();
+  for(const nazwa of nazwy){
+    const c = await caches.open(nazwa);
+    for(const rel of BEZP_ZASOBY_IMPORTU){
+      const res = await c.match(new URL(rel, location.href).href);
+      if(res){ ile++; try{ suma += (await res.clone().blob()).size; }catch(_){} }
+    }
+  }
+  return {suma, ile};
+}
+async function bezpPokazCache(){
+  const det=$("bezpCacheDetail"), btn=$("bezpClearCache");
+  if(!det) return;
+  try{
+    const r = await bezpRozmiarZasobowImportu();
+    if(!r) throw new Error("brak caches");
+    det.innerHTML = r.ile
+      ? "Zasoby importu (PDF/OCR) w pamięci podręcznej: <strong>"+bezpBajty(r.suma)+"</strong>. Usunięcie ich nie rusza notatek — pobiorą się ponownie przy następnym imporcie."
+      : "Zasoby importu (PDF/OCR) nie zajmują miejsca w pamięci podręcznej — pobiorą się przy pierwszym imporcie.";
+    if(btn) btn.disabled = !r.ile;
+  }catch(e){
+    det.textContent = "Ta przeglądarka nie udostępnia informacji o pamięci podręcznej aplikacji.";
+    if(btn) btn.disabled = true;
+  }
+}
+async function bezpUsunZasobyImportu(){
+  const btn=$("bezpClearCache"); if(btn) btn.disabled=true;
+  try{
+    const nazwy = await caches.keys();
+    for(const nazwa of nazwy){
+      const c = await caches.open(nazwa);
+      for(const rel of BEZP_ZASOBY_IMPORTU){
+        await c.delete(new URL(rel, location.href).href);
+      }
+    }
+    toastOk("Usunięto zasoby importu z pamięci podręcznej");
+  }catch(e){
+    toastErr("Nie udało się usunąć zasobów importu");
+  }
+  bezpPokazCache(); bezpPokazPamiec();
+}
 async function odswiezCentrumBezpieczenstwa(){
   const zywe=notes.filter(n=>!n.del).length, kosz=notes.length-zywe;
   $("bezpNotes").textContent=zywe.toLocaleString("pl-PL");
@@ -52547,7 +52712,7 @@ async function odswiezCentrumBezpieczenstwa(){
   const iso=lsGet(KP+"LastBkIso",null)||lsGet(KP+"LastBk",null), dni=backupDaysAgo(), dirty=+(lsGet(KP+"Dirty",0)||0);
   $("bezpBackup").textContent=!iso?"Brak":dni===0?"Dzisiaj":dni===1?"Wczoraj":dni+" dni temu";
   $("bezpBackupSub").textContent=!iso?"zrób pierwszą kopię":(bezpLadnaData(iso)+(dirty?" · "+dirty+" zmian poza kopią":" · aktualna"));
-  bezpPokazPamiec();
+  bezpPokazPamiec(); bezpPokazTrwalosc(); bezpPokazCache();
 }
 function bezpPokazKontrole(w){
   if(!w)return;
@@ -52596,7 +52761,7 @@ async function bezpSprawdzPlikKopii(file){
   try{
     if(!file)throw new Error("Nie wybrano pliku");
     if(!file.size)throw new Error("Plik jest pusty");
-    if(file.size>MAX_KOPIA_JSON)throw new Error("Plik jest większy niż dopuszczalny limit "+bezpBajty(MAX_KOPIA_JSON));
+    if(file.size>limitKopiiJson())throw new Error(komunikatLimituKopii(file.size));
     let data; try{data=JSON.parse(await file.text());}catch(_){throw new Error("To nie jest poprawny plik JSON");}
     if(!data||typeof data!=="object"||!Array.isArray(data.notes)||!Array.isArray(data.tags))throw new Error("Plik nie ma struktury kopii JW Study");
     if(data.notes.length>MAX_NOTATEK||data.tags.length>MAX_ETYKIET)throw new Error("Plik przekracza bezpieczny limit liczby rekordów");
@@ -52623,6 +52788,7 @@ function otworzCentrumBezpieczenstwa(){
 }
 $("btnBackup").onclick=otworzCentrumBezpieczenstwa;
 $("bezpCheckDb").onclick=()=>sprawdzBazeDanych(true);
+$("bezpClearCache").onclick=()=>bezpUsunZasobyImportu();
 $("bezpMakeBackup").onclick=async()=>{await exportJson();setTimeout(()=>{odswiezCentrumBezpieczenstwa();bezpWynik("ok","Kopia została przygotowana. Zachowaj plik poza tym urządzeniem — najlepiej także w iCloud, OneDrive lub Dysku Google.");},120);};
 $("bezpCheckBackup").onclick=()=>$("bezpBackupInput").click();
 $("bezpBackupInput").onchange=e=>bezpSprawdzPlikKopii(e.target.files&&e.target.files[0]);
@@ -52827,9 +52993,8 @@ async function handleJsonFile(e){
   if(!f) return;
   let tekstPliku;
   try{
-    if(f.size > MAX_KOPIA_JSON)
-      throw new Error("Plik ma "+ludzkiRozmiar(f.size)+", a dopuszczalne jest do "+
-                      ludzkiRozmiar(MAX_KOPIA_JSON)+" — to nie wygląda na kopię notatek");
+    if(f.size > limitKopiiJson())
+      throw new Error(komunikatLimituKopii(f.size));
     if(f.size === 0) throw new Error("Plik jest pusty");
     tekstPliku = await f.text();
   }catch(err){ toastErr("Nie wczytano kopii: "+err.message); return; }
@@ -52852,9 +53017,8 @@ async function wczytajKopieZTekstu(tekstPliku){
     }
     if(!idb){ pokazBrakPamieci(); throw bladBrakuPamieci(); }
     const f = {size: (tekstPliku||"").length};
-    if(f.size > MAX_KOPIA_JSON)
-      throw new Error("Dane mają "+ludzkiRozmiar(f.size)+", a dopuszczalne jest do "+
-                      ludzkiRozmiar(MAX_KOPIA_JSON)+" — to nie wygląda na kopię notatek");
+    if(f.size > limitKopiiJson())
+      throw new Error(komunikatLimituKopii(f.size));
     const tekst = (tekstPliku||"").trim();
     if(!tekst) throw new Error("Nie ma czego wczytać — plik jest pusty");
     try{ data = JSON.parse(tekst); }
@@ -66571,7 +66735,8 @@ function _centrPokazModalPrzypomnienia(){
     + '<div class="plan-rem-channel-info" onclick="const i=$(\'planRemBrowserInp\');if(i)i.click();">'
     + '<span class="icon">🌐</span>'
     + '<div>'
-    + '<div>Powiadomienia przeglądarki (Web Push)</div>'
+    + '<div>Powiadomienia przeglądarki (lokalne)</div>'
+    + '<div style="font-size:11.5px;color:var(--cen-text-muted);margin-top:2px;">Działają tylko, gdy aplikacja jest otwarta lub działa w tle — po jej zamknięciu przypomnienie nie przyjdzie. To nie jest prawdziwy Web Push z serwera.</div>'
     + '<div style="margin-top:2px;">' + permBadge + '</div>'
     + '</div>'
     + '</div>'
@@ -66694,7 +66859,7 @@ function _centrInicjujZdarzeniaModalaPrzypomnienia(){
       }
       return;
     }
-    // Prośba o uprawnienia Web Push
+    // Prośba o uprawnienia do powiadomień lokalnych
     const permBtn = ev.target.closest("#planRemReqPermBtn, .plan-rem-perm-btn");
     if(permBtn){
       if("Notification" in window){
@@ -67608,8 +67773,23 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
-          <span class="cl-ver-num">v727</span>
+          <span class="cl-ver-num">v850</span>
           <span class="cl-ver-tag latest">Najnowsza</span>
+          <span class="cl-ver-date">23 grudnia 2026</span>
+        </div>
+        <div class="cl-ver-title">Poprawki po audycie: bezpieczeństwo, aktualizacja i czytelność</div>
+        <ul class="cl-ver-list">
+          <li><b>Dysk Google bezpieczniej:</b> token dostępu jest trzymany tylko w pamięci aplikacji, a biblioteka logowania Google ładuje się dopiero przy łączeniu konta. Po ponownym otwarciu aplikacji sesję odnowisz jednym kliknięciem „Uzgodnij z Dyskiem Google”.</li>
+          <li><b>Aktualizacja dopiero po zgodzie:</b> nowa wersja nie przejmuje już kontroli sama — czeka na kliknięcie „Aktualizuj”.</li>
+          <li><b>Motyw ciemny:</b> naprawiono kontrast pola wyszukiwania; przyciski w nagłówku telefonu mają większy obszar dotyku, a drobny tekst pomocniczy jest czytelniejszy.</li>
+          <li><b>Skróty z ikony aplikacji</b> „Centrum” i „Plan” prowadzą teraz do właściwych widoków.</li>
+          <li><b>Centrum bezpieczeństwa</b> pokazuje status pamięci trwałej i rozmiar zasobów importu w cache, z możliwością ich usunięcia.</li>
+          <li><b>Bezpieczniejsze limity importu</b> na telefonie oraz jasna informacja, że przypomnienia działają lokalnie, gdy aplikacja jest otwarta.</li>
+        </ul>
+      </div>
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v727</span>
           <span class="cl-ver-date">3 grudnia 2026</span>
         </div>
         <div class="cl-ver-title">Rozbudowana Mapa Myśli: Kreator z notatki, 3 układy, wersety i spójność motywów</div>
@@ -73790,6 +73970,17 @@ const SYNC_HIST_NA_NOTATKE = 20;
 const SYNC_HIST_BUDZET = 8 * 1024 * 1024;   // znaków treści wersji łącznie
 /* Zapory na wczytywany plik — te same, co przy kopii zapasowej. */
 const SYNC_MAX_PLIK = 400 * 1024 * 1024;
+const SYNC_MAX_PLIK_MOBILE = 100 * 1024 * 1024;
+function limitPlikuSync(){
+  return (typeof importNaUrzadzeniuMobilnym==="function" && importNaUrzadzeniuMobilnym())
+    ? SYNC_MAX_PLIK_MOBILE : SYNC_MAX_PLIK;
+}
+function komunikatLimituSync(rozmiar){
+  const limit = limitPlikuSync();
+  return "Plik ma " + ludzkiRozmiar(rozmiar) + ", a na tym urządzeniu dopuszczalne jest do " +
+    ludzkiRozmiar(limit) + (limit===SYNC_MAX_PLIK_MOBILE
+      ? " — tak duży plik uzgodnij najpierw na komputerze" : "");
+}
 
 /* ——— STAN ——— */
 let syncPracuje  = false;    // trwa uzgadnianie — drugie nie wchodzi
@@ -74935,8 +75126,7 @@ async function syncTeraz(powod){
     }
     let wynik = null;
     if(plik && plik.size){
-      if(plik.size > SYNC_MAX_PLIK) throw new Error("Plik ma " + ludzkiRozmiar(plik.size) +
-        ", a dopuszczalne jest do " + ludzkiRozmiar(SYNC_MAX_PLIK));
+      if(plik.size > limitPlikuSync()) throw new Error(komunikatLimituSync(plik.size));
       const tekst = await plik.text();
       let dane;
       try{ dane = JSON.parse(tekst); }
@@ -75022,9 +75212,8 @@ async function syncWyslij(){
 async function syncWczytajZPliku(plik){
   if(!plik) return;
   try{
-    if(plik.size > SYNC_MAX_PLIK)
-      throw new Error("Plik ma " + ludzkiRozmiar(plik.size) + ", a dopuszczalne jest do " +
-                      ludzkiRozmiar(SYNC_MAX_PLIK));
+    if(plik.size > limitPlikuSync())
+      throw new Error(komunikatLimituSync(plik.size));
     if(!plik.size) throw new Error("Plik jest pusty");
     const tekst = await plik.text();
     let dane;
@@ -75349,6 +75538,15 @@ const GDRIVE_DEFAULT_CLIENT_ID = "166477124593-tfcc6htjhgmljfa9ttm482cjph2ijj39.
 
 let _gdriveTokenClient = null;
 let _gdriveTokenPromise = null;
+/* Token dostępu Google trzymamy WYŁĄCZNIE w pamięci uruchomionej aplikacji.
+   W localStorage zostaje tylko flaga włączenia synchronizacji i dane
+   niesekretne — tokenu nie da się więc odczytać po restarcie ani wykraść
+   z trwałej pamięci przeglądarki. Po ponownym otwarciu aplikacji sesję
+   odnawia jedno kliknięcie „Uzgodnij z Dyskiem Google”.
+   Migracja: usuń token zapisany przez starsze wersje. */
+let _gdriveToken = "";
+let _gdriveTokenExp = 0;
+try{ localStorage.removeItem(GDRIVE_K_TOKEN); localStorage.removeItem(GDRIVE_K_EXP); }catch(_){}
 let _gdriveSyncPracuje = false;
 let _gdriveZwloka = null;
 let _gdriveStanOpis = "";
@@ -75375,16 +75573,18 @@ function gdriveUstawClientId(id){
   lsSet(GDRIVE_K_CLIENT_ID, (id || "").trim());
   _gdriveTokenClient = null;
   _gdriveTokenPromise = null;
+  _gdriveToken = ""; _gdriveTokenExp = 0;
 }
 function gdrivePobierzToken(){
-  const tok = lsGet(GDRIVE_K_TOKEN, "");
-  if(!tok) return null;
-  const exp = Number(lsGet(GDRIVE_K_EXP, 0));
-  if(exp && Date.now() >= exp) return null;
-  return tok;
+  if(!_gdriveToken) return null;
+  if(_gdriveTokenExp && Date.now() >= _gdriveTokenExp) return null;
+  return _gdriveToken;
 }
 function gdriveCzyZalogowany(){
-  return lsGet(GDRIVE_K_AUTO, "0") === "1" && (!!lsGet(GDRIVE_K_USER, "") || !!lsGet(GDRIVE_K_TOKEN, ""));
+  /* Flaga AUTO oznacza „synchronizacja włączona / konto połączone”.
+     Sam token żyje tylko w pamięci, więc po restarcie aplikacji konto
+     nadal jest połączone, ale sesję trzeba odnowić kliknięciem. */
+  return lsGet(GDRIVE_K_AUTO, "0") === "1";
 }
 function gdrivePobierzUzytkownika(){
   try{
@@ -75429,8 +75629,8 @@ async function gdriveZapewnijWaznyToken(wymus = false, interaktywne = false){
   if(!clientId) return null;
 
   // Jeśli mamy jeszcze ważny token i nie wymuszono odświeżenia — użyj go
-  const obecny = lsGet(GDRIVE_K_TOKEN, "");
-  const exp = Number(lsGet(GDRIVE_K_EXP, 0));
+  const obecny = _gdriveToken;
+  const exp = _gdriveTokenExp;
   if(obecny && (!exp || Date.now() < exp) && !wymus){
     return obecny;
   }
@@ -75441,7 +75641,7 @@ async function gdriveZapewnijWaznyToken(wymus = false, interaktywne = false){
   // W tle nigdy nie wywołujemy requestAccessToken() — odnowienie następuje tylko po kliknięciu użytkownika.
   if(!interaktywne){
     if(!obecny || (exp && Date.now() >= exp)){
-      _gdriveStanOpis = "Sesja Google wygasła — kliknij Synchronizuj, aby odnowić";
+      _gdriveStanOpis = "Synchronizacja włączona — kliknij „Uzgodnij z Dyskiem Google”, aby odnowić sesję";
       if(typeof gdriveOdswiezUI === "function") gdriveOdswiezUI();
       if(typeof odswiezWskaznikSync === "function") odswiezWskaznikSync();
       return null;
@@ -75497,9 +75697,9 @@ async function gdriveZapewnijWaznyToken(wymus = false, interaktywne = false){
             return zakoncz(null);
           }
           if(resp && resp.access_token){
-            const nowyExp = Date.now() + ((Number(resp.expires_in) || 3600) - 120) * 1000;
-            lsSet(GDRIVE_K_TOKEN, resp.access_token);
-            lsSet(GDRIVE_K_EXP, String(nowyExp));
+            _gdriveTokenExp = Date.now() + ((Number(resp.expires_in) || 3600) - 120) * 1000;
+            _gdriveToken = resp.access_token;
+            try{ localStorage.removeItem(GDRIVE_K_TOKEN); localStorage.removeItem(GDRIVE_K_EXP); }catch(_){}
             lsSet(GDRIVE_K_AUTO, "1");
 
             gdriveOdswiezUI();
@@ -75547,11 +75747,12 @@ async function gdriveZaloguj(promptConsent){
 }
 
 function gdriveWyloguj(){
-  const token = lsGet(GDRIVE_K_TOKEN, "");
+  const token = _gdriveToken;
   if(token && window.google && google.accounts && google.accounts.oauth2 && google.accounts.oauth2.revoke){
     try { google.accounts.oauth2.revoke(token, ()=>{}); } catch(_){}
   }
   _gdriveTokenPromise = null;
+  _gdriveToken = ""; _gdriveTokenExp = 0;
   try { localStorage.removeItem(GDRIVE_K_TOKEN); } catch(_){}
   try { localStorage.removeItem(GDRIVE_K_EXP); } catch(_){}
   try { localStorage.removeItem(GDRIVE_K_USER); } catch(_){}
@@ -75705,7 +75906,7 @@ async function gdriveSyncTeraz(powod){
         const teraz = Date.now();
         if(!window._gdriveLastExpiredToast || (teraz - window._gdriveLastExpiredToast) > 60000){
           window._gdriveLastExpiredToast = teraz;
-          toastErr("Sesja Google wygasła — otwórz Synchronizację i kliknij „Uzgodnij z Dyskiem Google”, aby wysłać zmiany");
+          toastErr("Sesja Google do odnowienia — otwórz Synchronizację i kliknij „Uzgodnij z Dyskiem Google”, aby wysłać zmiany");
         }
       }
       return null;
@@ -75976,7 +76177,7 @@ function gdriveOdswiezUI(){
     const tokenWazny = !!gdrivePobierzToken();
     const oczekujeKonflikt = !!gdrivePobierzKonflikt();
     const dotClass = _gdriveSyncPracuje ? "syncing" : (tokenWazny ? "online" : "idle");
-    const statusTxt = _gdriveSyncPracuje ? "Trwa synchronizacja…" : (oczekujeKonflikt ? "Czeka decyzja o rozbieżnościach" : (tokenWazny ? "Połączono z Dyskiem Google" : "Sesja Google wygasła — kliknij „Uzgodnij z Dyskiem Google”"));
+    const statusTxt = _gdriveSyncPracuje ? "Trwa synchronizacja…" : (oczekujeKonflikt ? "Czeka decyzja o rozbieżnościach" : (tokenWazny ? "Połączono z Dyskiem Google" : "Synchronizacja włączona — kliknij „Uzgodnij z Dyskiem Google”, aby odnowić sesję"));
     const tytulKarty = user && (user.name || user.email) ? (user.name || user.email) : statusTxt;
 
     kontener.innerHTML = `
@@ -76010,7 +76211,7 @@ function gdriveOdswiezUI(){
           </button>
           <button type="button" class="btn" id="btnGDriveLogout">Rozłącz konto</button>
         </div>
-        <div class="st-hint">Notatki, etykiety i zakładki synchronizują się w 100% prywatnie przez ukryty folder aplikacji na Twoim Dysku Google (bez dostępu do profilu, e-maila ani prywatnych plików).</div>
+        <div class="st-hint">Notatki, etykiety i zakładki synchronizują się prywatnie przez ukryty folder aplikacji na Twoim Dysku Google (bez dostępu do profilu, e-maila ani prywatnych plików). Token dostępu jest trzymany tylko w pamięci aplikacji — po jej ponownym otwarciu odnowisz sesję jednym kliknięciem „Uzgodnij z Dyskiem Google”.</div>
       </div>
     `;
     const btnSync = kontener.querySelector("#btnGDriveSyncNow");
@@ -76020,7 +76221,7 @@ function gdriveOdswiezUI(){
   } else if(clientId){
     kontener.innerHTML = `
       <div class="gdrive-card">
-        <div class="st-hint">Połącz aplikację ze swoim kontem Google, aby notatki synchronizowały się w 100% automatycznie w tle. <b>Aplikacja prosi tylko o dostęp do własnego ukrytego folderu (nie ma dostępu do Twojego e-maila, nazwiska ani prywatnych plików).</b></div>
+        <div class="st-hint">Połącz aplikację ze swoim kontem Google, aby notatki synchronizowały się automatycznie w tle. <b>Aplikacja prosi tylko o dostęp do własnego ukrytego folderu (nie ma dostępu do Twojego e-maila, nazwiska ani prywatnych plików).</b></div>
         <div class="st-row" style="align-items:center;gap:10px;">
           <button type="button" class="btn primary" id="btnGDriveLogin" style="display:inline-flex;align-items:center;gap:8px;padding:9px 16px;">
             <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
@@ -76092,8 +76293,8 @@ function odswiezWskaznikSync(){
     if(!tokenWazny){
       klasa = "sync-red";
       opis = dirty > 0
-        ? "Sesja Google wygasła (" + dirty + " zmian oczekuje) — kliknij, aby odnowić"
-        : "Sesja Google wygasła — kliknij, aby odświeżyć synchronizację";
+        ? "Sesja Google do odnowienia (" + dirty + " zmian oczekuje) — kliknij, aby odnowić"
+        : "Sesja Google do odnowienia — kliknij, aby odświeżyć synchronizację";
     } else if(dirty > 0){
       klasa = "sync-yellow";
       opis = "Dysk Google: " + dirty + " zmian oczekuje na zapis";
