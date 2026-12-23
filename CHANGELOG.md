@@ -1,3 +1,12 @@
+## 5.0 — 2026-12-23 (Klawiatura zewnętrzna na iPadzie po powrocie do aplikacji — v856)
+
+- **Przyczyna (potwierdzona raportem diagnostycznym [2A]):** po powrocie z innej aplikacji kod robił `blur()` na edytorze i po ~140 ms programowo fokusował ukrytą textarea „mostu klawiatury” (`jwIpadKeyboardProxy`) bez gestu użytkownika. Sesja wejścia UIKit/WebKit umierała: mimo fokusu w DOM nie docierał żaden `keydown`/`beforeinput` z klawiatury Bluetooth, kursor nie migał, dotknięcie tekstu nie przywracało pisania (handler dotyku w fazie capture robił sztuczne `blur()`/`focus()` przed natywną obsługą dotyku), pomagało tylko usunięcie aplikacji z tła. Przed ingerencją kodu aktywny był nadal edytor.
+- **Usunięto most klawiatury:** aplikacja po powrocie nie tworzy i nie fokusuje ukrytego pola, nie robi `blur()` na edytorze i nie przypisuje bezwarunkowo `contentEditable`. WebKit sam przywraca first respondera; pisanie z klawiatury zewnętrznej ma działać od razu albo po jednym dotknięciu tekstu.
+- **Dotknięcie tekstu natywne:** usunięto handler `pointerdown`/`touchstart` capture ze sztucznym `blur()`/`focus()`. Zaznaczanie tekstu, ustawianie kursora i klawiatura ekranowa bez zmian.
+- **Okno nowej notatki:** powrót nie zabiera fokusu `#nnTitle`/`#nnContent`; na zwykłym `<input>` tytułu nie ustawia się już błędnie `contenteditable`.
+- **Handler insertText usunięty:** przed przełączeniem aplikacji natywna ścieżka `keydown → beforeinput → input` działała poprawnie, a handler wstawiający znaki przez `execCommand("insertText")` mógł ukraść znak z pola tytułu do treści notatki i omijał autokorektę. Zostaje tylko bezpiecznik oddający fokus edytorowi (także nowej notatce), gdy fokus jest na `body`.
+- Bez zmian: zapis szkicu przy ukryciu, odblokowywanie wiszących akcji po powrocie, diagnostyka [2A] (pole `proxyKlawiatury` zawsze `false`), dane i format kopii zapasowych.
+
 ## 5.0 — 2026-12-23 (Synchronizacja dużych plików bez limitu 45 s — v855)
 
 - **Przyczyna:** cały plik synchronizacji (przy 12 tys. notatek wiele MB) był wysyłany jednym żądaniem z limitem 45 s; na wolniejszym łączu abort kasował całość i synchronizacja kończyła się komunikatem „Przekroczono 45 s podczas wysyłania danych Dysku Google”, bez ponowienia i bez postępu.

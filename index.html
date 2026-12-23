@@ -29168,7 +29168,7 @@ html[data-theme="oled"] .ncontent div.callout::before{
 <header id="appHeader">
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v855</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v856</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -29223,13 +29223,13 @@ html[data-theme="oled"] .ncontent div.callout::before{
   <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v855)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v856)">
         <img src="icon-192.png" width="44" height="44" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v855</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v856</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v855) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v855</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v856) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v856</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -31687,9 +31687,9 @@ html[data-theme="oled"] .ncontent div.callout::before{
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v855";
+const APP_BUILD = "v856";
 const APP_BUILD_DATE = "2026-12-23";
-const APP_FULL_VERSION = "5.0 (v855)";
+const APP_FULL_VERSION = "5.0 (v856)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -34518,7 +34518,7 @@ function zapiszDiagEdytora(typ, e){
       viewport:vv ? {width:Math.round(vv.width),height:Math.round(vv.height),offsetTop:Math.round(vv.offsetTop),scale:vv.scale} : null,
       screen:String(window.innerWidth)+"x"+String(window.innerHeight)+"@"+String(window.devicePixelRatio||1),
       standalone:!!(navigator.standalone || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)),
-      proxyKlawiatury:!!window._jwIpadProxyActive,
+      proxyKlawiatury:false, /* v856: most klawiatury usuniety; pole zostaje dla zgodnosci raportu */
       platform:navigator.platform || "",
       maxTouchPoints:navigator.maxTouchPoints || 0,
       przodkowie,
@@ -34624,7 +34624,7 @@ function odblokujWiszaceAkcjePoPowrocie(){
       const contEl = card.querySelector(".ncontent");
       [titleEl, contEl].forEach(el => {
         if(!el) return;
-        if(el.getAttribute("contenteditable") !== "true"){
+        if(el.tagName !== "INPUT" && el.tagName !== "TEXTAREA" && el.getAttribute("contenteditable") !== "true"){
           el.setAttribute("contenteditable", "true");
           el.contentEditable = "true";
         }
@@ -34649,7 +34649,9 @@ function odblokujWiszaceAkcjePoPowrocie(){
     const mTitle = $("nnTitle"), mCont = $("nnContent");
     [mTitle, mCont].forEach(el => {
       if(!el) return;
-      if(el.getAttribute("contenteditable") !== "true"){
+      /* #nnTitle to zwykly <input> — contenteditable na nim jest bledne
+         i moze psuc sesje klawiatury; edytowalnosc dotyczy tylko #nnContent. */
+      if(el.tagName !== "INPUT" && el.tagName !== "TEXTAREA" && el.getAttribute("contenteditable") !== "true"){
         el.setAttribute("contenteditable", "true");
         el.contentEditable = "true";
       }
@@ -34733,12 +34735,17 @@ function przywrocStanEdycjiPoPowrocie(){
     const pole = stan.pole && stan.pole.isConnected ? stan.pole : ce;
     if(!pole || !pole.isConnected) return;
     try{
-      /* Nie wywołujemy focus() automatycznie po pageshow/visibilitychange.
-         WebKit na iPadOS potrafi wtedy uznać contenteditable za aktywne, ale
-         zablokować jego responder klawiatury. Focus nastąpi dopiero po
-         rzeczywistym dotknięciu pola (handler pointerdown poniżej). */
-      pole.contentEditable = "true";
-      pole.setAttribute("contenteditable","true");
+      /* v856: nie wywołujemy focus() ani blur() po powrocie i nie
+         przypisujemy contentEditable, gdy juz jest ustawione. Raport
+         diagnostyczny [2A] pokazal, ze przed ingerencja kodu aktywny byl
+         nadal edytor, a blur + programowy fokus ukrytego proxy zabijaly
+         sesje klawiatury sprzetowej (brak keydown mimo fokusu w DOM).
+         Zostawiamy naturalne przywrocenie first respondera przez WebKit;
+         ewentualny fokus nastapi po rzeczywistym dotknieciu pola. */
+      if(pole.tagName !== "INPUT" && pole.tagName !== "TEXTAREA" && pole.getAttribute("contenteditable") !== "true"){
+        pole.contentEditable = "true";
+        pole.setAttribute("contenteditable","true");
+      }
       pole.inert = false;
       pole.removeAttribute("aria-disabled");
       pole.style.pointerEvents = "auto";
@@ -34749,52 +34756,26 @@ function przywrocStanEdycjiPoPowrocie(){
     }catch(_){ }
   }, 90);
 }
-/* Pierwsze dotknięcie po powrocie jest dodatkowym punktem odzyskania fokusu.
-   WebKit potrafi pominąć focusin, mimo że dotknięto tekstu contenteditable. */
-function reaktywujPolePoDotknieciu(e){
-  const pole = e.target && e.target.closest ? e.target.closest('.ncard.editing .ntitle, .ncard.editing .ncontent, #modalNew.show #nnTitle, #modalNew.show #nnContent') : null;
-  if(!pole) return;
-  /* Nie uzależniamy naprawy od visibilitychange/pagehide. iPadOS potrafi
-     pominąć oba zdarzenia, a pole nadal musi dać się dotknąć i pisać. */
-  if(!pole.isConnected) return;
-  try{
-    if(typeof wylaczMostKlawiaturyIPad === "function") wylaczMostKlawiaturyIPad();
-    const karta = pole.closest(".ncard");
-    const okno = pole.closest(".overlay");
-    [karta, okno, okno && okno.querySelector(".fsmodal")].forEach(el=>{
-      if(!el) return;
-      el.inert = false;
-      el.removeAttribute("aria-hidden");
-      el.style.pointerEvents = "auto";
-    });
-    pole.contentEditable = "true";
-    pole.setAttribute("contenteditable","true");
-    pole.inert = false;
-    pole.removeAttribute("aria-disabled");
-    pole.style.pointerEvents = "auto";
-    pole.style.userSelect = "text";
-    pole.style.webkitUserSelect = "text";
-    pole.focus({preventScroll:true});
-    const sel=getSelection();
-    if(sel && !sel.rangeCount && pole.matches(".ncontent")){ const r=document.createRange(); r.selectNodeContents(pole); r.collapse(false); sel.removeAllRanges(); sel.addRange(r); }
-  }catch(_){ }
-}
-document.addEventListener("pointerdown", reaktywujPolePoDotknieciu, true);
-document.addEventListener("touchstart", reaktywujPolePoDotknieciu, true);
+/* v856: dotkniecie tekstu po powrocie dziala NATYWNIE. Wczesniejszy handler
+   pointerdown/touchstart w fazie capture robil sztuczne blur()/focus() jeszcze
+   przed natywna obsluga dotyku przez WebKit (widac to w raporcie [2A]:
+   pointerdown -> blur proxy -> focusin edytora -> dopiero touchstart) i to
+   przerywalo procedure respondera w UIKit — klawiatura zewnetrzna nie
+   odzyskiwala dzialania nawet po dotknieciu, kursor nie migal. Bez handlera
+   dotkniecie samo ustawia kursor i sesje klawiatury, jak w kazdej innej
+   aplikacji; zaznaczanie tekstu i klawiatura ekranowa bez zmian. */
 function odblokujWiszaceAkcjePoPowrocieDebounced(){
   const now = Date.now();
   if(now - _ostatnieOdblokowanieTs < 400) return;
   _ostatnieOdblokowanieTs = now;
-  /* Po uśpieniu WebKit czasem trzyma stary, nieważny responder jako
-     activeElement. Pozostawienie go aktywnego powoduje, że kolejne dotknięcie
-     contenteditable nie otwiera już klawiatury. Jednorazowo zwalniamy tylko
-     ten zapisany element; następny pointerdown przejmie fokus synchronicznie. */
+  /* v856: po powrocie NIE robimy blur() na edytorze i NIE fokusujemy
+     programowo zadnego ukrytego pola. Raport [2A] dowiodl, ze to wlasnie
+     blur + fokus proxy po ~140 ms zabijaly sesje klawiatury sprzetowej:
+     po powrocie nie docieral zaden keydown/beforeinput mimo fokusu w DOM,
+     a dotkniecie tekstu nie przywracalo pisania. Przed ingerencja kodu
+     aktywny byl nadal edytor — WebKit sam przywraca first respondera.
+     Zdejmujemy tylko ewentualnie nieaktualne klasy klawiatury ekranowej. */
   if(_stanEdycjiPoPowrocie && now - _stanEdycjiPoPowrocie.savedAt < 10 * 60 * 1000){
-    const active = document.activeElement;
-    const zapisane = [_stanEdycjiPoPowrocie.pole, _stanEdycjiPoPowrocie.ce].filter(Boolean);
-    if(active && zapisane.includes(active) && typeof active.blur === "function"){
-      try { active.blur(); } catch(_){ }
-    }
     document.documentElement.classList.remove("kb-open","kb-hw-bar");
     document.documentElement.style.setProperty("--kb", "0px");
   }
@@ -34807,11 +34788,6 @@ function odblokujWiszaceAkcjePoPowrocieDebounced(){
   _powrotZablokujScrollDoKursora = now + 5000;
   odblokujWiszaceAkcjePoPowrocie();
   przywrocStanEdycjiPoPowrocie();
-  setTimeout(()=>{
-    if(document.visibilityState !== "visible" || typeof window.przygotujMostKlawiaturyIPad !== "function") return;
-    const ce = document.querySelector('#fsWrap .ncard.editing .ncontent[contenteditable="true"], .ncard.editing .ncontent[contenteditable="true"]');
-    if(ce) window.przygotujMostKlawiaturyIPad(ce);
-  },140);
 }
 document.addEventListener("visibilitychange", ()=>{
   if(document.visibilityState === "hidden") zapiszStanEdycjiPrzedTlem();
@@ -34821,130 +34797,40 @@ window.addEventListener("pageshow", odblokujWiszaceAkcjePoPowrocieDebounced);
 window.addEventListener("focus", odblokujWiszaceAkcjePoPowrocieDebounced);
 window.addEventListener("resume", odblokujWiszaceAkcjePoPowrocieDebounced);
 
-// Obsługa natychmiastowego pisania z klawiatury fizycznej (Magic Keyboard / Smart Folio)
+// Pisanie z klawiatury fizycznej po powrocie z innej aplikacji (v856).
+/* Usunieto "most klawiatury": ukryta textarea jwIpadKeyboardProxy fokusowana
+   programowo po powrocie oraz handler keydown wstawiajacy znaki przez
+   execCommand("insertText"). Raport diagnostyczny [2A] pokazal, ze po
+   powrocie zdarzenia klawiatury sprzetowej w ogole nie docieraly do strony
+   (martwa sesja wejscia UIKit mimo fokusu w DOM), a przed przelaczeniem
+   aplikacji natywna sciezka keydown -> beforeinput -> input dzialala
+   poprawnie. Handler insertText byl wiec zbedny, a jego fallback potrafil
+   ukrasc znak z pola tytulu do tresci notatki i omijal autokorekte.
+   Zostaje tylko bezpiecznik: gdy fokus jest na body (WebKit sam zdjal go
+   w tle), pierwszy znak z klawiatury oddaje fokus edytorowi — takze oknu
+   nowej notatki. Aktywnego pola edycji nie dotykamy. */
 (function zainstalujReaktywacjeKlawiaturyIOS(){
   if(window._kbIosReaktywatorZainstalowany) return;
   window._kbIosReaktywatorZainstalowany = true;
-
-  let _ipadProxy = null;
-  let _ipadProxyCe = null;
-  let _ipadProxyRange = null;
-  const isIPadOS = () => {
-    const ua = navigator.userAgent || "";
-    return navigator.maxTouchPoints > 1 && (/iPad|iPhone|iPod/.test(ua) || /Macintosh/.test(ua));
-  };
-  function przygotujMostKlawiaturyIPad(ce){
-    if(!isIPadOS() || !ce || !ce.isConnected) return false;
-    if(!_ipadProxy){
-      _ipadProxy = document.createElement("textarea");
-      _ipadProxy.id = "jwIpadKeyboardProxy";
-      _ipadProxy.setAttribute("aria-hidden","true");
-      _ipadProxy.setAttribute("autocomplete","off");
-      _ipadProxy.setAttribute("autocorrect","off");
-      _ipadProxy.setAttribute("spellcheck","false");
-      _ipadProxy.tabIndex = 0;
-      Object.assign(_ipadProxy.style,{position:"fixed",left:"1px",top:"1px",width:"2px",height:"2px",opacity:"0.01",zIndex:"100000",pointerEvents:"none",padding:"0",border:"0",background:"transparent"});
-      document.body.appendChild(_ipadProxy);
-      _ipadProxy.addEventListener("input",()=>{
-        if(!_ipadProxyCe || !_ipadProxyCe.isConnected || !_ipadProxyRange){ wylaczMostKlawiaturyIPad(); return; }
-        const tekst = _ipadProxy.value;
-        _ipadProxy.value = "";
-        if(!tekst) return;
-        try{
-          const r = _ipadProxyRange.cloneRange();
-          r.deleteContents();
-          const tn = document.createTextNode(tekst);
-          r.insertNode(tn);
-          r.setStartAfter(tn); r.collapse(true);
-          _ipadProxyRange = r.cloneRange();
-          const s = getSelection(); s.removeAllRanges(); s.addRange(r);
-          _ipadProxyCe.dispatchEvent(new InputEvent("input",{bubbles:true,inputType:"insertText",data:tekst}));
-        }catch(_){}
-      });
-      _ipadProxy.addEventListener("keydown",e=>{
-        if(e.key!=="Backspace" && e.key!=="Delete" && e.key!=="Enter") return;
-        if(!_ipadProxyRange || !_ipadProxyCe) return;
-        e.preventDefault();
-        try{
-          const r=_ipadProxyRange.cloneRange();
-          if(e.key==="Enter"){ r.insertNode(document.createElement("br")); r.collapse(false); }
-          else if(r.collapsed){ if(e.key==="Backspace" && r.startContainer.nodeType===3 && r.startOffset>0) r.setStart(r.startContainer,r.startOffset-1); else return; r.deleteContents(); }
-          _ipadProxyRange=r.cloneRange(); const s=getSelection(); s.removeAllRanges(); s.addRange(r);
-          _ipadProxyCe.dispatchEvent(new InputEvent("input",{bubbles:true,inputType:e.key==="Enter"?"insertParagraph":"deleteContentBackward"}));
-        }catch(_){}
-      });
-    }
-    const sel=getSelection();
-    let range=null;
-    if(sel && sel.rangeCount && ce.contains(sel.anchorNode)) range=sel.getRangeAt(0).cloneRange();
-    if(!range){ range=document.createRange(); range.selectNodeContents(ce); range.collapse(false); }
-    _ipadProxyCe=ce; _ipadProxyRange=range;
-    window._jwIpadProxyActive = true;
-    try{ _ipadProxy.focus({preventScroll:true}); return true; }catch(_){ return false; }
-  }
-  function wylaczMostKlawiaturyIPad(){
-    if(!_ipadProxy) return;
-    _ipadProxyCe=null; _ipadProxyRange=null; _ipadProxy.value="";
-    window._jwIpadProxyActive = false;
-    try{ if(document.activeElement===_ipadProxy) _ipadProxy.blur(); }catch(_){}
-  }
-  window.przygotujMostKlawiaturyIPad = przygotujMostKlawiaturyIPad;
-  window.wylaczMostKlawiaturyIPad = wylaczMostKlawiaturyIPad;
-
-  /* iPadOS po powrocie z innej aplikacji potrafi dostarczyć keydown z
-     klawiatury sprzętowej, ale nie wykonać domyślnego insertText dla
-     contenteditable. Dotykowa klawiatura działa wtedy poprawnie, bo korzysta
-     z beforeinput. Ten most dotyczy wyłącznie iPadOS bez otwartej klawiatury
-     ekranowej; Mac i zwykła ścieżka Safari pozostają nietknięte. */
-  const jestIPadOS = () => {
-    const ua = navigator.userAgent || "";
-    return navigator.maxTouchPoints > 1 && (/iPad|iPhone|iPod/.test(ua) || /Macintosh/.test(ua));
-  };
-  document.addEventListener("keydown", e => {
-    if(!jestIPadOS() || document.documentElement.classList.contains("kb-open")) return;
-    if(e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || !e.key || e.key.length !== 1) return;
-    const ce = e.target && e.target.closest ? e.target.closest('.ncontent[contenteditable="true"]') : null;
-    const pole = ce || document.querySelector('#fsWrap .ncard.editing .ncontent[contenteditable="true"], .ncard.editing .ncontent[contenteditable="true"]');
-    if(!pole || !pole.isConnected) return;
-    try{
-      if(document.activeElement !== pole) pole.focus({preventScroll:true});
-      const sel = getSelection();
-      if(!sel || !sel.rangeCount || !pole.contains(sel.anchorNode)){
-        const r = document.createRange(); r.selectNodeContents(pole); r.collapse(false);
-        sel.removeAllRanges(); sel.addRange(r);
-      }
-      e.preventDefault();
-      const inserted = document.execCommand("insertText", false, e.key);
-      if(!inserted){
-        const r = sel.getRangeAt(0); r.deleteContents(); r.insertNode(document.createTextNode(e.key));
-        r.collapse(false); sel.removeAllRanges(); sel.addRange(r);
-        pole.dispatchEvent(new InputEvent("input", {bubbles:true, inputType:"insertText", data:e.key}));
-      }
-    }catch(_){ }
-  }, true);
-
-  // Obsługa pisania z klawiatury zewnętrznej po powrocie z innej aplikacji
   document.addEventListener("keydown", (e) => {
     if(e.key && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey){
       const akt = document.activeElement;
       /* Jeżeli edytor jest aktywny, NIE wolno robić blur()/focus() w trakcie
          keydown. iPadOS może wtedy anulować domyślne wstawienie znaku z
-         klawiatury sprzętowej. Dotyk/pointerdown zajmuje się reaktywacją pola
-         przed pisaniem, a aktywnemu contenteditable oddajemy zdarzenie bez
-         ingerencji. */
+         klawiatury sprzętowej. Aktywnemu polu oddajemy zdarzenie bez
+         ingerencji — natywne wstawianie znaku robi WebKit. */
       if(akt && (akt.isContentEditable || akt.tagName === "INPUT" || akt.tagName === "TEXTAREA")) return;
-      const card = document.querySelector("#fsWrap .ncard.editing, .ncard.editing");
-      if(card){
-        const ce = card.querySelector(".ncontent[contenteditable='true']");
-        if(ce && ce.isConnected){
-          try {
+      const ce = document.querySelector("#fsWrap .ncard.editing .ncontent[contenteditable='true'], .ncard.editing .ncontent[contenteditable='true'], #modalNew.show #nnContent[contenteditable='true']");
+      if(ce && ce.isConnected){
+        try {
+          if(ce.getAttribute("contenteditable") !== "true"){
             ce.contentEditable = "true";
             ce.setAttribute("contenteditable", "true");
-            ce.inert = false;
-            ce.style.pointerEvents = "auto";
-            ce.focus({ preventScroll: true });
-          } catch(_){}
-        }
+          }
+          ce.inert = false;
+          ce.style.pointerEvents = "auto";
+          ce.focus({ preventScroll: true });
+        } catch(_){}
       }
     }
   }, true);
@@ -41167,7 +41053,6 @@ function wskazNaLiscie(g){
   _wskazTimer = setTimeout(zdejmijWskazanie, 1200);
 }
 function closeFs(fromPopstate){
-  if(typeof wylaczMostKlawiaturyIPad === "function") wylaczMostKlawiaturyIPad();
   /* Zamknięcie czytnika w trakcie edycji: automatycznie i bezpiecznie utrwalamy
      zmiany (auto-save on exit), dzięki czemu użytkownik nie traci wpisanego tekstu
      ani nie musi pamiętać o ręcznym kliknięciu "Zapisz". */
@@ -48330,7 +48215,6 @@ function toggleEdit(card,n){
     }
   }
   const editing = card.classList.contains("editing");
-  if(editing && typeof wylaczMostKlawiaturyIPad === "function") wylaczMostKlawiaturyIPad();
   const titleEl = card.querySelector(".ntitle");
   const contEl = card.querySelector(".ncontent");
   const btn = card.querySelector('[data-act="edit"]');
@@ -68009,8 +67893,20 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
-          <span class="cl-ver-num">v855</span>
+          <span class="cl-ver-num">v856</span>
           <span class="cl-ver-tag latest">Najnowsza</span>
+          <span class="cl-ver-date">23 grudnia 2026</span>
+        </div>
+        <div class="cl-ver-title">Klawiatura zewnętrzna na iPadzie po powrocie do aplikacji</div>
+        <ul class="cl-ver-list">
+          <li><b>Pisanie po przełączeniu aplikacji:</b> usunięto ukryte pole „mostu klawiatury”, które po powrocie z innej aplikacji zabierało fokus edytorowi i martwiło sesję klawiatury Bluetooth — znaki nie docierały do notatki, kursor nie migał i pomagało tylko usunięcie aplikacji z tła.</li>
+          <li><b>Dotknięcie tekstu działa natywnie:</b> aplikacja nie robi już sztucznego blur/focus w trakcie dotyku, więc jedno dotknięcie przywraca pisanie z klawiatury zewnętrznej, a klawiatura ekranowa i zaznaczanie tekstu działają jak dotychczas.</li>
+          <li><b>Okno nowej notatki:</b> powrót z innej aplikacji nie zabiera fokusu tytułowi ani treści nowej notatki.</li>
+        </ul>
+      </div>
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v855</span>
           <span class="cl-ver-date">23 grudnia 2026</span>
         </div>
         <div class="cl-ver-title">Synchronizacja dużych baz bez limitu 45 s</div>
