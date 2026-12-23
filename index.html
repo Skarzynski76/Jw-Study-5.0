@@ -29005,6 +29005,59 @@ html[data-theme="oled"] #search::placeholder{color:#9db3a6 !important;opacity:1}
   }
 }
 </style>
+<style id="uklad-v853">
+/* v853: większa ikona aplikacji na górze paska ikon (30 -> 44 px).
+   Zasób icon-192.png jest wystarczająco duży, więc ikona zostaje ostra
+   także na ekranach Retina; pasek ikon (58 px) nie musi rosnąć. */
+.sidebar-logo{width:44px;height:44px;border-radius:11px}
+#appContainer.sidebar-collapsed .sidebar-mini-ver{
+  font-size:9.5px!important;padding:2px 5px!important;margin-top:4px!important;
+}
+/* v853: iPad w pionie (i zbliżone okna 768-1100 px). Wcześniej nagłówek
+   był flexem z justify-content:space-between, więc drugi rząd przycisków
+   rozstrzelał się po całej szerokości z wielkimi pustymi przerwami,
+   a „Nowa notatka” lądowała w drugim rzędzie. Teraz to stała siatka:
+   rząd 1 menu + wyszukiwarka + Nowa notatka, rząd 2 zwarta grupa lewa
+   (Wszystkie, Centrum/Notatki, sortowanie) i grupa prawa (cofnij/ponów,
+   rozmiar tekstu) przy prawej krawędzi. Jedyna elastyczna kolumna jest
+   pustym odstępem między grupami, więc przyciski nie rozjeżdżają się. */
+@media (min-width:768px) and (max-width:1100px) and (orientation:portrait){
+  header#appHeader{
+    display:grid!important;
+    grid-template-columns:max-content max-content minmax(150px,230px) minmax(8px,1fr) max-content max-content!important;
+    grid-template-areas:
+      "menu search search search new new"
+      "all centrum sort . hist font"!important;
+    align-items:center!important;
+    justify-content:stretch!important;
+    gap:8px!important;
+    row-gap:8px!important;
+  }
+  /* Bez widocznego sortowania jego kolumna znika, żeby grupa lewa
+     została zwarta przy lewej krawędzi. */
+  header#appHeader:not(:has(#sortSel:not([hidden]))),
+  body.centrum-open header#appHeader{
+    grid-template-columns:max-content max-content minmax(8px,1fr) max-content max-content!important;
+    grid-template-areas:
+      "menu search search new new"
+      "all centrum . hist font"!important;
+  }
+  header#appHeader .mobile-menu-btn{grid-area:menu!important;display:inline-flex!important;justify-self:start;width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;min-height:44px!important;margin:0!important;padding:0!important;}
+  header#appHeader .searchwrap{grid-area:search!important;min-width:0!important;width:auto!important;max-width:none!important;flex:none!important;margin:0!important;height:44px!important;min-height:44px!important;}
+  header#appHeader .searchwrap #search{min-width:0!important;width:100%!important;}
+  header#appHeader #btnNew{grid-area:new!important;justify-self:end;width:auto!important;min-width:0!important;max-width:none!important;height:44px!important;min-height:44px!important;margin:0!important;padding:0 14px!important;white-space:nowrap!important;}
+  header#appHeader #btnNew .tb-txt{display:inline!important;font-size:13px!important;}
+  header#appHeader #btnNew .tb-txt::after{display:none!important;content:""!important;}
+  header#appHeader #btnWszystkie:not([hidden]){grid-area:all!important;justify-self:start;height:44px!important;min-height:44px!important;min-width:0!important;max-width:none!important;margin:0!important;white-space:nowrap!important;}
+  header#appHeader #btnHeaderCentrum:not([hidden]),
+  header#appHeader #btnHeaderWrocDoNotatek:not([hidden]){grid-area:centrum!important;justify-self:start;height:44px!important;min-height:44px!important;min-width:0!important;max-width:none!important;margin:0!important;white-space:nowrap!important;}
+  header#appHeader #sortSel{grid-area:sort!important;width:100%!important;max-width:none!important;min-width:0!important;height:44px!important;min-height:44px!important;margin:0!important;font-size:13px!important;}
+  header#appHeader .ikony-grupa{grid-area:hist!important;justify-self:end;height:44px!important;min-height:44px!important;margin:0!important;align-items:center!important;}
+  header#appHeader .ikony-grupa .btn{width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;}
+  header#appHeader .fontctl{grid-area:font!important;justify-self:end;height:44px!important;min-height:44px!important;margin:0!important;align-items:stretch!important;}
+  header#appHeader .fontctl button{min-width:44px!important;height:44px!important;min-height:44px!important;}
+}
+</style>
 </head>
 <body>
 <div id="loading" role="status" aria-live="polite"><div class="spinner" aria-hidden="true"></div><div id="loadMsg">Wczytywanie notatek…</div></div>
@@ -29013,7 +29066,7 @@ html[data-theme="oled"] #search::placeholder{color:#9db3a6 !important;opacity:1}
 <header id="appHeader">
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v852</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v853</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -29068,13 +29121,13 @@ html[data-theme="oled"] #search::placeholder{color:#9db3a6 !important;opacity:1}
   <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v852)">
-        <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v852</span>
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v853)">
+        <img src="icon-192.png" width="44" height="44" class="sidebar-logo" alt="JW">
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v853</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v852) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v852</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v853) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v853</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -31532,9 +31585,9 @@ html[data-theme="oled"] #search::placeholder{color:#9db3a6 !important;opacity:1}
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v852";
+const APP_BUILD = "v853";
 const APP_BUILD_DATE = "2026-12-23";
-const APP_FULL_VERSION = "5.0 (v852)";
+const APP_FULL_VERSION = "5.0 (v853)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -67827,8 +67880,19 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
-          <span class="cl-ver-num">v852</span>
+          <span class="cl-ver-num">v853</span>
           <span class="cl-ver-tag latest">Najnowsza</span>
+          <span class="cl-ver-date">23 grudnia 2026</span>
+        </div>
+        <div class="cl-ver-title">Porządek w nagłówku na iPadzie w pionie i większa ikona</div>
+        <ul class="cl-ver-list">
+          <li><b>Przyciski w górnym pasku pogrupowane:</b> w pionowym widoku iPada „Nowa notatka” wraca do pierwszego rzędu obok wyszukiwarki, a pozostałe przyciski tworzą zwarte grupy po lewej i prawej stronie — bez wielkich pustych przerw.</li>
+          <li><b>Większa ikona JW Study</b> na górze paska ikon, z czytelną etykietą wersji pod nią.</li>
+        </ul>
+      </div>
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v852</span>
           <span class="cl-ver-date">23 grudnia 2026</span>
         </div>
         <div class="cl-ver-title">Poprawki układu: pasek na całą szerokość i dzielenie ekranu</div>

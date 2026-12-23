@@ -1,3 +1,9 @@
+## 5.0 — 2026-12-23 (Nagłówek w pionie i większa ikona — v853)
+
+- **Nagłówek iPada w pionie (768–1100 px, orientacja pionowa):** przyciski nie są już rozstrzelone po całej szerokości. Wcześniejszy flex z `justify-content:space-between` rozciągał drugi rząd z wielkimi pustymi przerwami, a „Nowa notatka” lądowała w drugim rzędzie. Teraz stała siatka: rząd 1 menu + wyszukiwarka + „Nowa notatka”, rząd 2 zwarta grupa lewa („Wszystkie”, „Centrum”/„Notatki”, sortowanie) i grupa prawa (cofnij/ponów, rozmiar tekstu) przy prawej krawędzi; jedyna elastyczna kolumna jest pustym odstępem między grupami, a bez widocznego sortowania jego kolumna znika. Cele dotykowe min. 44 px, bez nachodzeń i poziomego scrolla; inne szerokości (poziom, Split View, Slide Over, telefon) bez zmian.
+- **Większa ikona aplikacji:** ikona JW Study na górze paska ikon powiększona z 30 do 44 px (zasób `icon-192.png`, ostra na Retinie), etykieta wersji pod nią czytelniejsza; szerokość paska ikon bez zmian.
+- Bez zmian: funkcje, dane, format IndexedDB i kopii zapasowych.
+
 ## 5.0 — 2026-12-23 (Poprawki układu — v852)
 
 - **Nagłówek na całą szerokość:** górny pasek ciągnie się do samej lewej krawędzi okna, a pionowy pasek ikon zaczyna się pod nim. Usunięto ciemny prostokąt (`::before` o stałej wysokości 82 px), który udawał przedłużenie nagłówka nad paskiem ikon i wystawał poniżej niego jako „ząb” w lewym górnym rogu. Szkielet: nagłówek 100% szerokości, pod nim wiersz `#appBody` (pasek ikon + treść); safe-area obsługuje tylko nagłówek.
