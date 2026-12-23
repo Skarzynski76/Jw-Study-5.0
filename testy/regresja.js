@@ -522,7 +522,7 @@ test('v850: aktualizacja PWA dopiero po zgodzie użytkownika',()=>{
  assert(!/self\.skipWaiting\(\)/.test(install),'Install service workera nie może sam przejmować kontroli');
  assert(sw.includes("e.data === 'SKIP_WAITING'"),'Komunikat SKIP_WAITING musi istnieć');
  assert(html.includes('postMessage("SKIP_WAITING")'),'Strona musi wysyłać SKIP_WAITING po kliknięciu Aktualizuj');
- assert(sw.includes("const BUILD = 'v852'"),'BUILD service workera ma być v852');
+ assert(sw.includes("const BUILD = 'v853'"),'BUILD service workera ma być v853');
 });
 test('v850: skróty manifestu, theme_color i ikona maskable',()=>{
  const manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.webmanifest'),'utf8'));
@@ -625,14 +625,31 @@ test('v852: przyciski nagłówka nie nachodzą na siebie',()=>{
  assert(!html.includes('@container jwstudy-main'),'Container query nagłówka zastąpione progiem szerokości okna');
  assert(html.includes('grid-template-columns:44px 44px minmax(0,1fr) auto auto!important'),'Kompaktowa siatka Slide Over/telefonu mieści cele dotykowe 44 px');
 });
-test('v852: niższa karta powitalna i wersja podbita wszędzie',()=>{
+test('v852: niższa karta powitalna, karta historii i wpis CHANGELOG zachowane',()=>{
  assert(html.includes('width: 72px;\n  height: 72px;\n  min-width: 72px;'),'Awatar karty powitalnej ma 72 px');
  assert(html.includes('.cenUserHeroRight {\n  display: flex;\n  flex-direction: row;'),'Data i plan czytania w jednym rzędzie');
  assert(html.includes('padding: 12px 18px 10px;'),'Karta powitalna ma ciaśniejsze odstępy');
- assert(html.includes('const APP_BUILD = "v852"'),'APP_BUILD ma być v852');
- assert(html.includes('const APP_FULL_VERSION = "5.0 (v852)"'),'APP_FULL_VERSION ma być 5.0 (v852)');
  assert(html.includes('<span class="cl-ver-num">v852</span>'),'Historia zmian w aplikacji ma kartę v852');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
- assert(changelog.startsWith('## 5.0 — 2026-12-23 (Poprawki układu — v852)'),'CHANGELOG ma wpis v852 na górze');
+ assert(changelog.includes('## 5.0 — 2026-12-23 (Poprawki układu — v852)'),'CHANGELOG ma wpis v852');
+});
+test('v853: nagłówek iPada w pionie pogrupowany, bez rozstrzelenia',()=>{
+ assert(html.includes('@media (min-width:768px) and (max-width:1100px) and (orientation:portrait)'),'Siatka nagłówka dla pionowego iPada 768-1100 px');
+ assert(html.includes('"menu search search search new new"'),'Rząd 1: menu, wyszukiwarka, Nowa notatka nad grupą prawą');
+ assert(html.includes('"all centrum sort . hist font"'),'Rząd 2: grupa lewa, pusty odstęp, grupa prawa');
+ assert(html.includes('header#appHeader:not(:has(#sortSel:not([hidden])))'),'Bez sortowania kolumna sortowania znika');
+ assert(html.includes('body.centrum-open header#appHeader{'),'W Centrum (sortowanie ukryte klasą) kolumna sortowania też znika');
+ assert(html.includes('"all centrum . hist font"'),'Bez sortowania grupa lewa zostaje zwarta');
+ assert(html.includes('header#appHeader #btnNew{grid-area:new!important;justify-self:end;'),'Nowa notatka w pierwszym rzędzie przy prawej krawędzi');
+});
+test('v853: większa ikona JW Study w pasku ikon i wersja podbita wszędzie',()=>{
+ assert(html.includes('.sidebar-logo{width:44px;height:44px;border-radius:11px}'),'Ikona JW ma 44 px');
+ assert(html.includes('<img src="icon-192.png" width="44" height="44" class="sidebar-logo"'),'Ikona JW z zasobu 192 px w rozmiarze 44 px');
+ assert(html.includes('font-size:9.5px!important'),'Etykieta wersji pod ikoną czytelniejsza');
+ assert(html.includes('const APP_BUILD = "v853"'),'APP_BUILD ma być v853');
+ assert(html.includes('const APP_FULL_VERSION = "5.0 (v853)"'),'APP_FULL_VERSION ma być 5.0 (v853)');
+ assert(html.includes('<span class="cl-ver-num">v853</span>'),'Historia zmian w aplikacji ma kartę v853');
+ const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
+ assert(changelog.startsWith('## 5.0 — 2026-12-23 (Nagłówek w pionie i większa ikona — v853)'),'CHANGELOG ma wpis v853 na górze');
 });
 (async()=>{let failed=0;for(const t of tests){try{let timer;try{await Promise.race([Promise.resolve().then(t.fn),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Przekroczono czas testu')),10000);})]);}finally{clearTimeout(timer);}console.log('OK  '+t.name);}catch(e){failed++;console.error('FAIL '+t.name+'\n'+e.stack);}}console.log('\n'+(tests.length-failed)+'/'+tests.length+' testów OK');if(failed)process.exitCode=1;})();
