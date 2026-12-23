@@ -1,3 +1,13 @@
+## 5.0 — 2026-12-23 (Synchronizacja dużych plików bez limitu 45 s — v855)
+
+- **Przyczyna:** cały plik synchronizacji (przy 12 tys. notatek wiele MB) był wysyłany jednym żądaniem z limitem 45 s; na wolniejszym łączu abort kasował całość i synchronizacja kończyła się komunikatem „Przekroczono 45 s podczas wysyłania danych Dysku Google”, bez ponowienia i bez postępu.
+- **Wysyłanie w częściach (resumable upload):** pliki powyżej 2 MiB wysyłają się sesją resumable Google Drive kawałkami po 2 MiB, z limitem 120 s na kawałek. Po błędzie sieci lub 5xx aplikacja pyta Google o potwierdzony offset i wznawia od tego miejsca (do 6 ponowień z rosnącą przerwą); wygasła sesja jest otwierana od nowa. Pasek synchronizacji pokazuje realny postęp w MB i procentach. Małe pliki wysyłają się jak dotychczas, z limitem 90 s.
+- **Pobieranie strumieniowe:** limit 45 s dotyczy teraz braku aktywności (żaden kawałek danych przez 45 s), a nie całego pobierania — duży plik na wolnym łączu pobiera się do końca, o ile dane płyną, z postępem w MB.
+- **Wyszukiwanie pliku** ma limit 30 s i jest ponawiane przy timeoutcie jak błąd sieci (wcześniej abort kończył synchronizację od razu).
+- **Komunikaty błędów** mówią po polsku, co się stało i co zrobić; po błędzie synchronizację można ponowić jednym kliknięciem bez restartu aplikacji, a stan „pracuje” jest zawsze zwalniany.
+- **Bez kompresji pliku synchronizacji:** gzip zmieniłby format pliku na Dysku i starsza wersja aplikacji na innym urządzeniu nie umiałaby go odczytać (błąd JSON). Wysyłanie w częściach rozwiązuje problem limitu bez zmiany formatu, więc zgodność między wersjami jest pełna.
+- Bez zmian: format pliku synchronizacji i scalania, token tylko w pamięci, zakres `drive.appdata`, dane i format kopii zapasowych.
+
 ## 5.0 — 2026-12-23 (Dolny pasek w kolorze notatki i bloki wyróżnione — v854)
 
 - **Dolny pasek karty w kolorze tła notatki:** stopka powiększonej karteczki („NARZĘDZIA NOTATKI”) miała stały jasny kolor panelu, więc przy kolorowym tle notatki odcinała się białą belką. Teraz przyjmuje `--tloKarty` lekko przyciemnione kolorem tekstu karty, a napisy i ikony biorą `--tekstKarty` liczony z jasności tła (kontrast jak treść karty). Ten sam pasek w widoku listy (`.ntools`) też bierze kolor tła. Przy domyślnym tle wygląd bez zmian; działa w motywach jasnym, ciemnym, OLED i sepii.
