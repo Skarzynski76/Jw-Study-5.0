@@ -1,3 +1,10 @@
+## 5.0 — 2026-12-23 (Naprawa łączenia z Dyskiem Google — v851)
+
+- **Łączenie z Dyskiem Google na tablecie:** biblioteka logowania Google wczytuje się teraz wyprzedzająco po otwarciu Centrum Synchronizacji (lub ustawień synchronizacji), a nie dopiero po kliknięciu „Połącz”. Dzięki temu okno logowania otwiera się w ramach gestu użytkownika i Safari/iPadOS nie blokuje go jako okna podręcznego spoza gestu. Przy starcie aplikacji biblioteka nadal się nie ładuje.
+- **Widoczne błędy logowania:** timeout ładowania biblioteki, zablokowane okno podręczne, zamknięcie okna logowania i błędy Google pokazują czytelny komunikat (toast i status w Centrum Synchronizacji), a Centrum zostaje otwarte podczas łączenia. Po nieudanym pobraniu biblioteki kolejna próba pobiera ją od nowa.
+- **Spokojniejsze odnawianie sesji:** logowanie używa `prompt: ''` zamiast wymuszania zgody przy każdej próbie; ekran zgody Google pokazuje się tylko, gdy użytkownik jeszcze jej nie udzielił. Limit oczekiwania na dokończenie logowania wydłużono, żeby wolniejsze logowanie nie kończyło się fałszywym błędem.
+- Bezpieczeństwo bez zmian: token dostępu nadal tylko w pamięci aplikacji, zakres `drive.appdata`, każdy użytkownik loguje się na własne konto.
+
 ## 5.0 — 2026-12-23 (Poprawki po audycie — v850)
 
 - **Dysk Google bezpieczniej:** token dostępu jest trzymany wyłącznie w pamięci uruchomionej aplikacji (nie w `localStorage`), a biblioteka logowania Google ładuje się dopiero przy łączeniu konta. Każdy użytkownik nadal loguje się na własne konto; po ponownym otwarciu aplikacji sesję odnawia kliknięcie „Uzgodnij z Dyskiem Google”. Starszy token zapisany przez poprzednie wersje jest usuwany przy starcie.

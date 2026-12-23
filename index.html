@@ -28965,13 +28965,13 @@ html[data-theme="oled"] #search::placeholder{color:#9db3a6 !important;opacity:1}
 <div id="appContainer">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v850)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v851)">
         <img src="icon-192.png" width="30" height="30" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v850</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v851</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v850) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v850</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v851) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v851</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -29052,7 +29052,7 @@ html[data-theme="oled"] #search::placeholder{color:#9db3a6 !important;opacity:1}
 <header>
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v850</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v851</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -31483,9 +31483,9 @@ html[data-theme="oled"] #search::placeholder{color:#9db3a6 !important;opacity:1}
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v850";
+const APP_BUILD = "v851";
 const APP_BUILD_DATE = "2026-12-23";
-const APP_FULL_VERSION = "5.0 (v850)";
+const APP_FULL_VERSION = "5.0 (v851)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -55382,6 +55382,11 @@ function openSettings(){
   pokazKarteUstawien(stKarta);
   pokazPlikKopii();
   pokazStanSync();
+  /* v851: otwarcie ustawień to wyraźna intencja synchronizacji — wczytaj
+     bibliotekę logowania Google wyprzedzająco, żeby kliknięcie „Połącz”
+     otwierało okno logowania w ramach gestu użytkownika (Safari/iPadOS
+     blokuje popupy otwierane dopiero po pobraniu biblioteki). */
+  if(typeof gdriveWczytajBibliotekeWyprzedzajaco === "function") gdriveWczytajBibliotekeWyprzedzajaco();
   pokazStanBibliotek();
   const wyborOsz = $("stOszczedny");
   if(wyborOsz){
@@ -67773,8 +67778,20 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
-          <span class="cl-ver-num">v850</span>
+          <span class="cl-ver-num">v851</span>
           <span class="cl-ver-tag latest">Najnowsza</span>
+          <span class="cl-ver-date">23 grudnia 2026</span>
+        </div>
+        <div class="cl-ver-title">Naprawa łączenia z Dyskiem Google na tablecie</div>
+        <ul class="cl-ver-list">
+          <li><b>Łączenie z Dyskiem Google działa znów na iPadzie:</b> biblioteka logowania Google wczytuje się wyprzedzająco po otwarciu Centrum Synchronizacji, więc okno logowania otwiera się od razu po kliknięciu „Połącz” i Safari go nie blokuje.</li>
+          <li><b>Widoczne błędy:</b> jeśli logowanie się nie uda (np. zablokowane okno podręczne), aplikacja pokazuje czytelny komunikat zamiast milczeć, a Centrum Synchronizacji zostaje otwarte.</li>
+          <li>Bezpieczeństwo bez zmian: token dostępu nadal jest trzymany tylko w pamięci aplikacji, a każdy użytkownik loguje się na własne konto.</li>
+        </ul>
+      </div>
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v850</span>
           <span class="cl-ver-date">23 grudnia 2026</span>
         </div>
         <div class="cl-ver-title">Poprawki po audycie: bezpieczeństwo, aktualizacja i czytelność</div>
@@ -75593,30 +75610,78 @@ function gdrivePobierzUzytkownika(){
   }catch(_){ return null; }
 }
 
-async function gdriveZapewnijBiblioteke(){
-  if(window.google && google.accounts && google.accounts.oauth2) return true;
-  return new Promise(resolve=>{
-    let s = document.querySelector('script[src*="accounts.google.com/gsi/client"]');
-    if(!s){
-      s = document.createElement("script");
-      s.src = "https://accounts.google.com/gsi/client";
-      s.async = true;
-      s.defer = true;
-      document.head.appendChild(s);
+let _gdriveBibliotekaPromise = null;
+function gdriveBibliotekaGotowa(){
+  return !!(window.google && google.accounts && google.accounts.oauth2);
+}
+/* v851: biblioteka GIS jest wczytywana wyprzedzająco po otwarciu Centrum
+   Synchronizacji / ustawień synchronizacji, a nie dopiero po kliknięciu
+   „Połącz”. Na Safari/iPadOS pobranie biblioteki po kliknięciu zużywało
+   gest użytkownika i okno logowania było blokowane jako popup spoza gestu.
+   Przy starcie aplikacji biblioteka nadal się nie ładuje. */
+function gdriveWczytajBibliotekeWyprzedzajaco(){
+  if(gdriveBibliotekaGotowa()) return;
+  gdriveZapewnijBiblioteke().then(ok=>{
+    if(ok && _gdriveStanOpis.indexOf("Nie udało się załadować logowania Google") === 0){
+      _gdriveStanOpis = "";
     }
-    const t0 = Date.now();
-    const timer = setInterval(()=>{
-      if(window.google && google.accounts && google.accounts.oauth2){
-        clearInterval(timer);
-        resolve(true);
-      } else if(Date.now() - t0 > 8000){
-        clearInterval(timer);
-        _gdriveStanOpis = "Nie udało się załadować logowania Google — sprawdź połączenie z internetem i blokadę treści.";
-        if(typeof gdriveOdswiezUI === "function") gdriveOdswiezUI();
-        resolve(false);
-      }
-    }, 100);
+    if(typeof gdriveOdswiezUI === "function") gdriveOdswiezUI();
+    const modal = document.getElementById("modalCentrumSync");
+    if(modal && modal.classList.contains("show") && typeof odswiezCentrumSyncUI === "function"){
+      odswiezCentrumSyncUI();
+    }
   });
+}
+window.gdriveWczytajBibliotekeWyprzedzajaco = gdriveWczytajBibliotekeWyprzedzajaco;
+
+/* Widoczny błąd logowania: status w UI synchronizacji + toast.
+   v851: wcześniej błąd ładowania biblioteki był cichy, a modal Centrum
+   Synchronizacji zamykał się przed logowaniem, więc użytkownik nie widział
+   żadnej reakcji na kliknięcie „Połącz”. */
+function gdrivePokazBladLogowania(komunikat){
+  _gdriveStanOpis = komunikat;
+  if(typeof toastErr === "function") toastErr(komunikat);
+  if(typeof gdriveOdswiezUI === "function") gdriveOdswiezUI();
+  const modal = document.getElementById("modalCentrumSync");
+  if(modal && modal.classList.contains("show") && typeof odswiezCentrumSyncUI === "function"){
+    odswiezCentrumSyncUI();
+  }
+  if(typeof odswiezWskaznikSync === "function") odswiezWskaznikSync();
+}
+
+async function gdriveZapewnijBiblioteke(){
+  if(gdriveBibliotekaGotowa()) return true;
+  if(_gdriveBibliotekaPromise) return _gdriveBibliotekaPromise;
+  _gdriveBibliotekaPromise = new Promise(resolve=>{
+    /* Usuń ewentualny uszkodzony znacznik po wcześniejszej próbie, żeby
+       kolejna próba pobrała bibliotekę od nowa. */
+    document.querySelectorAll('script[src*="accounts.google.com/gsi/client"]').forEach(el=>el.remove());
+    const s = document.createElement("script");
+    s.src = "https://accounts.google.com/gsi/client";
+    s.async = true;
+    let skonczone = false;
+    const zakoncz = (ok)=>{
+      if(skonczone) return;
+      skonczone = true;
+      clearInterval(timer);
+      clearTimeout(limit);
+      _gdriveBibliotekaPromise = null;
+      if(!ok && s.parentNode) s.parentNode.removeChild(s);
+      resolve(ok);
+    };
+    const blad = ()=>{
+      _gdriveStanOpis = "Nie udało się załadować logowania Google — sprawdź połączenie z internetem i blokadę treści, a potem spróbuj ponownie.";
+      if(typeof gdriveOdswiezUI === "function") gdriveOdswiezUI();
+      zakoncz(false);
+    };
+    const timer = setInterval(()=>{
+      if(gdriveBibliotekaGotowa()) zakoncz(true);
+    }, 100);
+    const limit = setTimeout(blad, 15000);
+    s.onerror = blad;
+    document.head.appendChild(s);
+  });
+  return _gdriveBibliotekaPromise;
 }
 
 /**
@@ -75624,7 +75689,7 @@ async function gdriveZapewnijBiblioteke(){
  * Jeśli token wygasł (lub wkrótce wygaśnie), w tle bez pytania użytkownika (silent refresh)
  * pobiera nowy token przez Google Identity Services.
  */
-async function gdriveZapewnijWaznyToken(wymus = false, interaktywne = false){
+async function gdriveZapewnijWaznyToken(wymus = false, interaktywne = false, wymusZgode = false){
   const clientId = gdrivePobierzClientId();
   if(!clientId) return null;
 
@@ -75660,7 +75725,12 @@ async function gdriveZapewnijWaznyToken(wymus = false, interaktywne = false){
   }
 
   const zaladowane = await gdriveZapewnijBiblioteke();
-  if(!zaladowane) return null;
+  if(!zaladowane){
+    if(interaktywne){
+      gdrivePokazBladLogowania(_gdriveStanOpis || "Nie udało się załadować logowania Google — spróbuj ponownie.");
+    }
+    return null;
+  }
 
   _gdriveTokenPromise = new Promise((resolve)=>{
     let skonczone = false;
@@ -75671,14 +75741,18 @@ async function gdriveZapewnijWaznyToken(wymus = false, interaktywne = false){
       resolve(tok || null);
     };
 
+    /* v851: limit musi dać czas na dokończenie logowania w oknie Google;
+       wcześniejsze 14 s kończyło próbę błędem, gdy użytkownik logował się
+       wolniej, mimo że okno nadal było otwarte. */
     const timer = setTimeout(()=>{
-      _gdriveStanOpis = "Logowanie Google nie odpowiedziało. Spróbuj ponownie.";
       if(interaktywne){
-        toastErr("Logowanie Google nie odpowiedziało — spróbuj ponownie");
+        gdrivePokazBladLogowania("Logowanie Google nie odpowiedziało — spróbuj ponownie.");
+      } else {
+        _gdriveStanOpis = "Logowanie Google nie odpowiedziało. Spróbuj ponownie.";
+        if(typeof gdriveOdswiezUI === "function") gdriveOdswiezUI();
       }
-      if(typeof gdriveOdswiezUI === "function") gdriveOdswiezUI();
       zakoncz(null);
-    }, 14000);
+    }, 180000);
 
     try {
       const client = google.accounts.oauth2.initTokenClient({
@@ -75688,12 +75762,18 @@ async function gdriveZapewnijWaznyToken(wymus = false, interaktywne = false){
           clearTimeout(timer);
           if(resp && resp.error){
             console.warn("Google Auth refresh error:", resp.error, resp.error_description);
-            const opis = resp.error_description || resp.error;
-            _gdriveStanOpis = "Google odrzuciło logowanie: " + opis;
-            if(interaktywne && resp.error !== "popup_closed_by_user"){
-              toastErr("Błąd logowania Google: " + opis);
+            const komunikaty = {
+              popup_failed_to_open: "Przeglądarka zablokowała okno logowania Google. Wyłącz blokadę okien podręcznych dla tej strony w ustawieniach Safari i spróbuj ponownie.",
+              popup_closed_by_user: "Zamknięto okno logowania Google przed ukończeniem — kliknij „Połącz” i dokończ logowanie.",
+              access_denied: "Nie udzielono dostępu do Dysku Google — bez tej zgody synchronizacja nie zadziała."
+            };
+            const komunikat = komunikaty[resp.error] || ("Google odrzuciło logowanie: " + (resp.error_description || resp.error));
+            if(interaktywne){
+              gdrivePokazBladLogowania(komunikat);
+            } else {
+              _gdriveStanOpis = komunikat;
+              if(typeof gdriveOdswiezUI === "function") gdriveOdswiezUI();
             }
-            if(typeof gdriveOdswiezUI === "function") gdriveOdswiezUI();
             return zakoncz(null);
           }
           if(resp && resp.access_token){
@@ -75711,17 +75791,31 @@ async function gdriveZapewnijWaznyToken(wymus = false, interaktywne = false){
           clearTimeout(timer);
           console.warn("Google Auth error_callback:", err);
           const typ = err && (err.type || err.error) ? (err.type || err.error) : "nieznany błąd";
-          _gdriveStanOpis = "Google nie otworzyło autoryzacji: " + typ;
-          if(interaktywne) toastErr("Google nie otworzyło okna logowania (" + typ + ")");
-          if(typeof gdriveOdswiezUI === "function") gdriveOdswiezUI();
+          const komunikaty = {
+            popup_failed_to_open: "Przeglądarka zablokowała okno logowania Google. Wyłącz blokadę okien podręcznych dla tej strony w ustawieniach Safari i spróbuj ponownie.",
+            popup_closed: "Zamknięto okno logowania Google przed ukończeniem — kliknij „Połącz” i dokończ logowanie."
+          };
+          const komunikat = komunikaty[typ] || ("Google nie otworzyło okna logowania (" + typ + ") — spróbuj ponownie.");
+          if(interaktywne){
+            gdrivePokazBladLogowania(komunikat);
+          } else {
+            _gdriveStanOpis = komunikat;
+            if(typeof gdriveOdswiezUI === "function") gdriveOdswiezUI();
+          }
           zakoncz(null);
         }
       });
       _gdriveTokenClient = client;
-      client.requestAccessToken({ prompt: interaktywne ? (wymus ? 'consent' : '') : '' });
+      client.requestAccessToken({ prompt: wymusZgode ? 'consent' : '' });
     } catch(err){
       clearTimeout(timer);
       console.warn("Błąd initTokenClient:", err);
+      if(interaktywne){
+        gdrivePokazBladLogowania("Nie udało się rozpocząć logowania Google — spróbuj ponownie.");
+      } else {
+        _gdriveStanOpis = "Nie udało się rozpocząć logowania Google.";
+        if(typeof gdriveOdswiezUI === "function") gdriveOdswiezUI();
+      }
       zakoncz(null);
     }
   });
@@ -75729,21 +75823,34 @@ async function gdriveZapewnijWaznyToken(wymus = false, interaktywne = false){
   return await _gdriveTokenPromise;
 }
 
-async function gdriveZaloguj(promptConsent){
+async function gdriveZaloguj(wymusZgode){
   const clientId = gdrivePobierzClientId();
   if(!clientId){
     gdrivePokazModalClientId();
-    return;
+    return null;
   }
-  const token = await gdriveZapewnijWaznyToken(true, true);
+  _gdriveStanOpis = "";
+  /* v851: prompt:'' zamiast 'consent' — Google samo pokaże ekran zgody,
+     gdy użytkownik jeszcze jej nie udzielił, a przy odnawianiu sesji nie
+     wymusza ponownej zgody. 'consent' zostaje tylko na wyraźne żądanie. */
+  const token = await gdriveZapewnijWaznyToken(true, true, !!wymusZgode);
   if(token){
     toastOk("Połączono z Dyskiem Google");
     gdriveOdswiezUI();
+    if(typeof odswiezCentrumSyncUI === "function") odswiezCentrumSyncUI();
     setTimeout(()=> gdriveSyncTeraz("login"), 400);
+  } else if(!_gdriveStanOpis){
+    gdrivePokazBladLogowania("Nie udało się połączyć z kontem Google — spróbuj ponownie.");
   } else {
-    if(!_gdriveStanOpis) _gdriveStanOpis = "Nie udało się połączyć z kontem Google.";
+    /* Błąd został już pokazany przez gdrivePokazBladLogowania albo loader;
+       upewnij się, że status jest widoczny także w otwartym Centrum. */
     gdriveOdswiezUI();
+    const modal = document.getElementById("modalCentrumSync");
+    if(modal && modal.classList.contains("show") && typeof odswiezCentrumSyncUI === "function"){
+      odswiezCentrumSyncUI();
+    }
   }
+  return token;
 }
 
 function gdriveWyloguj(){
@@ -75901,7 +76008,9 @@ async function gdriveSyncTeraz(powod){
     if(!token){
       _gdriveSyncPracuje = false;
       if(powod === "ręcznie"){
-        gdriveZaloguj(true);
+        /* v851: próba logowania już się odbyła powyżej (interaktywna),
+           a ewentualny błąd został pokazany — nie otwieraj okna drugi raz. */
+        if(typeof odswiezCentrumSyncUI === "function") odswiezCentrumSyncUI();
       } else if(powod === "zmiany"){
         const teraz = Date.now();
         if(!window._gdriveLastExpiredToast || (teraz - window._gdriveLastExpiredToast) > 60000){
@@ -75922,7 +76031,7 @@ async function gdriveSyncTeraz(powod){
         if(token){
           zdalny = await gdriveSzukajPliku(token);
         } else {
-          if(powod === "ręcznie") gdriveZaloguj(true);
+          /* v851: błąd odnowienia sesji został już pokazany powyżej. */
           return null;
         }
       } else {
@@ -76222,6 +76331,7 @@ function gdriveOdswiezUI(){
     kontener.innerHTML = `
       <div class="gdrive-card">
         <div class="st-hint">Połącz aplikację ze swoim kontem Google, aby notatki synchronizowały się automatycznie w tle. <b>Aplikacja prosi tylko o dostęp do własnego ukrytego folderu (nie ma dostępu do Twojego e-maila, nazwiska ani prywatnych plików).</b></div>
+        ${_gdriveStanOpis ? `<div class="st-hint" role="alert" style="color:#dc2626;font-weight:600">${esc(_gdriveStanOpis)}</div>` : ""}
         <div class="st-row" style="align-items:center;gap:10px;">
           <button type="button" class="btn primary" id="btnGDriveLogin" style="display:inline-flex;align-items:center;gap:8px;padding:9px 16px;">
             <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
@@ -76232,7 +76342,7 @@ function gdriveOdswiezUI(){
       </div>
     `;
     const btnLogin = kontener.querySelector("#btnGDriveLogin");
-    if(btnLogin) btnLogin.onclick = ()=> gdriveZaloguj(true);
+    if(btnLogin) btnLogin.onclick = ()=> gdriveZaloguj();
     const btnChg = kontener.querySelector("#btnGDriveChangeId");
     if(btnChg) btnChg.onclick = ()=> gdrivePokazModalClientId();
   } else {
@@ -76254,7 +76364,7 @@ function gdriveOdswiezUI(){
       if(inp && inp.value.trim()){
         gdriveUstawClientId(inp.value.trim());
         gdriveOdswiezUI();
-        gdriveZaloguj(true);
+        gdriveZaloguj();
       } else {
         toast("Wpisz Client ID");
       }
@@ -76337,6 +76447,10 @@ window.odswiezWskaznikSync = odswiezWskaznikSync;
 function otworzCentrumSynchronizacji(){
   odswiezCentrumSyncUI();
   if(typeof openModal === "function") openModal("modalCentrumSync");
+  /* v851: otwarcie Centrum to wyraźna intencja synchronizacji — wczytaj
+     bibliotekę logowania Google wyprzedzająco, żeby kliknięcie „Połącz”
+     otwierało okno logowania w ramach gestu (Safari/iPadOS). */
+  if(typeof gdriveWczytajBibliotekeWyprzedzajaco === "function") gdriveWczytajBibliotekeWyprzedzajaco();
 }
 window.otworzCentrumSynchronizacji = otworzCentrumSynchronizacji;
 
@@ -76410,6 +76524,7 @@ function odswiezCentrumSyncUI(){
         <div class="sync-card-sub">
           Automatycznie synchronizuje notatki między iPadem, iPhonem i komputerem. Aplikacja korzysta z prywatnego folderu aplikacji na Twoim Dysku Google.
         </div>
+        ${_gdriveStanOpis ? `<div class="sync-card-sub" role="alert" style="color:#dc2626;font-weight:600">${esc(_gdriveStanOpis)}</div>` : ""}
         <div class="sync-card-actions">
           <button type="button" class="btn primary" id="cenSyncGdriveLogin">🔑 Połącz z Dyskiem Google</button>
         </div>
@@ -76474,9 +76589,14 @@ function odswiezCentrumSyncUI(){
   };
 
   const btnLogin = body.querySelector("#cenSyncGdriveLogin");
-  if(btnLogin) btnLogin.onclick = () => {
-    closeModal("modalCentrumSync");
-    if(typeof gdriveZaloguj === "function") gdriveZaloguj(true);
+  if(btnLogin) btnLogin.onclick = async () => {
+    /* v851: nie zamykaj Centrum przed logowaniem — status i ewentualny
+       błąd mają być widoczne, a po sukcesie widać połączone konto. */
+    btnLogin.disabled = true;
+    btnLogin.textContent = "Łączenie z Google…";
+    if(typeof gdriveZaloguj === "function") await gdriveZaloguj();
+    odswiezCentrumSyncUI();
+    odswiezWskaznikSync();
   };
 
   const btnFileLoad = body.querySelector("#cenSyncFileLoad");
