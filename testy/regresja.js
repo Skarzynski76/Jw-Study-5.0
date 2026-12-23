@@ -522,7 +522,7 @@ test('v850: aktualizacja PWA dopiero po zgodzie użytkownika',()=>{
  assert(!/self\.skipWaiting\(\)/.test(install),'Install service workera nie może sam przejmować kontroli');
  assert(sw.includes("e.data === 'SKIP_WAITING'"),'Komunikat SKIP_WAITING musi istnieć');
  assert(html.includes('postMessage("SKIP_WAITING")'),'Strona musi wysyłać SKIP_WAITING po kliknięciu Aktualizuj');
- assert(sw.includes("const BUILD = 'v853'"),'BUILD service workera ma być v853');
+ assert(sw.includes("const BUILD = 'v854'"),'BUILD service workera ma być v854');
 });
 test('v850: skróty manifestu, theme_color i ikona maskable',()=>{
  const manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.webmanifest'),'utf8'));
@@ -646,10 +646,50 @@ test('v853: większa ikona JW Study w pasku ikon i wersja podbita wszędzie',()=
  assert(html.includes('.sidebar-logo{width:44px;height:44px;border-radius:11px}'),'Ikona JW ma 44 px');
  assert(html.includes('<img src="icon-192.png" width="44" height="44" class="sidebar-logo"'),'Ikona JW z zasobu 192 px w rozmiarze 44 px');
  assert(html.includes('font-size:9.5px!important'),'Etykieta wersji pod ikoną czytelniejsza');
- assert(html.includes('const APP_BUILD = "v853"'),'APP_BUILD ma być v853');
- assert(html.includes('const APP_FULL_VERSION = "5.0 (v853)"'),'APP_FULL_VERSION ma być 5.0 (v853)');
+ assert(html.includes('const APP_BUILD = "v854"'),'APP_BUILD ma być v854');
+ assert(html.includes('const APP_FULL_VERSION = "5.0 (v854)"'),'APP_FULL_VERSION ma być 5.0 (v854)');
  assert(html.includes('<span class="cl-ver-num">v853</span>'),'Historia zmian w aplikacji ma kartę v853');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
- assert(changelog.startsWith('## 5.0 — 2026-12-23 (Nagłówek w pionie i większa ikona — v853)'),'CHANGELOG ma wpis v853 na górze');
+ assert(changelog.includes('## 5.0 — 2026-12-23 (Nagłówek w pionie i większa ikona — v853)'),'CHANGELOG ma wpis v853');
+});
+
+test('v854: dolny pasek karty przyjmuje kolor tła notatki',()=>{
+ assert(html.includes('#noteList.v-tablica .ncard.wydUbrana.wlasneTlo .wydStopka{'),'Stopka karteczki ma regułę dla własnego tła');
+ assert(html.includes('background:color-mix(in srgb,var(--tloKarty) 90%,var(--tekstKarty) 10%)'),'Stopka bierze kolor tła notatki');
+ assert(html.includes('.ncard.wlasneTlo .ntools{\n  background:color-mix(in srgb,var(--tloKarty)'),'Pasek w widoku listy też bierze kolor tła');
+ assert(html.includes('#noteList.v-tablica .ncard.wydUbrana.wlasneTlo .wydDzialanie{\n  color:var(--tekstKarty)'),'Napisy stopki biorą czytelny kolor tekstu karty');
+});
+test('v854: każdy blok wyróżniony ma tło, ramkę, kolor i ikonę także zagnieżdżony',()=>{
+ assert(html.includes('.ncontent div.callout{'),'Styl bloku nie wymaga bezpośredniego dziecka .ncontent');
+ assert(html.includes('border:1px solid color-mix(in srgb,var(--callout) 38%,transparent)'),'Blok ma ramkę');
+ assert(html.includes('background:color-mix(in srgb,var(--callout) 9%,var(--panel))'),'Blok ma tło w kolorze funkcji');
+ for(const [typ,kolor] of [['goal','#4f46e5'],['gem','#0d9488'],['important','#dc2626'],['conclusion','#059669'],['question','#d97706'],['example','#2563eb']]){
+  assert(html.includes(`.ncontent div.callout-${typ}{--callout:${kolor};`),'Blok '+typ+' ma własny kolor '+kolor);
+  assert(html.includes(`#ebPop .calloutIco-${typ}{--callout:${kolor}}`),'Ikona menu bloku '+typ+' ma kolor funkcji');
+  assert(html.includes(`data-ins="callout:${typ}"><span class="calloutIco calloutIco-${typ}"`),'Menu wstawiania ma graficzną ikonę bloku '+typ);
+ }
+ assert(html.includes('#ebPop .calloutIco{'),'Kafelek ikony menu ma własny styl');
+ assert(html.includes('html[data-theme="dark"] .ncontent div.callout,'),'Bloki mają wariant motywu ciemnego');
+ assert(html.includes('html[data-theme="oled"] .ncontent div.callout{'),'Bloki mają wariant OLED');
+});
+test('v854: sanityzator zachowuje klasy bloków, także stare bez klasy bazowej',()=>{
+ const c=context();
+ for(const typ of ['goal','gem','important','conclusion','question','example']){
+  assert(c.sanitize(`<div class="callout callout-${typ}"><b>X</b> treść</div>`).includes(`callout callout-${typ}`),'Sanityzator przepuszcza blok '+typ);
+  assert(c.sanitize(`<div class="callout-${typ}">treść</div>`).includes(`callout callout-${typ}`),'Stara klasa callout-'+typ+' bez bazy też przechodzi');
+  assert(c.sanitize(`<div><div class="callout callout-${typ}">zagnieżdżony</div></div>`).includes(`callout-${typ}`),'Zagnieżdżony blok '+typ+' przechodzi');
+ }
+ assert(c.sanitize('<div class="callout-idea">wniosek</div>').includes('callout-conclusion'),'Dawne callout-idea mapuje się na Wniosek');
+ assert(c.sanitize('<blockquote class="callout-werset">werset</blockquote>').includes('callout-werset'),'Blok cytatu wersetu zachowuje klasę');
+ assert(html.includes('callout-(goal|gem|important|conclusion|question|example|idea|werset)'),'Sanityzator wklejania rozpoznaje bloki DIV');
+});
+test('v854: wersja podbita wszędzie, karta historii i wpis CHANGELOG',()=>{
+ assert(html.includes('const APP_BUILD = "v854"'),'APP_BUILD ma być v854');
+ assert(html.includes('const APP_FULL_VERSION = "5.0 (v854)"'),'APP_FULL_VERSION ma być 5.0 (v854)');
+ assert(html.includes('<span class="cl-ver-num">v854</span>'),'Historia zmian w aplikacji ma kartę v854');
+ const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
+ assert(changelog.startsWith('## 5.0 — 2026-12-23 (Dolny pasek w kolorze notatki i bloki wyróżnione — v854)'),'CHANGELOG ma wpis v854 na górze');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v854)','WERSJA ma być 5.0 (v854)');
+ assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v854';"),'sw.js BUILD ma być v854');
 });
 (async()=>{let failed=0;for(const t of tests){try{let timer;try{await Promise.race([Promise.resolve().then(t.fn),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Przekroczono czas testu')),10000);})]);}finally{clearTimeout(timer);}console.log('OK  '+t.name);}catch(e){failed++;console.error('FAIL '+t.name+'\n'+e.stack);}}console.log('\n'+(tests.length-failed)+'/'+tests.length+' testów OK');if(failed)process.exitCode=1;})();

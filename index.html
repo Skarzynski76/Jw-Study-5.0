@@ -29058,6 +29058,108 @@ html[data-theme="oled"] #search::placeholder{color:#9db3a6 !important;opacity:1}
   header#appHeader .fontctl button{min-width:44px!important;height:44px!important;min-height:44px!important;}
 }
 </style>
+<style id="bloki-v854">
+/* v854: dolny pasek karty notatki przyjmuje kolor tla notatki.
+   Wczesniej stopka powiekszonej karteczki (.wydStopka) miala staly jasny
+   kolor panelu, wiec przy kolorowym tle notatki odcinala sie biala belka.
+   Teraz bierze --tloKarty lekko przyciemnione kolorem tekstu karty,
+   a napisy i ikony --tekstKarty liczony z jasnosci tla (kontrast >= 4,5:1
+   tak jak tresc karty). Przy domyslnym tle (bez .wlasneTlo) bez zmian. */
+#noteList.v-tablica .ncard.wydUbrana.wlasneTlo .wydStopka{
+  background:color-mix(in srgb,var(--tloKarty) 90%,var(--tekstKarty) 10%);
+  border-top-color:color-mix(in srgb,var(--tekstKarty) 22%,transparent);
+}
+#noteList.v-tablica .ncard.wydUbrana.wlasneTlo .wydStopka::before{
+  color:var(--tekstKarty);opacity:.72;
+}
+#noteList.v-tablica .ncard.wydUbrana.wlasneTlo .wydDzialanie{
+  color:var(--tekstKarty);border-left-color:color-mix(in srgb,var(--tekstKarty) 16%,transparent);
+}
+#noteList.v-tablica .ncard.wydUbrana.wlasneTlo .wydDzialanie:hover{
+  color:var(--tekstKarty);background:color-mix(in srgb,var(--tekstKarty) 8%,transparent);
+}
+#noteList.v-tablica .ncard.wydUbrana.wlasneTlo .wydDzialanie.wl{
+  color:var(--tekstKarty);font-weight:750;
+}
+/* Ten sam dolny pasek w widoku listy (nie tablicy). */
+.ncard.wlasneTlo .ntools{
+  background:color-mix(in srgb,var(--tloKarty) 90%,var(--tekstKarty) 10%);
+  border-top-color:color-mix(in srgb,var(--tekstKarty) 18%,transparent);
+  color:var(--tekstKarty);
+}
+.ncard.wlasneTlo .ntools .sbtn{color:var(--tekstKarty)}
+
+/* v854: wyroznione bloki dzialaja wszedzie, nie tylko jako bezposrednie
+   dzieci .ncontent. Wczesniej Cel/Klejnot/Wniosek/Przyklad mialy styl
+   wylacznie przez .ncontent > div.callout-*, wiec blok wstawiony wewnatrz
+   akapitu/diva (albo w czytniku) tracil tlo i ramke; Wazne i Pytanie
+   dzialaly, bo mialy dodatkowo reguly ogolne. Kazdy blok ma teraz wlasny
+   kolor, tlo, ramke z lewym akcentem i ikone w kafelku. */
+.ncontent div.callout{
+  --callout:#2563eb;--callout-icon:"\2022";
+  margin:18px 0!important;padding:13px 16px 13px 52px;
+  border:1px solid color-mix(in srgb,var(--callout) 38%,transparent);
+  border-left:4px solid var(--callout);
+  border-radius:12px;
+  background:color-mix(in srgb,var(--callout) 9%,var(--panel));
+  position:relative;clear:both;font-size:.94rem;line-height:1.58;
+}
+.ncontent > div.callout{margin:22px 24px!important}
+@media (max-width:600px){.ncontent > div.callout{margin:18px 8px!important}}
+.ncontent div.callout::before{
+  content:var(--callout-icon);position:absolute;left:12px;top:12px;
+  width:28px;height:28px;display:flex;align-items:center;justify-content:center;
+  border-radius:9px;font-size:15px;font-weight:700;line-height:1;
+  background:color-mix(in srgb,var(--callout) 16%,var(--panel));
+  border:1px solid color-mix(in srgb,var(--callout) 42%,transparent);
+  color:var(--callout);
+}
+.ncontent div.callout b:first-child{
+  color:color-mix(in srgb,var(--callout) 76%,var(--text));
+  margin-right:4px;letter-spacing:.01em;
+}
+.ncontent div.callout-goal{--callout:#4f46e5;--callout-icon:"\1F3AF"}
+.ncontent div.callout-gem{--callout:#0d9488;--callout-icon:"\1F48E"}
+.ncontent div.callout-important{--callout:#dc2626;--callout-icon:"\2757"}
+.ncontent div.callout-conclusion{--callout:#059669;--callout-icon:"\2713"}
+.ncontent div.callout-question{--callout:#d97706;--callout-icon:"\2753"}
+.ncontent div.callout-example{--callout:#2563eb;--callout-icon:"\1F4A1"}
+html[data-theme="dark"] .ncontent div.callout,
+html[data-theme="oled"] .ncontent div.callout{
+  background:color-mix(in srgb,var(--callout) 17%,var(--panel));
+}
+html[data-theme="dark"] .ncontent div.callout b:first-child,
+html[data-theme="oled"] .ncontent div.callout b:first-child{
+  color:color-mix(in srgb,var(--callout) 52%,#ffffff);
+}
+html[data-theme="dark"] .ncontent div.callout::before,
+html[data-theme="oled"] .ncontent div.callout::before{
+  background:color-mix(in srgb,var(--callout) 24%,var(--panel));
+}
+/* Stare klasy bez klasy bazowej .callout (np. z czytnika) tez maja wyglad. */
+.ncontent div.callout-idea{
+  margin:18px 0;padding:13px 16px;border:1px solid rgba(5,150,105,.38);
+  border-left:4px solid #059669;border-radius:12px;
+  background:color-mix(in srgb,#059669 9%,var(--panel));
+}
+
+/* v854: graficzne ikony blokow w menu wstawiania — kolorowy kafelek SVG
+   w kolorze funkcji, ten sam rozmiar dla kazdej pozycji. */
+#ebPop .calloutIco{
+  width:28px;height:28px;flex:0 0 28px;display:inline-flex;
+  align-items:center;justify-content:center;border-radius:9px;
+  border:1px solid color-mix(in srgb,var(--callout,#2563eb) 42%,transparent);
+  background:color-mix(in srgb,var(--callout,#2563eb) 14%,var(--panel));
+  color:var(--callout,#2563eb);
+}
+#ebPop .calloutIco svg{width:17px;height:17px}
+#ebPop .calloutIco-goal{--callout:#4f46e5}
+#ebPop .calloutIco-gem{--callout:#0d9488}
+#ebPop .calloutIco-important{--callout:#dc2626}
+#ebPop .calloutIco-conclusion{--callout:#059669}
+#ebPop .calloutIco-question{--callout:#d97706}
+#ebPop .calloutIco-example{--callout:#2563eb}
+</style>
 </head>
 <body>
 <div id="loading" role="status" aria-live="polite"><div class="spinner" aria-hidden="true"></div><div id="loadMsg">Wczytywanie notatek…</div></div>
@@ -29066,7 +29168,7 @@ html[data-theme="oled"] #search::placeholder{color:#9db3a6 !important;opacity:1}
 <header id="appHeader">
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v853</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v854</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -29121,13 +29223,13 @@ html[data-theme="oled"] #search::placeholder{color:#9db3a6 !important;opacity:1}
   <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v853)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v854)">
         <img src="icon-192.png" width="44" height="44" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v853</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v854</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v853) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v853</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v854) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v854</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -31585,9 +31687,9 @@ html[data-theme="oled"] #search::placeholder{color:#9db3a6 !important;opacity:1}
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v853";
+const APP_BUILD = "v854";
 const APP_BUILD_DATE = "2026-12-23";
-const APP_FULL_VERSION = "5.0 (v853)";
+const APP_FULL_VERSION = "5.0 (v854)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -43520,9 +43622,20 @@ function oczyscWklejanyHtml(rawHtml, plainText, opcje){
         return;
       }
 
+      if((tag === "DIV" || tag === "P") && /callout-(goal|gem|important|conclusion|question|example|idea|werset)/.test(node.className || "")){
+        const kl = node.className || "";
+        const rodz = (kl.match(/callout-(goal|gem|important|conclusion|question|example)/) || [])[1]
+          || (/callout-idea/.test(kl) ? "conclusion" : null);
+        const div = document.createElement("div");
+        div.className = rodz ? "callout callout-" + rodz : "callout-werset";
+        walk(node, div);
+        target.appendChild(div);
+        return;
+      }
+
       if(tag === "BLOCKQUOTE"){
         const kl = node.className || "";
-        if(/(^|\s)callout(\s|$)/.test(kl)){
+        if(/(^|\s)callout(\s|$)/.test(kl) || /callout-(goal|gem|important|conclusion|question|example)/.test(kl)){
           const rodz = (kl.match(/callout-(goal|gem|important|conclusion|question|example)/) || [])[1] || "important";
           const div = document.createElement("div");
           div.className = "callout callout-" + rodz;
@@ -44276,12 +44389,12 @@ function openEbPop(kind, btn, bar){
        <div class="dd-sep"></div>
        <div data-ins="quote">${IE_CYTAT}Blok cytatu wersetu</div>
        <div class="dd-lbl">Wyróżniony blok</div>
-       <div data-ins="callout:goal">🎯 Cel / Myśl przewodnia</div>
-       <div data-ins="callout:gem">💎 Klejnot duchowy</div>
-       <div data-ins="callout:important">❗ Ważne</div>
-       <div data-ins="callout:conclusion">✓ Wniosek</div>
-       <div data-ins="callout:question">? Pytanie</div>
-       <div data-ins="callout:example">→ Przykład</div>
+       <div data-ins="callout:goal"><span class="calloutIco calloutIco-goal" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg></span><span>Cel / Myśl przewodnia</span></div>
+       <div data-ins="callout:gem"><span class="calloutIco calloutIco-gem" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10l4 6-9 12L3 9z"/><path d="M3 9h18"/><path d="M12 21L8.5 9 12 3l3.5 6z"/></svg></span><span>Klejnot duchowy</span></div>
+       <div data-ins="callout:important"><span class="calloutIco calloutIco-important" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 22 20H2z"/><path d="M12 10v4"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></span><span>Ważne</span></div>
+       <div data-ins="callout:conclusion"><span class="calloutIco calloutIco-conclusion" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 5-5.5"/></svg></span><span>Wniosek</span></div>
+       <div data-ins="callout:question"><span class="calloutIco calloutIco-question" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5A2.6 2.6 0 1 1 12 12.4V14"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg></span><span>Pytanie</span></div>
+       <div data-ins="callout:example"><span class="calloutIco calloutIco-example" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.7.5 1 1.2 1.1 2.1h4.8c.1-.9.4-1.6 1.1-2.1A6 6 0 0 0 12 3z"/></svg></span><span>Przykład</span></div>
        <div class="dd-sep"></div>
        <div data-ins="task">${IE_ZADANIA}Lista zadań</div>
        <div data-ins="table">${IE_TABELA}Tabela</div>
@@ -48428,7 +48541,18 @@ function sanitize(html){
           } else { walk(node,dst); }
         }
         else if(tag==="H2"||tag==="H3"){ const h=document.createElement(tag.toLowerCase()); walk(node,h); dst.appendChild(h); }
-        else if(tag==="BLOCKQUOTE"){ const q=document.createElement("blockquote"); walk(node,q); dst.appendChild(q); }
+        else if(tag==="BLOCKQUOTE"){
+          const klb=node.className||"";
+          const rodzb=(klb.match(/callout-(goal|gem|important|conclusion|question|example)/)||[])[1];
+          if(rodzb||/(^|\s)callout(\s|$)/.test(klb)){
+            const d=document.createElement("div"); d.className="callout callout-"+(rodzb||"important");
+            walk(node,d); dst.appendChild(d);
+          } else {
+            const q=document.createElement("blockquote");
+            if(/(^|\s)callout-werset(\s|$)/.test(klb)) q.className="callout-werset";
+            walk(node,q); dst.appendChild(q);
+          }
+        }
         else if(tag==="FIGURE" && /(^|\s)note-figure(\s|$)/.test(node.className||"")){
           const f=document.createElement("figure");f.className="note-figure";
           const al=(node.className||"").match(/img-(left|right|center|inline)/);if(al)f.classList.add(al[0]);
@@ -48520,9 +48644,14 @@ function sanitize(html){
           /* Blok przypisów i pojedynczy przypis. Trzymamy je w treści notatki,
              a nie w osobnym polu — patrz decyzja 3 w 55-przypisy.js. */
           if(/(^|\s)fnlist(\s|$)/.test(kl)) d2.className="fnlist";
-          else if(/(^|\s)callout(\s|$)/.test(kl)){
-            const rodz=(kl.match(/callout-(goal|gem|important|conclusion|question|example)/)||[])[1]||"important";
-            d2.className="callout callout-"+rodz;
+          else if(/(^|\s)callout(\s|$)/.test(kl)||/callout-(goal|gem|important|conclusion|question|example|idea|werset)/.test(kl)){
+            /* Stare notatki moga miec sama klase typu (callout-gem) bez klasy
+               bazowej callout — tez ja zachowujemy, inaczej blok tracil styl. */
+            const rodz=(kl.match(/callout-(goal|gem|important|conclusion|question|example)/)||[])[1]
+              ||(/callout-idea/.test(kl)?"conclusion":null);
+            if(rodz) d2.className="callout callout-"+rodz;
+            else if(/callout-werset/.test(kl)) d2.className="callout-werset";
+            else d2.className="callout callout-important";
           }
           else if(/(^|\s)fn(\s|$)/.test(kl)){
             d2.className="fn";
@@ -51517,14 +51646,14 @@ mark{padding:0 2px;border-radius:3px;-webkit-print-color-adjust:exact;print-colo
 mark.hl1{background:#ffe97d}mark.hl2{background:#b7e4a7}mark.hl3{background:#a8d5f2}mark.hl4{background:#d9b8f0}
 mark.hl5{background:#f5b0b0}mark.hl6{background:#ffcf8f}mark.hl7{background:#9fe3d5}
 blockquote{margin:14px 18px;padding:10px 16px;border-left:3px solid #2e7a5f;border-radius:6px;background:#f4f8f6;font-style:italic;font-size:9.8pt;line-height:1.58;color:#334155;break-inside:avoid;page-break-inside:avoid}
-.callout{margin:16px 18px;padding:12px 16px;border-left:3px solid var(--callout,#2563eb);border-radius:8px;background:#f8fafc;font-size:9.8pt;line-height:1.58;break-inside:avoid;page-break-inside:avoid}
+.callout{margin:16px 18px;padding:12px 16px;border:1px solid var(--callout,#2563eb);border-left:4px solid var(--callout,#2563eb);border-radius:8px;background:#f8fafc;font-size:9.8pt;line-height:1.58;break-inside:avoid;page-break-inside:avoid}
 .callout b:first-child{color:var(--callout,#1e5b46)}
-.callout-goal{--callout:#2563eb;background:#f0f6ff}
-.callout-gem{--callout:#7c3aed;background:#f5f2ff}
-.callout-important{--callout:#d97706;background:#fff8eb}
+.callout-goal{--callout:#4f46e5;background:#eef0ff}
+.callout-gem{--callout:#0d9488;background:#e6f6f3}
+.callout-important{--callout:#dc2626;background:#fdf0f0}
 .callout-conclusion{--callout:#059669;background:#effaf5}
-.callout-question{--callout:#0284c7;background:#f0f8fc}
-.callout-example{--callout:#7c3aed;background:#f6f3ff}
+.callout-question{--callout:#d97706;background:#fdf6e9}
+.callout-example{--callout:#2563eb;background:#eef5ff}
 h1,h2,h3{break-after:avoid;page-break-after:avoid}
 h3{font-size:12pt;color:#0f172a;margin:14px 0 4px}
 ul,ol{margin:6px 0 10px 22px;padding:0}
@@ -51786,15 +51915,15 @@ function printNote(n){
       #jwPrintOnly mark.hl1{background:#ffe97d!important}#jwPrintOnly mark.hl2{background:#b7e4a7!important}#jwPrintOnly mark.hl3{background:#a8d5f2!important}#jwPrintOnly mark.hl4{background:#d9b8f0!important}
       #jwPrintOnly mark.hl5{background:#f5b0b0!important}#jwPrintOnly mark.hl6{background:#ffcf8f!important}#jwPrintOnly mark.hl7{background:#9fe3d5!important}
       #jwPrintOnly blockquote{margin:14px 18px!important;padding:10px 16px!important;border-left:3px solid #2e7a5f!important;border-radius:6px!important;background:#f4f8f6!important;font-style:italic!important;font-size:9.8pt!important;line-height:1.58!important;color:#334155!important;break-inside:avoid;page-break-inside:avoid}
-      #jwPrintOnly .callout{margin:16px 18px!important;padding:12px 16px!important;border:none!important;border-left:3px solid var(--callout,#2563eb)!important;border-radius:8px!important;background:#f8fafc!important;font-size:9.8pt!important;line-height:1.58!important;break-inside:avoid;page-break-inside:avoid}
+      #jwPrintOnly .callout{margin:16px 18px!important;padding:12px 16px!important;border:1px solid var(--callout,#2563eb)!important;border-left:4px solid var(--callout,#2563eb)!important;border-radius:8px!important;background:#f8fafc!important;font-size:9.8pt!important;line-height:1.58!important;break-inside:avoid;page-break-inside:avoid}
       #jwPrintOnly .callout::before{display:none!important}
       #jwPrintOnly .callout b:first-child{color:var(--callout,#1e5b46)!important}
-      #jwPrintOnly .callout-goal{--callout:#2563eb;background:#f0f6ff!important}
-      #jwPrintOnly .callout-gem{--callout:#7c3aed;background:#f5f2ff!important}
-      #jwPrintOnly .callout-important{--callout:#d97706;background:#fff8eb!important}
+      #jwPrintOnly .callout-goal{--callout:#4f46e5;background:#eef0ff!important}
+      #jwPrintOnly .callout-gem{--callout:#0d9488;background:#e6f6f3!important}
+      #jwPrintOnly .callout-important{--callout:#dc2626;background:#fdf0f0!important}
       #jwPrintOnly .callout-conclusion{--callout:#059669;background:#effaf5!important}
-      #jwPrintOnly .callout-question{--callout:#0284c7;background:#f0f8fc!important}
-      #jwPrintOnly .callout-example{--callout:#7c3aed;background:#f6f3ff!important}
+      #jwPrintOnly .callout-question{--callout:#d97706;background:#fdf6e9!important}
+      #jwPrintOnly .callout-example{--callout:#2563eb;background:#eef5ff!important}
       #jwPrintOnly ul,#jwPrintOnly ol{margin:6px 0 10px 22px!important;padding:0!important}
       #jwPrintOnly li{margin-bottom:4px!important}
       #jwPrintOnly img{max-width:100%!important;height:auto!important;border-radius:6px!important;break-inside:avoid;page-break-inside:avoid}
@@ -67880,8 +68009,20 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
-          <span class="cl-ver-num">v853</span>
+          <span class="cl-ver-num">v854</span>
           <span class="cl-ver-tag latest">Najnowsza</span>
+          <span class="cl-ver-date">23 grudnia 2026</span>
+        </div>
+        <div class="cl-ver-title">Kolorowy dolny pasek notatki i działające bloki wyróżnione</div>
+        <ul class="cl-ver-list">
+          <li><b>Dolny pasek w kolorze notatki:</b> pasek „Narzędzia notatki” przyjmuje teraz kolor tła notatki zamiast zostawać biały.</li>
+          <li><b>Wszystkie bloki wyróżnione działają:</b> Cel, Klejnot duchowy, Ważne, Wniosek, Pytanie i Przykład mają własne tło, ramkę, kolor i ikonę — także gdy blok jest wewnątrz akapitu.</li>
+          <li><b>Ikony w menu wstawiania:</b> każdy blok ma graficzną ikonę w kolorowym kafelku, w kolorze swojej funkcji.</li>
+        </ul>
+      </div>
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v853</span>
           <span class="cl-ver-date">23 grudnia 2026</span>
         </div>
         <div class="cl-ver-title">Porządek w nagłówku na iPadzie w pionie i większa ikona</div>
