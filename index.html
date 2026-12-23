@@ -9001,6 +9001,7 @@ mark { padding: 1px 3px; border-radius: 4px; }
   min-height: 0;
 }
 #nnContent {
+  display: block; /* v858: .ncontent:empty ukrywa puste karty; pole nowej notatki musi byc widoczne i fokusowalne */
   flex: 1 1 280px;
   min-height: 260px;
   max-height: none;
@@ -29180,7 +29181,7 @@ html[data-theme="oled"] .ncontent div.callout::before{
 <header id="appHeader">
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v857</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v858</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -29235,13 +29236,13 @@ html[data-theme="oled"] .ncontent div.callout::before{
   <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v857)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v858)">
         <img src="icon-192.png" width="44" height="44" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v857</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v858</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v857) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v857</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v858) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v858</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -31699,9 +31700,9 @@ html[data-theme="oled"] .ncontent div.callout::before{
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v857";
+const APP_BUILD = "v858";
 const APP_BUILD_DATE = "2026-12-23";
-const APP_FULL_VERSION = "5.0 (v857)";
+const APP_FULL_VERSION = "5.0 (v858)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -34335,6 +34336,7 @@ window.createNote = createNote;
    kolejności albo pokazać błąd po faktycznym zatwierdzeniu transakcji. */
 const _kolejkiZapisuNotatek = new Map();
 function saveNote(n){
+  if(typeof zapiszDiagEdytora === "function" && document.querySelector(".ncard.editing")) zapiszDiagEdytora("kb-autosave", {});
   if(typeof slad === "function") slad("zapis notatki: " + ((n && (n.t || n.g)) || "bez tytułu").slice(0, 40));
   if(typeof uniewaznijCacheOstatnioUzywanych === "function") uniewaznijCacheOstatnioUzywanych();
   /* Skorowidz rzadkich słów opisuje stan sprzed zmiany — po zapisie notatki
@@ -34415,6 +34417,7 @@ function szkicAnuluj(g){
   _szkicTimery.delete(g);
 }
 function szkicZapisz(card,n,cichy){
+  if(typeof zapiszDiagEdytora === "function" && card && card.classList && card.classList.contains("editing")) zapiszDiagEdytora("kb-autosave", {target:card.querySelector(".ncontent")});
   const dane=szkicDane(card,n);
   if(!dane || !idb) return Promise.resolve(false);
   if(!cichy) ustawStanZapisu(card.querySelector(".ncontent"),"saving");
@@ -34830,6 +34833,8 @@ function kbSchowajPrzyciskWznowienia(){
 function kbWyczyscWznowienie(){
   _kbWymagaWznowienia = null;
   _kbPointerDownAktywne = null;
+  _kbWznawianieWToku = false;
+  if(typeof kbUsunRozrusznik === "function") kbUsunRozrusznik();
   kbSchowajPrzyciskWznowienia();
 }
 function kbPokazPrzyciskWznowienia(){
@@ -34847,6 +34852,28 @@ function kbPokazPrzyciskWznowienia(){
   }
   btn.classList.add("show");
 }
+function kbUstawZaznaczenieOffset(pole, start, koniec){
+  /* Samo zaznaczenie, BEZ focus(): w v857 kbOdtworzKursor wolal
+     ustawKursorOffset, ktory fokusowal pole drugi raz w tej samej turze co
+     klik przycisku. W v858 fokus robi tylko transfer, kursor ustawiamy raz. */
+  const sel = getSelection(); if(!sel) return;
+  const znajdz = (poz)=>{
+    let licznik = 0;
+    const chodzik = document.createTreeWalker(pole, NodeFilter.SHOW_TEXT, null);
+    let n;
+    while((n = chodzik.nextNode())){
+      const dl = n.textContent.length;
+      if(licznik + dl >= poz) return {wezel:n, przesun:Math.min(poz - licznik, dl)};
+      licznik += dl;
+    }
+    return null;
+  };
+  const a = znajdz(start), b = znajdz(koniec != null ? koniec : start);
+  const r = document.createRange();
+  if(a) r.setStart(a.wezel, a.przesun); else { r.selectNodeContents(pole); r.collapse(false); }
+  if(b) r.setEnd(b.wezel, b.przesun); else r.collapse(true);
+  sel.removeAllRanges(); sel.addRange(r);
+}
 function kbOdtworzKursor(pole){
   const st = _kbWymagaWznowienia || _stanEdycjiPoPowrocie || {};
   const start = (st.poleOffset != null ? st.poleOffset : st.offset);
@@ -34855,35 +34882,85 @@ function kbOdtworzKursor(pole){
   try{
     if(pole.tagName === "INPUT" || pole.tagName === "TEXTAREA"){
       pole.setSelectionRange(start, koniec);
-    } else if(typeof ustawKursorOffset === "function"){
-      ustawKursorOffset(pole, start);
-      if(koniec != null && koniec !== start){
-        const sel = getSelection();
-        if(sel && sel.rangeCount){
-          const r = sel.getRangeAt(0);
-          let licznik = 0, wezel = null, przesun = 0;
-          const chodzik = document.createTreeWalker(pole, NodeFilter.SHOW_TEXT, null);
-          let n;
-          while((n = chodzik.nextNode())){
-            const dl = n.textContent.length;
-            if(licznik + dl >= koniec){ wezel = n; przesun = koniec - licznik; break; }
-            licznik += dl;
-          }
-          if(wezel){ r.setEnd(wezel, Math.min(przesun, wezel.textContent.length)); sel.removeAllRanges(); sel.addRange(r); }
-        }
-      }
+    } else {
+      kbUstawZaznaczenieOffset(pole, start, koniec);
     }
   }catch(_){}
+}
+/* v858: rozrusznik sesji + wymiana wezla edytora.
+   Raport [2A] z v857: kb-hide-blur, kb-return i kb-resume-button wykonane,
+   focusin nastapil, a mimo to zaden keydown nie dotarl. Sesja wejscia UIKit
+   jest przyiazana do tozsamosci wezla .ncontent; blur+focus tego samego
+   elementu jej nie resetuje. Dlatego klik przycisku najpierw otwiera sesje
+   na prawdziwej <textarea> w geście uzytkownika (wymusza reloadInputViews),
+   a potem wymienia wezel edytora na swiezy klon i przenosi do niego fokus. */
+let _kbRozrusznik = null;
+let _kbWznawianieWToku = false;
+function kbUsunRozrusznik(){
+  if(_kbRozrusznik && _kbRozrusznik.isConnected) _kbRozrusznik.remove();
+  _kbRozrusznik = null;
+}
+function kbWymienWezelEdytora(pole){
+  if(!pole || pole.tagName === "INPUT" || pole.tagName === "TEXTAREA") return pole;
+  const karta = pole.closest(".ncard");
+  const scrollEl = (_stanEdycjiPoPowrocie && _stanEdycjiPoPowrocie.scrollEl && _stanEdycjiPoPowrocie.scrollEl.isConnected)
+    ? _stanEdycjiPoPowrocie.scrollEl
+    : (pole.closest("#modalFs")?.querySelector(".fsmodal") || document.scrollingElement);
+  const scrollTop = scrollEl ? scrollEl.scrollTop : 0;
+  const ceTresci = pole.classList.contains("ncontent") ? pole : (karta ? karta.querySelector(".ncontent") : null);
+  let staraHist = null;
+  try{ if(ceTresci && typeof histMapa !== "undefined") staraHist = histMapa.get(ceTresci) || null; }catch(_){}
+  const nowy = pole.cloneNode(true);
+  pole.replaceWith(nowy);
+  if(_kbWymagaWznowienia && _kbWymagaWznowienia.pole === pole) _kbWymagaWznowienia.pole = nowy;
+  if(_stanEdycjiPoPowrocie){
+    if(_stanEdycjiPoPowrocie.ce === pole) _stanEdycjiPoPowrocie.ce = nowy;
+    if(_stanEdycjiPoPowrocie.pole === pole) _stanEdycjiPoPowrocie.pole = nowy;
+  }
+  try{ if(typeof outlineCe !== "undefined" && outlineCe === pole) outlineCe = nowy; }catch(_){}
+  const nowaTresc = nowy.classList.contains("ncontent") ? nowy : (karta ? karta.querySelector(".ncontent") : null);
+  if(nowaTresc && typeof histStart === "function"){
+    histStart(nowaTresc);
+    /* histStart resetuje stos; przywracamy wpis sprzed wymiany, zeby
+       cofanie dzialalo dalej na nowym wezle. */
+    try{ if(staraHist && typeof histMapa !== "undefined") histMapa.set(nowaTresc, staraHist); }catch(_){}
+  }
+  if(scrollEl && scrollEl.isConnected) scrollEl.scrollTop = scrollTop;
+  zapiszDiagEdytora("kb858-node-replaced", {target:nowy});
+  return nowy;
 }
 function kbWznowPisanieKlik(){
   const pole = kbZnajdzPoleWznowienia();
   if(!pole){ kbWyczyscWznowienie(); return; }
-  /* Synchronicznie w geście użytkownika: prawdziwe przejście fokusu otwiera
-     sesję klawiatury sprzętowej od zera. */
-  try{ pole.focus({preventScroll:true}); }catch(_){ try{ pole.focus(); }catch(__){} }
-  kbOdtworzKursor(pole);
+  if(_kbWznawianieWToku) return;
+  _kbWznawianieWToku = true;
   zapiszDiagEdytora("kb-resume-button", {target:pole});
-  kbWyczyscWznowienie();
+  /* Synchronicznie w geście użytkownika: sesja otwiera się na prawdziwej
+     textarea (rozrusznik), co wymusza reset delegata wejścia UIKit. */
+  kbUsunRozrusznik();
+  const rozrusznik = document.createElement("textarea");
+  rozrusznik.id = "kbRozrusznikSesji";
+  rozrusznik.setAttribute("aria-hidden", "true");
+  rozrusznik.tabIndex = -1;
+  rozrusznik.style.cssText = "position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0.01;font-size:16px;border:0;padding:0;margin:0;pointer-events:none;";
+  document.body.appendChild(rozrusznik);
+  _kbRozrusznik = rozrusznik;
+  try{ rozrusznik.focus({preventScroll:true}); }catch(_){ try{ rozrusznik.focus(); }catch(__){} }
+  zapiszDiagEdytora("kb858-starter-focus", {target:pole});
+  setTimeout(()=>{
+    try{
+      const cel = kbZnajdzPoleWznowienia() || pole;
+      const nowy = kbWymienWezelEdytora(cel);
+      try{ nowy.focus({preventScroll:true}); }catch(_){ try{ nowy.focus(); }catch(__){} }
+      kbOdtworzKursor(nowy);
+      zapiszDiagEdytora("kb858-transfer", {target:nowy});
+      setTimeout(kbUsunRozrusznik, 150);
+    }finally{
+      _kbWznawianieWToku = false;
+    }
+    /* v858: NIE czyscimy stanu przy focusin. Przycisk zostaje do pierwszego
+       keydown/input; drugie klikniecie powtarza sekwencje (eskalacja). */
+  }, 120);
 }
 function zamknijSesjeKlawiaturyPrzedTlem(){
   if(!czyIOSdoKlawiatury()) return;
@@ -34901,8 +34978,9 @@ function zamknijSesjeKlawiaturyPrzedTlem(){
     focusinPoPowrocie: false
   };
   zapiszDiagEdytora("kb-hide-blur", {target:active});
-  /* Czyste zamknięcie sesji: focusout zapisze treść (commitLiveEdit),
-     edycja zostaje otwarta, kursor odtwarzamy po powrocie z offsetu. */
+  /* Czyste zamknięcie sesji. Treść chroni szkic awaryjny zapisany przy
+     ukryciu (szkicFlushKarty); edycja zostaje otwarta, kursor odtwarzamy
+     po powrocie z offsetu. */
   try{ active.blur(); }catch(_){}
 }
 function kbPoPowrociePokazWznowienie(){
@@ -34926,23 +35004,35 @@ document.addEventListener("focusin", e=>{
   if(!_kbWymagaWznowienia) return;
   const pole = e.target && e.target.closest ? e.target.closest(_KB_POLE_SEL) : null;
   if(pole){
+    /* v858: sam focusin nie dowodzi, ze pisanie dziala (raport z v857:
+       focusin byl, keydown nie). Stan i przycisk zostaja do pierwszego
+       znaku; drugie klikniecie przycisku powtarza sekwencje. */
     _kbWymagaWznowienia.focusinPoPowrocie = true;
-    kbWyczyscWznowienie();
+    if(_kbRozrusznik) setTimeout(kbUsunRozrusznik, 150);
   }
 }, true);
+/* Pierwszy znak po wznowieniu dowodzi, ze sesja zyje: dopiero wtedy
+   chowamy przycisk i czyscimy flage. */
+["keydown","beforeinput","input"].forEach(typ=>{
+  document.addEventListener(typ, e=>{
+    if(!_kbWymagaWznowienia) return;
+    if(typ !== "keydown" && e.inputType && !/^(insert|delete)/.test(e.inputType)) return;
+    const pole = e.target && e.target.closest ? e.target.closest(_KB_POLE_SEL) : null;
+    if(!pole) return;
+    zapiszDiagEdytora("kb858-first-keydown", {target:pole, key:e.key || "", inputType:e.inputType || ""});
+    kbWyczyscWznowienie();
+  }, true);
+});
 document.addEventListener("click", e=>{
   if(!_kbWymagaWznowienia || _kbWymagaWznowienia.focusinPoPowrocie) return;
   const pole = e.target && e.target.closest ? e.target.closest(_KB_POLE_SEL) : null;
   if(!pole || _kbPointerDownAktywne !== pole) return;
   _kbPointerDownAktywne = null;
+  /* v858: fallback zombie uruchamia te sama sekwencje co przycisk
+     (rozrusznik + wymiana wezla), bo sam blur/focus tego samego elementu
+     nie resetuje sesji — dowiodl tego raport z v857. */
   zapiszDiagEdytora("kb-resume-click-blurfocus", {target:pole});
-  try{ pole.blur(); }catch(_){}
-  setTimeout(()=>{
-    if(!kbPoleAktywneEdycji(pole)) return;
-    try{ pole.focus({preventScroll:true}); }catch(_){ try{ pole.focus(); }catch(__){} }
-    kbOdtworzKursor(pole);
-    kbWyczyscWznowienie();
-  }, 90);
+  kbWznowPisanieKlik();
 }, true);
 /* Zamknięcie edycji/notatki bez focusin na polu: przycisk nie może zostać. */
 document.addEventListener("pointerdown", e=>{
@@ -44064,9 +44154,12 @@ function histStart(ce){
   if(titleEl && !titleEl._hasHistListener){
     titleEl._hasHistListener = true;
     titleEl.addEventListener("input", ()=>{
-      const h = histMapa.get(ce); if(!h) return;
+      /* Dynamiczne ce: po wymianie wezla edytora (v858) stary listener
+         tytulu ma pracowac na nowym wezle, nie na odlaczonym. */
+      const aktCe = karta.querySelector(".ncontent") || ce;
+      const h = histMapa.get(aktCe); if(!h) return;
       clearTimeout(h.timer);
-      h.timer = setTimeout(()=>histZapisz(ce), HIST_ZWLOKA);
+      h.timer = setTimeout(()=>histZapisz(aktCe), HIST_ZWLOKA);
     });
   }
   /* Cmd/Ctrl+Z w treści też idzie do naszego stosu — inaczej przeglądarka
@@ -44080,12 +44173,16 @@ function histStart(ce){
     skrotPisania(e, ce);
   });
   ce.addEventListener("beforeinput",e=>{ obsluzEnterBezOdstepu(e,ce); });
-  karta.addEventListener("keydown", e=>{
-    if((e.metaKey||e.ctrlKey) && e.key && e.key.toLowerCase()==="z"){
-      e.preventDefault();
-      if(e.shiftKey) histSkocz(ce, +1); else histSkocz(ce, -1);
-    }
-  });
+  if(!karta._hasHistKeyListener){
+    karta._hasHistKeyListener = true;
+    karta.addEventListener("keydown", e=>{
+      if((e.metaKey||e.ctrlKey) && e.key && e.key.toLowerCase()==="z"){
+        e.preventDefault();
+        const aktCe = karta.querySelector(".ncontent") || ce;
+        if(e.shiftKey) histSkocz(aktCe, +1); else histSkocz(aktCe, -1);
+      }
+    });
+  }
 }
 /** Stan pola edycji: treść + tytuł + pozycja kursora liczona w znakach tekstu. */
 function histMigawka(ce){
@@ -68091,13 +68188,25 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
-          <span class="cl-ver-num">v857</span>
+          <span class="cl-ver-num">v858</span>
           <span class="cl-ver-tag latest">Najnowsza</span>
+          <span class="cl-ver-date">23 grudnia 2026</span>
+        </div>
+        <div class="cl-ver-title">Rozrusznik sesji pisania na iPadzie</div>
+        <ul class="cl-ver-list">
+          <li><b>Mocniejsze „Wznów pisanie”:</b> przycisk najpierw otwiera sesję klawiatury na prawdziwym polu tekstowym, a potem wymienia edytor na świeży element o tej samej treści i przenosi do niego fokus oraz kursor. Sesja iPadOS była przywiązana do starego elementu i nie resetowała się przy samym odzyskaniu fokusu.</li>
+          <li><b>Przycisk do pierwszego znaku:</b> „Wznów pisanie” zostaje widoczne, dopóki nie wpiszesz pierwszego znaku; drugie dotknięcie powtarza sekwencję.</li>
+          <li><b>Treść i cofanie bez zmian:</b> wymiana elementu zachowuje treść, formatowanie, obrazy i historię cofania.</li>
+        </ul>
+      </div>
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v857</span>
           <span class="cl-ver-date">23 grudnia 2026</span>
         </div>
         <div class="cl-ver-title">Wznowienie pisania na iPadzie po przełączeniu aplikacji</div>
         <ul class="cl-ver-list">
-          <li><b>Przycisk „Wznów pisanie”:</b> po powrocie z innej aplikacji podczas edycji notatki pojawia się przycisk, który jednym dotknięciem przywraca pisanie z klawiatury zewnętrznej i kursor w zapisane miejsce — bez usuwania aplikacji z tła.</li>
+          <li><b>Przycisk „Wznów pisanie”:</b> po powrocie z innej aplikacji podczas edycji notatki pojawia się przycisk wznowienia pisania z klawiatury zewnętrznej, z kursorem w zapisanym miejscu — bez usuwania aplikacji z tła.</li>
           <li><b>Czyste zamykanie sesji:</b> przy przejściu aplikacji w tło sesja pisania jest zamykana po zapisaniu szkicu i miejsca kursora, więc iPadOS nie zostawia jej w stanie „zombie”, w którym klawisze nie docierały do notatki.</li>
           <li><b>Dotknięcie tekstu też działa:</b> po powrocie możesz po prostu dotknąć tekstu; przycisk zniknie sam. Dotyczy też okna nowej notatki.</li>
         </ul>

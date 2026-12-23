@@ -1,3 +1,12 @@
+## 5.0 — 2026-12-23 (Rozrusznik sesji pisania na iPadzie — v858)
+
+- **Przyczyna (potwierdzona raportem [2A] z v857):** wszystkie warstwy v857 wykonały się (blur przy ukryciu, przycisk po powrocie, `focusin` w geście dotknięcia), a mimo to żaden `keydown` z klawiatury Bluetooth nie dotarł do aplikacji. Automatyczny zapis wykluczony: szkic, historia i `commitLiveEdit` nie ruszają fokusu ani DOM edytora, a po kliknięciu „Wznów pisanie” nie było zapisu ani `focusout`. Sesja wejścia UIKit jest przywiązana do tożsamości węzła `.ncontent`; blur+focus tego samego elementu jej nie resetuje.
+- **Rozrusznik sesji:** klik „Wznów pisanie” synchronicznie w geście użytkownika fokusuje prawdziwą `<textarea>` (2×2 px, font 16 px, bez `inputmode`), co wymusza reset delegata wejścia (`reloadInputViews`). Rozrusznik znika po transferze fokusu (ok. 120–270 ms).
+- **Wymiana węzła edytora:** po ~120 ms edytor (`.ncontent`/`#nnContent`, tytuł `.ntitle`; `#nnTitle` bez wymiany) jest wymieniany na świeży klon o tej samej treści, z przeniesieniem historii cofania, referencji i scrolla. Fokus i kursor/zaznaczenie odtwarzane są raz, bez podwójnego `focus()` z `ustawKursorOffset`.
+- **Przycisk do pierwszego znaku:** stan wznowienia nie jest już czyszczony przy `focusin`; przycisk zostaje do pierwszego `keydown`/`input`, a drugie kliknięcie powtarza sekwencję. Fallback zombie uruchamia tę samą sekwencję zamiast samego blur/focus.
+- **Diagnostyka [2A]:** markery `kb858-starter-focus`, `kb858-node-replaced`, `kb858-transfer`, `kb858-first-keydown` oraz `kb-autosave` przy zapisach podczas edycji.
+- Bez zmian: format danych i kopii zapasowych, zapis szkicu przy ukryciu, blur przy ukryciu i przycisk z v857.
+
 ## 5.0 — 2026-12-23 (Wznowienie pisania na iPadzie po przełączeniu aplikacji — v857)
 
 - **Przyczyna (potwierdzona raportem [2A] z v856):** samo usunięcie mostu klawiatury nie wystarczyło. Po powrocie z innej aplikacji edytor nadal był aktywny w DOM (brak `focusout`/`focusin`), dotknięcia tekstu nie wywoływały `focusin` (brak przejścia fokusu) i nie docierał żaden `keydown` z klawiatury Bluetooth — „zombie input session” WebKit/UIKit. Pomagało tylko usunięcie aplikacji z tła.
