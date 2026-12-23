@@ -1,3 +1,9 @@
+## 5.0 — 2026-12-23 (Tryb dzienny po trybie nocnym — v859)
+
+- **Przyczyna (zreprodukowana w Chromium, widok telefonu 390×844):** `setTheme()`/`applyTheme()` zmieniały tylko `data-theme`, ale nie przeliczały nadpisań kolorów `#colorOverrides`. Przy własnej kompozycji z zabarwieniem tła (tint) ciemny wariant wpisywał ciemne `--bg`/`--panel`/`--sel` i `body,main{background:ciemny tint !important}`; po przełączeniu na „Dzień” te reguły zostawały — menu jaśniało, a tło, kolumny i notatki były szarociemne. Bez własnych kolorów objaw nie występował. `colorScheme` też zostawał z poprzedniego motywu (ustawiany tylko w skrypcie startowym w `<head>`).
+- **Poprawka u źródła:** `applyTheme()` — wspólna droga menu Wygląd, ustawień i motywu systemowego (`mqDark`) — po ustawieniu motywu aktualizuje `colorScheme`, usuwa ewentualny zaległy motyw czytnika spoza czytnika (`data-reader-theme` na `html`/`body`, gdy czytnik zamknięty) i woła `applyColors()`, które przelicza nadpisania, tło `html` i kolor paska stanu dla nowego motywu.
+- Bez zmian: format danych, zapisane ustawienia i kompozycja użytkownika — działa teraz w obu motywach.
+
 ## 5.0 — 2026-12-23 (Rozrusznik sesji pisania na iPadzie — v858)
 
 - **Przyczyna (potwierdzona raportem [2A] z v857):** wszystkie warstwy v857 wykonały się (blur przy ukryciu, przycisk po powrocie, `focusin` w geście dotknięcia), a mimo to żaden `keydown` z klawiatury Bluetooth nie dotarł do aplikacji. Automatyczny zapis wykluczony: szkic, historia i `commitLiveEdit` nie ruszają fokusu ani DOM edytora, a po kliknięciu „Wznów pisanie” nie było zapisu ani `focusout`. Sesja wejścia UIKit jest przywiązana do tożsamości węzła `.ncontent`; blur+focus tego samego elementu jej nie resetuje.

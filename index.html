@@ -29181,7 +29181,7 @@ html[data-theme="oled"] .ncontent div.callout::before{
 <header id="appHeader">
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v858</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v859</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -29236,13 +29236,13 @@ html[data-theme="oled"] .ncontent div.callout::before{
   <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v858)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v859)">
         <img src="icon-192.png" width="44" height="44" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v858</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v859</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v858) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v858</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v859) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v859</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -31700,9 +31700,9 @@ html[data-theme="oled"] .ncontent div.callout::before{
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v858";
+const APP_BUILD = "v859";
 const APP_BUILD_DATE = "2026-12-23";
-const APP_FULL_VERSION = "5.0 (v858)";
+const APP_FULL_VERSION = "5.0 (v859)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -42139,6 +42139,19 @@ const mqDark = matchMedia("(prefers-color-scheme: dark)");
 function applyTheme(){
   const resolved = themeMode==="auto" ? (mqDark.matches ? "dark" : "light") : themeMode;
   document.documentElement.dataset.theme = resolved;
+  /* v859: nadpisania kolorów (#colorOverrides) są generowane dla bieżącego
+     motywu — ciemny wariant wpisuje ciemne tło/zmienne z !important. Bez
+     przeliczenia po zmianie motywu menu robiło się jasne, a tło i notatki
+     zostawały szarociemne. Każda zmiana motywu (menu, ustawienia, system)
+     przelicza więc kolory i schemat natywnych kontrolek. */
+  document.documentElement.style.colorScheme = (resolved==="dark" || resolved==="oled") ? "dark" : "light";
+  if(!document.body.classList.contains("fs-open")){
+    /* Motyw czytnika obowiązuje tylko w czytniku; nie może zostać na html
+       po jego zamknięciu inną drogą niż closeFs. */
+    delete document.body.dataset.readerTheme;
+    delete document.documentElement.dataset.readerTheme;
+  }
+  if(typeof applyColors === "function") applyColors();
   const ic = {light:ICO.sun, sepia:ICO.droplet, dark:ICO.moon, oled:ICO.oled, sage:ICO.leaf, auto:ICO.monitor};
   $("btnTheme").innerHTML = ic[themeMode]||ICO.monitor;
   const nm = {light:"dzień", sepia:"sepia", dark:"noc", oled:"OLED czerń", sage:"szałwia", auto:"jak w systemie"};
@@ -68188,8 +68201,19 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
-          <span class="cl-ver-num">v858</span>
+          <span class="cl-ver-num">v859</span>
           <span class="cl-ver-tag latest">Najnowsza</span>
+          <span class="cl-ver-date">23 grudnia 2026</span>
+        </div>
+        <div class="cl-ver-title">Tryb dzienny po trybie nocnym</div>
+        <ul class="cl-ver-list">
+          <li><b>Dzień znaczy dzień:</b> po przełączeniu z nocy na dzień cała aplikacja — tło, kolumny i notatki — robi się jasna, także przy własnej kompozycji kolorów i zabarwieniu tła. Wcześniej menu jaśniało, a reszta zostawała szarociemna.</li>
+          <li><b>Kompozycja bez zmian:</b> Twoje kolory działają teraz w obu motywach, bez potrzeby ponownego ustawiania.</li>
+        </ul>
+      </div>
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v858</span>
           <span class="cl-ver-date">23 grudnia 2026</span>
         </div>
         <div class="cl-ver-title">Rozrusznik sesji pisania na iPadzie</div>
