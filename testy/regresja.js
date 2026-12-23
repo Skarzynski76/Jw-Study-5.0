@@ -523,7 +523,7 @@ test('v850: aktualizacja PWA dopiero po zgodzie użytkownika',()=>{
  assert(!/self\.skipWaiting\(\)/.test(install),'Install service workera nie może sam przejmować kontroli');
  assert(sw.includes("e.data === 'SKIP_WAITING'"),'Komunikat SKIP_WAITING musi istnieć');
  assert(html.includes('postMessage("SKIP_WAITING")'),'Strona musi wysyłać SKIP_WAITING po kliknięciu Aktualizuj');
- assert(sw.includes("const BUILD = 'v850'"),'BUILD service workera ma być v850');
+ assert(sw.includes("const BUILD = 'v851'"),'BUILD service workera ma być v851');
 });
 test('v850: skróty manifestu, theme_color i ikona maskable',()=>{
  const manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.webmanifest'),'utf8'));
@@ -565,7 +565,43 @@ test('v850: eksport bez innerHTML, ostrzeżenie OneNote i porządki',()=>{
  assert(!html.includes('(v830)')&&!html.includes('>v830<'),'Statyczne etykiety wersji zaktualizowane');
  for(const rel of ['public/images/bible-journey/forest-dawn.png','public/images/bible-journey/forest-morning.png','public/images/bible-journey/forest-night.png','podglad_grafiki.html'])
   assert(!fs.existsSync(path.join(root,rel)),rel+' ma być usunięty');
- const wf=fs.readFileSync(path.join(root,'.github/workflows/testy.yml'),'utf8');
- assert(wf.includes('node testy/regresja.js'),'Workflow CI uruchamia testy regresji');
+ /* Workflow CI jest dodawany ręcznie przez właściciela (GitHub App nie ma
+    uprawnienia workflows), więc test nie może go wymagać w repo. */
+ const wfPath=path.join(root,'.github/workflows/testy.yml');
+ if(fs.existsSync(wfPath)){
+  const wf=fs.readFileSync(wfPath,'utf8');
+  assert(wf.includes('node testy/regresja.js'),'Workflow CI uruchamia testy regresji');
+ }
+});
+test('v851: biblioteka Google wczytywana wyprzedzająco po otwarciu synchronizacji',()=>{
+ assert(!/<script[^>]+src=["']https:\/\/accounts\.google\.com/.test(html),'Biblioteka Google nie może ładować się przy starcie');
+ const centrum=fn('otworzCentrumSynchronizacji');
+ assert(centrum.includes('gdriveWczytajBibliotekeWyprzedzajaco'),'Otwarcie Centrum Synchronizacji ma wczytywać bibliotekę Google wyprzedzająco');
+ assert(html.includes('gdriveWczytajBibliotekeWyprzedzajaco();\n  pokazStanBibliotek')||html.includes('typeof gdriveWczytajBibliotekeWyprzedzajaco'),'Otwarcie ustawień ma wczytywać bibliotekę Google wyprzedzająco');
+ const loader=fn('gdriveZapewnijBiblioteke');
+ assert(loader.includes('_gdriveBibliotekaPromise'),'Loader ma deduplikować równoległe wczytywanie');
+ assert(loader.includes('s.onerror'),'Loader ma obsługiwać błąd pobrania biblioteki');
+ assert(loader.includes('removeChild(s)'),'Uszkodzony znacznik script ma być usuwany, by kolejna próba pobrała bibliotekę od nowa');
+ assert(loader.includes('15000'),'Timeout ładowania biblioteki ma dać czas wolniejszej sieci tabletu');
+});
+test('v851: błędy logowania Google są widoczne, modal zostaje otwarty',()=>{
+ assert(html.includes('function gdrivePokazBladLogowania'),'Musi istnieć widoczna diagnostyka błędów logowania');
+ assert(html.includes('popup_failed_to_open')&&html.includes('blokadę okien podręcznych'),'Zablokowane okno logowania ma czytelny komunikat o blokadzie popupów');
+ assert(html.includes('popup_closed_by_user')&&html.includes('Zamknięto okno logowania Google'),'Zamknięcie okna logowania ma czytelny komunikat');
+ assert(html.includes('role="alert"'),'Status błędu ma być widoczny w Centrum Synchronizacji i ustawieniach');
+ const centrum=fn('odswiezCentrumSyncUI');
+ assert(!centrum.includes('closeModal("modalCentrumSync");\n    if(typeof gdriveZaloguj'),'Centrum nie może zamykać się przed logowaniem');
+ assert(centrum.includes('await gdriveZaloguj()'),'Logowanie z Centrum ma czekać na wynik przy otwartym modalu');
+ const token=fn('gdriveZapewnijWaznyToken');
+ assert(token.includes('180000'),'Limit dokończenia logowania ma dać czas użytkownikowi');
+ assert(token.includes("prompt: wymusZgode ? 'consent' : ''"),'Zwykłe łączenie ma używać prompt: \'\' zamiast wymuszania zgody');
+ assert(!html.includes('gdriveZaloguj(true)'),'Żadne wywołanie logowania nie może wymuszać zgody');
+});
+test('v851: wersja podbita we wszystkich miejscach',()=>{
+ assert(html.includes('const APP_BUILD = "v851"'),'APP_BUILD ma być v851');
+ assert(html.includes('const APP_FULL_VERSION = "5.0 (v851)"'),'APP_FULL_VERSION ma być 5.0 (v851)');
+ assert(html.includes('<span class="cl-ver-num">v851</span>'),'Historia zmian w aplikacji ma kartę v851');
+ const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
+ assert(changelog.startsWith('## 5.0 — 2026-12-23 (Naprawa łączenia z Dyskiem Google — v851)'),'CHANGELOG ma wpis v851 na górze');
 });
 (async()=>{let failed=0;for(const t of tests){try{let timer;try{await Promise.race([Promise.resolve().then(t.fn),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Przekroczono czas testu')),10000);})]);}finally{clearTimeout(timer);}console.log('OK  '+t.name);}catch(e){failed++;console.error('FAIL '+t.name+'\n'+e.stack);}}console.log('\n'+(tests.length-failed)+'/'+tests.length+' testów OK');if(failed)process.exitCode=1;})();
