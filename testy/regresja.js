@@ -522,7 +522,7 @@ test('v850: aktualizacja PWA dopiero po zgodzie użytkownika',()=>{
  assert(!/self\.skipWaiting\(\)/.test(install),'Install service workera nie może sam przejmować kontroli');
  assert(sw.includes("e.data === 'SKIP_WAITING'"),'Komunikat SKIP_WAITING musi istnieć');
  assert(html.includes('postMessage("SKIP_WAITING")'),'Strona musi wysyłać SKIP_WAITING po kliknięciu Aktualizuj');
- assert(sw.includes("const BUILD = 'v854'"),'BUILD service workera ma być v854');
+ assert(sw.includes("const BUILD = 'v855'"),'BUILD service workera ma być v855');
 });
 test('v850: skróty manifestu, theme_color i ikona maskable',()=>{
  const manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.webmanifest'),'utf8'));
@@ -646,8 +646,8 @@ test('v853: większa ikona JW Study w pasku ikon i wersja podbita wszędzie',()=
  assert(html.includes('.sidebar-logo{width:44px;height:44px;border-radius:11px}'),'Ikona JW ma 44 px');
  assert(html.includes('<img src="icon-192.png" width="44" height="44" class="sidebar-logo"'),'Ikona JW z zasobu 192 px w rozmiarze 44 px');
  assert(html.includes('font-size:9.5px!important'),'Etykieta wersji pod ikoną czytelniejsza');
- assert(html.includes('const APP_BUILD = "v854"'),'APP_BUILD ma być v854');
- assert(html.includes('const APP_FULL_VERSION = "5.0 (v854)"'),'APP_FULL_VERSION ma być 5.0 (v854)');
+ assert(html.includes('const APP_BUILD = "v855"'),'APP_BUILD ma być v855');
+ assert(html.includes('const APP_FULL_VERSION = "5.0 (v855)"'),'APP_FULL_VERSION ma być 5.0 (v855)');
  assert(html.includes('<span class="cl-ver-num">v853</span>'),'Historia zmian w aplikacji ma kartę v853');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
  assert(changelog.includes('## 5.0 — 2026-12-23 (Nagłówek w pionie i większa ikona — v853)'),'CHANGELOG ma wpis v853');
@@ -684,12 +684,56 @@ test('v854: sanityzator zachowuje klasy bloków, także stare bez klasy bazowej'
  assert(html.includes('callout-(goal|gem|important|conclusion|question|example|idea|werset)'),'Sanityzator wklejania rozpoznaje bloki DIV');
 });
 test('v854: wersja podbita wszędzie, karta historii i wpis CHANGELOG',()=>{
- assert(html.includes('const APP_BUILD = "v854"'),'APP_BUILD ma być v854');
- assert(html.includes('const APP_FULL_VERSION = "5.0 (v854)"'),'APP_FULL_VERSION ma być 5.0 (v854)');
+ assert(html.includes('const APP_BUILD = "v855"'),'APP_BUILD ma być v855');
+ assert(html.includes('const APP_FULL_VERSION = "5.0 (v855)"'),'APP_FULL_VERSION ma być 5.0 (v855)');
  assert(html.includes('<span class="cl-ver-num">v854</span>'),'Historia zmian w aplikacji ma kartę v854');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
- assert(changelog.startsWith('## 5.0 — 2026-12-23 (Dolny pasek w kolorze notatki i bloki wyróżnione — v854)'),'CHANGELOG ma wpis v854 na górze');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v854)','WERSJA ma być 5.0 (v854)');
- assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v854';"),'sw.js BUILD ma być v854');
+ assert(changelog.includes('## 5.0 — 2026-12-23 (Dolny pasek w kolorze notatki i bloki wyróżnione — v854)'),'CHANGELOG ma wpis v854');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v855)','WERSJA ma być 5.0 (v855)');
+ assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v855';"),'sw.js BUILD ma być v855');
+});
+
+test('v855: wysyłanie dużego pliku synchronizacji kawałkami (resumable)',()=>{
+ const zapisz=fn('gdriveZapiszPlik');
+ assert(zapisz.includes('blob.size > GDRIVE_KAWAŁEK_BAJTOW'),'Duży plik ma iść resumable, mały prostym uploadem');
+ assert(html.includes('const GDRIVE_KAWAŁEK_BAJTOW = 2 * 1024 * 1024;'),'Kawałek wysyłki ma 2 MiB (wielokrotność 256 KiB)');
+ const wyslij=fn('gdriveWyslijResumable');
+ assert(wyslij.includes('uploadType=resumable'),'Sesja wysyłania ma być resumable');
+ assert(wyslij.includes('"X-Upload-Content-Length": String(total)'),'Start sesji deklaruje rozmiar pliku');
+ assert(wyslij.includes('"Content-Range": "bytes " + offset'),'Kawałki mają nagłówek Content-Range z offsetem');
+ assert(wyslij.includes('res.status === 308'),'Odpowiedź 308 Resume Incomplete jest obsługiwana');
+ assert(wyslij.includes('_gdriveZapytajOffset(sesjaUrl, total)'),'Po błędzie aplikacja pyta Google o potwierdzony offset');
+ assert(wyslij.includes('GDRIVE_LIMIT_KAWALKA_MS'),'Limit czasu dotyczy kawałka, nie całości');
+ assert(html.includes('const GDRIVE_LIMIT_KAWALKA_MS = 120000;'),'Limit kawałka to 120 s');
+ assert(wyslij.includes('bledy > 6'),'Kawałek jest ponawiany kilka razy przed poddaniem się');
+ assert(wyslij.includes('onPostep(offset, total)'),'Postęp wysyłania raportowany w bajtach');
+ assert(!zapisz.includes('"wysyłanie danych");'),'Wysyłanie nie ma już sztywnego limitu 45 s na całość');
+});
+test('v855: pobieranie strumieniowe z limitem braku aktywności i postępem',()=>{
+ const pobierz=fn('gdrivePobierzTresc');
+ assert(pobierz.includes('res.body.getReader()'),'Pobieranie ma być strumieniowe');
+ assert(pobierz.includes('45000'),'Limit braku aktywności przy pobieraniu to 45 s');
+ assert(pobierz.includes('Pobieranie z Dysku Google zatrzymało się na 45 s'),'Komunikat mówi o zatrzymaniu, nie o przekroczeniu całości');
+ assert(pobierz.includes('onPostep(pobrano, total)'),'Postęp pobierania raportowany w bajtach');
+ assert(html.includes('postepPobierania'),'Synchronizacja pokazuje postęp pobierania w MB');
+ assert(html.includes('postepWysylania'),'Synchronizacja pokazuje postęp wysyłania w MB i procentach');
+});
+test('v855: timeout małego żądania ponawiany, komunikaty z podpowiedzią',()=>{
+ const fetchFn=fn('gdriveFetch');
+ assert(!fetchFn.includes('throw new Error("Przekroczono "'),'Abort nie kończy już synchronizacji od razu');
+ assert(fetchFn.includes('Sprawdź połączenie z internetem i spróbuj ponownie'),'Komunikat timeoutu ma podpowiedź');
+ assert(html.includes('"wyszukiwanie pliku", 30000'),'Wyszukiwanie pliku ma limit 30 s i ponowienia');
+ const sync=fn('gdriveSyncTeraz');
+ assert(sync.includes('aby spróbować ponownie'),'Błąd synchronizacji mówi, jak ponowić jednym kliknięciem');
+ assert(sync.includes('finally {'),'Stan pracuje zwalniany w finally');
+});
+test('v855: wersja podbita wszędzie, karta historii i wpis CHANGELOG',()=>{
+ assert(html.includes('const APP_BUILD = "v855"'),'APP_BUILD ma być v855');
+ assert(html.includes('const APP_FULL_VERSION = "5.0 (v855)"'),'APP_FULL_VERSION ma być 5.0 (v855)');
+ assert(html.includes('<span class="cl-ver-num">v855</span>'),'Historia zmian w aplikacji ma kartę v855');
+ const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
+ assert(changelog.startsWith('## 5.0 — 2026-12-23 (Synchronizacja dużych plików bez limitu 45 s — v855)'),'CHANGELOG ma wpis v855 na górze');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v855)','WERSJA ma być 5.0 (v855)');
+ assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v855';"),'sw.js BUILD ma być v855');
 });
 (async()=>{let failed=0;for(const t of tests){try{let timer;try{await Promise.race([Promise.resolve().then(t.fn),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Przekroczono czas testu')),10000);})]);}finally{clearTimeout(timer);}console.log('OK  '+t.name);}catch(e){failed++;console.error('FAIL '+t.name+'\n'+e.stack);}}console.log('\n'+(tests.length-failed)+'/'+tests.length+' testów OK');if(failed)process.exitCode=1;})();

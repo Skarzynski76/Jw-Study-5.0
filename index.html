@@ -29168,7 +29168,7 @@ html[data-theme="oled"] .ncontent div.callout::before{
 <header id="appHeader">
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v854</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v855</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -29223,13 +29223,13 @@ html[data-theme="oled"] .ncontent div.callout::before{
   <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v854)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v855)">
         <img src="icon-192.png" width="44" height="44" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v854</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v855</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v854) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v854</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v855) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v855</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -31687,9 +31687,9 @@ html[data-theme="oled"] .ncontent div.callout::before{
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v854";
+const APP_BUILD = "v855";
 const APP_BUILD_DATE = "2026-12-23";
-const APP_FULL_VERSION = "5.0 (v854)";
+const APP_FULL_VERSION = "5.0 (v855)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -68009,8 +68009,20 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
-          <span class="cl-ver-num">v854</span>
+          <span class="cl-ver-num">v855</span>
           <span class="cl-ver-tag latest">Najnowsza</span>
+          <span class="cl-ver-date">23 grudnia 2026</span>
+        </div>
+        <div class="cl-ver-title">Synchronizacja dużych baz bez limitu 45 s</div>
+        <ul class="cl-ver-list">
+          <li><b>Wysyłanie w częściach:</b> duży plik synchronizacji wysyła się teraz kawałkami i wznawia po przerwie w sieci, zamiast kończyć się komunikatem o przekroczeniu 45 s.</li>
+          <li><b>Pobieranie bez sztywnego limitu:</b> pobieranie może trwać dłużej, o ile dane płyną; pasek pokazuje, ile MB już pobrano i wysłano.</li>
+          <li><b>Czytelniejsze błędy:</b> komunikat mówi, co się stało i jak ponowić synchronizację jednym kliknięciem.</li>
+        </ul>
+      </div>
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v854</span>
           <span class="cl-ver-date">23 grudnia 2026</span>
         </div>
         <div class="cl-ver-title">Kolorowy dolny pasek notatki i działające bloki wyróżnione</div>
@@ -76151,12 +76163,16 @@ async function gdriveFetch(url, options, etap, customLimitMs){
       if(ctrl) op.signal=ctrl.signal;
       const res=await fetch(url, op);
       if(res.ok || ![408,429,500,502,503,504].includes(res.status) || prob===maxProb-1) return res;
+      try{ if(res.body && res.body.cancel) res.body.cancel(); }catch(_){}
       ostatni=new Error("Google chwilowo niedostępne ("+res.status+")");
     }catch(err){
       if(err && err.name === "AbortError"){
-        throw new Error("Przekroczono " + Math.round(limitMs/1000) + " s podczas "+(etap||"operacji")+" Dysku Google");
+        /* v855: timeout małego żądania (np. wyszukiwania pliku) ponawiamy
+           jak błąd sieci — wcześniej abort kończył synchronizację od razu. */
+        ostatni=new Error("Przekroczono " + Math.round(limitMs/1000) + " s podczas "+(etap||"operacji")+" Dysku Google. Sprawdź połączenie z internetem i spróbuj ponownie.");
+      } else {
+        ostatni=err;
       }
-      ostatni=err;
       if(prob===maxProb-1) break;
     }finally{ clearTimeout(timer); }
     await new Promise(resolve=>setTimeout(resolve, 700*(prob+1)));
@@ -76185,7 +76201,7 @@ async function gdriveCzekajZLimitem(promise, etap, limitMs){
 async function gdriveSzukajPliku(token){
   const url = "https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=name%3D%27" +
               encodeURIComponent(GDRIVE_FILE_NAME) + "%27+and+trashed%3Dfalse&fields=files(id%2Cname%2CmodifiedTime%2Csize)&pageSize=1";
-  const res = await gdriveFetch(url, { headers: { Authorization: "Bearer " + token } }, "wyszukiwanie pliku");
+  const res = await gdriveFetch(url, { headers: { Authorization: "Bearer " + token } }, "wyszukiwanie pliku", 30000);
   if(!res.ok){
     if(res.status === 401) throw new Error("TOKEN_EXPIRED");
     throw new Error("Błąd wyszukiwania pliku (" + res.status + ")");
@@ -76194,18 +76210,192 @@ async function gdriveSzukajPliku(token){
   return (data && data.files && data.files[0]) ? data.files[0] : null;
 }
 
-async function gdrivePobierzTresc(fileId, token){
-  const res = await gdriveFetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(fileId) + "?alt=media", {
-    headers: { Authorization: "Bearer " + token }
-  }, "pobieranie danych");
-  if(!res.ok){
-    if(res.status === 401) throw new Error("TOKEN_EXPIRED");
-    throw new Error("Błąd pobierania pliku (" + res.status + ")");
-  }
-  return await res.text();
+function _gdriveMB(bajty){
+  const mb=(Number(bajty)||0)/1048576;
+  return (mb>=10 ? Math.round(mb) : mb.toFixed(1).replace(".",",")) + " MB";
 }
 
-async function gdriveZapiszPlik(trescJson, fileId, token){
+/* v855: pobieranie strumieniowe. Limit 45 s dotyczy BRAKU aktywności
+   (żaden kawałek danych przez 45 s), a nie całego pobierania — duży plik
+   synchronizacji na wolnym łączu nie jest już ubijany w połowie, o ile
+   dane płyną. Postęp raportujemy w bajtach. */
+async function gdrivePobierzTresc(fileId, token, rozmiar, onPostep){
+  const res = await gdriveFetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(fileId) + "?alt=media", {
+    headers: { Authorization: "Bearer " + token }
+  }, "pobieranie danych", 60000);
+  if(!res.ok){
+    if(res.status === 401) throw new Error("TOKEN_EXPIRED");
+    throw new Error("Błąd pobierania pliku (" + res.status + "). Spróbuj ponownie za chwilę.");
+  }
+  const total = Number(rozmiar) || Number(res.headers && res.headers.get && res.headers.get("Content-Length")) || 0;
+  if(!res.body || typeof res.body.getReader !== "function"){
+    const tekst = await res.text();
+    if(onPostep) onPostep(tekst.length, total || tekst.length);
+    return tekst;
+  }
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder("utf-8");
+  let tekst = "", pobrano = 0, ostatniPostep = 0;
+  for(;;){
+    let timer = null;
+    let wynik;
+    try{
+      wynik = await Promise.race([
+        reader.read(),
+        new Promise((_, reject)=>{
+          timer = setTimeout(()=>reject(new Error("Pobieranie z Dysku Google zatrzymało się na 45 s (pobrano " + _gdriveMB(pobrano) + (total ? " z " + _gdriveMB(total) : "") + "). Sprawdź połączenie z internetem i spróbuj ponownie.")), 45000);
+        })
+      ]);
+    }catch(err){
+      try{ await reader.cancel(); }catch(_){}
+      throw err;
+    }finally{
+      if(timer) clearTimeout(timer);
+    }
+    if(wynik.done) break;
+    pobrano += wynik.value ? wynik.value.byteLength : 0;
+    tekst += decoder.decode(wynik.value, { stream:true });
+    if(onPostep && Date.now() - ostatniPostep > 250){
+      ostatniPostep = Date.now();
+      onPostep(pobrano, total);
+    }
+  }
+  tekst += decoder.decode();
+  if(onPostep) onPostep(pobrano, total || pobrano);
+  return tekst;
+}
+
+/* v855: wysyłanie dużego pliku synchronizacji w częściach (resumable
+   upload Google Drive). Wcześniej cały JSON (przy 12 tys. notatek wiele MB)
+   szedł jednym żądaniem z limitem 45 s — na wolniejszym łączu abort kasował
+   całość i synchronizacja kończyła się komunikatem o przekroczeniu 45 s.
+   Teraz: sesja resumable, kawałki po 2 MiB, limit 120 s na kawałek,
+   po błędzie sieci/5xx pytamy Google o offset i wznawiamy od miejsca,
+   w którym serwer potwierdził dane. Format pliku bez zmian. */
+const GDRIVE_KAWAŁEK_BAJTOW = 2 * 1024 * 1024;
+const GDRIVE_LIMIT_KAWALKA_MS = 120000;
+
+async function _gdriveZapytajOffset(sesjaUrl, total){
+  const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timer = setTimeout(()=>{ if(ctrl) ctrl.abort(); }, 30000);
+  try{
+    const res = await fetch(sesjaUrl, {
+      method: "PUT",
+      headers: { "Content-Range": "bytes */" + total },
+      signal: ctrl ? ctrl.signal : undefined
+    });
+    if(res.status === 200 || res.status === 201){
+      let dane = {};
+      try{ dane = await res.json(); }catch(_){}
+      return { gotowe:true, dane };
+    }
+    if(res.status === 308){
+      const range = res.headers && res.headers.get ? res.headers.get("Range") : "";
+      const m = range && range.match(/bytes=0-(\d+)/);
+      return { gotowe:false, offset: m ? Number(m[1]) + 1 : 0 };
+    }
+    if(res.status === 404 || res.status === 410) return { sesjaWygasla:true };
+    if(res.status === 401) throw new Error("TOKEN_EXPIRED");
+    throw new Error("Google chwilowo niedostępne (" + res.status + ")");
+  }finally{ clearTimeout(timer); }
+}
+
+async function gdriveWyslijResumable(blob, fileId, token, onPostep){
+  const total = blob.size;
+  for(let probaSesji=0; probaSesji<2; probaSesji++){
+    const urlStart = fileId
+      ? "https://www.googleapis.com/upload/drive/v3/files/" + encodeURIComponent(fileId) + "?uploadType=resumable&fields=id,name,modifiedTime"
+      : "https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name,modifiedTime";
+    const resStart = await gdriveFetch(urlStart, {
+      method: fileId ? "PATCH" : "POST",
+      headers: {
+        Authorization: "Bearer " + token,
+        "Content-Type": "application/json; charset=UTF-8",
+        "X-Upload-Content-Type": "application/json; charset=UTF-8",
+        "X-Upload-Content-Length": String(total)
+      },
+      body: fileId ? "{}" : JSON.stringify({ name: GDRIVE_FILE_NAME, parents: ["appDataFolder"] })
+    }, fileId ? "wysyłanie danych" : "tworzenie pliku", 60000);
+    if(!resStart.ok){
+      if(resStart.status === 401) throw new Error("TOKEN_EXPIRED");
+      throw new Error((fileId ? "Błąd zapisu pliku (" : "Błąd tworzenia pliku (") + resStart.status + "). Spróbuj ponownie za chwilę.");
+    }
+    const sesjaUrl = resStart.headers && resStart.headers.get ? resStart.headers.get("Location") : "";
+    if(!sesjaUrl) throw new Error("Google nie otworzyło sesji wysyłania. Spróbuj ponownie za chwilę.");
+
+    let offset = 0, bledy = 0;
+    if(onPostep) onPostep(0, total);
+    while(offset < total){
+      const koniec = Math.min(offset + GDRIVE_KAWAŁEK_BAJTOW, total);
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = setTimeout(()=>{ if(ctrl) ctrl.abort(); }, GDRIVE_LIMIT_KAWALKA_MS);
+      try{
+        const res = await fetch(sesjaUrl, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json; charset=UTF-8",
+            "Content-Range": "bytes " + offset + "-" + (koniec - 1) + "/" + total
+          },
+          body: blob.slice(offset, koniec),
+          signal: ctrl ? ctrl.signal : undefined
+        });
+        if(res.status === 200 || res.status === 201){
+          let dane = {};
+          try{ dane = await res.json(); }catch(_){}
+          if(onPostep) onPostep(total, total);
+          return dane;
+        }
+        if(res.status === 308){
+          const range = res.headers && res.headers.get ? res.headers.get("Range") : "";
+          const m = range && range.match(/bytes=0-(\d+)/);
+          offset = m ? Number(m[1]) + 1 : koniec;
+          bledy = 0;
+          if(onPostep) onPostep(offset, total);
+          continue;
+        }
+        if(res.status === 401) throw new Error("TOKEN_EXPIRED");
+        if(res.status === 404 || res.status === 410) break; // sesja wygasła — nowa sesja
+        if([408,429,500,502,503,504].includes(res.status)){
+          throw new Error("Google chwilowo niedostępne (" + res.status + ")");
+        }
+        throw new Error("Błąd zapisu pliku (" + res.status + "). Spróbuj ponownie za chwilę.");
+      }catch(err){
+        if(err && (err.message === "TOKEN_EXPIRED" || /^Błąd zapisu/.test(err.message))) throw err;
+        bledy++;
+        if(bledy > 6){
+          throw new Error("Wysyłanie na Dysk Google przerwane po " + _gdriveMB(offset) + " z " + _gdriveMB(total) + ". Sprawdź połączenie z internetem i kliknij synchronizację ponownie.");
+        }
+        await new Promise(resolve=>setTimeout(resolve, Math.min(1000 * Math.pow(2, bledy - 1), 15000)));
+        try{
+          const stan = await _gdriveZapytajOffset(sesjaUrl, total);
+          if(stan.gotowe){
+            if(onPostep) onPostep(total, total);
+            return stan.dane;
+          }
+          if(stan.sesjaWygasla) break;
+          offset = stan.offset;
+          if(onPostep) onPostep(offset, total);
+        }catch(err2){
+          if(err2 && err2.message === "TOKEN_EXPIRED") throw err2;
+          /* zapytanie o offset też się nie udało — kolejna próba kawałka
+             od znanego offsetu; Google odrzuci duplikat zakresem 308 */
+        }
+      }finally{ clearTimeout(timer); }
+    }
+    if(offset >= total){
+      const stan = await _gdriveZapytajOffset(sesjaUrl, total);
+      if(stan.gotowe) return stan.dane;
+    }
+    /* sesja wygasła — jedna próba z nową sesją */
+  }
+  throw new Error("Sesja wysyłania na Dysk Google wygasła. Kliknij synchronizację ponownie.");
+}
+
+async function gdriveZapiszPlik(trescJson, fileId, token, onPostep){
+  const blob = new Blob([trescJson], { type: "application/json; charset=UTF-8" });
+  if(blob.size > GDRIVE_KAWAŁEK_BAJTOW){
+    return await gdriveWyslijResumable(blob, fileId, token, onPostep);
+  }
   if(fileId){
     const res = await gdriveFetch("https://www.googleapis.com/upload/drive/v3/files/" + encodeURIComponent(fileId) + "?uploadType=media&fields=id,name,modifiedTime", {
       method: "PATCH",
@@ -76213,12 +76403,13 @@ async function gdriveZapiszPlik(trescJson, fileId, token){
         Authorization: "Bearer " + token,
         "Content-Type": "application/json; charset=UTF-8"
       },
-      body: trescJson
-    }, "wysyłanie danych");
+      body: blob
+    }, "wysyłanie danych", 90000);
     if(!res.ok){
       if(res.status === 401) throw new Error("TOKEN_EXPIRED");
-      throw new Error("Błąd zapisu pliku (" + res.status + ")");
+      throw new Error("Błąd zapisu pliku (" + res.status + "). Spróbuj ponownie za chwilę.");
     }
+    if(onPostep) onPostep(blob.size, blob.size);
     return await res.json();
   } else {
     const boundary = "JWSTUDY_GDRIVE_" + Date.now();
@@ -76242,11 +76433,12 @@ async function gdriveZapiszPlik(trescJson, fileId, token){
         "Content-Type": "multipart/related; boundary=" + boundary
       },
       body: multipartBody
-    }, "tworzenie pliku");
+    }, "tworzenie pliku", 90000);
     if(!res.ok){
       if(res.status === 401) throw new Error("TOKEN_EXPIRED");
-      throw new Error("Błąd tworzenia pliku (" + res.status + ")");
+      throw new Error("Błąd tworzenia pliku (" + res.status + "). Spróbuj ponownie za chwilę.");
     }
+    if(onPostep) onPostep(blob.size, blob.size);
     return await res.json();
   }
 }
@@ -76315,13 +76507,18 @@ async function gdriveSyncTeraz(powod){
       if(remoteMs > znanyMs || powod === "ręcznie" || powod === "login"){
         _gdriveUstawPostep(55, "Pobieranie i scalanie zmian z chmury…");
         let tekst = null;
+        const postepPobierania = (pobrano, calosc)=>{
+          const udzial = calosc > 0 ? Math.min(1, pobrano / calosc) : 0;
+          _gdriveUstawPostep(Math.round(55 + 15 * udzial),
+            "Pobieranie zmian z chmury… " + _gdriveMB(pobrano) + (calosc ? " z " + _gdriveMB(calosc) : ""));
+        };
         try {
-          tekst = await gdrivePobierzTresc(zdalny.id, token);
+          tekst = await gdrivePobierzTresc(zdalny.id, token, zdalny.size, postepPobierania);
         } catch(err){
           if(err && err.message === "TOKEN_EXPIRED"){
             token = await gdriveZapewnijWaznyToken(true, powod === "ręcznie");
             if(token){
-              tekst = await gdrivePobierzTresc(zdalny.id, token);
+              tekst = await gdrivePobierzTresc(zdalny.id, token, zdalny.size, postepPobierania);
             } else {
               throw err;
             }
@@ -76375,13 +76572,18 @@ async function gdriveSyncTeraz(powod){
       _gdriveUstawPostep(80, "Wysyłanie zmian na Dysk Google…");
       const fileId = zdalny ? zdalny.id : (lsGet(GDRIVE_K_FILE_ID, "") || null);
       let saved = null;
+      const postepWysylania = (wyslano, calosc)=>{
+        const udzial = calosc > 0 ? Math.min(1, wyslano / calosc) : 0;
+        _gdriveUstawPostep(Math.round(80 + 13 * udzial),
+          "Wysyłanie zmian na Dysk Google… " + _gdriveMB(wyslano) + " z " + _gdriveMB(calosc) + " (" + Math.round(udzial * 100) + "%)");
+      };
       try {
-        saved = await gdriveZapiszPlik(JSON.stringify(exportData), fileId, token);
+        saved = await gdriveZapiszPlik(JSON.stringify(exportData), fileId, token, postepWysylania);
       } catch(err){
         if(err && err.message === "TOKEN_EXPIRED"){
           token = await gdriveZapewnijWaznyToken(true, powod === "ręcznie");
           if(token){
-            saved = await gdriveZapiszPlik(JSON.stringify(exportData), fileId, token);
+            saved = await gdriveZapiszPlik(JSON.stringify(exportData), fileId, token, postepWysylania);
           } else {
             throw err;
           }
@@ -76417,8 +76619,14 @@ async function gdriveSyncTeraz(powod){
     return wynik;
   } catch(err){
     console.warn("Błąd gdriveSyncTeraz (" + powod + "):", err);
-    _gdriveStanOpis = "Ostatnia próba nie wyszła: " + (err && err.message ? err.message : String(err));
-    if(powod === "ręcznie") toastErr("Błąd synchronizacji: " + (err && err.message ? err.message : err));
+    let komunikat = err && err.message ? err.message : String(err);
+    if(/Failed to fetch|NetworkError|Load failed/i.test(komunikat)){
+      komunikat = "Brak połączenia z Dyskiem Google. Sprawdź internet i kliknij „Uzgodnij z Dyskiem Google”, aby spróbować ponownie.";
+    } else if(!/spróbuj ponownie|kliknij/i.test(komunikat)){
+      komunikat += " Kliknij „Uzgodnij z Dyskiem Google”, aby spróbować ponownie.";
+    }
+    _gdriveStanOpis = "Ostatnia próba nie wyszła: " + komunikat;
+    if(powod === "ręcznie") toastErr("Błąd synchronizacji: " + komunikat);
     return null;
   } finally {
     _gdriveSyncPracuje = false;
