@@ -381,7 +381,7 @@ test('Powrót z tła zachowuje pole edycji nawet bez aktywnego zaznaczenia',()=>
  assert(zapis.includes('activePole')&&zapis.includes('pole,'),'Stan musi zapamiętać rzeczywiste pole aktywne, nie tylko Selection');
  assert(!zapis.includes('if(offset == null) return;'),'Brak zaznaczenia po powrocie nie może kasować stanu edytora');
  assert(przywroc.includes('stan.pole')&&przywroc.includes('pole.contentEditable = "true"'),'Powrót musi przywrócić edytowalność zapamiętanego pola');
- assert(html.includes('pole.focus({preventScroll:true})'),'Fokus po powrocie może być ustawiony dopiero po rzeczywistym dotknięciu pola');
+ assert(!html.includes('reaktywujPolePoDotknieciu'),'Dotknięcie po powrocie ma działać natywnie, bez handlera capture blur/focus');
 });
 test('Nagłówek przełamuje się w dwóch rzędach przy dzieleniu ekranu',()=>{
  assert(html.includes('@media (min-width:431px) and (max-width:900px)'),'Brak reguły nagłówka dla wąskiego okna iPada');
@@ -522,7 +522,7 @@ test('v850: aktualizacja PWA dopiero po zgodzie użytkownika',()=>{
  assert(!/self\.skipWaiting\(\)/.test(install),'Install service workera nie może sam przejmować kontroli');
  assert(sw.includes("e.data === 'SKIP_WAITING'"),'Komunikat SKIP_WAITING musi istnieć');
  assert(html.includes('postMessage("SKIP_WAITING")'),'Strona musi wysyłać SKIP_WAITING po kliknięciu Aktualizuj');
- assert(sw.includes("const BUILD = 'v855'"),'BUILD service workera ma być v855');
+ assert(sw.includes("const BUILD = 'v856'"),'BUILD service workera ma być v856');
 });
 test('v850: skróty manifestu, theme_color i ikona maskable',()=>{
  const manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.webmanifest'),'utf8'));
@@ -646,8 +646,8 @@ test('v853: większa ikona JW Study w pasku ikon i wersja podbita wszędzie',()=
  assert(html.includes('.sidebar-logo{width:44px;height:44px;border-radius:11px}'),'Ikona JW ma 44 px');
  assert(html.includes('<img src="icon-192.png" width="44" height="44" class="sidebar-logo"'),'Ikona JW z zasobu 192 px w rozmiarze 44 px');
  assert(html.includes('font-size:9.5px!important'),'Etykieta wersji pod ikoną czytelniejsza');
- assert(html.includes('const APP_BUILD = "v855"'),'APP_BUILD ma być v855');
- assert(html.includes('const APP_FULL_VERSION = "5.0 (v855)"'),'APP_FULL_VERSION ma być 5.0 (v855)');
+ assert(html.includes('const APP_BUILD = "v856"'),'APP_BUILD ma być v856');
+ assert(html.includes('const APP_FULL_VERSION = "5.0 (v856)"'),'APP_FULL_VERSION ma być 5.0 (v856)');
  assert(html.includes('<span class="cl-ver-num">v853</span>'),'Historia zmian w aplikacji ma kartę v853');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
  assert(changelog.includes('## 5.0 — 2026-12-23 (Nagłówek w pionie i większa ikona — v853)'),'CHANGELOG ma wpis v853');
@@ -684,13 +684,13 @@ test('v854: sanityzator zachowuje klasy bloków, także stare bez klasy bazowej'
  assert(html.includes('callout-(goal|gem|important|conclusion|question|example|idea|werset)'),'Sanityzator wklejania rozpoznaje bloki DIV');
 });
 test('v854: wersja podbita wszędzie, karta historii i wpis CHANGELOG',()=>{
- assert(html.includes('const APP_BUILD = "v855"'),'APP_BUILD ma być v855');
- assert(html.includes('const APP_FULL_VERSION = "5.0 (v855)"'),'APP_FULL_VERSION ma być 5.0 (v855)');
+ assert(html.includes('const APP_BUILD = "v856"'),'APP_BUILD ma być v856');
+ assert(html.includes('const APP_FULL_VERSION = "5.0 (v856)"'),'APP_FULL_VERSION ma być 5.0 (v856)');
  assert(html.includes('<span class="cl-ver-num">v854</span>'),'Historia zmian w aplikacji ma kartę v854');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
  assert(changelog.includes('## 5.0 — 2026-12-23 (Dolny pasek w kolorze notatki i bloki wyróżnione — v854)'),'CHANGELOG ma wpis v854');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v855)','WERSJA ma być 5.0 (v855)');
- assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v855';"),'sw.js BUILD ma być v855');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v856)','WERSJA ma być 5.0 (v856)');
+ assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v856';"),'sw.js BUILD ma być v856');
 });
 
 test('v855: wysyłanie dużego pliku synchronizacji kawałkami (resumable)',()=>{
@@ -728,12 +728,49 @@ test('v855: timeout małego żądania ponawiany, komunikaty z podpowiedzią',()=
  assert(sync.includes('finally {'),'Stan pracuje zwalniany w finally');
 });
 test('v855: wersja podbita wszędzie, karta historii i wpis CHANGELOG',()=>{
- assert(html.includes('const APP_BUILD = "v855"'),'APP_BUILD ma być v855');
- assert(html.includes('const APP_FULL_VERSION = "5.0 (v855)"'),'APP_FULL_VERSION ma być 5.0 (v855)');
+ assert(html.includes('const APP_BUILD = "v856"'),'APP_BUILD ma być v856');
+ assert(html.includes('const APP_FULL_VERSION = "5.0 (v856)"'),'APP_FULL_VERSION ma być 5.0 (v856)');
  assert(html.includes('<span class="cl-ver-num">v855</span>'),'Historia zmian w aplikacji ma kartę v855');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
- assert(changelog.startsWith('## 5.0 — 2026-12-23 (Synchronizacja dużych plików bez limitu 45 s — v855)'),'CHANGELOG ma wpis v855 na górze');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v855)','WERSJA ma być 5.0 (v855)');
- assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v855';"),'sw.js BUILD ma być v855');
+ assert(changelog.includes('## 5.0 — 2026-12-23 (Synchronizacja dużych plików bez limitu 45 s — v855)'),'CHANGELOG ma wpis v855');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v856)','WERSJA ma być 5.0 (v856)');
+ assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v856';"),'sw.js BUILD ma być v856');
+});
+
+test('v856: brak mostu klawiatury i programowego fokusu po powrocie',()=>{
+ assert(!html.includes('przygotujMostKlawiaturyIPad'),'Most klawiatury (proxy) ma być usunięty');
+ assert(!html.includes('wylaczMostKlawiaturyIPad'),'Nie może zostać martwy kod wyłączania proxy');
+ assert(!html.includes('_ipadProxy'),'Nie może zostać ukryta textarea proxy');
+ assert(!html.includes('window._jwIpadProxyActive = true'),'Proxy nie może być aktywowane');
+ const deb=fn('odblokujWiszaceAkcjePoPowrocieDebounced');
+ assert(!deb.includes('.blur('),'Powrót nie może robić blur() na edytorze');
+ assert(!deb.includes('.focus('),'Powrót nie może fokusować programowo żadnego pola');
+ assert(deb.includes('odblokujWiszaceAkcjePoPowrocie()')&&deb.includes('przywrocStanEdycjiPoPowrocie()'),'Odblokowanie akcji i przywrócenie scrolla zostają');
+ const przywroc=fn('przywrocStanEdycjiPoPowrocie');
+ assert(przywroc.includes('pole.getAttribute("contenteditable") !== "true"'),'contentEditable ustawiane tylko, gdy jeszcze nie jest ustawione');
+ assert(!przywroc.includes('.focus(')&&!przywroc.includes('.blur('),'Przywracanie stanu nie dotyka fokusu');
+});
+test('v856: dotknięcie natywne, bez handlera capture blur/focus',()=>{
+ assert(!html.includes('reaktywujPolePoDotknieciu'),'Handler dotyku capture ma być usunięty');
+ assert(!html.includes('addEventListener("touchstart", reaktywuj'),'Brak touchstart capture reaktywującego pole');
+});
+test('v856: okno nowej notatki bez contenteditable na inpucie tytułu',()=>{
+ const odblokuj=fn('odblokujWiszaceAkcjePoPowrocie');
+ assert(odblokuj.includes('el.tagName !== "INPUT"'),'Powrót nie ustawia contenteditable na zwykłym inpucie (#nnTitle)');
+ assert(odblokuj.includes('$("nnTitle")')&&odblokuj.includes('$("nnContent")'),'Powrót obejmuje tytuł i treść nowej notatki');
+ assert(html.includes("#modalNew.show #nnContent[contenteditable='true']"),'Bezpiecznik keydown obejmuje treść nowej notatki');
+});
+test('v856: brak handlera insertText kradnącego znaki z tytułu',()=>{
+ assert(!html.includes('execCommand("insertText", false, e.key)'),'Znak z klawiatury ma wstawiać natywnie WebKit, nie handler keydown');
+ assert(html.includes('proxyKlawiatury:false'),'Diagnostyka [2A] raportuje brak proxy');
+});
+test('v856: wersja podbita wszędzie, karta historii i wpis CHANGELOG',()=>{
+ assert(html.includes('const APP_BUILD = "v856"'),'APP_BUILD ma być v856');
+ assert(html.includes('const APP_FULL_VERSION = "5.0 (v856)"'),'APP_FULL_VERSION ma być 5.0 (v856)');
+ assert(html.includes('<span class="cl-ver-num">v856</span>'),'Historia zmian w aplikacji ma kartę v856');
+ const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
+ assert(changelog.startsWith('## 5.0 — 2026-12-23 (Klawiatura zewnętrzna na iPadzie po powrocie do aplikacji — v856)'),'CHANGELOG ma wpis v856 na górze');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v856)','WERSJA ma być 5.0 (v856)');
+ assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v856';"),'sw.js BUILD ma być v856');
 });
 (async()=>{let failed=0;for(const t of tests){try{let timer;try{await Promise.race([Promise.resolve().then(t.fn),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Przekroczono czas testu')),10000);})]);}finally{clearTimeout(timer);}console.log('OK  '+t.name);}catch(e){failed++;console.error('FAIL '+t.name+'\n'+e.stack);}}console.log('\n'+(tests.length-failed)+'/'+tests.length+' testów OK');if(failed)process.exitCode=1;})();
