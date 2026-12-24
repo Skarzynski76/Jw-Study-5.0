@@ -1,3 +1,10 @@
+## 5.0 — 2026-12-24 (Pasek boczny w dzielonym ekranie — v860)
+
+- **Przyczyna:** handler kliknięcia ikony/marki `#sidebarBrand` wołał `toggleSidebar()` tylko przy `window.innerWidth > 900`. Przy ≤900 px (Split View/Slide Over/telefon) pasek jest wysuwanym drawerem (`body.mobile-sidebar-open`), a kliknięcie ikony JW było ignorowane — drawer zostawał otwarty i zasłaniał treść pod spodem. Objaw zreprodukowany w Chromium przy 590 px: po dotknięciu ikony drawer nadal otwarty (280 px), backdrop aktywny.
+- **Poprawka u źródła:** przy ≤900 px dotknięcie ikony JW zamyka drawer (`toggleMobileSidebar(false)`), odsłaniając treść — odpowiednik zwężenia paska z pełnego ekranu. Ten sam podział dotyczy skrótu Ctrl/Cmd+B. Przy >900 px zachowanie bez zmian (zwijanie/rozwijanie), etykieta wersji nadal otwiera historię zmian, przycisk zamykania i backdrop działają jak dotychczas, a resize przez próg 900 px nie zostawia zawieszonej nakładki.
+- **Stan zwinięty a drawer:** reguła zwiniętego paska (`transform:none !important`) wygrywała z wysunięciem drawera, więc po zwinięciu paska na szerokim oknie i zwężeniu do ≤900 px pasek zostawał na ekranie mimo zamkniętego drawera. Przy ≤900 px zamknięty drawer jest teraz zawsze wysunięty poza ekran, a otwarty pokazuje się niezależnie od stanu zwinięcia (z widocznym przyciskiem zamykania).
+- Bez zmian: format danych i zapisane ustawienia.
+
 ## 5.0 — 2026-12-23 (Tryb dzienny po trybie nocnym — v859)
 
 - **Przyczyna (zreprodukowana w Chromium, widok telefonu 390×844):** `setTheme()`/`applyTheme()` zmieniały tylko `data-theme`, ale nie przeliczały nadpisań kolorów `#colorOverrides`. Przy własnej kompozycji z zabarwieniem tła (tint) ciemny wariant wpisywał ciemne `--bg`/`--panel`/`--sel` i `body,main{background:ciemny tint !important}`; po przełączeniu na „Dzień” te reguły zostawały — menu jaśniało, a tło, kolumny i notatki były szarociemne. Bez własnych kolorów objaw nie występował. `colorScheme` też zostawał z poprzedniego motywu (ustawiany tylko w skrypcie startowym w `<head>`).
