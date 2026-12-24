@@ -28938,7 +28938,11 @@ html[data-theme="oled"] header{background:#17231d !important}
 /* v852: zwinięty pasek (tryb ikon) nie może zwężać drawera przy <=900 px —
    drawer zawsze pokazuje pełne menu z podpisami. */
 @media (max-width:900px){
+  /* v860: stan zwinięty z szerokiego okna ma transform:none, który wygrywał
+     z wysunięciem drawera — po zwężeniu okna pasek zostawał na ekranie
+     i zasłaniał treść mimo zamkniętego drawera. */
   #appContainer.sidebar-collapsed #modernSidebar{
+    transform:translateX(-105%)!important;
     width:280px!important;min-width:280px!important;max-width:86vw!important;
     padding:max(16px, calc(10px + env(safe-area-inset-top, 0px))) 14px max(74px, calc(env(safe-area-inset-bottom, 0px) + 64px)) 14px!important;
   }
@@ -28951,6 +28955,10 @@ html[data-theme="oled"] header{background:#17231d !important}
   #appContainer.sidebar-collapsed .sidebar-user-card{justify-content:flex-start!important;width:100%!important;margin:6px 0!important;padding:8px 10px!important;}
   #appContainer.sidebar-collapsed .sidebar-new-btn{justify-content:center!important;width:100%!important;margin:12px 0 6px 0!important;padding:11px 14px!important;}
   #appContainer.sidebar-collapsed .sidebar-nav-item{justify-content:flex-start!important;width:100%!important;margin:0 0 3px 0!important;padding:10px 12px!important;}
+  body.mobile-sidebar-open #appContainer.sidebar-collapsed #modernSidebar,
+  #appContainer.mobile-sidebar-open.sidebar-collapsed #modernSidebar{transform:translateX(0)!important;}
+  body.mobile-sidebar-open #appContainer.sidebar-collapsed .sidebar-close-btn,
+  #appContainer.mobile-sidebar-open.sidebar-collapsed .sidebar-close-btn{display:inline-flex!important;}
 }
 /* Komunikat nie może zasłaniać ostatniego rzędu miniaturek. Zapas jest
    dodawany tylko na czas widocznego komunikatu, więc nie zmienia stałego
@@ -29181,7 +29189,7 @@ html[data-theme="oled"] .ncontent div.callout::before{
 <header id="appHeader">
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v859</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v860</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -29236,13 +29244,13 @@ html[data-theme="oled"] .ncontent div.callout::before{
   <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v859)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v860)">
         <img src="icon-192.png" width="44" height="44" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v859</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v860</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v859) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v859</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v860) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v860</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -31700,9 +31708,9 @@ html[data-theme="oled"] .ncontent div.callout::before{
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v859";
-const APP_BUILD_DATE = "2026-12-23";
-const APP_FULL_VERSION = "5.0 (v859)";
+const APP_BUILD = "v860";
+const APP_BUILD_DATE = "2026-12-24";
+const APP_FULL_VERSION = "5.0 (v860)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -68201,8 +68209,19 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
-          <span class="cl-ver-num">v859</span>
+          <span class="cl-ver-num">v860</span>
           <span class="cl-ver-tag latest">Najnowsza</span>
+          <span class="cl-ver-date">24 grudnia 2026</span>
+        </div>
+        <div class="cl-ver-title">Pasek boczny w dzielonym ekranie</div>
+        <ul class="cl-ver-list">
+          <li><b>Ikona JW chowa pasek także w Split View:</b> gdy ekran iPada jest dzielony, dotknięcie ikony aplikacji na górze paska bocznego schowa pasek i odsłoni treść pod spodem. Wcześniej działało to tylko na pełnym ekranie, a w dzielonym kliknięcie nie robiło nic.</li>
+          <li><b>Pełny ekran bez zmian:</b> ikona nadal zwęża i rozszerza pasek, a etykieta wersji otwiera historię zmian.</li>
+        </ul>
+      </div>
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v859</span>
           <span class="cl-ver-date">23 grudnia 2026</span>
         </div>
         <div class="cl-ver-title">Tryb dzienny po trybie nocnym</div>
@@ -79005,6 +79024,12 @@ document.querySelector(".searchHelp").appendChild(helpMore);
       }
       if (window.innerWidth > 900) {
         toggleSidebar();
+      } else {
+        /* v860: w dzielonym ekranie (≤900 px) pasek jest wysuwanym drawerem,
+           więc dotknięcie ikony JW ma go schować i odsłonić treść pod spodem —
+           odpowiednik zwężenia paska z pełnego ekranu. Wcześniej kliknięcie
+           było tu ignorowane i drawer zasłaniał okna pod spodem. */
+        toggleMobileSidebar(false);
       }
     });
   }
@@ -79074,7 +79099,8 @@ document.querySelector(".searchHelp").appendChild(helpMore);
       const tag = (e.target.tagName || "").toLowerCase();
       if (tag === "input" || tag === "textarea" || e.target.isContentEditable) return;
       e.preventDefault();
-      toggleSidebar();
+      if (window.innerWidth > 900) toggleSidebar();
+      else toggleMobileSidebar(false);
     }
   });
 
