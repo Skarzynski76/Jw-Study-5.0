@@ -1,3 +1,9 @@
+## 5.0 — 2026-12-25 (Dolny pasek karty nawyku — v862)
+
+- **Przyczyna:** dolny pasek karty celu/nawyku (`.cenCelActionsRow`) składa się z przycisku głównego, stopera, kalendarza 📅 (od v861) i menu •••. Przycisk główny miał `flex:1` i `white-space:nowrap`, ale bez `min-width:0`, więc nie mógł zwęzić się poniżej szerokości etykiety; przyciski boczne miały `flex-shrink:0`. Po zaznaczeniu wykonania etykieta rośnie z „Wykonaj dziś” do „✓ Dzisiaj wykonano” i suma szerokości przekraczała kartę — przycisk ••• był ucinany na prawej krawędzi (zrzut Grzegorza, v861, iPad poziomo, 3 karty w rzędzie). Ten sam mechanizm dotyczył dłuższych etykiet innych kart: „↺ Przywróć do aktywnych”, „✓ Cel osiągnięty (x/y)”, „Oznacz jako ukończone”.
+- **Poprawka (warstwa `v862-poprawki`):** przycisk główny `flex:1 1 auto; min-width:0` z przycinaniem etykiety wielokropkiem tylko w skrajnie wąskiej karcie, węższe przyciski boczne (`padding:0 9px`), mniejszy odstęp (`gap:6px`), wszystkie przyciski paska 40 px wysokości (było 36/34 px) — lepsze cele dotykowe. Etykiety bez zmian.
+- Bez zmian: format danych, synchronizacja, ciężki start nadal odłożony.
+
 ## 5.0 — 2026-12-25 (Wyszukiwanie na wierzchu i rok w nawykach — v861)
 
 - **Dropdown wyszukiwania (przyczyna):** `#searchSug` ma `z-index:60`, ale mieszka w nagłówku, który miał `z-index:20` i `isolation:isolate` — cały nagłówek wraz z dropdownem był więc rysowany poniżej paska bocznego (`#modernSidebar` `z-index:100`), a lewa krawędź listy ostatnich wyszukiwań chowała się za paskiem ikon. Objaw ze zrzutu Grzegorza (v860, iPad poziomo).
