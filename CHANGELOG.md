@@ -1,3 +1,7 @@
+## 5.0 — 2026-12-25 (Tekst dzienny — v863)
+
+- **Nowa funkcja:** karta „Tekst dzienny” na ekranie powitalnym. Przycisk otwiera dzisiejszy tekst w Bibliotece Internetowej Strażnicy (wol.jw.org/pl/wol/dt/r12/lp-p/RRRR/M/D). Automatyczne pobieranie treści do aplikacji jest technicznie zablokowane: wol.jw.org nie wysyła nagłówków CORS (sprawdzone 2026-12-25 z Origin GitHub Pages), a CSP aplikacji nie dopuszcza connect-src do jw.org. Dlatego werset wkleja użytkownik — zapisuje się lokalnie per dzień (`jw_tekst_dzienny_v1`), offline widać ostatni zapisany z datą, a komentarz czyta się w JW Library / na jw.org (zakres bezpieczny prawnie, bez kopiowania publikacji do aplikacji).
+
 ## 5.0 — 2026-12-25 (Dolny pasek karty nawyku — v862)
 
 - **Przyczyna:** dolny pasek karty celu/nawyku (`.cenCelActionsRow`) składa się z przycisku głównego, stopera, kalendarza 📅 (od v861) i menu •••. Przycisk główny miał `flex:1` i `white-space:nowrap`, ale bez `min-width:0`, więc nie mógł zwęzić się poniżej szerokości etykiety; przyciski boczne miały `flex-shrink:0`. Po zaznaczeniu wykonania etykieta rośnie z „Wykonaj dziś” do „✓ Dzisiaj wykonano” i suma szerokości przekraczała kartę — przycisk ••• był ucinany na prawej krawędzi (zrzut Grzegorza, v861, iPad poziomo, 3 karty w rzędzie). Ten sam mechanizm dotyczył dłuższych etykiet innych kart: „↺ Przywróć do aktywnych”, „✓ Cel osiągnięty (x/y)”, „Oznacz jako ukończone”.
