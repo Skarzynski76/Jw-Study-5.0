@@ -29236,6 +29236,22 @@ header #searchSug{ z-index:102; }
   width:40px; height:40px; min-width:40px; min-height:40px; flex-shrink:0;
 }
 </style>
+<style id="v863-poprawki">
+/* v863: karta tekstu dziennego na ekranie powitalnym */
+.cenTekstDzienny{margin:14px 0 0;padding:18px 20px;border-radius:18px;background:var(--panel,#fff);border:1px solid var(--border);box-shadow:0 6px 18px rgba(15,23,42,.06)}
+.cenTekstDzienny .td-tag{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#b45309;background:rgba(245,158,11,.14);padding:4px 10px;border-radius:999px}
+.cenTekstDzienny .td-werset{font-family:Georgia,'Times New Roman',serif;font-size:clamp(18px,2.4vw,24px);line-height:1.45;color:var(--text);margin:12px 0 6px}
+.cenTekstDzienny .td-ref{font-size:13px;font-weight:750;color:var(--accent,#6d28d9)}
+.cenTekstDzienny .td-info{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.5}
+.cenTekstDzienny .td-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.cenTekstDzienny .td-btn{min-height:44px;padding:10px 18px;border-radius:12px;font-weight:750;font-size:13.5px;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--text);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.cenTekstDzienny .td-btn.primary{background:linear-gradient(135deg,#6d28d9,#4c1d95);color:#fff;border:none}
+.cenTekstDzienny textarea{width:100%;box-sizing:border-box;min-height:84px;border-radius:12px;border:1px solid var(--border);padding:12px;font:inherit;font-size:15px;background:var(--bg,#fff);color:var(--text)}
+.cenTekstDzienny input{width:100%;box-sizing:border-box;min-height:44px;border-radius:12px;border:1px solid var(--border);padding:10px 12px;font:inherit;font-size:15px;background:var(--bg,#fff);color:var(--text);margin-top:8px}
+html[data-theme="dark"] .cenTekstDzienny,html[data-theme="oled"] .cenTekstDzienny{background:var(--panel,#1e1e2e)}
+@media(max-width:700px){.cenTekstDzienny{padding:16px}.cenTekstDzienny .td-btn{flex:1 1 auto;justify-content:center}}
+</style>
+
 </head>
 <body>
 <div id="loading" role="status" aria-live="polite"><div class="spinner" aria-hidden="true"></div><div id="loadMsg">Wczytywanie notatek…</div></div>
@@ -29244,7 +29260,7 @@ header #searchSug{ z-index:102; }
 <header id="appHeader">
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v862</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v863</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -29299,13 +29315,13 @@ header #searchSug{ z-index:102; }
   <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v862)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v863)">
         <img src="icon-192.png" width="44" height="44" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v862</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v863</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v862) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v862</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v863) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v863</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -31763,9 +31779,9 @@ header #searchSug{ z-index:102; }
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v862";
+const APP_BUILD = "v863";
 const APP_BUILD_DATE = "2026-12-25";
-const APP_FULL_VERSION = "5.0 (v862)";
+const APP_FULL_VERSION = "5.0 (v863)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -68361,8 +68377,18 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
-          <span class="cl-ver-num">v862</span>
+          <span class="cl-ver-num">v863</span>
           <span class="cl-ver-tag latest">Najnowsza</span>
+          <span class="cl-ver-date">25 grudnia 2026</span>
+        </div>
+        <div class="cl-ver-title">Tekst dzienny na ekranie powitalnym</div>
+        <ul class="cl-ver-list">
+          <li><b>Karta tekstu dziennego:</b> przycisk otwiera dzisiejszy tekst w Bibliotece Internetowej Strażnicy, a werset wklejony przez Ciebie zapisuje się na dany dzień i widać go także offline. Komentarz czyta się w JW Library / na jw.org — automatyczne pobieranie treści blokuje brak zgody CORS po stronie wol.jw.org.</li>
+        </ul>
+      </div>
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v862</span>
           <span class="cl-ver-date">25 grudnia 2026</span>
         </div>
         <div class="cl-ver-title">Dolny pasek karty nawyku mieści się w karcie</div>
@@ -69770,6 +69796,45 @@ function _centrLosujWersetRozmyslania(){
 window._centrLosujWersetRozmyslania = _centrLosujWersetRozmyslania;
 
 /* 1. ODRĘBNY EKRAN POWITALNY (SKUPIENIE NA ROZWAŻANIACH DNIA I ZADANIU) */
+
+/* v863: Tekst dzienny. wol.jw.org nie wysyła nagłówków CORS, więc przeglądarka
+   z GitHub Pages nie może pobrać treści automatycznie (sprawdzone 2026-12-25).
+   Karta otwiera dzisiejszy tekst na WOL/JW Library, a werset wklejony przez
+   użytkownika zapisuje lokalnie per dzień; offline widać ostatni zapisany. */
+const TEKST_DZIENNY_KLUCZ = "jw_tekst_dzienny_v1";
+function _tekstDziennyDzisISO(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function _tekstDziennyUrl(){ const d=new Date(); return "https://wol.jw.org/pl/wol/dt/r12/lp-p/"+d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate(); }
+function _tekstDziennyPobierz(){ try{ return JSON.parse(lsGet(TEKST_DZIENNY_KLUCZ,"")||"null"); }catch(e){ return null; } }
+function _tekstDziennyKartaHtml(){
+  const dzis=_tekstDziennyDzisISO();
+  const zapis=_tekstDziennyPobierz();
+  const aktualny=zapis && zapis.data===dzis && zapis.werset;
+  const dataStr=new Date().toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  let srodek='';
+  if(aktualny){
+    srodek='<div class="td-werset">„'+esc(zapis.werset)+'”</div>'
+      +(zapis.odnosnik?'<div class="td-ref">— '+esc(zapis.odnosnik)+'</div>':'');
+  }else if(zapis && zapis.werset){
+    srodek='<div class="td-werset">„'+esc(zapis.werset)+'”</div>'
+      +(zapis.odnosnik?'<div class="td-ref">— '+esc(zapis.odnosnik)+'</div>':'')
+      +'<div class="td-info">To ostatni zapisany tekst ('+esc(zapis.data||'')+'). Dzisiejszy otworzysz przyciskiem poniżej i możesz go tu wkleić.</div>';
+  }else{
+    srodek='<div class="td-info" style="font-size:14px;margin-top:12px">Otwórz dzisiejszy tekst dzienny, przeczytaj go w JW Library albo na jw.org, a potem wklej tu werset — zostanie na ekranie powitalnym także offline.</div>';
+  }
+  return '<section class="cenTekstDzienny" aria-label="Tekst dzienny">'
+    +'<span class="td-tag">☀️ Tekst dzienny</span> <span style="font-size:12.5px;color:var(--muted);font-weight:650">'+esc(dataStr.charAt(0).toUpperCase()+dataStr.slice(1))+'</span>'
+    +srodek
+    +'<div class="td-btns">'
+    +'<a class="td-btn primary" href="'+_tekstDziennyUrl()+'" target="_blank" rel="noopener">Czytaj tekst dzienny ↗</a>'
+    +'<button type="button" class="td-btn" data-cakcja="tekst-dzienny-edytuj">'+(aktualny?'Zmień werset':'Wklej werset na dziś')+'</button>'
+    +'</div>'
+    +'<div id="tdFormularz" hidden style="margin-top:14px">'
+    +'<textarea id="tdWersetInp" maxlength="600" placeholder="Wklej werset tekstu dziennego…" aria-label="Werset tekstu dziennego">'+(aktualny?esc(zapis.werset):'')+'</textarea>'
+    +'<input id="tdRefInp" maxlength="80" placeholder="Odnośnik, np. Efezjan 4:32" aria-label="Odnośnik" value="'+(aktualny&&zapis.odnosnik?esc(zapis.odnosnik):'')+'">'
+    +'<div class="td-btns"><button type="button" class="td-btn primary" data-cakcja="tekst-dzienny-zapisz">Zapisz na dziś</button></div>'
+    +'</div></section>';
+}
+
 function renderEkranPowitalny(){
   const curPlan = _centrPobierzPlanData(_centrAktywnyPlanId);
   const dniDone = _centrPobierzUkonczoneDni(curPlan.id);
@@ -70171,6 +70236,7 @@ function renderEkranPowitalny(){
   }
 
   return userBannerHtml
+    + _tekstDziennyKartaHtml()
     + '<div class="cenWelcomeGrid">' + zadanieKartaHtml + gemHtml + '</div>'
     + celeHtml
     + '<div style="display:flex;align-items:center;justify-content:center;gap:14px;margin:26px 0 16px 0;flex-wrap:wrap;">'
@@ -73037,6 +73103,17 @@ if($("centrum")){
   });
 
   $("centrum").addEventListener("click", async ev=>{
+    const tdEdytuj = ev.target.closest("[data-cakcja='tekst-dzienny-edytuj']");
+    if(tdEdytuj){ const f=$("tdFormularz"); if(f){ f.hidden=!f.hidden; if(!f.hidden){ const t=$("tdWersetInp"); if(t) t.focus(); } } return; }
+    const tdZapisz = ev.target.closest("[data-cakcja='tekst-dzienny-zapisz']");
+    if(tdZapisz){
+      const werset=(($("tdWersetInp")||{}).value||"").trim().replace(/^[„"']+|[”"']+$/g,"");
+      const odnosnik=(($("tdRefInp")||{}).value||"").trim();
+      if(!werset){ if(typeof toast==="function") toast("Wklej najpierw werset tekstu dziennego."); return; }
+      lsSet(TEKST_DZIENNY_KLUCZ, JSON.stringify({data:_tekstDziennyDzisISO(),werset:werset,odnosnik:odnosnik}));
+      if(typeof toast==="function") toast("Tekst dzienny zapisany na dziś.");
+      rysujCentrum(); return;
+    }
     // 0. Profil użytkownika i szybkie zapisanie imienia
     const profilBtn = ev.target.closest("[data-act='otworzProfil']");
     if(profilBtn){
