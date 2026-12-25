@@ -1,3 +1,8 @@
+## 5.0 — 2026-12-25 (Tekst dzienny w JW Library — v864)
+
+- **Zmiana:** przycisk karty tekstu dziennego otwiera teraz aplikację JW Library na tekst dzienny z bieżącego dnia, zamiast strony Biblioteki Internetowej. Link ma format przycisku Udostępnij z JW Library: `https://www.jw.org/finder?srcid=jwlshare&wtlocale=P&prefer=lang&alias=daily-text&date=RRRRMMDD` i jest otwierany tym samym mechanizmem co odnośniki biblijne w notatkach (klasa `jwl-ref` → `openUrlJWL`, na iPadzie/iPhonie bezpośrednie przejście, które system przekierowuje do JW Library). Obok mały link zapasowy „strona jw.org” prowadzi do dzisiejszego tekstu na wol.jw.org, gdyby aplikacji nie było na urządzeniu.
+- Bez zmian: format danych, zapis wklejonego wersetu, ciężki start nadal odłożony.
+
 ## 5.0 — 2026-12-25 (Tekst dzienny — v863)
 
 - **Nowa funkcja:** karta „Tekst dzienny” na ekranie powitalnym. Przycisk otwiera dzisiejszy tekst w Bibliotece Internetowej Strażnicy (wol.jw.org/pl/wol/dt/r12/lp-p/RRRR/M/D). Automatyczne pobieranie treści do aplikacji jest technicznie zablokowane: wol.jw.org nie wysyła nagłówków CORS (sprawdzone 2026-12-25 z Origin GitHub Pages), a CSP aplikacji nie dopuszcza connect-src do jw.org. Dlatego werset wkleja użytkownik — zapisuje się lokalnie per dzień (`jw_tekst_dzienny_v1`), offline widać ostatni zapisany z datą, a komentarz czyta się w JW Library / na jw.org (zakres bezpieczny prawnie, bez kopiowania publikacji do aplikacji).

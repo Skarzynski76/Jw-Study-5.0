@@ -29260,7 +29260,7 @@ html[data-theme="dark"] .cenTekstDzienny,html[data-theme="oled"] .cenTekstDzienn
 <header id="appHeader">
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v863</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v864</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -29315,13 +29315,13 @@ html[data-theme="dark"] .cenTekstDzienny,html[data-theme="oled"] .cenTekstDzienn
   <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v863)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v864)">
         <img src="icon-192.png" width="44" height="44" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v863</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v864</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v863) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v863</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v864) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v864</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -31779,9 +31779,9 @@ html[data-theme="dark"] .cenTekstDzienny,html[data-theme="oled"] .cenTekstDzienn
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v863";
+const APP_BUILD = "v864";
 const APP_BUILD_DATE = "2026-12-25";
-const APP_FULL_VERSION = "5.0 (v863)";
+const APP_FULL_VERSION = "5.0 (v864)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -68377,8 +68377,18 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
-          <span class="cl-ver-num">v863</span>
+          <span class="cl-ver-num">v864</span>
           <span class="cl-ver-tag latest">Najnowsza</span>
+          <span class="cl-ver-date">25 grudnia 2026</span>
+        </div>
+        <div class="cl-ver-title">Tekst dzienny otwiera się w JW Library</div>
+        <ul class="cl-ver-list">
+          <li><b>Przycisk „Otwórz w JW Library”:</b> karta tekstu dziennego prowadzi teraz prosto do aplikacji JW Library, na tekst dzienny z bieżącego dnia — tak samo jak odnośniki biblijne w notatkach. Obok jest mały link zapasowy na stronę jw.org, gdyby aplikacji nie było na urządzeniu.</li>
+        </ul>
+      </div>
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v863</span>
           <span class="cl-ver-date">25 grudnia 2026</span>
         </div>
         <div class="cl-ver-title">Tekst dzienny na ekranie powitalnym</div>
@@ -69803,7 +69813,12 @@ window._centrLosujWersetRozmyslania = _centrLosujWersetRozmyslania;
    użytkownika zapisuje lokalnie per dzień; offline widać ostatni zapisany. */
 const TEKST_DZIENNY_KLUCZ = "jw_tekst_dzienny_v1";
 function _tekstDziennyDzisISO(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
-function _tekstDziennyUrl(){ const d=new Date(); return "https://wol.jw.org/pl/wol/dt/r12/lp-p/"+d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate(); }
+function _tekstDziennyDataYYYYMMDD(){ const d=new Date(); return ""+d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0"); }
+/* v864: link jak z przycisku Udostępnij w JW Library — na iPadzie/iPhonie
+   openUrlJWL (klasa jwl-ref) przeskakuje do aplikacji JW Library na tekst
+   dzienny z bieżącego dnia; bez aplikacji finder prowadzi na stronę jw.org. */
+function _tekstDziennyUrl(){ return "https://www.jw.org/finder?srcid=jwlshare&wtlocale=P&prefer=lang&alias=daily-text&date="+_tekstDziennyDataYYYYMMDD(); }
+function _tekstDziennyUrlStrona(){ const d=new Date(); return "https://wol.jw.org/pl/wol/dt/r12/lp-p/"+d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate(); }
 function _tekstDziennyPobierz(){ try{ return JSON.parse(lsGet(TEKST_DZIENNY_KLUCZ,"")||"null"); }catch(e){ return null; } }
 function _tekstDziennyKartaHtml(){
   const dzis=_tekstDziennyDzisISO();
@@ -69819,13 +69834,14 @@ function _tekstDziennyKartaHtml(){
       +(zapis.odnosnik?'<div class="td-ref">— '+esc(zapis.odnosnik)+'</div>':'')
       +'<div class="td-info">To ostatni zapisany tekst ('+esc(zapis.data||'')+'). Dzisiejszy otworzysz przyciskiem poniżej i możesz go tu wkleić.</div>';
   }else{
-    srodek='<div class="td-info" style="font-size:14px;margin-top:12px">Otwórz dzisiejszy tekst dzienny, przeczytaj go w JW Library albo na jw.org, a potem wklej tu werset — zostanie na ekranie powitalnym także offline.</div>';
+    srodek='<div class="td-info" style="font-size:14px;margin-top:12px">Otwórz dzisiejszy tekst dzienny w aplikacji JW Library, a potem wklej tu werset — zostanie na ekranie powitalnym także offline.</div>';
   }
   return '<section class="cenTekstDzienny" aria-label="Tekst dzienny">'
     +'<span class="td-tag">☀️ Tekst dzienny</span> <span style="font-size:12.5px;color:var(--muted);font-weight:650">'+esc(dataStr.charAt(0).toUpperCase()+dataStr.slice(1))+'</span>'
     +srodek
     +'<div class="td-btns">'
-    +'<a class="td-btn primary" href="'+_tekstDziennyUrl()+'" target="_blank" rel="noopener">Czytaj tekst dzienny ↗</a>'
+    +'<a class="td-btn primary jwl-ref" href="'+_tekstDziennyUrl()+'" data-url="'+_tekstDziennyUrl()+'">Otwórz w JW Library ↗</a>'
+    +'<a class="td-btn" href="'+_tekstDziennyUrlStrona()+'" target="_blank" rel="noopener" title="Tekst dzienny na stronie jw.org">strona jw.org</a>'
     +'<button type="button" class="td-btn" data-cakcja="tekst-dzienny-edytuj">'+(aktualny?'Zmień werset':'Wklej werset na dziś')+'</button>'
     +'</div>'
     +'<div id="tdFormularz" hidden style="margin-top:14px">'
