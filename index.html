@@ -29217,6 +29217,25 @@ header #searchSug{ z-index:102; }
 .cenKalRokDzien.przyszly{ opacity:.35; }
 .cenCelKalMiesBar .btn{ min-height:44px; }
 </style>
+
+<style id="v862-poprawki">
+/* v862: dolny pasek karty celu/nawyku nie mieścił się w karcie po zaznaczeniu
+   wykonania („✓ Dzisiaj wykonano” jest szersze niż „Wykonaj dziś”, a przycisk
+   główny miał white-space:nowrap bez min-width:0, więc nie mógł się zwęzić;
+   przyciski boczne flex-shrink:0 wypychały „•••” poza kartę).
+   Przycisk główny jest teraz elastyczny i może się zwężać (etykieta przycina
+   się wielokropkiem tylko w skrajnie wąskiej karcie), przyciski boczne są
+   węższe, a wszystkie cele dotykowe mają min. 40 px wysokości. */
+.cenCelActionsRow{ min-width:0; gap:6px; }
+.cenCelActionsRow .cenCelPrimaryBtn{
+  flex:1 1 auto; min-width:0; height:40px; padding:0 10px;
+  font-size:12.5px; overflow:hidden; text-overflow:ellipsis;
+}
+.cenCelActionsRow .cenCelSecBtn{ height:40px; min-width:40px; padding:0 9px; flex-shrink:0; justify-content:center; }
+.cenCelActionsRow .cenCelIconBtn{
+  width:40px; height:40px; min-width:40px; min-height:40px; flex-shrink:0;
+}
+</style>
 </head>
 <body>
 <div id="loading" role="status" aria-live="polite"><div class="spinner" aria-hidden="true"></div><div id="loadMsg">Wczytywanie notatek…</div></div>
@@ -29225,7 +29244,7 @@ header #searchSug{ z-index:102; }
 <header id="appHeader">
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v861</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v862</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -29280,13 +29299,13 @@ header #searchSug{ z-index:102; }
   <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v861)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v862)">
         <img src="icon-192.png" width="44" height="44" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v861</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v862</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v861) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v861</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v862) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v862</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -31744,9 +31763,9 @@ header #searchSug{ z-index:102; }
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v861";
+const APP_BUILD = "v862";
 const APP_BUILD_DATE = "2026-12-25";
-const APP_FULL_VERSION = "5.0 (v861)";
+const APP_FULL_VERSION = "5.0 (v862)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -68342,8 +68361,19 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
-          <span class="cl-ver-num">v861</span>
+          <span class="cl-ver-num">v862</span>
           <span class="cl-ver-tag latest">Najnowsza</span>
+          <span class="cl-ver-date">25 grudnia 2026</span>
+        </div>
+        <div class="cl-ver-title">Dolny pasek karty nawyku mieści się w karcie</div>
+        <ul class="cl-ver-list">
+          <li><b>„✓ Dzisiaj wykonano” nie wypycha przycisków:</b> po zaznaczeniu wykonania nawyku dolny pasek karty — przycisk główny, stoper, kalendarz 📅 i menu ••• — mieści się teraz w całości w karcie, na pełnym ekranie, w pionie, w dzielonym ekranie i na telefonie.</li>
+          <li><b>Wygodniejsze dotykanie:</b> przyciski dolnego paska mają teraz 40 px wysokości.</li>
+        </ul>
+      </div>
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v861</span>
           <span class="cl-ver-date">25 grudnia 2026</span>
         </div>
         <div class="cl-ver-title">Wyszukiwanie na wierzchu i rok w nawykach</div>

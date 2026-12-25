@@ -522,7 +522,7 @@ test('v850: aktualizacja PWA dopiero po zgodzie użytkownika',()=>{
  assert(!/self\.skipWaiting\(\)/.test(install),'Install service workera nie może sam przejmować kontroli');
  assert(sw.includes("e.data === 'SKIP_WAITING'"),'Komunikat SKIP_WAITING musi istnieć');
  assert(html.includes('postMessage("SKIP_WAITING")'),'Strona musi wysyłać SKIP_WAITING po kliknięciu Aktualizuj');
- assert(sw.includes("const BUILD = 'v861'"),'BUILD service workera ma być v861');
+ assert(sw.includes("const BUILD = 'v862'"),'BUILD service workera ma być v862');
 });
 test('v850: skróty manifestu, theme_color i ikona maskable',()=>{
  const manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.webmanifest'),'utf8'));
@@ -646,8 +646,8 @@ test('v853: większa ikona JW Study w pasku ikon i wersja podbita wszędzie',()=
  assert(html.includes('.sidebar-logo{width:44px;height:44px;border-radius:11px}'),'Ikona JW ma 44 px');
  assert(html.includes('<img src="icon-192.png" width="44" height="44" class="sidebar-logo"'),'Ikona JW z zasobu 192 px w rozmiarze 44 px');
  assert(html.includes('font-size:9.5px!important'),'Etykieta wersji pod ikoną czytelniejsza');
- assert(html.includes('const APP_BUILD = "v861"'),'APP_BUILD ma być v861');
- assert(html.includes('const APP_FULL_VERSION = "5.0 (v861)"'),'APP_FULL_VERSION ma być 5.0 (v861)');
+ assert(html.includes('const APP_BUILD = "v862"'),'APP_BUILD ma być v862');
+ assert(html.includes('const APP_FULL_VERSION = "5.0 (v862)"'),'APP_FULL_VERSION ma być 5.0 (v862)');
  assert(html.includes('<span class="cl-ver-num">v853</span>'),'Historia zmian w aplikacji ma kartę v853');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
  assert(changelog.includes('## 5.0 — 2026-12-23 (Nagłówek w pionie i większa ikona — v853)'),'CHANGELOG ma wpis v853');
@@ -684,13 +684,13 @@ test('v854: sanityzator zachowuje klasy bloków, także stare bez klasy bazowej'
  assert(html.includes('callout-(goal|gem|important|conclusion|question|example|idea|werset)'),'Sanityzator wklejania rozpoznaje bloki DIV');
 });
 test('v854: wersja podbita wszędzie, karta historii i wpis CHANGELOG',()=>{
- assert(html.includes('const APP_BUILD = "v861"'),'APP_BUILD ma być v861');
- assert(html.includes('const APP_FULL_VERSION = "5.0 (v861)"'),'APP_FULL_VERSION ma być 5.0 (v861)');
+ assert(html.includes('const APP_BUILD = "v862"'),'APP_BUILD ma być v862');
+ assert(html.includes('const APP_FULL_VERSION = "5.0 (v862)"'),'APP_FULL_VERSION ma być 5.0 (v862)');
  assert(html.includes('<span class="cl-ver-num">v854</span>'),'Historia zmian w aplikacji ma kartę v854');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
  assert(changelog.includes('## 5.0 — 2026-12-23 (Dolny pasek w kolorze notatki i bloki wyróżnione — v854)'),'CHANGELOG ma wpis v854');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v861)','WERSJA ma być 5.0 (v861)');
- assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v861';"),'sw.js BUILD ma być v861');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v862)','WERSJA ma być 5.0 (v862)');
+ assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v862';"),'sw.js BUILD ma być v862');
 });
 
 test('v855: wysyłanie dużego pliku synchronizacji kawałkami (resumable)',()=>{
@@ -728,13 +728,13 @@ test('v855: timeout małego żądania ponawiany, komunikaty z podpowiedzią',()=
  assert(sync.includes('finally {'),'Stan pracuje zwalniany w finally');
 });
 test('v855: wersja podbita wszędzie, karta historii i wpis CHANGELOG',()=>{
- assert(html.includes('const APP_BUILD = "v861"'),'APP_BUILD ma być v861');
- assert(html.includes('const APP_FULL_VERSION = "5.0 (v861)"'),'APP_FULL_VERSION ma być 5.0 (v861)');
+ assert(html.includes('const APP_BUILD = "v862"'),'APP_BUILD ma być v862');
+ assert(html.includes('const APP_FULL_VERSION = "5.0 (v862)"'),'APP_FULL_VERSION ma być 5.0 (v862)');
  assert(html.includes('<span class="cl-ver-num">v855</span>'),'Historia zmian w aplikacji ma kartę v855');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
  assert(changelog.includes('## 5.0 — 2026-12-23 (Synchronizacja dużych plików bez limitu 45 s — v855)'),'CHANGELOG ma wpis v855');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v861)','WERSJA ma być 5.0 (v861)');
- assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v861';"),'sw.js BUILD ma być v861');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v862)','WERSJA ma być 5.0 (v862)');
+ assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v862';"),'sw.js BUILD ma być v862');
 });
 
 test('v856: brak mostu klawiatury i programowego fokusu po powrocie',()=>{
@@ -765,13 +765,13 @@ test('v856: brak handlera insertText kradnącego znaki z tytułu',()=>{
  assert(html.includes('proxyKlawiatury:false'),'Diagnostyka [2A] raportuje brak proxy');
 });
 test('v856: wersja podbita wszędzie, karta historii i wpis CHANGELOG',()=>{
- assert(html.includes('const APP_BUILD = "v861"'),'APP_BUILD ma być v861');
- assert(html.includes('const APP_FULL_VERSION = "5.0 (v861)"'),'APP_FULL_VERSION ma być 5.0 (v861)');
+ assert(html.includes('const APP_BUILD = "v862"'),'APP_BUILD ma być v862');
+ assert(html.includes('const APP_FULL_VERSION = "5.0 (v862)"'),'APP_FULL_VERSION ma być 5.0 (v862)');
  assert(html.includes('<span class="cl-ver-num">v856</span>'),'Historia zmian w aplikacji ma kartę v856');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
  assert(changelog.includes('## 5.0 — 2026-12-23 (Klawiatura zewnętrzna na iPadzie po powrocie do aplikacji — v856)'),'CHANGELOG zachowuje wpis v856');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v861)','WERSJA ma być 5.0 (v861)');
- assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v861';"),'sw.js BUILD ma być v861');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v862)','WERSJA ma być 5.0 (v862)');
+ assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v862';"),'sw.js BUILD ma być v862');
 });
 
 test('v857: czyste zamknięcie sesji przy ukryciu tylko na iOS i w edycji',()=>{
@@ -822,13 +822,13 @@ test('v857: brak mutacji atrybutów aktywnego pola przy powrocie',()=>{
  assert(odblokuj.includes('$("nnTitle")')&&odblokuj.includes('$("nnContent")'),'Nowa notatka objęta powrotem');
 });
 test('v857: wersja podbita wszędzie, karta historii i wpis CHANGELOG',()=>{
- assert(html.includes('const APP_BUILD = "v861"'),'APP_BUILD ma być v861');
- assert(html.includes('const APP_FULL_VERSION = "5.0 (v861)"'),'APP_FULL_VERSION ma być 5.0 (v861)');
+ assert(html.includes('const APP_BUILD = "v862"'),'APP_BUILD ma być v862');
+ assert(html.includes('const APP_FULL_VERSION = "5.0 (v862)"'),'APP_FULL_VERSION ma być 5.0 (v862)');
  assert(html.includes('<span class="cl-ver-num">v857</span>'),'Historia zmian w aplikacji ma kartę v857');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
  assert(changelog.includes('## 5.0 — 2026-12-23 (Wznowienie pisania na iPadzie po przełączeniu aplikacji — v857)'),'CHANGELOG zachowuje wpis v857');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v861)','WERSJA ma być 5.0 (v861)');
- assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v861';"),'sw.js BUILD ma być v861');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v862)','WERSJA ma być 5.0 (v862)');
+ assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v862';"),'sw.js BUILD ma być v862');
 });
 
 test('v858: rozrusznik textarea w geście przycisku, bez inputmode',()=>{
@@ -871,13 +871,13 @@ test('v858: przycisk do pierwszego znaku, markery autosave',()=>{
  assert(!html.includes('focusout zapisze treść (commitLiveEdit)'),'Nieścisły komentarz o commitLiveEdit poprawiony');
 });
 test('v858: wersja podbita wszędzie, karta historii i wpis CHANGELOG',()=>{
- assert(html.includes('const APP_BUILD = "v861"'),'APP_BUILD ma być v861');
- assert(html.includes('const APP_FULL_VERSION = "5.0 (v861)"'),'APP_FULL_VERSION ma być 5.0 (v861)');
+ assert(html.includes('const APP_BUILD = "v862"'),'APP_BUILD ma być v862');
+ assert(html.includes('const APP_FULL_VERSION = "5.0 (v862)"'),'APP_FULL_VERSION ma być 5.0 (v862)');
  assert(html.includes('<span class="cl-ver-num">v858</span>'),'Historia zmian w aplikacji ma kartę v858');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
- assert(changelog.startsWith('## 5.0 — 2026-12-25 (Wyszukiwanie na wierzchu i rok w nawykach — v861)'),'CHANGELOG ma wpis v861 na górze');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v861)','WERSJA ma być 5.0 (v861)');
- assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v861';"),'sw.js BUILD ma być v861');
+ assert(changelog.startsWith('## 5.0 — 2026-12-25 (Dolny pasek karty nawyku — v862)'),'CHANGELOG ma wpis v862 na górze');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v862)','WERSJA ma być 5.0 (v862)');
+ assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v862';"),'sw.js BUILD ma być v862');
 });
 
 test('v859: zmiana motywu przelicza nadpisania kolorów i colorScheme',()=>{
@@ -896,9 +896,9 @@ test('v859: motyw czytnika nie zostaje poza czytnikiem, wersja v859',()=>{
  assert(at.includes('delete document.body.dataset.readerTheme'),'applyTheme czyści zaległy motyw czytnika z body');
  assert(at.includes('classList.contains("fs-open")'),'Czyszczenie tylko poza czytnikiem');
  assert(html.includes('<span class="cl-ver-num">v859</span>'),'Historia zmian w aplikacji ma kartę v859');
- assert(html.includes('const APP_BUILD = "v861"'),'APP_BUILD ma być v861');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v861)','WERSJA ma być 5.0 (v861)');
- assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v861';"),'sw.js BUILD ma być v861');
+ assert(html.includes('const APP_BUILD = "v862"'),'APP_BUILD ma być v862');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v862)','WERSJA ma być 5.0 (v862)');
+ assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v862';"),'sw.js BUILD ma być v862');
 });
 
 test('v860: ikona JW przy ≤900 px zamyka drawer, przy >900 zwija pasek',()=>{
@@ -916,20 +916,22 @@ test('v860: ikona JW przy ≤900 px zamyka drawer, przy >900 zwija pasek',()=>{
  assert(html.includes('#appContainer.sidebar-collapsed #modernSidebar{\n    transform:translateX(-105%)!important;'),'Zwinięty pasek nie zostaje na ekranie po zwężeniu okna');
  assert(html.includes('#appContainer.mobile-sidebar-open.sidebar-collapsed #modernSidebar{transform:translateX(0)!important;}'),'Otwarty drawer pokazuje się mimo stanu zwiniętego');
 });
-test('v861: wersja podbita wszędzie, karta historii i wpis CHANGELOG',()=>{
- assert(html.includes('<span class="cl-ver-num">v861</span>'),'Historia zmian w aplikacji ma kartę v861');
+test('v862: wersja podbita wszędzie, karta historii i wpis CHANGELOG',()=>{
+ assert(html.includes('<span class="cl-ver-num">v862</span>'),'Historia zmian w aplikacji ma kartę v862');
+ assert(html.includes('<span class="cl-ver-num">v861</span>'),'Historia zmian zachowuje kartę v861');
  assert(html.includes('<span class="cl-ver-num">v860</span>'),'Historia zmian zachowuje kartę v860');
  assert(html.includes('<span class="cl-ver-num">v859</span>'),'Historia zmian zachowuje kartę v859');
- assert(html.includes('const APP_BUILD = "v861"'),'APP_BUILD ma być v861');
+ assert(html.includes('const APP_BUILD = "v862"'),'APP_BUILD ma być v862');
  assert(html.includes('const APP_BUILD_DATE = "2026-12-25"'),'Data buildu 2026-12-25');
- assert(html.includes('id="mobileMenuVerBadge">v861<'),'Etykieta wersji przy menu v861');
- assert(html.includes('id="sidebarMiniVer">v861<'),'Etykieta wersji przy ikonie v861');
+ assert(html.includes('id="mobileMenuVerBadge">v862<'),'Etykieta wersji przy menu v862');
+ assert(html.includes('id="sidebarMiniVer">v862<'),'Etykieta wersji przy ikonie v862');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
- assert(changelog.startsWith('## 5.0 — 2026-12-25 (Wyszukiwanie na wierzchu i rok w nawykach — v861)'),'CHANGELOG ma wpis v861 na górze');
+ assert(changelog.startsWith('## 5.0 — 2026-12-25 (Dolny pasek karty nawyku — v862)'),'CHANGELOG ma wpis v862 na górze');
+ assert(changelog.includes('## 5.0 — 2026-12-25 (Wyszukiwanie na wierzchu i rok w nawykach — v861)'),'CHANGELOG zachowuje wpis v861');
  assert(changelog.includes('## 5.0 — 2026-12-24 (Pasek boczny w dzielonym ekranie — v860)'),'CHANGELOG zachowuje wpis v860');
  assert(changelog.includes('## 5.0 — 2026-12-23 (Tryb dzienny po trybie nocnym — v859)'),'CHANGELOG zachowuje wpis v859');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v861)','WERSJA ma być 5.0 (v861)');
- assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v861';"),'sw.js BUILD ma być v861');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v862)','WERSJA ma być 5.0 (v862)');
+ assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v862';"),'sw.js BUILD ma być v862');
 });
 
 test('v861: dropdown wyszukiwania nad paskiem bocznym',()=>{
@@ -955,6 +957,17 @@ test('v861: widok roku nawyków z historii c.history',()=>{
  assert(html.includes('data-cel-kal-widok="rok"'),'Przełącznik Miesiąc/Rok');
  assert(html.includes('data-cel-kalendarz="'),'Widoczny przycisk kalendarza na karcie nawyku');
  assert(html.includes('_centrHabitKalWidok === "rok"'),'Modal kalendarza renderuje widok roku');
+});
+
+test('v862: dolny pasek karty nawyku mieści się w karcie',()=>{
+ assert(html.includes('<style id="v862-poprawki">'),'Warstwa CSS v862 istnieje');
+ assert(html.includes('.cenCelActionsRow .cenCelPrimaryBtn{'),'Reguła przycisku głównego w pasku akcji');
+ assert(html.includes('flex:1 1 auto; min-width:0; height:40px;'),'Przycisk główny może się zwężać poniżej etykiety');
+ assert(html.includes('text-overflow:ellipsis;'),'Etykieta przycina się wielokropkiem w skrajnie wąskiej karcie');
+ assert(html.includes('.cenCelActionsRow .cenCelIconBtn{'),'Reguła przycisku menu w pasku akcji');
+ assert(html.includes('width:40px; height:40px; min-width:40px; min-height:40px; flex-shrink:0;'),'Menu ••• zawsze w całości, cel dotykowy 40 px');
+ assert(html.includes('.cenCelActionsRow .cenCelSecBtn{ height:40px; min-width:40px;'),'Przyciski boczne min. 40x40 px');
+ assert(html.includes('✓ Dzisiaj wykonano'),'Etykieta wykonania bez zmian');
 });
 
 (async()=>{let failed=0;for(const t of tests){try{let timer;try{await Promise.race([Promise.resolve().then(t.fn),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Przekroczono czas testu')),10000);})]);}finally{clearTimeout(timer);}console.log('OK  '+t.name);}catch(e){failed++;console.error('FAIL '+t.name+'\n'+e.stack);}}console.log('\n'+(tests.length-failed)+'/'+tests.length+' testów OK');if(failed)process.exitCode=1;})();
