@@ -1,3 +1,11 @@
+## 5.0 — 2026-12-25 (Wyszukiwanie na wierzchu i rok w nawykach — v861)
+
+- **Dropdown wyszukiwania (przyczyna):** `#searchSug` ma `z-index:60`, ale mieszka w nagłówku, który miał `z-index:20` i `isolation:isolate` — cały nagłówek wraz z dropdownem był więc rysowany poniżej paska bocznego (`#modernSidebar` `z-index:100`), a lewa krawędź listy ostatnich wyszukiwań chowała się za paskiem ikon. Objaw ze zrzutu Grzegorza (v860, iPad poziomo).
+- **Poprawka:** nagłówek podniesiony nad pasek (`header{z-index:101}`, `header #searchSug{z-index:102}` w warstwie `v861-poprawki`). Pasek zaczyna się pod nagłówkiem, więc układ się nie zmienia; drawer ≤900 px (`z-index:10005`), backdrop i modale nadal są wyżej. Inne dropdowny nagłówka (`#dropdown`, `#motywMenu`, `#colorMenu`) mają `z-index:100020` i problemu nie miały.
+- **Nawyki — historia już była:** wykonane dni zapisują się od dawna w `c.history` (`{"RRRR-MM-DD": true}`) w celach (`CentrumCele_v1`), jadą z synchronizacją i kopią zapasową; widok miesiąca istniał w modalu kalendarza, ale był schowany w menu karty. Format danych bez zmian, bez migracji — widok roku pokazuje też przeszłe miesiące.
+- **Widok roku:** przełącznik Miesiąc / Rok w kalendarzu nawyku; rok to siatka 12 mini-miesięcy (dzień wykonany = kolor nawyku, brak = pusta komórka, dziś = obwódka, przyszłość przygaszona), licznik X/Y każdego miesiąca, nawigacja poprzedni/następny/bieżący rok, podsumowanie: wykonane dni z dni, które minęły w roku, procent, bieżąca i najdłuższa seria, łączna liczba dni. Dotknięcie miesiąca otwiera jego widok miesiąca. Na karcie nawyku doszedł widoczny przycisk 📅 otwierający kalendarz.
+- Bez zmian: format danych, synchronizacja, ciężki start nadal odłożony.
+
 ## 5.0 — 2026-12-24 (Pasek boczny w dzielonym ekranie — v860)
 
 - **Przyczyna:** handler kliknięcia ikony/marki `#sidebarBrand` wołał `toggleSidebar()` tylko przy `window.innerWidth > 900`. Przy ≤900 px (Split View/Slide Over/telefon) pasek jest wysuwanym drawerem (`body.mobile-sidebar-open`), a kliknięcie ikony JW było ignorowane — drawer zostawał otwarty i zasłaniał treść pod spodem. Objaw zreprodukowany w Chromium przy 590 px: po dotknięciu ikony drawer nadal otwarty (280 px), backdrop aktywny.
