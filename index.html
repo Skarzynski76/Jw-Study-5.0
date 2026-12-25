@@ -29181,6 +29181,42 @@ html[data-theme="oled"] .ncontent div.callout::before{
 #ebPop .calloutIco-question{--callout:#d97706}
 #ebPop .calloutIco-example{--callout:#2563eb}
 </style>
+
+<style id="v861-poprawki">
+/* v861: dropdown wyszukiwania chował się za paskiem ikon. Nagłówek miał
+   z-index:20 i isolation:isolate, więc jego dzieci (dropdown z-index:60)
+   były zamknięte w kontekście nagłówka — poniżej paska bocznego (z-index:100).
+   Nagłówek stoi nad paskiem (pasek zaczyna się pod nim), więc podniesienie
+   nagłówka nad pasek nie zmienia układu, a dropdown rysuje się w całości.
+   Drawer ≤900 px (z-index:10005) i modale nadal są wyżej. */
+header{ z-index:101; }
+header #searchSug{ z-index:102; }
+/* Na telefonie dropdown zaczyna się za przyciskiem menu, więc sama szerokość
+   min(360px,100vw-16px) wystawała poza prawą krawędź ekranu. */
+@media (max-width:700px){
+  header #searchSug{ width:min(360px,calc(100vw - 76px)) !important; }
+}
+
+/* v861: widok roku w kalendarzu nawyku + przełącznik Miesiąc/Rok */
+.cenKalWidokSeg{ display:flex; gap:4px; background:var(--cen-btn-bg); border:1px solid var(--cen-card-border); border-radius:12px; padding:4px; margin-bottom:12px; }
+.cenKalWidokSeg button{ flex:1; min-height:44px; border:0; border-radius:9px; background:transparent; color:var(--cen-text-muted); font-size:13.5px; font-weight:700; cursor:pointer; font-family:inherit; }
+.cenKalWidokSeg button.on{ background:var(--cel-color,#3b82f6); color:#fff; }
+.cenKalRokSiatka{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+@media (max-width:520px){ .cenKalRokSiatka{ grid-template-columns:repeat(2,1fr); } }
+.cenKalRokMies{ background:var(--cen-btn-bg); border:1px solid var(--cen-card-border); border-radius:14px; padding:10px; cursor:pointer; text-align:left; font-family:inherit; min-height:44px; }
+.cenKalRokMies:hover{ border-color:var(--cel-color,#3b82f6); }
+.cenKalRokMies.biezacy{ box-shadow:0 0 0 2px var(--cel-color,#3b82f6); }
+.cenKalRokMiesNag{ display:flex; justify-content:space-between; align-items:baseline; gap:6px; margin-bottom:7px; }
+.cenKalRokMiesNazwa{ font-size:12.5px; font-weight:800; color:var(--cen-text); }
+.cenKalRokMiesLicznik{ font-size:11px; font-weight:700; color:var(--cen-text-muted); white-space:nowrap; }
+.cenKalRokDni{ display:grid; grid-template-columns:repeat(7,1fr); gap:3px; }
+.cenKalRokDzien{ aspect-ratio:1; border-radius:3px; background:var(--cen-card-bg); border:1px solid var(--cen-card-border); box-sizing:border-box; }
+.cenKalRokDzien.done{ background:var(--cel-color,#3b82f6); border-color:var(--cel-color,#3b82f6); }
+.cenKalRokDzien.dzis{ box-shadow:0 0 0 2px var(--cel-color,#3b82f6); }
+.cenKalRokDzien.pusty{ background:transparent; border-color:transparent; }
+.cenKalRokDzien.przyszly{ opacity:.35; }
+.cenCelKalMiesBar .btn{ min-height:44px; }
+</style>
 </head>
 <body>
 <div id="loading" role="status" aria-live="polite"><div class="spinner" aria-hidden="true"></div><div id="loadMsg">Wczytywanie notatek…</div></div>
@@ -29189,7 +29225,7 @@ html[data-theme="oled"] .ncontent div.callout::before{
 <header id="appHeader">
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v860</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v861</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -29244,13 +29280,13 @@ html[data-theme="oled"] .ncontent div.callout::before{
   <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v860)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v861)">
         <img src="icon-192.png" width="44" height="44" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v860</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v861</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v860) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v860</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v861) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v861</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -31708,9 +31744,9 @@ html[data-theme="oled"] .ncontent div.callout::before{
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v860";
-const APP_BUILD_DATE = "2026-12-24";
-const APP_FULL_VERSION = "5.0 (v860)";
+const APP_BUILD = "v861";
+const APP_BUILD_DATE = "2026-12-25";
+const APP_FULL_VERSION = "5.0 (v861)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -62423,6 +62459,7 @@ let _centrKalWidokTryb = lsGet(KP + "CentrumKalWidokTryb", "siatka"); // "siatka
 let _centrHabitKalCelId = null;
 let _centrHabitKalRok = _cenNow.getFullYear();
 let _centrHabitKalMies = _cenNow.getMonth();
+let _centrHabitKalWidok = "miesiac"; /* v861: "miesiac" | "rok" */
 
 /* Czyszczenie starych danych testowych / mocków */
 (function _centrAutoCleanMockData(){
@@ -63843,6 +63880,98 @@ function _centrOdmianaDni(n){
   return n === 1 ? "dzień" : "dni";
 }
 
+
+/* v861: przełącznik Miesiąc/Rok w kalendarzu nawyku. Historia dni jest
+   zapisywana od dawna w c.history ({"RRRR-MM-DD": true}) i jedzie
+   z synchronizacją celów, więc widok roku pokazuje też przeszłe miesiące
+   bez zmiany formatu danych. */
+function _centrKalWidokSegHtml(){
+  const w = _centrHabitKalWidok === "rok" ? "rok" : "miesiac";
+  return '<div class="cenKalWidokSeg" role="tablist" aria-label="Widok kalendarza nawyku">'
+    + '<button type="button" role="tab" aria-selected="' + (w === "miesiac") + '" class="' + (w === "miesiac" ? "on" : "") + '" data-cel-kal-widok="miesiac">Miesiąc</button>'
+    + '<button type="button" role="tab" aria-selected="' + (w === "rok") + '" class="' + (w === "rok" ? "on" : "") + '" data-cel-kal-widok="rok">Rok</button>'
+    + '</div>';
+}
+
+/* Podsumowanie roku nawyku: wykonane dni, dni, które już minęły w tym roku
+   (dla lat przeszłych cały rok), procent i liczniki per miesiąc. */
+function _centrPodsumowanieRokuNawyku(history, year){
+  const now = new Date();
+  const dniWRoku = ((year % 4 === 0 && year % 100 !== 0) || year % 400 === 0) ? 366 : 365;
+  let minelo = dniWRoku;
+  if(year === now.getFullYear()){
+    minelo = Math.floor((new Date(year, now.getMonth(), now.getDate()) - new Date(year, 0, 0)) / 86400000);
+  } else if(year > now.getFullYear()){
+    minelo = 0;
+  }
+  const perMiesiac = new Array(12).fill(0);
+  let wykonane = 0;
+  if(history && typeof history === "object"){
+    Object.keys(history).forEach(k => {
+      if(!history[k]) return;
+      const cz = k.split("-");
+      if(parseInt(cz[0], 10) !== year) return;
+      const m = parseInt(cz[1], 10) - 1;
+      if(m >= 0 && m < 12){ perMiesiac[m]++; wykonane++; }
+    });
+  }
+  const pct = minelo > 0 ? Math.round((wykonane / minelo) * 100) : 0;
+  return { wykonane: wykonane, minelo: minelo, dniWRoku: dniWRoku, pct: pct, perMiesiac: perMiesiac };
+}
+
+function _centrPokazRokNawyku(c, color, year){
+  const nazwyMiesiecy = ["Styczeń","Luty","Marzec","Kwiecień","Maj","Czerwiec","Lipiec","Sierpień","Wrzesień","Październik","Listopad","Grudzień"];
+  const now = new Date();
+  const pod = _centrPodsumowanieRokuNawyku(c.history, year);
+  const streakInfo = _centrObliczSerieNawyku(c.history);
+  const habitTarget = Math.min(7, Math.max(1, parseInt(c.habitTarget, 10) || 7));
+  const isDaily = (habitTarget === 7);
+  const weekStreak = _centrObliczSerieTygodniowa(c);
+  const streakBest = isDaily ? streakInfo.best : weekStreak.best;
+  const streakUnitBest = isDaily ? "dni" : _centrOdmianaTygodni(streakBest);
+  const isCurrentYear = (now.getFullYear() === year);
+  const dzisStr = _centrFormatujDateISO(now);
+
+  let miesiaceHtml = '';
+  for(let m = 0; m < 12; m++){
+    const dniWMies = new Date(year, m + 1, 0).getDate();
+    const firstDow = (new Date(year, m, 1).getDay() + 6) % 7;
+    let dniHtml = '';
+    for(let i = 0; i < firstDow; i++) dniHtml += '<span class="cenKalRokDzien pusty"></span>';
+    for(let d = 1; d <= dniWMies; d++){
+      const dStr = year + "-" + String(m + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+      const done = !!(c.history && c.history[dStr]);
+      const cls = "cenKalRokDzien" + (done ? " done" : "") + (dStr === dzisStr ? " dzis" : "") + (dStr > dzisStr ? " przyszly" : "");
+      dniHtml += '<span class="' + cls + '" title="' + dStr + (done ? " — wykonano ✓" : "") + '"></span>';
+    }
+    miesiaceHtml += '<button type="button" class="cenKalRokMies' + (isCurrentYear && now.getMonth() === m ? " biezacy" : "") + '" data-cel-kal-miesiac="' + m + '" title="Otwórz ' + nazwyMiesiecy[m] + ' ' + year + '">'
+      + '<span class="cenKalRokMiesNag"><span class="cenKalRokMiesNazwa">' + nazwyMiesiecy[m] + '</span>'
+      + '<span class="cenKalRokMiesLicznik">' + pod.perMiesiac[m] + ' / ' + dniWMies + '</span></span>'
+      + '<span class="cenKalRokDni">' + dniHtml + '</span>'
+      + '</button>';
+  }
+
+  return '<div class="cenCelKalStatsGrid">'
+    + '<div class="cenCelKalStatBox"><span class="cenCelKalStatVal" style="color:' + color + ';">' + pod.wykonane + ' <small style="font-size:11px;font-weight:600;opacity:0.75;">/ ' + pod.minelo + '</small></span><span class="cenCelKalStatLbl">W ' + year + ' roku (' + pod.pct + '%)</span></div>'
+    + '<div class="cenCelKalStatBox"><span class="cenCelKalStatVal" style="color:#f59e0b;">🔥 ' + (isDaily ? streakInfo.current : weekStreak.current) + ' <small style="font-size:11px;font-weight:600;opacity:0.75;">' + (isDaily ? _centrOdmianaDni(streakInfo.current) : _centrOdmianaTygodni(weekStreak.current)) + '</small></span><span class="cenCelKalStatLbl">Bieżąca seria (' + (isDaily ? 'dni' : 'tyg.') + ')</span></div>'
+    + '<div class="cenCelKalStatBox"><span class="cenCelKalStatVal" style="color:#10b981;">🏆 ' + streakBest + ' <small style="font-size:11px;font-weight:600;opacity:0.75;">' + streakUnitBest + '</small></span><span class="cenCelKalStatLbl">Najdłuższa seria</span></div>'
+    + '<div class="cenCelKalStatBox"><span class="cenCelKalStatVal" style="color:#8b5cf6;">✨ ' + streakInfo.total + ' <small style="font-size:11px;font-weight:600;opacity:0.75;">dni</small></span><span class="cenCelKalStatLbl">Łącznie wykonano</span></div>'
+    + '</div>'
+    + '<div class="cenCelKalMiesBar">'
+    + '<button type="button" class="btn" data-cel-kal-rok-prev="1" style="font-size:12px;padding:5px 10px;border-radius:8px;">◀ Poprzedni rok</button>'
+    + '<div class="cenCelKalMiesTyt"><span>' + year + '</span></div>'
+    + '<div style="display:flex;gap:6px;align-items:center;">'
+    + '<button type="button" class="btn' + (isCurrentYear ? ' primary' : '') + '" data-cel-kal-rok-today="1" style="font-size:12px;padding:5px 10px;border-radius:8px;">Bieżący</button>'
+    + '<button type="button" class="btn" data-cel-kal-rok-next="1" style="font-size:12px;padding:5px 10px;border-radius:8px;">Następny rok ▶</button>'
+    + '</div></div>'
+    + '<div class="cenKalRokSiatka" style="--cel-color:' + color + ';">' + miesiaceHtml + '</div>'
+    + '<div style="display:flex;align-items:center;justify-content:center;gap:14px;font-size:11.5px;color:var(--cen-text-muted);margin-top:10px;padding:8px 12px;background:var(--cen-btn-bg);border:1px solid var(--cen-card-border);border-radius:10px;flex-wrap:wrap;">'
+    + '<span style="display:inline-flex;align-items:center;gap:5px;"><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:' + color + ';"></span> Wykonano</span>'
+    + '<span style="display:inline-flex;align-items:center;gap:5px;"><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--cen-card-bg);border:1px solid var(--cen-card-border);"></span> Brak</span>'
+    + '<span>Dotknij miesiąca, aby otworzyć jego kalendarz</span>'
+    + '</div>';
+}
+
 /* Kalendarz miesięczny nawyku w modalCelKalendarz */
 function _centrPokazKalendarzNawyku(celId, year, month){
   const cele = _centrPobierzCele();
@@ -63937,8 +64066,10 @@ function _centrPokazKalendarzNawyku(celId, year, month){
   }
 
   const bodyEl = $("modalCelKalBody");
-  if(bodyEl){
-    bodyEl.innerHTML = '<div class="cenCelKalStatsGrid">'
+  if(bodyEl && _centrHabitKalWidok === "rok"){
+    bodyEl.innerHTML = _centrKalWidokSegHtml() + _centrPokazRokNawyku(c, color, year);
+  } else if(bodyEl){
+    bodyEl.innerHTML = _centrKalWidokSegHtml() + '<div class="cenCelKalStatsGrid">'
       + '<div class="cenCelKalStatBox">'
       + '<span class="cenCelKalStatVal" style="color:' + color + ';">' + doneThisMonth + ' <small style="font-size:11px;font-weight:600;opacity:0.75;">/ ' + daysInMonth + '</small></span>'
       + '<span class="cenCelKalStatLbl">W tym miesiącu (' + monthPct + '%)</span>'
@@ -64233,12 +64364,14 @@ function _centrKartaCeluHtml(c){
       footerBtnHtml = '<button type="button" class="cenCelPrimaryBtn done" data-cel-toggle-done="' + c.id + '" style="--cel-color:' + color + ';" title="Przywróć nawyk do zakładki Aktywne">'
         + '↺ Przywróć do aktywnych'
         + '</button>'
-        + '<button type="button" class="cenCelSecBtn' + (isTimerActive ? ' cenCelTimerActive' : '') + '" data-cel-timer="' + c.id + '" data-cel-stoper="' + c.id + '" title="Otwórz stoper / minutnik sesji">' + timerLabel + '</button>';
+        + '<button type="button" class="cenCelSecBtn' + (isTimerActive ? ' cenCelTimerActive' : '') + '" data-cel-timer="' + c.id + '" data-cel-stoper="' + c.id + '" title="Otwórz stoper / minutnik sesji">' + timerLabel + '</button>'
+        + '<button type="button" class="cenCelSecBtn" data-cel-kalendarz="' + c.id + '" title="Kalendarz nawyku: widok miesiąca i roku" aria-label="Kalendarz nawyku: widok miesiąca i roku">📅</button>';
     } else {
       footerBtnHtml = '<button type="button" class="cenCelPrimaryBtn' + (isTodayDone ? ' done' : '') + '" data-cel-habit-day="' + c.id + '" data-date="' + todayStr + '" style="--cel-color:' + color + ';" title="' + (isTodayDone ? 'Dzisiaj wykonano — kliknij, by cofnąć' : 'Kliknij, aby zaliczyć dzisiejszy dzień') + '">'
         + (isTodayDone ? '✓ Dzisiaj wykonano' : 'Wykonaj dziś')
         + '</button>'
-        + '<button type="button" class="cenCelSecBtn' + (isTimerActive ? ' cenCelTimerActive' : '') + '" data-cel-timer="' + c.id + '" data-cel-stoper="' + c.id + '" title="Otwórz stoper / minutnik sesji">' + timerLabel + '</button>';
+        + '<button type="button" class="cenCelSecBtn' + (isTimerActive ? ' cenCelTimerActive' : '') + '" data-cel-timer="' + c.id + '" data-cel-stoper="' + c.id + '" title="Otwórz stoper / minutnik sesji">' + timerLabel + '</button>'
+        + '<button type="button" class="cenCelSecBtn" data-cel-kalendarz="' + c.id + '" title="Kalendarz nawyku: widok miesiąca i roku" aria-label="Kalendarz nawyku: widok miesiąca i roku">📅</button>';
     }
   } else if(c.type === "numeric"){
     const cur = Number(c.current) || 0;
@@ -68209,8 +68342,20 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
-          <span class="cl-ver-num">v860</span>
+          <span class="cl-ver-num">v861</span>
           <span class="cl-ver-tag latest">Najnowsza</span>
+          <span class="cl-ver-date">25 grudnia 2026</span>
+        </div>
+        <div class="cl-ver-title">Wyszukiwanie na wierzchu i rok w nawykach</div>
+        <ul class="cl-ver-list">
+          <li><b>Okno wyszukiwania w całości:</b> lista ostatnich wyszukiwań nie chowa się już za bocznym paskiem ikon — lewa krawędź jest widoczna na pełnym ekranie, w pionie, w dzielonym ekranie i na telefonie.</li>
+          <li><b>Nawyki: widok roku:</b> w kalendarzu nawyku doszedł przełącznik Miesiąc / Rok. Rok pokazuje wszystkie 12 miesięcy naraz — kolorowe dni wykonane, puste dni bez wykonania, licznik każdego miesiąca i podsumowanie roku z procentem oraz najdłuższą serią. Dotknięcie miesiąca otwiera jego kalendarz.</li>
+          <li><b>Historia od początku:</b> dni nawyków były zapisywane już wcześniej, więc widok roku pokazuje także przeszłe miesiące. Na karcie nawyku jest teraz widoczny przycisk kalendarza 📅.</li>
+        </ul>
+      </div>
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v860</span>
           <span class="cl-ver-date">24 grudnia 2026</span>
         </div>
         <div class="cl-ver-title">Pasek boczny w dzielonym ekranie</div>
@@ -74067,6 +74212,37 @@ if($("centrum")){
             _centrPrzelaczDzienWKalendarzu(_centrHabitKalCelId, dStr, ev);
           }
         }
+        return;
+      }
+      const btnWidok = ev.target.closest("[data-cel-kal-widok]");
+      if(btnWidok){
+        _centrHabitKalWidok = btnWidok.dataset.celKalWidok === "rok" ? "rok" : "miesiac";
+        if(_centrHabitKalCelId) _centrPokazKalendarzNawyku(_centrHabitKalCelId, _centrHabitKalRok, _centrHabitKalMies);
+        return;
+      }
+      const btnRokPrev = ev.target.closest("[data-cel-kal-rok-prev]");
+      if(btnRokPrev){
+        _centrHabitKalRok--;
+        if(_centrHabitKalCelId) _centrPokazKalendarzNawyku(_centrHabitKalCelId, _centrHabitKalRok, _centrHabitKalMies);
+        return;
+      }
+      const btnRokNext = ev.target.closest("[data-cel-kal-rok-next]");
+      if(btnRokNext){
+        _centrHabitKalRok++;
+        if(_centrHabitKalCelId) _centrPokazKalendarzNawyku(_centrHabitKalCelId, _centrHabitKalRok, _centrHabitKalMies);
+        return;
+      }
+      const btnRokToday = ev.target.closest("[data-cel-kal-rok-today]");
+      if(btnRokToday){
+        _centrHabitKalRok = new Date().getFullYear();
+        if(_centrHabitKalCelId) _centrPokazKalendarzNawyku(_centrHabitKalCelId, _centrHabitKalRok, _centrHabitKalMies);
+        return;
+      }
+      const btnMiesiac = ev.target.closest("[data-cel-kal-miesiac]");
+      if(btnMiesiac){
+        _centrHabitKalWidok = "miesiac";
+        _centrHabitKalMies = parseInt(btnMiesiac.dataset.celKalMiesiac, 10) || 0;
+        if(_centrHabitKalCelId) _centrPokazKalendarzNawyku(_centrHabitKalCelId, _centrHabitKalRok, _centrHabitKalMies);
         return;
       }
       const btnPrev = ev.target.closest("[data-cel-kal-prev]");
