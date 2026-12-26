@@ -1,3 +1,10 @@
+## 5.0 — 2026-12-26 (Przypisany werset w eksporcie do JW Library — v868)
+
+- **Diagnoza:** funkcja „Przypisz werset" działała, ale eksport `.jwlibrary` dla notatki już istniejącej w kopii podstawowej aktualizował tylko tytuł i treść (`UPDATE Note SET Title, Content, LastModified`), bez `LocationId/BlockType/BlockIdentifier`. Werset przypisany notatce pochodzącej z JW Library nie przenosił jej więc pod ten werset po przywróceniu kopii; dla notatek nowych wobec kopii działało to od dawna. Luka starsza niż podział monolitu (v866/v867 jej nie wprowadziły).
+- **Naprawa (`modul-plikow.js`):** wspólny pomocnik `polozenieNotatki` (werset: `BlockType=2`, rozdział/akapit publikacji: `BlockType=1`, brak miejsca: luźna notatka) używany przy wstawianiu i aktualizacji; aktualizacja istniejącej notatki (`n.ed` albo ręczne przypisanie `n.pw`) zapisuje też położenie, a usunięcie przypisania je zdejmuje. Notatki przy podkreśleniu (`UserMarkId`) mają położenie nietknięte — aktualizują się tylko tytuł i treść, żeby nie zerwać powiązania z podkreśleniem.
+- **Uwaga o numeracji:** w planie podziału monolitu v868 był etapem synchronizacji; ta naprawa zajmuje numer v868, więc etapy podziału przesuwają się o jeden (synchronizacja będzie v869).
+- Bez zmian: format danych aplikacji i kopii, import z JW Library (ochrona miejsc ręcznych `pw`), synchronizacja Google Drive, edytor i klawiatura, etapy podziału, aktualizacja po zgodzie użytkownika (bez `skipWaiting`).
+
 ## 5.0 — 2026-12-26 (Podział monolitu, etap 2: mapy, wersje i różnice poza startem — v867)
 
 - **Zakres (etap 2 planu podziału monolitu):** mapa myśli (Karty Flow), mapa tematów, okno historii wersji notatki z porównaniem różnic słowo w słowo oraz rozstrzyganie różnic po wczytaniu kopii z JW Library wydzielone z `index.html` do `modul-map.js`, ładowanego leniwie przy pierwszym wejściu w któryś z tych widoków. Adres z wersją (`?v=v867`, zgodny z `APP_BUILD`), więc po aktualizacji stary moduł nie przenosi się ze starego cache. `index.html`: 3 418 868 → 3 312 171 B (−106 697 B); moduł 111 115 B.

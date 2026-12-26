@@ -1508,8 +1508,9 @@ function applyChangesToDb(db){
     if(/^\d{4}-\d{2}-\d{2}$/.test(s)) return s+"T00:00:00+00:00";
     return nowIso;
   };
-  const r1=db.exec("SELECT NoteId, Guid FROM Note");
-  if(r1.length) r1[0].values.forEach(([id,g])=>gid[g]=id);
+  const gmark={};
+  const r1=db.exec("SELECT NoteId, Guid, UserMarkId FROM Note");
+  if(r1.length) r1[0].values.forEach(([id,g,um])=>{ gid[g]=id; gmark[id]=um; });
   const tname={};
   const r2=db.exec("SELECT TagId, Name FROM Tag WHERE Type=1");
   if(r2.length) r2[0].values.forEach(([id,nm])=>tname[(nm||"").trim()]=id);
@@ -1573,6 +1574,28 @@ function applyChangesToDb(db){
            "VALUES (?,?,?,?,?,0)", [maxLocId, key, itn, doc||null, meps]);
     locCache[kk]=maxLocId; return maxLocId;
   }
+  /* Położenie notatki w bazie JW Library na podstawie pól aplikacji:
+     werset (BlockType=2), rozdział (BlockType=1), akapit publikacji
+     (BlockType=1) albo brak miejsca (luźna notatka). Używane tak samo
+     przy wstawianiu nowej notatki, jak przy aktualizacji istniejącej —
+     wcześniej aktualizacja położenia nie ruszała, więc werset przypisany
+     notatce pochodzącej z JW Library nie przenosił jej pod ten werset. */
+  function polozenieNotatki(n){
+    let locId=null, blockType=0, blockId=null;
+    try{
+      if(n.b && n.ch){
+        locId = bibleLocation(n.b, n.ch);
+        if(locId!=null){
+          if(n.v){ blockType=2; blockId=n.v; }
+          else { blockType=1; blockId=n.ch; }
+        }
+      } else if(n.ks){
+        locId = pubLocation(n);
+        if(locId!=null && n.par){ blockType=1; blockId=Number(n.par)||null; }
+      }
+    }catch(e){ locId=null; blockType=0; blockId=null; }
+    return {locId, blockType, blockId};
+  }
   // zakładki usunięte w aplikacji — usuń też z eksportowanej bazy
   deletedTagNames.forEach(nm=>{
     const did = tname[nm];
@@ -1613,21 +1636,7 @@ function applyChangesToDb(db){
     // nie miały flagi „nw" i były po cichu POMIJANE (w JW Library pojawiały się same etykiety).
     if(dbId===undefined){
       maxNoteId++;
-      let locId=null, blockType=0, blockId=null;
-      try{
-        if(n.b && n.ch){
-          locId = bibleLocation(n.b, n.ch);
-          if(locId!=null){
-            if(n.v){ blockType=2; blockId=n.v; }   // przypięcie do konkretnego wersetu
-            else { blockType=1; blockId=n.ch; }    // do rozdziału, gdy brak wersetu
-          }
-        } else if(n.ks){
-          /* Notatka z publikacji: miejsce opisuje symbol, wydanie i dokument,
-             a akapit wskazuje BlockIdentifier. */
-          locId = pubLocation(n);
-          if(locId!=null && n.par){ blockType=1; blockId=Number(n.par)||null; }
-        }
-      }catch(e){ locId=null; blockType=0; blockId=null; }
+      const {locId, blockType, blockId} = polozenieNotatki(n);
       db.run("INSERT INTO Note (Guid, Title, Content, LastModified, Created, BlockType, BlockIdentifier, LocationId, NoteId) VALUES (?,?,?,?,?,?,?,?,?)",
         [n.g, n.t||null, (n.c||n.t||" "), jwlDate(n.mo), jwlDate(n.cr), blockType, blockId, locId, maxNoteId]);
       insertedCount++;
@@ -1639,8 +1648,23 @@ function applyChangesToDb(db){
       return;
     }
     if(dbId===undefined) return;
-    if(n.ed){
-      db.run("UPDATE Note SET Title=?, Content=?, LastModified=? WHERE NoteId=?",[n.t||null, n.c||null, jwlDate(n.mo), dbId]);
+    if(n.ed || n.pw){
+      if(gmark[dbId]!=null){
+        /* Notatka przy podkreśleniu (UserMarkId): jej miejsce w JW Library
+           wynika z podkreślenia, więc położenia nie ruszamy — inaczej
+           można by zerwać powiązanie z podkreśleniem. Aktualizujemy tylko
+           tytuł i treść, jak dotąd. */
+        db.run("UPDATE Note SET Title=?, Content=?, LastModified=? WHERE NoteId=?",[n.t||null, n.c||null, jwlDate(n.mo), dbId]);
+      } else {
+        /* v868: aktualizacja przenosi też położenie. Wcześniej zmieniały się
+           tylko tytuł i treść, więc „Przypisz werset" na notatce pochodzącej
+           z JW Library nie miało skutku po eksporcie. Usunięcie przypisania
+           (puste pola) zdejmuje położenie — notatka staje się luźna, tak
+           jak nowa notatka bez miejsca. */
+        const {locId, blockType, blockId} = polozenieNotatki(n);
+        db.run("UPDATE Note SET Title=?, Content=?, LastModified=?, LocationId=?, BlockType=?, BlockIdentifier=? WHERE NoteId=?",
+          [n.t||null, n.c||null, jwlDate(n.mo), locId, blockType, blockId, dbId]);
+      }
       updatedCount++;
     }
     if(n.tgd){
