@@ -1,8 +1,15 @@
 /* JW Study — Service Worker (Obsługa trybu offline) */
 const CACHE_PREFIX = 'jwstudy-' + encodeURIComponent(self.registration.scope) + '-';
-const BUILD = 'v864';
+const BUILD = 'v865';
 const CACHE = CACHE_PREFIX + BUILD;
 
+/* v865 (ciężki start): w precache zostaje tylko to, co potrzebne do
+   uruchomienia aplikacji offline. Audio ambient (3,8 MB), grafiki lasu
+   (1,1 MB), biblioteki importu .jwlibrary (JSZip + sql.js, 0,8 MB) i duża
+   ikona 1024 nie są potrzebne przy starcie — przeszły do OPTIONAL i zapisują
+   się przy pierwszym użyciu (cache-first poniżej), a przy aktualizacji są
+   przenoszone ze starego cache (activate), więc offline po pierwszym użyciu
+   działa jak dotąd. Precache: 9,99 MB -> ok. 3,9 MB. */
 const CORE = [
   './index.html',
   './jesus-plan-data.js',
@@ -11,19 +18,11 @@ const CORE = [
   './onenote.html',
   './icon-192.png',
   './icon-512.png',
-  './icon-1024.png',
   './icon-maskable-512.png',
   './apple-touch-icon.png',
   './favicon-32.png',
   './icon.svg',
-  './public/images/bible-journey/forest-night.webp',
-  './public/images/bible-journey/forest-dawn.webp',
-  './public/images/bible-journey/forest-morning.webp',
-  './public/audio/las-ambient.mp3',
-  './lib/jszip.min.js',
-  './export-engine.js',
-  './lib/sql-wasm.js',
-  './lib/sql-wasm.wasm'
+  './export-engine.js'
 ];
 
 /* Ciężkie biblioteki importu są zasobami opcjonalnymi.  Service Worker i tak
@@ -31,6 +30,14 @@ const CORE = [
    podczas instalacji PWA. Dzięki temu pierwszy start na telefonie nie wymaga
    od razu kilku megabajtów PDF/OCR/WASM. */
 const OPTIONAL = [
+  './public/audio/las-ambient.mp3',
+  './public/images/bible-journey/forest-night.webp',
+  './public/images/bible-journey/forest-dawn.webp',
+  './public/images/bible-journey/forest-morning.webp',
+  './lib/jszip.min.js',
+  './lib/sql-wasm.js',
+  './lib/sql-wasm.wasm',
+  './icon-1024.png',
   './lib/html2pdf.bundle.min.js',
   './lib/smart-import/mammoth.browser.min.js',
   './lib/smart-import/pdf.min.js',
@@ -61,8 +68,10 @@ self.addEventListener('install', e=>{
     try{
       const glownaRes = await pobierzSwieze('./index.html');
       if(glownaRes && glownaRes.ok){
-        await c.put('./index.html', glownaRes.clone());
-        try{ await c.put('./', glownaRes.clone()); }catch(_){}
+        /* v865: bez drugiej kopii pod './' — nawigacja offline i tak sięga
+           po wpis './index.html' (fallback w fetch), a duplikat kosztował
+           drugie 3,6 MB miejsca w cache urządzenia. */
+        await c.put('./index.html', glownaRes);
       }
     }catch(err){
       console.warn("Błąd pobierania index.html do cache:", err);
@@ -82,11 +91,31 @@ self.addEventListener('install', e=>{
 });
 
 self.addEventListener('activate', e=>{
-  e.waitUntil(
-    caches.keys()
-      .then(keys=>Promise.all(keys.filter(k=>k.startsWith(CACHE_PREFIX) && k!==CACHE).map(k=>caches.delete(k))))
-      .then(()=>self.clients.claim())
-  );
+  e.waitUntil((async ()=>{
+    /* v865: zasoby opcjonalne zapisane przy pierwszym użyciu (audio, grafiki,
+       biblioteki importu) przenosimy ze starego cache do nowego, zanim stary
+       usuniemy — inaczej każda aktualizacja kasowałaby je i offline po
+       pierwszym użyciu przestałoby działać do ponownego pobrania online. */
+    const keys = await caches.keys();
+    const stare = keys.filter(k=>k.startsWith(CACHE_PREFIX) && k!==CACHE);
+    if(stare.length){
+      try{
+        const nowy = await caches.open(CACHE);
+        for(const klucz of stare){
+          const stary = await caches.open(klucz);
+          for(const sciezka of OPTIONAL){
+            try{
+              if(await nowy.match(sciezka)) continue;
+              const odp = await stary.match(sciezka);
+              if(odp) await nowy.put(sciezka, odp);
+            }catch(_){}
+          }
+        }
+      }catch(_){}
+    }
+    await Promise.all(stare.map(k=>caches.delete(k)));
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener('fetch', e=>{
@@ -171,8 +200,13 @@ self.addEventListener('fetch', e=>{
     // Brak w cache — pobierz z sieci (cache miss) i zachowaj na przyszłość
     try{
       const res = await pobierzSwieze(req);
-      if(res && res.ok && res.type === 'basic'){
-        c.put(req, res.clone());
+      /* Handler obsługuje wyłącznie własne origin (warunek na górze fetch),
+         więc res.ok wystarcza; typ 'basic'/'default' zależy od środowiska. */
+      if(res && res.ok){
+        /* v865: czekamy na zapis — zasób opcjonalny ma być pewnie w cache,
+           zanim oddamy odpowiedź, inaczej offline po pierwszym użyciu
+           zależałoby od wyścigu z zamknięciem pracownika. */
+        try{ await c.put(req, res.clone()); }catch(_){}
       }
       return res;
     }catch(_){

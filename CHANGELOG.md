@@ -1,3 +1,10 @@
+## 5.0 — 2026-12-26 (Lżejszy start i mniejsze aktualizacje — v865)
+
+- **Pomiary (Chromium, widok tabletu 1180×820, UA iPada, CPU ×4, syntetyczna baza 12 186 notatek i 55 etykiet, mediana):** ciepły start do ukrycia ekranu ładowania ok. 4,6 s, z czego parsowanie `index.html` (3,59 MB) ok. 2,0 s, odczyt notatek z IndexedDB ok. 1,5 s, sanityzacja ok. 0,7 s, pierwszy render ok. 0,6 s. Instalacja/aktualizacja pobierała precache 9,99 MB, a cache urządzenia zajmował 13,58 MB, bo `index.html` był zapisany dwa razy (`./index.html` i `./`).
+- **Poprawka (service worker):** w precache CORE zostaje tylko to, co potrzebne do startu offline (ok. 3,9 MB). Audio ambient (3,81 MB), grafiki lasu (1,15 MB), biblioteki importu .jwlibrary JSZip + sql.js (0,80 MB) i ikona 1024 przeszły do OPTIONAL: zapisują się przy pierwszym użyciu (cache-first) i przy aktualizacji są przenoszone ze starego cache do nowego, więc offline po pierwszym użyciu działa jak dotąd. Usunięto duplikat `index.html` pod `./` (nawigacja offline sięga po wpis `./index.html`).
+- **Poprawka (boot):** notatki i etykiety oraz trzy odczyty meta czytane równolegle (`Promise.all`) zamiast po kolei.
+- Bez zmian: format danych IndexedDB/kopii/synchronizacji, aktualizacja po zgodzie użytkownika (bez `skipWaiting`), token Google tylko w pamięci, zakres `drive.appdata`, poprawki v850–v864. Podział monolitu `index.html` nadal odłożony jako osobny etap.
+
 ## 5.0 — 2026-12-25 (Tekst dzienny w JW Library — v864)
 
 - **Zmiana:** przycisk karty tekstu dziennego otwiera teraz aplikację JW Library na tekst dzienny z bieżącego dnia, zamiast strony Biblioteki Internetowej. Link ma format przycisku Udostępnij z JW Library: `https://www.jw.org/finder?srcid=jwlshare&wtlocale=P&prefer=lang&alias=daily-text&date=RRRRMMDD` i jest otwierany tym samym mechanizmem co odnośniki biblijne w notatkach (klasa `jwl-ref` → `openUrlJWL`, na iPadzie/iPhonie bezpośrednie przejście, które system przekierowuje do JW Library). Obok mały link zapasowy „strona jw.org” prowadzi do dzisiejszego tekstu na wol.jw.org, gdyby aplikacji nie było na urządzeniu.
