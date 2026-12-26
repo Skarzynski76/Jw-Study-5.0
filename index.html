@@ -29260,7 +29260,7 @@ html[data-theme="dark"] .cenTekstDzienny,html[data-theme="oled"] .cenTekstDzienn
 <header id="appHeader">
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v864</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v865</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -29315,13 +29315,13 @@ html[data-theme="dark"] .cenTekstDzienny,html[data-theme="oled"] .cenTekstDzienn
   <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v864)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v865)">
         <img src="icon-192.png" width="44" height="44" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v864</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v865</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v864) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v864</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v865) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v864</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -31779,9 +31779,9 @@ html[data-theme="dark"] .cenTekstDzienny,html[data-theme="oled"] .cenTekstDzienn
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v864";
-const APP_BUILD_DATE = "2026-12-25";
-const APP_FULL_VERSION = "5.0 (v864)";
+const APP_BUILD = "v865";
+const APP_BUILD_DATE = "2026-12-26";
+const APP_FULL_VERSION = "5.0 (v865)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -35422,7 +35422,10 @@ async function boot(){
   // 1. wczytaj to, co zapisane w przeglądarce (Twoje zmiany mają pierwszeństwo)
   let stored = [], storedTags = [];
   if(idb){
-    try{ stored = await idbAll("notes") || []; storedTags = await idbAll("tags") || []; }catch(e){}
+    /* v865: notatki i etykiety czytamy równolegle — przy 12 tys. notatek
+       odczyt bazy to jeden z najdłuższych etapów startu, nie dokładamy do
+       niego oczekiwania na drugi, niezależny odczyt. */
+    try{ [stored, storedTags] = await Promise.all([idbAll("notes"), idbAll("tags")]); stored = stored || []; storedTags = storedTags || []; }catch(e){}
   }
 
   if(stored.length){
@@ -35466,9 +35469,12 @@ async function boot(){
   }
   if(!filt.pub) filt.pub="all";
   if(typeof filt.book==="number" && filt.book>0) expandedBook = filt.book;
-  if(idb){ try{ deletedTagNames = (await idbGet("meta","deletedTags")) || []; }catch(e){} }
-  if(idb){ try{ deletedGuids = (await idbGet("meta","deletedGuids")) || []; }catch(e){} }
-  if(idb){ try{ sections = (await idbGet("meta","sections")) || []; }catch(e){ sections=[]; } }
+  if(idb){ /* v865: trzy drobne odczyty meta równolegle zamiast po kolei */
+    try{
+      const [dt, dg, se] = await Promise.all([idbGet("meta","deletedTags"), idbGet("meta","deletedGuids"), idbGet("meta","sections")]);
+      deletedTagNames = dt || []; deletedGuids = dg || []; sections = se || [];
+    }catch(e){ sections=[]; }
+  }
   if(typeof loadPubTabs==="function") await loadPubTabs();
   if(typeof loadSecTabs==="function") await loadSecTabs();
   if(typeof loadSzablony==="function") await loadSzablony();
@@ -68377,8 +68383,19 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
-          <span class="cl-ver-num">v864</span>
+          <span class="cl-ver-num">v865</span>
           <span class="cl-ver-tag latest">Najnowsza</span>
+          <span class="cl-ver-date">26 grudnia 2026</span>
+        </div>
+        <div class="cl-ver-title">Lżejszy start i mniejsze aktualizacje</div>
+        <ul class="cl-ver-list">
+          <li><b>Mniej pobierania przy każdej aktualizacji:</b> dźwięk lasu, grafiki tła i biblioteki importu nie pobierają się już razem z aplikacją przy instalacji i każdej aktualizacji — zapisują się dopiero przy pierwszym użyciu i potem działają offline jak dotąd, także po kolejnych aktualizacjach.</li>
+          <li><b>Mniej miejsca na urządzeniu:</b> aplikacja nie trzyma już dwóch kopii swojego głównego pliku w pamięci podręcznej.</li>
+        </ul>
+      </div>
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v864</span>
           <span class="cl-ver-date">25 grudnia 2026</span>
         </div>
         <div class="cl-ver-title">Tekst dzienny otwiera się w JW Library</div>
