@@ -1,3 +1,10 @@
+## 5.0 — 2026-12-26 (Podział monolitu, etap 1: import/eksport/kopia poza startem — v866)
+
+- **Zakres (etap 1 planu podziału monolitu):** import (.jwlibrary, Notatki Apple, inteligentny import PDF/Word/zdjęć), eksport (.jwlibrary, Word/PDF/Markdown, udostępnianie ze stylem), kopia zapasowa (JSON, chmura, scalanie) i Centrum bezpieczeństwa danych wydzielone z `index.html` do `modul-plikow.js`, ładowanego leniwie przy pierwszym wejściu w funkcję plikową, razem z `export-engine.js` (wcześniej przy każdym starcie). Adresy z wersją (`?v=v866`, zgodne z `APP_BUILD`), więc po aktualizacji stary moduł nie przenosi się ze starego cache.
+- **Offline:** po pierwszym użyciu moduł i silnik eksportu są w cache urządzenia (lista OPTIONAL w `sw.js`, cache-first z zapisem przed odpowiedzią jak w v865) i działają offline, także po kolejnych aktualizacjach. Pierwsze otwarcie bez internetu pokazuje czytelny komunikat po polsku i pozwala ponowić próbę po połączeniu.
+- **W rdzeniu zostały** menu Plik, zaczepy wejść modułu oraz małe pomocniki używane poza modułem (`saveFile`, `openUrlJWL` z przechwytywaniem `jwl-ref`, `assignVerse`, `exportMetaLine`, limity kopii, uchwyt pliku kopii) — treść bez zmian.
+- Bez zmian: format danych IndexedDB/kopii/synchronizacji, synchronizacja Google Drive (token tylko w pamięci, `drive.appdata`), edytor i klawiatura (v856–v858), ekran powitalny z kartą tekstu dziennego, lista, wyszukiwarka, aktualizacja po zgodzie użytkownika (bez `skipWaiting`), poprawki v850–v865. Kolejne etapy podziału osobno, po decyzji.
+
 ## 5.0 — 2026-12-26 (Lżejszy start i mniejsze aktualizacje — v865)
 
 - **Pomiary (Chromium, widok tabletu 1180×820, UA iPada, CPU ×4, syntetyczna baza 12 186 notatek i 55 etykiet, mediana):** ciepły start do ukrycia ekranu ładowania ok. 4,6 s, z czego parsowanie `index.html` (3,59 MB) ok. 2,0 s, odczyt notatek z IndexedDB ok. 1,5 s, sanityzacja ok. 0,7 s, pierwszy render ok. 0,6 s. Instalacja/aktualizacja pobierała precache 9,99 MB, a cache urządzenia zajmował 13,58 MB, bo `index.html` był zapisany dwa razy (`./index.html` i `./`).

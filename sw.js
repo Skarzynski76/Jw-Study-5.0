@@ -1,6 +1,6 @@
 /* JW Study — Service Worker (Obsługa trybu offline) */
 const CACHE_PREFIX = 'jwstudy-' + encodeURIComponent(self.registration.scope) + '-';
-const BUILD = 'v865';
+const BUILD = 'v866';
 const CACHE = CACHE_PREFIX + BUILD;
 
 /* v865 (ciężki start): w precache zostaje tylko to, co potrzebne do
@@ -21,8 +21,7 @@ const CORE = [
   './icon-maskable-512.png',
   './apple-touch-icon.png',
   './favicon-32.png',
-  './icon.svg',
-  './export-engine.js'
+  './icon.svg'
 ];
 
 /* Ciężkie biblioteki importu są zasobami opcjonalnymi.  Service Worker i tak
@@ -30,6 +29,11 @@ const CORE = [
    podczas instalacji PWA. Dzięki temu pierwszy start na telefonie nie wymaga
    od razu kilku megabajtów PDF/OCR/WASM. */
 const OPTIONAL = [
+  /* v866: modul importu/eksportu/kopii i silnik eksportu dokumentow.
+     Adres z wersja (?v=v866) sprawia, ze po aktualizacji stary modul
+     nie przenosi sie ze starego cache — pierwsze uzycie pobiera nowy. */
+  './modul-plikow.js?v=v866',
+  './export-engine.js?v=v866',
   './public/audio/las-ambient.mp3',
   './public/images/bible-journey/forest-night.webp',
   './public/images/bible-journey/forest-dawn.webp',
