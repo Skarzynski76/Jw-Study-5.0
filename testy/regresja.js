@@ -1,11 +1,17 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.resolve(process.argv[2]?path.dirname(process.argv[2]):path.join(__dirname,'..'));
-const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const html=fs.readFileSync(path.join(root,'index.html'),'utf8')
+  /* v866: import/eksport/kopia mieszkaja w modul-plikow.js — testy funkcji
+     czytaja rdzen i modul razem, jak wczesniej jeden plik. */
+  +'\n'+(fs.existsSync(path.join(root,'modul-plikow.js'))?fs.readFileSync(path.join(root,'modul-plikow.js'),'utf8'):'');
 const tests=[];function test(name,fn){tests.push({name,fn});}
 let generatedWordFixture=null;
 function fn(name){
-  const m=new RegExp('^(?:async )?function '+name+'\\(','m').exec(html);assert(m,'Brak funkcji '+name);
+  /* v866: zaczepy w rdzeniu maja te same nazwy co funkcje modulu —
+     bierzemy ostatnia definicje, czyli wlasciwa funkcje modulu. */
+  const wszystkie=[...html.matchAll(new RegExp('^(?:async )?function '+name+'\\(','gm'))];
+  const m=wszystkie[wszystkie.length-1];assert(m,'Brak funkcji '+name);
   const lines=html.slice(m.index).split('\n');let code='';
   for(const line of lines){code+=line+'\n';try{new vm.Script(code);return code;}catch{}}
   throw Error('Nie można odczytać funkcji '+name);
@@ -204,7 +210,7 @@ test('HTTP 404 nie jest zapisywany jako działająca kopia offline',async()=>{
  const sw=serviceWorker();sw.status=404;await sw.event('install');for(const map of sw.stores.values())assert.equal(map.size,0);
 });
 test('Wszystkie pliki do importu/offline znajdują się w paczce',()=>{
- const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');for(const m of sw.matchAll(/'\.\/([^']+)'/g))if(!m[1].includes('#'))assert(fs.existsSync(path.join(root,m[1])),m[1]);
+ const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');for(const m of sw.matchAll(/'\.\/([^']+)'/g))if(!m[1].includes('#'))assert(fs.existsSync(path.join(root,m[1].split('?')[0])),m[1]);
  assert(fs.readFileSync(path.join(root,'lib/smart-import/tesseract-core-lstm.wasm.js'),'utf8').length>3000000);
  const data=require('node:zlib').gunzipSync(fs.readFileSync(path.join(root,'lib/smart-import/lang/pol.traineddata.gz')));assert(data.length>1000000);
 });
@@ -212,9 +218,9 @@ test('Gotowość offline wymaga pełnego rdzenia i udostępnia zasoby bez sieci'
  const tekst=fs.readFileSync(path.join(root,'sw.js'),'utf8'),core=tekst.slice(tekst.indexOf('const CORE'),tekst.indexOf('const OPTIONAL'));
  /* v865: w obowiązkowym precache tylko pliki startu; ciężkie biblioteki
     importu są opcjonalne i zapisują się przy pierwszym użyciu. */
- for(const plik of ['./index.html','./search-worker.js','./manifest.webmanifest','./onenote.html','./export-engine.js'])assert(core.includes("'"+plik+"'"),plik+' musi należeć do obowiązkowego cache');
+ for(const plik of ['./index.html','./search-worker.js','./manifest.webmanifest','./onenote.html'])assert(core.includes("'"+plik+"'"),plik+' musi należeć do obowiązkowego cache');
  const opt=tekst.slice(tekst.indexOf('const OPTIONAL'));
- for(const plik of ['./lib/jszip.min.js','./lib/sql-wasm.js','./lib/sql-wasm.wasm','./icon-1024.png','./public/audio/las-ambient.mp3'])assert(opt.includes("'"+plik+"'"),plik+' ma być zasobem opcjonalnym');
+ for(const plik of ['./lib/jszip.min.js','./lib/sql-wasm.js','./lib/sql-wasm.wasm','./icon-1024.png','./public/audio/las-ambient.mp3','./modul-plikow.js?v=v866','./export-engine.js?v=v866'])assert(opt.includes("'"+plik+"'"),plik+' ma być zasobem opcjonalnym');
  const brakRdzenia=serviceWorker();brakRdzenia.badPath='search-worker.js';await brakRdzenia.event('install');
  const brakOpcjonalny=serviceWorker();brakOpcjonalny.badPath='icon.svg';await brakOpcjonalny.event('install');
  const sw=serviceWorker();await sw.event('install');
@@ -529,7 +535,7 @@ test('v850: aktualizacja PWA dopiero po zgodzie użytkownika',()=>{
  assert(!/self\.skipWaiting\(\)/.test(install),'Install service workera nie może sam przejmować kontroli');
  assert(sw.includes("e.data === 'SKIP_WAITING'"),'Komunikat SKIP_WAITING musi istnieć');
  assert(html.includes('postMessage("SKIP_WAITING")'),'Strona musi wysyłać SKIP_WAITING po kliknięciu Aktualizuj');
- assert(sw.includes("const BUILD = 'v865'"),'BUILD service workera ma być v865');
+ assert(sw.includes("const BUILD = 'v866'"),'BUILD service workera ma być v866');
 });
 test('v850: skróty manifestu, theme_color i ikona maskable',()=>{
  const manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.webmanifest'),'utf8'));
@@ -653,8 +659,8 @@ test('v853: większa ikona JW Study w pasku ikon i wersja podbita wszędzie',()=
  assert(html.includes('.sidebar-logo{width:44px;height:44px;border-radius:11px}'),'Ikona JW ma 44 px');
  assert(html.includes('<img src="icon-192.png" width="44" height="44" class="sidebar-logo"'),'Ikona JW z zasobu 192 px w rozmiarze 44 px');
  assert(html.includes('font-size:9.5px!important'),'Etykieta wersji pod ikoną czytelniejsza');
- assert(html.includes('const APP_BUILD = "v865"'),'APP_BUILD ma być v865');
- assert(html.includes('const APP_FULL_VERSION = "5.0 (v865)"'),'APP_FULL_VERSION ma być 5.0 (v865)');
+ assert(html.includes('const APP_BUILD = "v866"'),'APP_BUILD ma być v866');
+ assert(html.includes('const APP_FULL_VERSION = "5.0 (v866)"'),'APP_FULL_VERSION ma być 5.0 (v866)');
  assert(html.includes('<span class="cl-ver-num">v853</span>'),'Historia zmian w aplikacji ma kartę v853');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
  assert(changelog.includes('## 5.0 — 2026-12-23 (Nagłówek w pionie i większa ikona — v853)'),'CHANGELOG ma wpis v853');
@@ -691,13 +697,13 @@ test('v854: sanityzator zachowuje klasy bloków, także stare bez klasy bazowej'
  assert(html.includes('callout-(goal|gem|important|conclusion|question|example|idea|werset)'),'Sanityzator wklejania rozpoznaje bloki DIV');
 });
 test('v854: wersja podbita wszędzie, karta historii i wpis CHANGELOG',()=>{
- assert(html.includes('const APP_BUILD = "v865"'),'APP_BUILD ma być v865');
- assert(html.includes('const APP_FULL_VERSION = "5.0 (v865)"'),'APP_FULL_VERSION ma być 5.0 (v865)');
+ assert(html.includes('const APP_BUILD = "v866"'),'APP_BUILD ma być v866');
+ assert(html.includes('const APP_FULL_VERSION = "5.0 (v866)"'),'APP_FULL_VERSION ma być 5.0 (v866)');
  assert(html.includes('<span class="cl-ver-num">v854</span>'),'Historia zmian w aplikacji ma kartę v854');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
  assert(changelog.includes('## 5.0 — 2026-12-23 (Dolny pasek w kolorze notatki i bloki wyróżnione — v854)'),'CHANGELOG ma wpis v854');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v865)','WERSJA ma być 5.0 (v865)');
- assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v865';"),'sw.js BUILD ma być v865');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v866)','WERSJA ma być 5.0 (v866)');
+ assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v866';"),'sw.js BUILD ma być v866');
 });
 
 test('v855: wysyłanie dużego pliku synchronizacji kawałkami (resumable)',()=>{
@@ -735,13 +741,13 @@ test('v855: timeout małego żądania ponawiany, komunikaty z podpowiedzią',()=
  assert(sync.includes('finally {'),'Stan pracuje zwalniany w finally');
 });
 test('v855: wersja podbita wszędzie, karta historii i wpis CHANGELOG',()=>{
- assert(html.includes('const APP_BUILD = "v865"'),'APP_BUILD ma być v865');
- assert(html.includes('const APP_FULL_VERSION = "5.0 (v865)"'),'APP_FULL_VERSION ma być 5.0 (v865)');
+ assert(html.includes('const APP_BUILD = "v866"'),'APP_BUILD ma być v866');
+ assert(html.includes('const APP_FULL_VERSION = "5.0 (v866)"'),'APP_FULL_VERSION ma być 5.0 (v866)');
  assert(html.includes('<span class="cl-ver-num">v855</span>'),'Historia zmian w aplikacji ma kartę v855');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
  assert(changelog.includes('## 5.0 — 2026-12-23 (Synchronizacja dużych plików bez limitu 45 s — v855)'),'CHANGELOG ma wpis v855');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v865)','WERSJA ma być 5.0 (v865)');
- assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v865';"),'sw.js BUILD ma być v865');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v866)','WERSJA ma być 5.0 (v866)');
+ assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v866';"),'sw.js BUILD ma być v866');
 });
 
 test('v856: brak mostu klawiatury i programowego fokusu po powrocie',()=>{
@@ -772,13 +778,13 @@ test('v856: brak handlera insertText kradnącego znaki z tytułu',()=>{
  assert(html.includes('proxyKlawiatury:false'),'Diagnostyka [2A] raportuje brak proxy');
 });
 test('v856: wersja podbita wszędzie, karta historii i wpis CHANGELOG',()=>{
- assert(html.includes('const APP_BUILD = "v865"'),'APP_BUILD ma być v865');
- assert(html.includes('const APP_FULL_VERSION = "5.0 (v865)"'),'APP_FULL_VERSION ma być 5.0 (v865)');
+ assert(html.includes('const APP_BUILD = "v866"'),'APP_BUILD ma być v866');
+ assert(html.includes('const APP_FULL_VERSION = "5.0 (v866)"'),'APP_FULL_VERSION ma być 5.0 (v866)');
  assert(html.includes('<span class="cl-ver-num">v856</span>'),'Historia zmian w aplikacji ma kartę v856');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
  assert(changelog.includes('## 5.0 — 2026-12-23 (Klawiatura zewnętrzna na iPadzie po powrocie do aplikacji — v856)'),'CHANGELOG zachowuje wpis v856');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v865)','WERSJA ma być 5.0 (v865)');
- assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v865';"),'sw.js BUILD ma być v865');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v866)','WERSJA ma być 5.0 (v866)');
+ assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v866';"),'sw.js BUILD ma być v866');
 });
 
 test('v857: czyste zamknięcie sesji przy ukryciu tylko na iOS i w edycji',()=>{
@@ -829,13 +835,13 @@ test('v857: brak mutacji atrybutów aktywnego pola przy powrocie',()=>{
  assert(odblokuj.includes('$("nnTitle")')&&odblokuj.includes('$("nnContent")'),'Nowa notatka objęta powrotem');
 });
 test('v857: wersja podbita wszędzie, karta historii i wpis CHANGELOG',()=>{
- assert(html.includes('const APP_BUILD = "v865"'),'APP_BUILD ma być v865');
- assert(html.includes('const APP_FULL_VERSION = "5.0 (v865)"'),'APP_FULL_VERSION ma być 5.0 (v865)');
+ assert(html.includes('const APP_BUILD = "v866"'),'APP_BUILD ma być v866');
+ assert(html.includes('const APP_FULL_VERSION = "5.0 (v866)"'),'APP_FULL_VERSION ma być 5.0 (v866)');
  assert(html.includes('<span class="cl-ver-num">v857</span>'),'Historia zmian w aplikacji ma kartę v857');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
  assert(changelog.includes('## 5.0 — 2026-12-23 (Wznowienie pisania na iPadzie po przełączeniu aplikacji — v857)'),'CHANGELOG zachowuje wpis v857');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v865)','WERSJA ma być 5.0 (v865)');
- assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v865';"),'sw.js BUILD ma być v865');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v866)','WERSJA ma być 5.0 (v866)');
+ assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v866';"),'sw.js BUILD ma być v866');
 });
 
 test('v858: rozrusznik textarea w geście przycisku, bez inputmode',()=>{
@@ -878,13 +884,13 @@ test('v858: przycisk do pierwszego znaku, markery autosave',()=>{
  assert(!html.includes('focusout zapisze treść (commitLiveEdit)'),'Nieścisły komentarz o commitLiveEdit poprawiony');
 });
 test('v858: wersja podbita wszędzie, karta historii i wpis CHANGELOG',()=>{
- assert(html.includes('const APP_BUILD = "v865"'),'APP_BUILD ma być v865');
- assert(html.includes('const APP_FULL_VERSION = "5.0 (v865)"'),'APP_FULL_VERSION ma być 5.0 (v865)');
+ assert(html.includes('const APP_BUILD = "v866"'),'APP_BUILD ma być v866');
+ assert(html.includes('const APP_FULL_VERSION = "5.0 (v866)"'),'APP_FULL_VERSION ma być 5.0 (v866)');
  assert(html.includes('<span class="cl-ver-num">v858</span>'),'Historia zmian w aplikacji ma kartę v858');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
  assert(changelog.includes('## 5.0 — 2026-12-25 (Tekst dzienny — v863)'),'CHANGELOG ma wpis v863 na górze');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v865)','WERSJA ma być 5.0 (v865)');
- assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v865';"),'sw.js BUILD ma być v865');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v866)','WERSJA ma być 5.0 (v866)');
+ assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v866';"),'sw.js BUILD ma być v866');
 });
 
 test('v859: zmiana motywu przelicza nadpisania kolorów i colorScheme',()=>{
@@ -903,9 +909,9 @@ test('v859: motyw czytnika nie zostaje poza czytnikiem, wersja v859',()=>{
  assert(at.includes('delete document.body.dataset.readerTheme'),'applyTheme czyści zaległy motyw czytnika z body');
  assert(at.includes('classList.contains("fs-open")'),'Czyszczenie tylko poza czytnikiem');
  assert(html.includes('<span class="cl-ver-num">v859</span>'),'Historia zmian w aplikacji ma kartę v859');
- assert(html.includes('const APP_BUILD = "v865"'),'APP_BUILD ma być v865');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v865)','WERSJA ma być 5.0 (v865)');
- assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v865';"),'sw.js BUILD ma być v865');
+ assert(html.includes('const APP_BUILD = "v866"'),'APP_BUILD ma być v866');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v866)','WERSJA ma być 5.0 (v866)');
+ assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v866';"),'sw.js BUILD ma być v866');
 });
 
 test('v860: ikona JW przy ≤900 px zamyka drawer, przy >900 zwija pasek',()=>{
@@ -928,17 +934,17 @@ test('v862: wersja podbita wszędzie, karta historii i wpis CHANGELOG',()=>{
  assert(html.includes('<span class="cl-ver-num">v861</span>'),'Historia zmian zachowuje kartę v861');
  assert(html.includes('<span class="cl-ver-num">v860</span>'),'Historia zmian zachowuje kartę v860');
  assert(html.includes('<span class="cl-ver-num">v859</span>'),'Historia zmian zachowuje kartę v859');
- assert(html.includes('const APP_BUILD = "v865"'),'APP_BUILD ma być v865');
+ assert(html.includes('const APP_BUILD = "v866"'),'APP_BUILD ma być v866');
  assert(html.includes('const APP_BUILD_DATE = "2026-12-26"'),'Data buildu 2026-12-26');
- assert(html.includes('id="mobileMenuVerBadge">v865<'),'Etykieta wersji przy menu v865');
- assert(html.includes('id="sidebarMiniVer">v865<'),'Etykieta wersji przy ikonie v865');
+ assert(html.includes('id="mobileMenuVerBadge">v866<'),'Etykieta wersji przy menu v866');
+ assert(html.includes('id="sidebarMiniVer">v866<'),'Etykieta wersji przy ikonie v866');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
  assert(changelog.includes('## 5.0 — 2026-12-25 (Tekst dzienny — v863)'),'CHANGELOG ma wpis v863 na górze');
  assert(changelog.includes('## 5.0 — 2026-12-25 (Wyszukiwanie na wierzchu i rok w nawykach — v861)'),'CHANGELOG zachowuje wpis v861');
  assert(changelog.includes('## 5.0 — 2026-12-24 (Pasek boczny w dzielonym ekranie — v860)'),'CHANGELOG zachowuje wpis v860');
  assert(changelog.includes('## 5.0 — 2026-12-23 (Tryb dzienny po trybie nocnym — v859)'),'CHANGELOG zachowuje wpis v859');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v865)','WERSJA ma być 5.0 (v865)');
- assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v865';"),'sw.js BUILD ma być v865');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v866)','WERSJA ma być 5.0 (v866)');
+ assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v866';"),'sw.js BUILD ma być v866');
 });
 
 test('v861: dropdown wyszukiwania nad paskiem bocznym',()=>{
@@ -1003,7 +1009,7 @@ test('v865: lekki precache i brak duplikatu index w cache',()=>{
    assert(!core.includes(p),'CORE bez ciężkiego zasobu '+p);
    assert(opt.includes(p),'OPTIONAL zawiera '+p+' (zapis przy pierwszym użyciu)');
  }
- for(const p of ['./index.html','./jesus-plan-data.js','./search-worker.js','./manifest.webmanifest','./export-engine.js'])
+ for(const p of ['./index.html','./jesus-plan-data.js','./search-worker.js','./manifest.webmanifest'])
    assert(core.includes(p),'CORE nadal zawiera '+p);
  assert(!sw.includes("c.put('./'"),'Bez drugiej kopii index.html pod ./');
  assert(sw.includes('nowy.match(sciezka)'),'Migracja zasobów opcjonalnych ze starego cache przy aktualizacji');
@@ -1011,6 +1017,30 @@ test('v865: lekki precache i brak duplikatu index w cache',()=>{
  assert(html.includes('Promise.all([idbAll("notes"), idbAll("tags")])'),'Boot czyta notatki i etykiety równolegle');
  const rozmiar=[...core.matchAll(/'\.\/([^']+)'/g)].reduce((a,m)=>a+fs.statSync(path.join(root,m[1])).size,0);
  assert(rozmiar<4500000,'Precache CORE poniżej 4,5 MB, jest '+rozmiar);
+});
+
+
+test('v866: import/eksport/kopia w leniwym module poza startem',()=>{
+ const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
+ const core=/const CORE = \[([\s\S]*?)\];/.exec(sw)[1];
+ const opt=/const OPTIONAL = \[([\s\S]*?)\];/.exec(sw)[1];
+ assert(!core.includes('modul-plikow'),'CORE bez modułu plików');
+ assert(!core.includes('export-engine'),'CORE bez silnika eksportu (leniwy od v866)');
+ assert(opt.includes('./modul-plikow.js?v=v866'),'OPTIONAL: moduł z wersją w adresie');
+ assert(opt.includes('./export-engine.js?v=v866'),'OPTIONAL: silnik eksportu z wersją w adresie');
+ assert(!html.includes('<script src="./export-engine.js"></script>'),'export-engine nie ładuje się przy starcie');
+ assert(html.includes('wczytajModulPlikow'),'Zaczep leniwego ładowania w rdzeniu');
+ assert(html.includes('Ta funkcja potrzebuje internetu przy pierwszym użyciu'),'Czytelny komunikat przy pierwszym otwarciu offline');
+ assert(html.includes('async function exportJson(){ if(await wczytajModulPlikow())'),'Zaczep kopii JSON');
+ assert(html.includes('async function openFilePicker(mode){ if(await wczytajModulPlikow())'),'Zaczep importu');
+ assert(html.includes('function saveFile(')||html.includes('async function saveFile('),'saveFile zostaje w rdzeniu');
+ assert(html.includes('function openUrlJWL('),'openUrlJWL zostaje w rdzeniu (JW Library)');
+ const modul=fs.readFileSync(path.join(root,'modul-plikow.js'),'utf8');
+ for(const f of ['async function startExport(','async function exportJson(','async function shareBackup(','function otworzCentrumBezpieczenstwa(','window.__modulPlikow'])
+   assert(modul.includes(f),'Moduł zawiera '+f);
+ assert(!modul.includes('async function saveFile('),'Moduł nie dubluje saveFile z rdzenia');
+ const rozmiar=fs.statSync(path.join(root,'index.html')).size;
+ assert(rozmiar<3500000,'index.html poniżej 3,5 MB po wydzieleniu, jest '+rozmiar);
 });
 
 (async()=>{let failed=0;for(const t of tests){try{let timer;try{await Promise.race([Promise.resolve().then(t.fn),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Przekroczono czas testu')),10000);})]);}finally{clearTimeout(timer);}console.log('OK  '+t.name);}catch(e){failed++;console.error('FAIL '+t.name+'\n'+e.stack);}}console.log('\n'+(tests.length-failed)+'/'+tests.length+' testów OK');if(failed)process.exitCode=1;})();
