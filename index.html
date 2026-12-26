@@ -29251,6 +29251,30 @@ header #searchSug{ z-index:102; }
 html[data-theme="dark"] .cenTekstDzienny,html[data-theme="oled"] .cenTekstDzienny{background:var(--panel,#1e1e2e)}
 @media(max-width:700px){.cenTekstDzienny{padding:16px}.cenTekstDzienny .td-btn{flex:1 1 auto;justify-content:center}}
 </style>
+<style id="v872-poprawki">
+/* v872: notatka z wlasnym kolorem tla na pelnym ekranie.
+   Wczesniej karta w czytniku byla przezroczysta, wiec kolor notatki znikal
+   calkowicie; jasny pastel nie moze tez zalac calego ekranu w nocy.
+   Teraz powierzchnia czytnika bierze odcien koloru notatki zmieszany
+   z tlem czytnika (--bg): w nocy/OLED ciemny wariant koloru, w dzien
+   jasny odcien. Tekst zostaje var(--text) czytnika (nie --tekstKarty
+   liczony dla jasnego pastelu), wiec kontrast trzyma sie motywu. */
+#modalFs #fsWrap .ncard.wlasneTlo{
+  background:color-mix(in srgb,var(--bg) 90%,var(--tloKarty) 10%)!important;
+  color:var(--text)!important;
+}
+#modalFs #fsWrap .ncard.wlasneTlo .ntitle,
+#modalFs #fsWrap .ncard.wlasneTlo .ncontent{
+  color:var(--text)!important;
+}
+#modalFs #fsWrap .ncard.wlasneTlo .ntools{
+  background:color-mix(in srgb,var(--bg) 90%,var(--tloKarty) 10%)!important;
+  color:var(--text)!important;
+}
+#modalFs #fsWrap .ncard.wlasneTlo .ntools .sbtn{
+  color:var(--text)!important;
+}
+</style>
 
 </head>
 <body>
@@ -29260,7 +29284,7 @@ html[data-theme="dark"] .cenTekstDzienny,html[data-theme="oled"] .cenTekstDzienn
 <header id="appHeader">
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v871</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v872</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -29315,13 +29339,13 @@ html[data-theme="dark"] .cenTekstDzienny,html[data-theme="oled"] .cenTekstDzienn
   <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v871)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v872)">
         <img src="icon-192.png" width="44" height="44" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v871</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v872</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v871) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v871</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v872) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v872</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -31779,9 +31803,9 @@ html[data-theme="dark"] .cenTekstDzienny,html[data-theme="oled"] .cenTekstDzienn
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v871";
+const APP_BUILD = "v872";
 const APP_BUILD_DATE = "2026-12-26";
-const APP_FULL_VERSION = "5.0 (v871)";
+const APP_FULL_VERSION = "5.0 (v872)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -40610,6 +40634,15 @@ const READER_FOCUS_KEY = KP+"ReaderFocus";
 const READER_WAKE_KEY = KP+"ReaderWake";
 let readerTheme = lsGet(READER_THEME_KEY,"app");
 if(!["app","light","sepia","sage","dark","oled"].includes(readerTheme)) readerTheme="app";
+/* v872: tlo czytnika bylo niezalezne od motywu aplikacji i zapisane na stale,
+   wiec po zmianie motywu aplikacji na noc pelny ekran notatki zostawal jasny
+   ("dzien"), jesli kiedys wybrano w czytniku jasne tlo. Jednorazowo ustawiamy
+   tlo czytnika na "Aplikacja", zeby zapisany jasny wybor nie wracal po
+   aktualizacji; osobne tlo nadal mozna wybrac w czytniku (Aa). */
+if(!lsGet(KP+"ReaderThemeV872","")){
+  if(readerTheme!=="app"){ readerTheme="app"; lsSet(READER_THEME_KEY,"app"); }
+  lsSet(KP+"ReaderThemeV872","1");
+}
 let readerSwipe = lsGet(READER_SWIPE_KEY,"0")==="1";
 let readerFocus = lsGet(READER_FOCUS_KEY,"1")!=="0";
 let readerWake = lsGet(READER_WAKE_KEY,"0")==="1";
@@ -40657,6 +40690,14 @@ function applyReaderTheme(){
       }
     }
   }
+}
+/* v872: zmiana motywu aplikacji ustawia tlo czytnika na "Aplikacja".
+   Dzieki temu noc/OLED w aplikacji to ciemny pelny ekran notatki, a dzien
+   jasny — takze gdy notatka jest juz otwarta. Osobne tlo wybrane w czytniku
+   (Aa -> Tlo czytnika) obowiazuje do kolejnej zmiany motywu aplikacji. */
+function synchronizujMotywCzytnikaZApp(){
+  if(readerTheme!=="app"){ readerTheme="app"; lsSet(READER_THEME_KEY,"app"); }
+  applyReaderTheme();
 }
 /**
  * Otwiera notatkę na pełnym ekranie (czytnik): typografia do czytania, spis treści
@@ -42221,9 +42262,16 @@ function renderSearchStatus(arr){
 /* ================= MOTYW: DZIEŃ / NOC / SYSTEM ================= */
 let themeMode = lsGet(KP+"Theme", "auto") || "auto";
 const mqDark = matchMedia("(prefers-color-scheme: dark)");
+let _poprzedniMotywApp = null;
 function applyTheme(){
   const resolved = themeMode==="auto" ? (mqDark.matches ? "dark" : "light") : themeMode;
+  /* v872: pierwsza aplikacja przy starcie nie rusza tla czytnika; kazda
+     pozniejsza ZMIANA motywu (menu, ustawienia, system w trybie auto)
+     synchronizuje pelny ekran notatki z motywem aplikacji. */
+  const zmianaMotywuApp = _poprzedniMotywApp!==null && _poprzedniMotywApp!==resolved;
+  _poprzedniMotywApp = resolved;
   document.documentElement.dataset.theme = resolved;
+  if(zmianaMotywuApp && typeof synchronizujMotywCzytnikaZApp==="function") synchronizujMotywCzytnikaZApp();
   /* v859: nadpisania kolorów (#colorOverrides) są generowane dla bieżącego
      motywu — ciemny wariant wpisuje ciemne tło/zmienne z !important. Bez
      przeliczenia po zmianie motywu menu robiło się jasne, a tło i notatki
@@ -42264,7 +42312,7 @@ function applyTheme(){
     }
   } catch(e){}
 }
-function setTheme(mode){ themeMode=mode; lsSet(KP+"Theme", themeMode); applyTheme(); }
+function setTheme(mode){ themeMode=mode; lsSet(KP+"Theme", themeMode); applyTheme(); if(typeof synchronizujMotywCzytnikaZApp==="function") synchronizujMotywCzytnikaZApp(); }
 try{ mqDark.addEventListener("change", ()=>{ if(themeMode==="auto") applyTheme(); }); }catch(e){}
 /* ——— MENU JASNOŚCI, ZAMIAST PRZEŁĄCZANIA W CIEMNO ———
 
@@ -60878,8 +60926,20 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
-          <span class="cl-ver-num">v871</span>
+          <span class="cl-ver-num">v872</span>
           <span class="cl-ver-tag latest">Najnowsza</span>
+          <span class="cl-ver-date">26 grudnia 2026</span>
+        </div>
+        <div class="cl-ver-title">Notatka na pełnym ekranie trzyma się motywu aplikacji</div>
+        <ul class="cl-ver-list">
+          <li><b>Noc znaczy noc:</b> gdy zmienisz motyw aplikacji na noc albo OLED, notatka na pełnym ekranie też jest ciemna; w dzień jest jasna. Działa także przy już otwartej notatce.</li>
+          <li><b>Osobne tło czytnika nadal jest:</b> w czytniku (Aa → Tło czytnika) możesz wybrać np. sepię tylko do czytania — obowiązuje do kolejnej zmiany motywu aplikacji.</li>
+          <li><b>Kolorowa notatka:</b> własny kolor tła notatki pokazuje się na pełnym ekranie jako delikatny odcień — w nocy przygaszony, z czytelnym tekstem.</li>
+        </ul>
+      </div>
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v871</span>
           <span class="cl-ver-date">26 grudnia 2026</span>
         </div>
         <div class="cl-ver-title">Cele, nawyki i statystyki ładują się dopiero, gdy ich używasz</div>

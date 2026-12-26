@@ -1,6 +1,6 @@
 /* JW Study — Service Worker (Obsługa trybu offline) */
 const CACHE_PREFIX = 'jwstudy-' + encodeURIComponent(self.registration.scope) + '-';
-const BUILD = 'v871';
+const BUILD = 'v872';
 const CACHE = CACHE_PREFIX + BUILD;
 
 /* v865 (ciężki start): w precache zostaje tylko to, co potrzebne do
@@ -28,18 +28,18 @@ const CORE = [
    podczas instalacji PWA. Dzięki temu pierwszy start na telefonie nie wymaga
    od razu kilku megabajtów PDF/OCR/WASM. */
 const OPTIONAL = [
-  /* v866-v871: moduly importu/eksportu/kopii, map i historii wersji,
+  /* v866-v872: moduly importu/eksportu/kopii, map i historii wersji,
      synchronizacji, planow czytania, celow/nawykow i statystyk Centrum
-     oraz silnik eksportu dokumentow. Adres z wersja (?v=v871) sprawia, ze po aktualizacji stary modul nie przenosi
+     oraz silnik eksportu dokumentow. Adres z wersja (?v=v872) sprawia, ze po aktualizacji stary modul nie przenosi
      sie ze starego cache — pierwsze uzycie pobiera nowy. Dane planu
      „Zycie i sluzba Jezusa” bez wersji: po aktualizacji przenosza sie ze
      starego cache (wczesniej byly w precache), wiec offline dziala od razu. */
-  './modul-plikow.js?v=v871',
-  './export-engine.js?v=v871',
-  './modul-map.js?v=v871',
-  './modul-sync.js?v=v871',
-  './modul-planow.js?v=v871',
-  './modul-centrum.js?v=v871',
+  './modul-plikow.js?v=v872',
+  './export-engine.js?v=v872',
+  './modul-map.js?v=v872',
+  './modul-sync.js?v=v872',
+  './modul-planow.js?v=v872',
+  './modul-centrum.js?v=v872',
   './jesus-plan-data.js',
   './public/audio/las-ambient.mp3',
   './public/images/bible-journey/forest-night.webp',
