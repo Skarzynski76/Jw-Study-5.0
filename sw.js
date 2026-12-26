@@ -1,6 +1,6 @@
 /* JW Study — Service Worker (Obsługa trybu offline) */
 const CACHE_PREFIX = 'jwstudy-' + encodeURIComponent(self.registration.scope) + '-';
-const BUILD = 'v869';
+const BUILD = 'v870';
 const CACHE = CACHE_PREFIX + BUILD;
 
 /* v865 (ciężki start): w precache zostaje tylko to, co potrzebne do
@@ -12,7 +12,6 @@ const CACHE = CACHE_PREFIX + BUILD;
    działa jak dotąd. Precache: 9,99 MB -> ok. 3,9 MB. */
 const CORE = [
   './index.html',
-  './jesus-plan-data.js',
   './search-worker.js',
   './manifest.webmanifest',
   './onenote.html',
@@ -29,14 +28,18 @@ const CORE = [
    podczas instalacji PWA. Dzięki temu pierwszy start na telefonie nie wymaga
    od razu kilku megabajtów PDF/OCR/WASM. */
 const OPTIONAL = [
-  /* v866-v869: moduly importu/eksportu/kopii, map i historii wersji,
-     synchronizacji i silnik eksportu dokumentow. Adres z wersja (?v=v869) sprawia, ze
-     po aktualizacji stary modul nie przenosi sie ze starego cache —
-     pierwsze uzycie pobiera nowy. */
-  './modul-plikow.js?v=v869',
-  './export-engine.js?v=v869',
-  './modul-map.js?v=v869',
-  './modul-sync.js?v=v869',
+  /* v866-v870: moduly importu/eksportu/kopii, map i historii wersji,
+     synchronizacji, planow czytania i silnik eksportu dokumentow. Adres
+     z wersja (?v=v870) sprawia, ze po aktualizacji stary modul nie przenosi
+     sie ze starego cache — pierwsze uzycie pobiera nowy. Dane planu
+     „Zycie i sluzba Jezusa” bez wersji: po aktualizacji przenosza sie ze
+     starego cache (wczesniej byly w precache), wiec offline dziala od razu. */
+  './modul-plikow.js?v=v870',
+  './export-engine.js?v=v870',
+  './modul-map.js?v=v870',
+  './modul-sync.js?v=v870',
+  './modul-planow.js?v=v870',
+  './jesus-plan-data.js',
   './public/audio/las-ambient.mp3',
   './public/images/bible-journey/forest-night.webp',
   './public/images/bible-journey/forest-dawn.webp',
