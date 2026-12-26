@@ -1,6 +1,6 @@
 /* JW Study — Service Worker (Obsługa trybu offline) */
 const CACHE_PREFIX = 'jwstudy-' + encodeURIComponent(self.registration.scope) + '-';
-const BUILD = 'v866';
+const BUILD = 'v867';
 const CACHE = CACHE_PREFIX + BUILD;
 
 /* v865 (ciężki start): w precache zostaje tylko to, co potrzebne do
@@ -29,11 +29,13 @@ const CORE = [
    podczas instalacji PWA. Dzięki temu pierwszy start na telefonie nie wymaga
    od razu kilku megabajtów PDF/OCR/WASM. */
 const OPTIONAL = [
-  /* v866: modul importu/eksportu/kopii i silnik eksportu dokumentow.
-     Adres z wersja (?v=v866) sprawia, ze po aktualizacji stary modul
-     nie przenosi sie ze starego cache — pierwsze uzycie pobiera nowy. */
-  './modul-plikow.js?v=v866',
-  './export-engine.js?v=v866',
+  /* v866/v867: moduly importu/eksportu/kopii oraz map i historii wersji
+     i silnik eksportu dokumentow. Adres z wersja (?v=v867) sprawia, ze
+     po aktualizacji stary modul nie przenosi sie ze starego cache —
+     pierwsze uzycie pobiera nowy. */
+  './modul-plikow.js?v=v867',
+  './export-engine.js?v=v867',
+  './modul-map.js?v=v867',
   './public/audio/las-ambient.mp3',
   './public/images/bible-journey/forest-night.webp',
   './public/images/bible-journey/forest-dawn.webp',
