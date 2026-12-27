@@ -1,6 +1,6 @@
 /* JW Study — Service Worker (Obsługa trybu offline) */
 const CACHE_PREFIX = 'jwstudy-' + encodeURIComponent(self.registration.scope) + '-';
-const BUILD = 'v873';
+const BUILD = 'v874';
 const CACHE = CACHE_PREFIX + BUILD;
 
 /* v865 (ciężki start): w precache zostaje tylko to, co potrzebne do
@@ -28,48 +28,26 @@ const CORE = [
    podczas instalacji PWA. Dzięki temu pierwszy start na telefonie nie wymaga
    od razu kilku megabajtów PDF/OCR/WASM. */
 const OPTIONAL = [
-  /* v866-v873: moduly i style sekcji importu/eksportu/kopii, map i historii wersji,
-     synchronizacji, planow czytania, celow/nawykow i statystyk Centrum
-     oraz silnik eksportu dokumentow. Adres z wersja (?v=v873) sprawia, ze po aktualizacji stary modul nie przenosi
+  /* v866-v874: moduly i style sekcji importu/eksportu/kopii, map i historii wersji,
+     synchronizacji, planow czytania, celow/nawykow i statystyk Centrum,
+     narzedzi obrazow i kolorowania oraz silnik eksportu dokumentow.
+     Adres z wersja (?v=v874) sprawia, ze po aktualizacji stary modul nie przenosi
      sie ze starego cache — pierwsze uzycie pobiera nowy. Dane planu
      „Zycie i sluzba Jezusa” bez wersji: po aktualizacji przenosza sie ze
      starego cache (wczesniej byly w precache), wiec offline dziala od razu. */
-  './modul-plikow.js?v=v873',
-  './export-engine.js?v=v873',
-  './modul-map.js?v=v873',
-  './modul-sync.js?v=v873',
-  './modul-planow.js?v=v873',
-  './modul-centrum.js?v=v873',
-  './style-centrum.css?v=v873',
-  './style-plany.css?v=v873',
-  './style-sync.css?v=v873',
-  './style-pliki.css?v=v873',
-  './style-mapy.css?v=v873',
-  './style-centrum.css?v=v873',
-  './style-plany.css?v=v873',
-  './style-sync.css?v=v873',
-  './style-pliki.css?v=v873',
-  './style-mapy.css?v=v873',
-  './style-centrum.css?v=v873',
-  './style-plany.css?v=v873',
-  './style-sync.css?v=v873',
-  './style-pliki.css?v=v873',
-  './style-mapy.css?v=v873',
-  './style-centrum.css?v=v873',
-  './style-plany.css?v=v873',
-  './style-sync.css?v=v873',
-  './style-pliki.css?v=v873',
-  './style-mapy.css?v=v873',
-  './style-centrum.css?v=v873',
-  './style-plany.css?v=v873',
-  './style-sync.css?v=v873',
-  './style-pliki.css?v=v873',
-  './style-mapy.css?v=v873',
-  './style-centrum.css?v=v873',
-  './style-plany.css?v=v873',
-  './style-sync.css?v=v873',
-  './style-pliki.css?v=v873',
-  './style-mapy.css?v=v873',
+  './modul-plikow.js?v=v874',
+  './export-engine.js?v=v874',
+  './modul-map.js?v=v874',
+  './modul-sync.js?v=v874',
+  './modul-planow.js?v=v874',
+  './modul-centrum.js?v=v874',
+  './modul-obrazow.js?v=v874',
+  './style-centrum.css?v=v874',
+  './style-plany.css?v=v874',
+  './style-sync.css?v=v874',
+  './style-pliki.css?v=v874',
+  './style-mapy.css?v=v874',
+  './style-obrazy.css?v=v874',
   './jesus-plan-data.js',
   './public/audio/las-ambient.mp3',
   './public/images/bible-journey/forest-night.webp',
