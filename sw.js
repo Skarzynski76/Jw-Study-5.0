@@ -1,6 +1,6 @@
 /* JW Study — Service Worker (Obsługa trybu offline) */
 const CACHE_PREFIX = 'jwstudy-' + encodeURIComponent(self.registration.scope) + '-';
-const BUILD = 'v875';
+const BUILD = 'v876';
 const CACHE = CACHE_PREFIX + BUILD;
 
 /* v865 (ciężki start): w precache zostaje tylko to, co potrzebne do
@@ -28,26 +28,26 @@ const CORE = [
    podczas instalacji PWA. Dzięki temu pierwszy start na telefonie nie wymaga
    od razu kilku megabajtów PDF/OCR/WASM. */
 const OPTIONAL = [
-  /* v866-v875: moduly i style sekcji importu/eksportu/kopii, map i historii wersji,
+  /* v866-v876: moduly i style sekcji importu/eksportu/kopii, map i historii wersji,
      synchronizacji, planow czytania, celow/nawykow i statystyk Centrum,
      narzedzi obrazow i kolorowania oraz silnik eksportu dokumentow.
-     Adres z wersja (?v=v875) sprawia, ze po aktualizacji stary modul nie przenosi
+     Adres z wersja (?v=v876) sprawia, ze po aktualizacji stary modul nie przenosi
      sie ze starego cache — pierwsze uzycie pobiera nowy. Dane planu
      „Zycie i sluzba Jezusa” bez wersji: po aktualizacji przenosza sie ze
      starego cache (wczesniej byly w precache), wiec offline dziala od razu. */
-  './modul-plikow.js?v=v875',
-  './export-engine.js?v=v875',
-  './modul-map.js?v=v875',
-  './modul-sync.js?v=v875',
-  './modul-planow.js?v=v875',
-  './modul-centrum.js?v=v875',
-  './modul-obrazow.js?v=v875',
-  './style-centrum.css?v=v875',
-  './style-plany.css?v=v875',
-  './style-sync.css?v=v875',
-  './style-pliki.css?v=v875',
-  './style-mapy.css?v=v875',
-  './style-obrazy.css?v=v875',
+  './modul-plikow.js?v=v876',
+  './export-engine.js?v=v876',
+  './modul-map.js?v=v876',
+  './modul-sync.js?v=v876',
+  './modul-planow.js?v=v876',
+  './modul-centrum.js?v=v876',
+  './modul-obrazow.js?v=v876',
+  './style-centrum.css?v=v876',
+  './style-plany.css?v=v876',
+  './style-sync.css?v=v876',
+  './style-pliki.css?v=v876',
+  './style-mapy.css?v=v876',
+  './style-obrazy.css?v=v876',
   './jesus-plan-data.js',
   './public/audio/las-ambient.mp3',
   './public/images/bible-journey/forest-night.webp',

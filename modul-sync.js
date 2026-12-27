@@ -2644,9 +2644,9 @@ function gdriveOdswiezUI(){
         </div>
         ${_gdriveSyncPracuje ? `
         <div style="margin:6px 0 4px;">
-          <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:600;color:var(--accent);margin-bottom:4px;">
-            <span>${esc(_gdriveStanOpis || "Trwa synchronizacja…")}</span>
-            <span>${Math.max(10, _gdrivePostepPct || 15)}%</span>
+          <div class="sync-progress-row" style="font-size:11.5px;margin-bottom:4px;">
+            <span class="sync-progress-opis">${esc(_gdriveStanOpis || "Trwa synchronizacja…")}</span>
+            <span class="sync-progress-pct">${Math.max(10, _gdrivePostepPct || 15)}%</span>
           </div>
           <div style="height:6px;border-radius:999px;background:color-mix(in srgb,var(--border) 65%,transparent);overflow:hidden;">
             <div style="height:100%;width:${Math.max(10, _gdrivePostepPct || 15)}%;background:linear-gradient(90deg,var(--accent),#10b981);border-radius:999px;transition:width .28s ease;"></div>
@@ -2835,9 +2835,9 @@ function odswiezCentrumSyncUI(){
         </div>
         ${isWorking ? `
         <div style="margin:10px 0 4px;">
-          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:650;color:var(--accent);margin-bottom:5px;">
-            <span>${esc(opisKroku)}</span>
-            <span>${pct}%</span>
+          <div class="sync-progress-row" style="font-size:12px;margin-bottom:5px;">
+            <span class="sync-progress-opis">${esc(opisKroku)}</span>
+            <span class="sync-progress-pct">${pct}%</span>
           </div>
           <div style="height:7px;border-radius:999px;background:color-mix(in srgb,var(--border) 65%,transparent);overflow:hidden;">
             <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--accent),#10b981);border-radius:999px;transition:width .28s ease;"></div>
@@ -2902,7 +2902,7 @@ function odswiezCentrumSyncUI(){
       </div>
     </div>
 
-    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+    <div class="sync-modal-foot">
       <button type="button" class="btn" id="cenSyncGoBezp">🛡️ Zaawansowane centrum bezpieczeństwa</button>
       <button type="button" class="btn" data-zamknij="modalCentrumSync">Gotowe</button>
     </div>
