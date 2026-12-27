@@ -1159,7 +1159,7 @@ function centrWidokStatystyki(tab){
     + '<div class="cenStatsGrid">'
     + '<div class="cenStatCard"><span class="cenStatLabel">Uko\u0144czone dni</span><span class="cenStatVal" style="color:var(--accent,#10b981);">' + doneCount + ' / ' + totalDni + '</span></div>'
     + '<div class="cenStatCard"><span class="cenStatLabel">Uko\u0144czone fragmenty</span><span class="cenStatVal">' + _fragiDone + ' / ' + _totalFragy + '</span></div>'
-    + '<div class="cenStatCard"><span class="cenStatLabel">Obecna seria</span><span class="cenStatVal" style="color:#f59e0b;">' + (_curSer > 0 ? _curSer + ' dni' : 'Zacznij dzi\u015b!') + '</span></div>'
+    + '<div class="cenStatCard"><span class="cenStatLabel">Obecna seria</span><span class="cenStatVal" style="color:var(--kat-bursztyn);">' + (_curSer > 0 ? _curSer + ' dni' : 'Zacznij dzi\u015b!') + '</span></div>'
     + '<div class="cenStatCard"><span class="cenStatLabel">Najd\u0142u\u017csza seria</span><span class="cenStatVal" style="color:#10b981;">' + (_bestSer > 0 ? _bestSer + ' dni' : '\u2014') + '</span></div>'
     + '</div>';
 }

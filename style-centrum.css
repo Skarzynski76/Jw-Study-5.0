@@ -4998,3 +4998,31 @@ html[data-theme="oled"] .cenCard{
   color: var(--accent);
   border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
 }
+
+/* v877: kolory kategorii i statystyk w wariantach motywu (tokeny --kat-*
+   z warstwy v877 w index.html). Wczesniej te same kolory we wszystkich
+   motywach: bursztyn 1,91-2,90:1, fiolet noc 2,98:1, "Dzisiaj wykonano"
+   sepia/szalwia 1,88/1,95:1. Inline style w modul-centrum.js nadpisuje
+   selektor atrybutu z !important. */
+.cenExecKicker.k-blue{color:var(--kat-niebieski)}
+.cenExecKicker.k-emerald{color:var(--kat-zielony)}
+.cenExecKicker.k-violet{color:var(--kat-fiolet)}
+.cenExecKicker.k-amber{color:var(--kat-pomarancz)}
+.cenHeroMetaVal.val-green{color:var(--kat-zielony)}
+.cenHeroMetaVal.val-orange{color:var(--kat-pomarancz)}
+.cenCelPrimaryBtn.done{
+  background:color-mix(in srgb,#10b981 18%,var(--cen-card-bg));
+  color:var(--kat-zielony);
+  border-color:color-mix(in srgb,#10b981 45%,transparent);
+}
+html[data-theme="dark"] .cenCelPrimaryBtn.done,
+html[data-theme="oled"] .cenCelPrimaryBtn.done{color:#34d399}
+.cenCelKalStatVal[style*="#f59e0b"]{color:var(--kat-bursztyn)!important}
+.cenCelKalStatVal[style*="#10b981"]{color:var(--kat-zielony)!important}
+.cenCelKalStatVal[style*="#8b5cf6"]{color:var(--kat-fiolet)!important}
+.cenCelKalStatVal small{opacity:1!important}
+.cenStreakFlameBadge{color:var(--kat-bursztyn)}
+.cenStreakFlameBadge.active{color:var(--kat-pomarancz)}
+.cenCompactLightPill strong[style*="#7c3aed"]{color:var(--kat-fiolet)!important}
+.cenCompactLightPill strong[style*="#d97706"]{color:var(--kat-bursztyn)!important}
+.cenCompactLightPill strong[style*="#059669"]{color:var(--kat-zielony)!important}

@@ -2831,7 +2831,7 @@ function odswiezCentrumSyncUI(){
         <div class="sync-card-sub">
           Konto: <b>${esc(userTxt)}</b><br>
           Ostatnia synchronizacja: <b>${lastSyncTxt}</b>
-          ${dirty > 0 ? `<br><span style="color:#f59e0b;font-weight:600;">Oczekujące zmiany do wysłania: ${dirty}</span>` : `<br><span style="color:#10b981;">Wszystkie notatki są aktualne w chmurze ✓</span>`}
+          ${dirty > 0 ? `<br><span style="color:var(--kat-bursztyn);font-weight:600;">Oczekujące zmiany do wysłania: ${dirty}</span>` : `<br><span style="color:var(--kat-zielony);">Wszystkie notatki są aktualne w chmurze ✓</span>`}
         </div>
         ${isWorking ? `
         <div style="margin:10px 0 4px;">
