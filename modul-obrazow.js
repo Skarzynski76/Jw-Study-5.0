@@ -1,5 +1,5 @@
 /* ==========================================================================
-   JW Study — modul-obrazow.js (v874, etap 7 podzialu monolitu)
+   JW Study — modul-obrazow.js (v875; etap 7 podzialu monolitu — v874)
    Narzedzia obrazow (pasek rozmiaru/oblewania, przenoszenie i przeciaganie
    zdjecia, wstawianie i kompresja), odtwarzacze audio/wideo i dyktafon
    oraz kolorowanie zaznaczen.
