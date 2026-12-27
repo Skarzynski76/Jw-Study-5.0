@@ -23728,6 +23728,142 @@ html[data-theme="dark"] .cenTekstDzienny,html[data-theme="oled"] .cenTekstDzienn
 #imgBar,#hlBar,#imgHandles,#dropCaret{display:none}
 </style>
 
+<style id="v877-poprawki">
+/* v877: pakiet 1 audytu czytelnosci — kontrast jasnych motywow + noc.
+   Tylko kolory tekstu/ikon/tla; uklad, rozmiary i cele dotykowe bez zmian.
+   Przyczyny z pomiarow v876: biale reguly wyszukiwarki z !important
+   wygrywaly z jasna warstwa naglowka (tekst 1,12:1 w dzien), --muted
+   dzien 3,69-4,11:1, puste chipy filtrów opacity .42 (2,13-2,37:1),
+   A-/A+ noc 1,18:1, bialy na zielonym akcencie noc/OLED 2,54:1,
+   kolory kategorii bez wariantow motywu, "Dzisiaj wykonano"
+   sepia/szalwia 1,88/1,95:1. */
+:root{
+  --muted:#52665a !important; --accent:#4c6f5e !important; --accent2:#4a7260 !important;
+  --cen-text-muted:#52657a !important; --cen-banner-sub:#52657a !important; --cen-tab-color:#52657a !important;
+  --kat-niebieski:#1d4ed8; --kat-zielony:#047857; --kat-fiolet:#6d28d9;
+  --kat-bursztyn:#92400e; --kat-pomarancz:#9a3412; --kat-czerwony:#b91c1c;
+}
+html[data-theme="sepia"]{
+  --muted:#66553d !important; --accent2:#75552b !important;
+  --cen-text-muted:#6f5f45 !important; --cen-banner-sub:#6f5f45 !important; --cen-tab-color:#6f5f45 !important;
+}
+html[data-theme="sage"]{
+  --muted:#4c6350 !important; --accent2:#2f7042 !important;
+  --cen-text-muted:#4c6350 !important; --cen-banner-sub:#4c6350 !important; --cen-tab-color:#4c6350 !important;
+}
+html[data-theme="dark"],html[data-theme="oled"]{
+  --cen-text-muted:#94a3b8 !important; --cen-banner-sub:#94a3b8 !important; --cen-tab-color:#94a3b8 !important;
+  --kat-niebieski:#60a5fa; --kat-zielony:#34d399; --kat-fiolet:#a78bfa;
+  --kat-bursztyn:#fbbf24; --kat-pomarancz:#fb923c; --kat-czerwony:#f87171;
+}
+/* Wyszukiwarka: jasne motywy maja biale tlo pola, wiec ciemny tekst;
+   noc/OLED ciemne tlo pola i jasny tekst (jak v850). */
+header .searchwrap #search, html.is-ipad header .searchwrap #search{
+  color:#26332c !important; -webkit-text-fill-color:#26332c !important;
+  caret-color:#4c6f5e !important; color-scheme:light !important;
+}
+header .searchwrap #search::placeholder,
+html.is-ipad header .searchwrap #search::placeholder{
+  color:#52665a !important; -webkit-text-fill-color:#52665a !important; opacity:1 !important;
+}
+header .searchwrap, html.is-ipad header .searchwrap{
+  background:#fffefa !important; border-color:rgba(61,86,72,.22) !important;
+}
+header .searchwrap .search-ic, html.is-ipad header .searchwrap .search-ic,
+header .searchwrap #btnSearchTools, html.is-ipad header .searchwrap #btnSearchTools{
+  color:#43584c !important;
+}
+header .searchwrap #btnSearchTools:hover{ color:#26332c !important; }
+html[data-theme="dark"] header .searchwrap #search,
+html[data-theme="oled"] header .searchwrap #search,
+html.is-ipad[data-theme="dark"] header .searchwrap #search,
+html.is-ipad[data-theme="oled"] header .searchwrap #search{
+  color:#ffffff !important; -webkit-text-fill-color:#ffffff !important;
+  caret-color:#ffffff !important; color-scheme:dark !important;
+}
+html[data-theme="dark"] header .searchwrap #search::placeholder,
+html[data-theme="oled"] header .searchwrap #search::placeholder,
+html.is-ipad[data-theme="dark"] header .searchwrap #search::placeholder,
+html.is-ipad[data-theme="oled"] header .searchwrap #search::placeholder{
+  color:#b7c8be !important; -webkit-text-fill-color:#b7c8be !important; opacity:1 !important;
+}
+html[data-theme="dark"] header .searchwrap, html[data-theme="oled"] header .searchwrap,
+html.is-ipad[data-theme="dark"] header .searchwrap,
+html.is-ipad[data-theme="oled"] header .searchwrap{
+  background:#17231d !important; border-color:rgba(255,255,255,.20) !important;
+}
+html[data-theme="dark"] header .searchwrap .search-ic,
+html[data-theme="oled"] header .searchwrap .search-ic,
+html.is-ipad[data-theme="dark"] header .searchwrap .search-ic,
+html.is-ipad[data-theme="oled"] header .searchwrap .search-ic,
+html[data-theme="dark"] header .searchwrap #btnSearchTools,
+html[data-theme="oled"] header .searchwrap #btnSearchTools,
+html.is-ipad[data-theme="dark"] header .searchwrap #btnSearchTools,
+html.is-ipad[data-theme="oled"] header .searchwrap #btnSearchTools{
+  color:#cfe3d6 !important;
+}
+/* Cofnij/Ponow i A-/A+: dzien ciemne na jasnym naglowku, pozostale
+   motywy jasne na ciemnym naglowku. Wylaczone strzalki zostaja widoczne
+   (kolor przygaszony, ale >=3:1), bez inline opacity .45 z JS. */
+header #btnUndo, header #btnRedo{
+  color:#385344 !important; background:rgba(255,255,255,.62) !important;
+  border-color:rgba(61,86,72,.22) !important; opacity:1 !important;
+}
+header #btnUndo:disabled, header #btnRedo:disabled{
+  color:#5a7263 !important; background:rgba(255,255,255,.38) !important;
+  border-color:rgba(61,86,72,.16) !important; opacity:1 !important;
+}
+header .fontctl button{ color:#385344 !important; }
+header .fontctl button:hover{ color:#26332c !important; }
+html[data-theme="dark"] header #btnUndo, html[data-theme="dark"] header #btnRedo,
+html[data-theme="oled"] header #btnUndo, html[data-theme="oled"] header #btnRedo,
+html[data-theme="sepia"] header #btnUndo, html[data-theme="sepia"] header #btnRedo,
+html[data-theme="sage"] header #btnUndo, html[data-theme="sage"] header #btnRedo{
+  color:#ffffff !important; background:rgba(255,255,255,.14) !important;
+  border-color:rgba(255,255,255,.28) !important;
+}
+html[data-theme="dark"] header #btnUndo:disabled, html[data-theme="dark"] header #btnRedo:disabled,
+html[data-theme="oled"] header #btnUndo:disabled, html[data-theme="oled"] header #btnRedo:disabled,
+html[data-theme="sepia"] header #btnUndo:disabled, html[data-theme="sepia"] header #btnRedo:disabled,
+html[data-theme="sage"] header #btnUndo:disabled, html[data-theme="sage"] header #btnRedo:disabled{
+  color:rgba(255,255,255,.72) !important; background:rgba(255,255,255,.08) !important;
+  border-color:rgba(255,255,255,.18) !important;
+}
+html[data-theme="dark"] header .fontctl button, html[data-theme="oled"] header .fontctl button,
+html[data-theme="sepia"] header .fontctl button, html[data-theme="sage"] header .fontctl button{
+  color:#ffffff !important;
+}
+html[data-theme="dark"] header .fontctl, html[data-theme="oled"] header .fontctl,
+html[data-theme="sepia"] header .fontctl, html[data-theme="sage"] header .fontctl{
+  background:rgba(255,255,255,.12) !important; border-color:rgba(255,255,255,.22) !important;
+}
+/* Chipy filtrow: puste nie sa przygaszane opacity — wygladaly na
+   wylaczone, choc sa klikalne. Rozroznia je kolor pomocniczy i brak
+   licznika; aktywny chip noc/OLED ma ciemny tekst na zielonym akcencie. */
+#quickFilters .qf{ color:var(--text) !important; }
+#quickFilters .qf.empty{ opacity:1 !important; color:var(--muted) !important; }
+#quickFilters .qf .qf-n{ color:var(--muted) !important; background:var(--sel) !important; }
+#quickFilters .qf.on{ color:#ffffff !important; }
+#quickFilters .qf.on .qf-n{ background:var(--panel) !important; color:var(--text) !important; }
+#quickFilters .qf[data-qf="questions"]{ color:#6d28d9 !important; }
+html[data-theme="dark"] #quickFilters .qf.on, html[data-theme="oled"] #quickFilters .qf.on{
+  color:#052e22 !important;
+}
+html[data-theme="dark"] #quickFilters .qf[data-qf="questions"],
+html[data-theme="oled"] #quickFilters .qf[data-qf="questions"]{ color:#c4b5fd !important; }
+/* Przyciski glowne: noc/OLED ciemny tekst na jasnym zielonym akcencie
+   (bialy mial 2,54:1). Wlasne kompozycje nadpisuja to w buildColorCSS
+   kolorem czytelnyTekst(akcent). */
+html[data-theme="dark"] .btn.primary, html[data-theme="oled"] .btn.primary{
+  color:#052e22 !important;
+}
+/* Czerwone akcje (kosz, niebezpieczne) w wariancie motywu. */
+.btn.danger, .sbtn.warn, .trash-row .tb.del, #msgModal .msgOk.danger{
+  color:var(--kat-czerwony) !important;
+}
+.cenTekstDzienny .td-tag{ color:var(--kat-bursztyn) !important; }
+</style>
+
 </head>
 <body>
 <div id="loading" role="status" aria-live="polite"><div class="spinner" aria-hidden="true"></div><div id="loadMsg">Wczytywanie notatek…</div></div>
@@ -23736,7 +23872,7 @@ html[data-theme="dark"] .cenTekstDzienny,html[data-theme="oled"] .cenTekstDzienn
 <header id="appHeader">
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v876</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v877</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -23791,13 +23927,13 @@ html[data-theme="dark"] .cenTekstDzienny,html[data-theme="oled"] .cenTekstDzienn
   <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v876)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v877)">
         <img src="icon-192.png" width="44" height="44" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v876</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v877</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v876) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v876</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v877) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v877</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -26255,9 +26391,9 @@ html[data-theme="dark"] .cenTekstDzienny,html[data-theme="oled"] .cenTekstDzienn
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v876";
+const APP_BUILD = "v877";
 const APP_BUILD_DATE = "2026-12-27";
-const APP_FULL_VERSION = "5.0 (v876)";
+const APP_FULL_VERSION = "5.0 (v877)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -33128,6 +33264,9 @@ function buildColorCSS(){
       css += `header .ikony-grupa .btn+.btn{border-left-color:var(--border)!important}`;
       css += `header .bk-count{background:${akcent}!important;color:${btnTxt}!important}`;
       css += `header .fontctl button{color:var(--text)!important}`;
+      css += `header .fontctl{background:var(--sel)!important;border-color:var(--border)!important}`;
+      css += `header #btnUndo,header #btnRedo{color:var(--text)!important;background:var(--sel)!important;border-color:var(--border)!important}`;
+      css += `header #btnUndo:disabled,header #btnRedo:disabled{color:var(--muted)!important;background:var(--sel)!important}`;
       css += `#mobileTabs button.on{background:${akcent}!important;border-color:${akcent}!important;color:${btnTxt}!important}`;
     } else if(headerStyle === "glass"){
       css += `header, html[data-theme="dark"] header, html[data-theme="oled"] header, html[data-theme="sepia"] header, html[data-theme="sage"] header{`+
@@ -33140,6 +33279,9 @@ function buildColorCSS(){
       css += `header .btn.primary{background:${tekst}!important;color:${akcent}!important;font-weight:700!important}`;
       css += `header .bk-count{background:${tekst}!important;color:${akcent}!important}`;
       css += `header .fontctl button{color:${tekst}!important}`;
+      css += `header .fontctl{background:${akcent}!important;border-color:${hexA(tekst,.28)}!important}`;
+      css += `header #btnUndo,header #btnRedo{color:${tekst}!important;background:${hexA(tekst,.14)}!important;border-color:${hexA(tekst,.28)}!important}`;
+      css += `header #btnUndo:disabled,header #btnRedo:disabled{color:${slaby}!important;background:${hexA(tekst,.08)}!important}`;
       css += `#mobileTabs button.on{background:${akcent}!important;border-color:${akcent}!important;color:${btnTxt}!important}`;
     } else {
       css += `header, html[data-theme="dark"] header, html[data-theme="oled"] header, html[data-theme="sepia"] header, html[data-theme="sage"] header{`+
@@ -33152,6 +33294,9 @@ function buildColorCSS(){
       css += `header .btn.primary{background:${tekst}!important;color:${akcent}!important;font-weight:700!important}`;
       css += `header .bk-count{background:${tekst}!important;color:${akcent}!important}`;
       css += `header .fontctl button{color:${tekst}!important}`;
+      css += `header .fontctl{background:${akcent}!important;border-color:${hexA(tekst,.28)}!important}`;
+      css += `header #btnUndo,header #btnRedo{color:${tekst}!important;background:${hexA(tekst,.14)}!important;border-color:${hexA(tekst,.28)}!important}`;
+      css += `header #btnUndo:disabled,header #btnRedo:disabled{color:${slaby}!important;background:${hexA(tekst,.08)}!important}`;
       css += `#mobileTabs button.on{background:${akcent}!important;border-color:${akcent}!important;color:${btnTxt}!important}`;
     }
 
@@ -33187,7 +33332,8 @@ function buildColorCSS(){
     css += `.cenCeleActionBtn.primary, .cenBtnNewGoal, .cenBtnSzablony{background:${grad}!important;color:${btnTxt}!important;box-shadow:0 3px 10px ${hexA(akcent,.32)}!important;border:none!important}`;
 
     /* 5. PRZYCISKI I FORMULARZE W CAŁEJ APLIKJI */
-    css += `.btn.primary{background:${akcent}!important;color:${btnTxt}!important;border-color:transparent!important}`;
+    css += `.btn.primary,html[data-theme="dark"] .btn.primary,html[data-theme="oled"] .btn.primary{background:${akcent}!important;color:${btnTxt}!important;border-color:transparent!important}`;
+    css += `#quickFilters .qf.on,html[data-theme="dark"] #quickFilters .qf.on,html[data-theme="oled"] #quickFilters .qf.on{background:${akcent}!important;border-color:${akcent}!important;color:${btnTxt}!important}`;
     css += `.btn.primary:hover{background:${shade(akcent,-.12)}!important}`;
     css += `:focus-visible{outline-color:${akcent}!important}`;
     css += `::selection{background:${hexA(akcent,.28)}}`;
@@ -54028,8 +54174,20 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
-          <span class="cl-ver-num">v876</span>
+          <span class="cl-ver-num">v877</span>
           <span class="cl-ver-tag latest">Najnowsza</span>
+          <span class="cl-ver-date">27 grudnia 2026</span>
+        </div>
+        <div class="cl-ver-title">Czytelniejszy kontrast w dzień i w nocy</div>
+        <ul class="cl-ver-list">
+          <li><b>Poprawka:</b> w jasnych motywach wyszukiwarka, lupa i strzałki Cofnij/Ponów były białe na jasnym nagłówku — prawie niewidoczne. Teraz mają ciemny, czytelny kolor, a w nocy i OLED jasny na ciemnym tle.</li>
+          <li><b>Poprawka:</b> tekst pomocniczy i chipy filtrów (np. „Bez etykiety”, „Pytania”) są wyraźniejsze i nie wyglądają już na wyłączone; przyciski A−/A+ w nocy są czytelne.</li>
+          <li><b>Poprawka:</b> kolory kategorii, statystyk serii i przycisku „Dzisiaj wykonano” dopasowano do każdego motywu (dzień, noc, OLED, sepia, szałwia).</li>
+        </ul>
+      </div>
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v876</span>
           <span class="cl-ver-date">27 grudnia 2026</span>
         </div>
         <div class="cl-ver-title">Pasek synchronizacji mieści się w oknie na telefonie</div>
