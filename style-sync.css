@@ -1,0 +1,117 @@
+/* JW Study — style sekcji: sync (v873, etap 6 podziału monolitu).
+   Ładowane razem z modułem sekcji przy pierwszym wejściu; wstawiane
+   przed warstwą #soft-visual-refresh, więc późne warstwy poprawek
+   (v850-v872) nadal wygrywają w kaskadzie. */
+.gdrive-card{border:1px solid var(--border);border-radius:12px;padding:14px 16px;background:var(--panel);display:flex;flex-direction:column;gap:10px;box-shadow:0 2px 8px rgba(0,0,0,0.04);transition:all .2s ease}
+.gdrive-card.connected{border-color:rgba(52,168,83,0.35);background:linear-gradient(135deg,var(--panel) 0%,rgba(52,168,83,0.06) 100%)}
+.gdrive-user-row{display:flex;align-items:center;gap:10px}
+.gdrive-avatar{width:36px;height:36px;border-radius:50%;background:var(--sel);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;background-size:cover;background-position:center;flex-shrink:0;border:1px solid rgba(0,0,0,0.08)}
+.gdrive-dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:6px}
+.gdrive-dot.online{background:#34A853;box-shadow:0 0 0 3px rgba(52,168,83,0.22)}
+.gdrive-dot.idle{background:#fbbc05}
+.gdrive-dot.syncing{background:#4285F4;animation:pulseGDriveSync 1s infinite}
+.roz-wstep{ font-size:13.5px; line-height:1.6; color:var(--muted); }
+.roz-hurt{ display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 6px; }
+.roz-lista{
+  max-height:min(52vh, 460px); overflow:auto;
+  border:1px solid var(--border); border-radius:12px; padding:6px;
+  background:var(--bg);
+}
+.roz-tyt{ font-weight:600; font-size:14px; margin-bottom:2px; }
+.roz-powod{ font-size:12px; color:var(--muted); margin-bottom:8px; }
+.roz-pary{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+@media (max-width:640px){
+.roz-pary{ grid-template-columns:1fr; }
+}
+.roz-opcja{
+  display:grid; gap:3px; cursor:pointer;
+  border:1.5px solid var(--border); border-radius:10px; padding:8px 10px;
+  background:var(--panel);
+}
+.roz-opcja.wybrana{ border-color:var(--accent2); background:var(--sel); }
+.roz-opcja input{ display:none; }
+.roz-skad{ font-weight:600; font-size:12.5px; }
+.roz-data{ font-size:11.5px; color:var(--muted); }
+.roz-tresc{ font-size:12.5px; line-height:1.5; }
+.roz-podsum{ font-size:13px; margin:8px 0 0; }
+#modalSync .roz-pary:has(.roz-obie){ grid-template-columns:1fr 1fr; }
+#modalSync .roz-obie{ grid-column:1 / -1; }
+@media (max-width:640px){
+#modalSync .roz-pary:has(.roz-obie){ grid-template-columns:1fr; }
+}
+@media (max-width:640px){
+#modalSync .roz-obie{ grid-column:auto; }
+}
+#modalSync .roz-lista{ counter-reset:spor; }
+#modalSync .roz-tyt::before{
+  content:counter(spor) ". "; color:var(--muted); font-weight:500;
+}
+label.roz-opcja{
+  display:grid; gap:3px; margin:0;
+  text-transform:none; letter-spacing:normal;
+  font-size:inherit; font-weight:400; color:var(--text);
+}
+label.roz-opcja .roz-skad{ font-weight:600; font-size:12.5px; color:var(--text); }
+label.roz-opcja .roz-data{ font-size:11.5px; color:var(--muted); }
+label.roz-opcja .roz-tresc{ font-size:12.5px; line-height:1.5; color:var(--text); }
+label.roz-opcja .roz-data:empty{ display:none; }
+.sync-modal {
+  max-width: 540px !important;
+  width: calc(100vw - 28px) !important;
+  height: auto !important;
+  max-height: calc(100dvh - 40px) !important;
+  border-radius: 20px !important;
+  padding: 20px !important;
+  box-sizing: border-box !important;
+  background: var(--panel) !important;
+  color: var(--text) !important;
+  display: block !important;
+}
+.sync-modal-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+.sync-modal-head-ic {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 14%, var(--panel));
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.sync-card-block {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  transition: all 0.15s ease;
+}
+.sync-card-tit {
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.sync-card-sub {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.48;
+  margin-bottom: 10px;
+}
+.sync-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
