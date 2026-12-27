@@ -23716,6 +23716,17 @@ html[data-theme="dark"] .cenTekstDzienny,html[data-theme="oled"] .cenTekstDzienn
   color:var(--text)!important;
 }
 </style>
+<style id="v875-poprawki">
+/* v875: pasek narzedzi obrazu byl widoczny na dole ekranu bez wybranego
+   obrazu. Elementy #imgBar/#hlBar/#imgHandles/#dropCaret istnieja w DOM
+   od startu, a ich display:none przeszlo w v874 do leniwego
+   style-obrazy.css — przed pierwszym uzyciem narzedzi (zwlaszcza offline,
+   gdy plik nie moze sie pobrac) pasek renderowal sie w normalnym ukladzie
+   na cala szerokosc. Regula ukrywajaca wraca do rdzenia; pokazywanie
+   dziala jak dotad przez inline style.display (flex/block) w module,
+   a wlasciwe style narzedzi zostaja w style-obrazy.css. */
+#imgBar,#hlBar,#imgHandles,#dropCaret{display:none}
+</style>
 
 </head>
 <body>
@@ -23725,7 +23736,7 @@ html[data-theme="dark"] .cenTekstDzienny,html[data-theme="oled"] .cenTekstDzienn
 <header id="appHeader">
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v874</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v875</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -23780,13 +23791,13 @@ html[data-theme="dark"] .cenTekstDzienny,html[data-theme="oled"] .cenTekstDzienn
   <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v874)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v875)">
         <img src="icon-192.png" width="44" height="44" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v874</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v875</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v874) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v874</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v875) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v875</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -26244,9 +26255,9 @@ html[data-theme="dark"] .cenTekstDzienny,html[data-theme="oled"] .cenTekstDzienn
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v874";
+const APP_BUILD = "v875";
 const APP_BUILD_DATE = "2026-12-27";
-const APP_FULL_VERSION = "5.0 (v874)";
+const APP_FULL_VERSION = "5.0 (v875)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -54017,8 +54028,18 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
-          <span class="cl-ver-num">v874</span>
+          <span class="cl-ver-num">v875</span>
           <span class="cl-ver-tag latest">Najnowsza</span>
+          <span class="cl-ver-date">27 grudnia 2026</span>
+        </div>
+        <div class="cl-ver-title">Pasek narzędzi zdjęcia nie pokazuje się bez zdjęcia</div>
+        <ul class="cl-ver-list">
+          <li><b>Poprawka:</b> pasek „Rozmiar / Podpis” potrafił wisieć na dole ekranu, mimo że żadna ilustracja nie była wybrana — zwłaszcza offline, przed pierwszym użyciem narzędzi obrazu. Teraz pasek pojawia się tylko po dotknięciu ilustracji w edycji, tak jak dotąd.</li>
+        </ul>
+      </div>
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v874</span>
           <span class="cl-ver-date">27 grudnia 2026</span>
         </div>
         <div class="cl-ver-title">Narzędzia obrazów i kolorowanie ładują się dopiero, gdy ich używasz</div>
