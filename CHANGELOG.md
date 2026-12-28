@@ -1,3 +1,10 @@
+## 5.0 — 2026-12-28 (Odstępy w oknie celów i nawyków — v885)
+
+- **Odstępy w górnej części okna:** po zmniejszeniu okien w v884 górne sekcje okna „Duchowe cele i nawyki” były zbyt gęsto. Teraz odstępy pionowe między liniami sekcji (nagłówek, statystyki, zakładki z wyszukiwarką, chipy kategorii, przegląd tygodnia) wynoszą 12 px, a poziome między elementami w linii 8–12 px; karty statystyk mają więcej oddechu wewnątrz. Kompaktowość v884 zasadniczo zachowana — wysokość rośnie tylko o odstępy, trzy karty nawyków nadal mieszczą się w jednym rzędzie na iPadzie w poziomie.
+- **Czytelność i dotyk:** cele dotykowe górnej części co najmniej 40 px, przyciski kart 44 px, kropki matrycy tygodnia 36 px, kontrast AA i gradient z koloru przewodniego motywu bez zmian.
+- **Testy:** regresja z nowym testem v885; praktyczny Chromium — pomiary odstępów pionowych i poziomych przed/po przy 1180 dzień/noc, 820, 590 i 390 dzień/noc, cele dotykowe, kontrast, brak przepełnień i błędów.
+- Bez zmian: funkcje okna, cele i nawyki oraz ich historia, notatki i ich dane, synchronizacja, edytor i klawiatura, aktualizacja po zgodzie użytkownika (bez `skipWaiting`).
+
 ## 5.0 — 2026-12-28 (Kompaktowe cele i nawyki — v884)
 
 - **Mniejsze okna w „Duchowe cele i nawyki”:** mniejsze paddingi kart statystyk i nawyków, mniejsze odstępy sekcji, niższe zakładki i chipy kategorii, mniejszy pierścień rytmu i ikony statystyk, węższe przyciski stopki karty. Siatka kart nawyków ma minimum 250 px zamiast 320 px, więc na iPadzie w poziomie znów mieszczą się trzy karty w jednym rzędzie, a całe okno wymaga znacznie mniej przewijania.

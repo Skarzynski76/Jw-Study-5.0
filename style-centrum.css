@@ -5541,3 +5541,41 @@ html[data-theme="oled"] .cenCeleWidok .btn[data-cel-cat].primary{
 @media (max-width:640px){
   .cenCeleWidok .cenSubPodtytul{display:none}
 }
+
+
+/* v885: odstepy w gornej czesci okna celow (zgloszenie Grzegorza
+   2026-12-28: "Strasznie gesto okna kolo siebie w gornej czesci
+   ktora zmniejszales zrob odstepy miedzy liniami i poleceniami
+   w lini"). Odstepy pionowe miedzy liniami sekcji 12 px,
+   poziome miedzy elementami w linii 8-12 px, oddech wewnatrz
+   kart statystyk. Kompaktowosc v884 zasadniczo zachowana:
+   wysokosc rosnie tylko o odstepy, cele dotykowe >=40 px gora,
+   przyciski kart >=44, kropki 36, gradient/motyw i kontrast AA
+   bez zmian. Funkcje i dane bez zmian. */
+.cenCeleWidok{padding:12px 12px 14px}
+.cenCeleWidok .cenSubHeader{margin-bottom:12px;gap:12px}
+.cenCeleWidok .cenSubHeaderLewo{gap:12px}
+.cenCeleWidok .cenNaglAkcje{gap:8px}
+.cenCeleWidok .cenCeleStatsRow{gap:12px;margin-bottom:12px}
+.cenCeleWidok .cenCeleStatTile{
+  padding:5px 14px;min-height:40px;column-gap:10px;
+}
+.cenCeleWidok .cenCeleStatTile:first-child{gap:10px !important}
+.cenCeleWidok>div:has(>.cenTabsRow){margin-bottom:12px !important;gap:12px !important}
+.cenCeleWidok .cenTabsRow{gap:6px;padding:2px}
+.cenCeleWidok .cenTabBtn{padding:4px 14px}
+.cenCeleWidok>div:has(>.btn[data-cel-cat]){
+  margin-bottom:12px !important;gap:8px !important;
+}
+.cenCeleWidok .btn[data-cel-cat]{padding:4px 14px !important}
+.cenCeleWidok .cenWeekMatrixTable tbody{grid-template-columns:repeat(auto-fit,minmax(min(100%,244px),1fr))}
+@media (max-width:640px){
+  .cenCeleWidok{padding:12px 12px 12px}
+  .cenCeleWidok .cenSubHeader{margin-bottom:10px;gap:10px}
+  .cenCeleWidok .cenCeleStatsRow{gap:10px;margin-bottom:10px}
+  .cenCeleWidok .cenCeleStatTile{padding:5px 12px;column-gap:8px}
+  .cenCeleWidok>div:has(>.cenTabsRow){margin-bottom:10px !important;gap:10px !important}
+  .cenCeleWidok>div:has(>.btn[data-cel-cat]){
+    margin-bottom:10px !important;gap:8px !important;
+  }
+}
