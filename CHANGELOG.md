@@ -1,3 +1,11 @@
+## 5.0 — 2026-12-28 (Większe cele dotykowe — v878)
+
+- **Zakres:** pakiet 2 audytu czytelności v876 (`audyt-czytelnosci-v876.md`), zatwierdzony przez Grzegorza po grafice przed/po („Zrób pakiet 2: cele dotykowe”). Tylko rozmiary obszarów trafienia; układ i kolory (pakiet 1/v877) bez zmian. Kolejne pakiety (telefon-przepełnienia, etykiety menu, skalowanie) świadomie poza tą wersją.
+- **Diagnoza (pomiary v876):** pasek akcji karty notatki 36×34 px ×7 ikon bez etykiet, kropki matrycy tygodnia nawyków 24×24, zamykanie modali 27×21, czyszczenie filtra ✕ 18×18 (poniżej WCAG AA 24×24), checkbox wyboru notatki 22×22, akcje importu/eksportu 18–19 px wysokości, menu główne 44×39, akcje projektu 32×32, ptaszek dnia planu 25×23, zakładki 31–35 px, Cofnij/Ponów i A−/A+ 36×36.
+- **Poprawka:** warstwa `v878-poprawki` w `index.html` — ikony paska karty 44×44 (wiersz zawija się na wąskiej karcie, kosz nadal oddzielony marginesem), kropki matrycy 36×36, dni nawyku min. 44 px wysokości, zamykanie okien 44×44, czyszczenie filtra 40×40, checkbox notatki 40×40 (pudełko 20 px), checkboxy z etykietą: cała etykieta celem dotyku min. 40 px, akcje importu/eksportu jako przyciski min. 40 px, menu główne min. 44 px wysokości (etykiety to pakiet 4), akcje projektu 40×40 z koszem oddzielonym odstępem, ptaszek planu 40×40, zakładki min. 40 px, przyciski nagłówka 44×44, chipy filtrów i przełącznik widoku min. 40 px, awatary 44 px. Dolny pasek karty nawyku (v862) i pigułka synchronizacji (v876) bez zmian.
+- **Testy:** regresja z nowym testem v878; praktyczny Chromium z pomiarami `getBoundingClientRect` celów przed/po przy 1180×820, 820 (pion), 590 (dzielony) i 390 (telefon), dzień i noc, brak przepełnień poza kartę/okno i błędów strony, zrzuty przed/po.
+- Bez zmian: format danych, synchronizacja, import/eksport (logika), edytor i klawiatura (fokus bez zmian), aktualizacja po zgodzie użytkownika (bez `skipWaiting`).
+
 ## 5.0 — 2026-12-27 (Czytelniejszy kontrast w dzień i w nocy — v877)
 
 - **Zakres:** pakiet 1 audytu czytelności v876 (`audyt-czytelnosci-v876.md`), zatwierdzony przez Grzegorza po grafikach przed/po („Ok działaj i zastosuj dla dnia i dostosuj do nocy”). Tylko kolory tekstu, ikon i tła; układ, rozmiary i cele dotykowe bez zmian. Kolejne pakiety (cele dotykowe, telefon, etykiety menu, skalowanie) świadomie poza tą wersją.
