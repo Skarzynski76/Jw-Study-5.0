@@ -1326,7 +1326,8 @@ function centrWidokCele(tab, cat, q){
 
   const isAudioMuted = _centrCzyDzwiekWyciszony();
 
-  return '<div class="cenSubHeader">'
+  return '<div class="cenCeleWidok">'
+    + '<div class="cenSubHeader">'
     + '<div class="cenSubHeaderLewo">'
     + '<button type="button" class="cenSubWsteczBtn" data-cwidok="centrum">' + CEN_MODERN_ICO.chevronLeft + ' <span>Centrum</span></button>'
     + '<div class="cenSubTytulBox">'
@@ -1417,6 +1418,7 @@ function centrWidokCele(tab, cat, q){
         : '<div class="cenPlanGrid" style="grid-template-columns:repeat(auto-fill, minmax(min(100%, 320px), 1fr));gap:16px;">'
           + filtered.map(c => _centrKartaCeluHtml(c)).join('')
           + '</div>')
+    + '</div>'
     + '</div>';
 }
 
