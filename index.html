@@ -23967,7 +23967,7 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
 <header id="appHeader">
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v880</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v881</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -24022,13 +24022,13 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
   <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v880)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v881)">
         <img src="icon-192.png" width="44" height="44" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v880</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v881</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v880) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v880</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v881) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v881</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -26486,9 +26486,9 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v880";
+const APP_BUILD = "v881";
 const APP_BUILD_DATE = "2026-12-28";
-const APP_FULL_VERSION = "5.0 (v880)";
+const APP_FULL_VERSION = "5.0 (v881)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -30339,6 +30339,7 @@ function _centrObsluzAkcjePowiadomienia(data){
       }
 
       if(data.planId && typeof _centrAktywnyPlanId !== "undefined"){
+        if(typeof _centrDodajPlanDoWybranych === "function") _centrDodajPlanDoWybranych(data.planId);
         _centrAktywnyPlanId = data.planId;
         lsSet(KP + "CentrumAktywnyPlan", data.planId);
       }
@@ -52514,6 +52515,125 @@ function _centrPobierzPlany(){
   });
 }
 
+
+/* v881: wybrane plany czytania — kazdy wybrany plan ma osobna karte
+   w Centrum. Aktywny plan (_centrAktywnyPlanId) zostaje planem otwartym
+   w widokach planu, na powitaniu i w przypomnieniach. Postep kazdego
+   planu zapisuje sie jak dotad osobno (CentrumDniDone_<id>), wiec
+   odznaczenie planu niczego nie kasuje. Migracja: brak klucza wybranych
+   planow = dotychczasowy aktywny plan staje sie pierwszym wybranym. */
+const CENTR_WYBRANE_PLANY_KLUCZ = KP + "CentrumWybranePlany";
+function _centrZnaneIdPlanow(){
+  return Object.keys(_centrPobierzWszystkiePlanyDane());
+}
+function _centrWybranePlanyIds(){
+  const znane = new Set(_centrZnaneIdPlanow());
+  const raw = lsGet(CENTR_WYBRANE_PLANY_KLUCZ, null);
+  if(raw == null){
+    const start = znane.has(_centrAktywnyPlanId) ? _centrAktywnyPlanId : "chrono";
+    lsSet(CENTR_WYBRANE_PLANY_KLUCZ, JSON.stringify([start]));
+    return [start];
+  }
+  let arr = [];
+  try { arr = JSON.parse(raw); } catch(e) {}
+  const out = [];
+  if(Array.isArray(arr)) arr.forEach(id => {
+    if(znane.has(id) && !out.includes(id)) out.push(id);
+  });
+  if(!out.length){
+    const start = znane.has(_centrAktywnyPlanId) ? _centrAktywnyPlanId : "chrono";
+    out.push(start);
+    lsSet(CENTR_WYBRANE_PLANY_KLUCZ, JSON.stringify(out));
+  }
+  return out;
+}
+function _centrZapiszWybranePlany(ids){
+  const znane = new Set(_centrZnaneIdPlanow());
+  const czyste = [];
+  (Array.isArray(ids) ? ids : []).forEach(id => {
+    if(znane.has(id) && !czyste.includes(id)) czyste.push(id);
+  });
+  if(!czyste.length) return _centrWybranePlanyIds();
+  lsSet(CENTR_WYBRANE_PLANY_KLUCZ, JSON.stringify(czyste));
+  if(typeof bumpDirty === "function") bumpDirty();
+  return czyste;
+}
+function _centrCzyPlanWybrany(id){
+  return _centrWybranePlanyIds().includes(id);
+}
+function _centrDodajPlanDoWybranych(id){
+  const ids = _centrWybranePlanyIds();
+  if(_centrZnaneIdPlanow().includes(id) && !ids.includes(id)){
+    ids.push(id);
+    _centrZapiszWybranePlany(ids);
+  }
+  return ids;
+}
+function _centrPrzelaczWybranyPlan(id){
+  const ids = _centrWybranePlanyIds();
+  if(ids.includes(id)){
+    if(ids.length <= 1) return { ok: false, wybrany: true, ids: ids, powod: "ostatni" };
+    const nowe = ids.filter(x => x !== id);
+    _centrZapiszWybranePlany(nowe);
+    if(_centrAktywnyPlanId === id){
+      _centrAktywnyPlanId = nowe[0];
+      lsSet(KP + "CentrumAktywnyPlan", nowe[0]);
+      _centrWybranyDzien = _centrZnajdzBiezacyDzienPlanu(nowe[0]);
+      lsSet(KP + "CentrumCurDay", String(_centrWybranyDzien));
+    }
+    return { ok: true, wybrany: false, ids: nowe };
+  }
+  if(!_centrZnaneIdPlanow().includes(id)) return { ok: false, wybrany: false, ids: ids, powod: "nieznany" };
+  ids.push(id);
+  _centrZapiszWybranePlany(ids);
+  return { ok: true, wybrany: true, ids: ids };
+}
+function _centrPostepPlanu(id){
+  const plan = _centrPobierzPlanData(id);
+  const doneSet = _centrPobierzUkonczoneDni(plan.id);
+  const total = plan.days || 0;
+  const done = Math.min(doneSet.size, total || doneSet.size);
+  const cur = _centrZnajdzBiezacyDzienPlanu(plan.id);
+  const dzien = (plan.plan || []).find(x => x.d === cur) || null;
+  let nastepny = "";
+  if(total > 0 && done < total && dzien){
+    nastepny = (dzien.f && dzien.f.length)
+      ? dzien.f.map(f => f.r).join(", ")
+      : (dzien.t || "");
+  }
+  return {
+    plan: plan, done: done, total: total,
+    pct: total > 0 ? (done / total) * 100 : 0,
+    cur: cur, nastepny: nastepny,
+    ukonczony: total > 0 && done >= total
+  };
+}
+function _centrCzyDzisPlanWykonany(id){
+  try {
+    const plan = _centrPobierzPlanData(id);
+    const doneSet = _centrPobierzUkonczoneDni(plan.id);
+    if(plan.days > 0 && doneSet.size >= plan.days) return true;
+    if(!lsGet(KP + "CentrumPlanStart_" + plan.id, null)) return false;
+    const start = _centrPobierzPlanStartDate(plan.id);
+    const now = new Date();
+    now.setHours(0, 0, 0, 0);
+    const calDay = Math.round((now.getTime() - start.getTime()) / 86400000) + 1;
+    if(calDay > plan.days) return true;
+    if(calDay < 1) return false;
+    return doneSet.has(calDay);
+  } catch(e) { return false; }
+}
+function _centrPodsumowanieWybranychPlanow(){
+  const ids = _centrWybranePlanyIds();
+  const postepy = ids.map(id => _centrPostepPlanu(id));
+  const dzisWykonane = ids.filter(id => _centrCzyDzisPlanWykonany(id)).length;
+  return {
+    ids: ids, postepy: postepy, liczba: ids.length,
+    dzisWykonane: dzisWykonane,
+    dzisWszystkie: ids.length > 0 && dzisWykonane === ids.length
+  };
+}
+
 /* =====================================================================
    v871 (etap 5 podziału monolitu): cele i nawyki (silnik, katalog
    szablonów, karty, kalendarz Miesiąc/Rok, edycja celu, stoper
@@ -52955,6 +53075,7 @@ function _centrEksportDanych(){
     "pokolei-1rok", "pokolei-2lata", "pokolei-3lata",
     "zbalansowany-1rok", "zbalansowany-2lata", "zbalansowany-3lata",
     "nt", "nt-1rok", "jan", "przypowiesci", "madrosciowe-60dni", "zycie-jezusa-90dni",
+    "biblia-chrono-2lata", "biblia-chrono-4lata",
     "temat", "canon", "chronoblocks"
   ];
   znanePlany.forEach(pId => {
@@ -53015,6 +53136,7 @@ function _centrEksportDanych(){
     cele: celeArr,
     celeDeleted: celeDeletedArr,
     aktywnyPlan: lsGet(KP + "CentrumAktywnyPlan", null),
+    wybranePlany: _centrWybranePlanyIds(),
     curDay: lsGet(KP + "CentrumCurDay", null),
     curTemat: lsGet(KP + "CentrumCurTemat", null),
     widok: lsGet(CENTR_WIDOK_KLUCZ, null),
@@ -53259,6 +53381,21 @@ function _centrImportDanych(centrumData, tryb){
     }
   }
 
+  // 5b. Wybrane plany (karty w Centrum, v881): kopia zastepujaca ustawia
+  // liste dokladnie jak w pliku, laczenie doklada brakujace plany.
+  if(Array.isArray(centrumData.wybranePlany) && centrumData.wybranePlany.length){
+    if(isReplace){
+      _centrZapiszWybranePlany(centrumData.wybranePlany);
+    } else {
+      const curWybrane = _centrWybranePlanyIds();
+      const mergedWybrane = curWybrane.slice();
+      centrumData.wybranePlany.forEach(id => {
+        if(!mergedWybrane.includes(id)) mergedWybrane.push(id);
+      });
+      if(mergedWybrane.length !== curWybrane.length) _centrZapiszWybranePlany(mergedWybrane);
+    }
+  }
+
   if(isReplace){
     if(centrumData.aktywnyPlan) lsSet(KP + "CentrumAktywnyPlan", centrumData.aktywnyPlan);
     if(centrumData.curDay) lsSet(KP + "CentrumCurDay", String(centrumData.curDay));
@@ -53274,6 +53411,12 @@ function _centrImportDanych(centrumData, tryb){
     if(!lsGet(CENTR_ZAKRES_KLUCZ, null) && centrumData.zakresStat){
       lsSet(CENTR_ZAKRES_KLUCZ, String(centrumData.zakresStat));
     }
+  }
+
+  const _aktPoImporcie = lsGet(KP + "CentrumAktywnyPlan", null);
+  if(_aktPoImporcie){
+    _centrAktywnyPlanId = _aktPoImporcie;
+    _centrDodajPlanDoWybranych(_aktPoImporcie);
   }
 
   if(centrumData.layout && (isReplace || tryb === "mergeLayout" || !lsGet(CENTR_UKLAD_KLUCZ, null))){
@@ -54320,8 +54463,20 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
-          <span class="cl-ver-num">v880</span>
+          <span class="cl-ver-num">v881</span>
           <span class="cl-ver-tag latest">Najnowsza</span>
+          <span class="cl-ver-date">28 grudnia 2026</span>
+        </div>
+        <div class="cl-ver-title">Osobne karty wybranych planów czytania</div>
+        <ul class="cl-ver-list">
+          <li><b>Nowość:</b> w Centrum każdy wybrany plan czytania ma teraz własną kartę z postępem, następnym fragmentem i przyciskiem otwarcia — np. plan 90 dni oraz plany chronologiczne na 2 i 4 lata obok siebie.</li>
+          <li><b>Wybór:</b> plany zaznaczasz przyciskiem „Wybierz plany” w Centrum albo „Dodaj do widoku” na liście planów. Usunięcie karty z widoku nie kasuje postępu planu.</li>
+          <li><b>Bez zmian:</b> dotychczasowy aktywny plan i jego postęp zostają jak były; Pulpit Studium i ekran powitalny liczą teraz wszystkie wybrane plany.</li>
+        </ul>
+      </div>
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v880</span>
           <span class="cl-ver-date">28 grudnia 2026</span>
         </div>
         <div class="cl-ver-title">Biblia chronologicznie na 2 i 4 lata</div>
@@ -55974,6 +56129,7 @@ function _tekstDziennyKartaHtml(){
 }
 
 function renderEkranPowitalny(){
+  const _wybranePodsum = _centrPodsumowanieWybranychPlanow();
   const curPlan = _centrPobierzPlanData(_centrAktywnyPlanId);
   const dniDone = _centrPobierzUkonczoneDni(curPlan.id);
   const totalDni = curPlan.days;
@@ -56082,8 +56238,8 @@ function renderEkranPowitalny(){
       + '<div class="cenHeroProgressCard" data-cwidok="czytanie-chronologiczne" title="Otwórz plan czytania">'
       + '<div class="cenHeroRing3d" style="background:' + heroRingGrad + ';"><div class="cenHeroRing3dInner">' + heroPctRound + '%</div></div>'
       + '<div>'
-      + '<div style="font-size:10.5px;color:rgba(236,253,245,0.75);font-weight:750;text-transform:uppercase;letter-spacing:0.04em;">Plan czytania</div>'
-      + '<div style="font-size:13.5px;font-weight:800;color:#ffffff;">Dzień ' + curDzien + ' z ' + totalDni + '</div>'
+      + '<div style="font-size:10.5px;color:rgba(236,253,245,0.75);font-weight:750;text-transform:uppercase;letter-spacing:0.04em;">' + (_wybranePodsum.liczba > 1 ? ('Plany czytania (' + _wybranePodsum.liczba + ')') : 'Plan czytania') + '</div>'
+      + '<div style="font-size:13.5px;font-weight:800;color:#ffffff;">Dzień ' + curDzien + ' z ' + totalDni + (_wybranePodsum.liczba > 1 ? (' • dziś ' + _wybranePodsum.dzisWykonane + '/' + _wybranePodsum.liczba) : '') + '</div>'
       + '</div>'
       + '</div>'
       + '</div></div>'
@@ -56251,6 +56407,11 @@ function renderEkranPowitalny(){
     + '<span class="card-action-link" data-cwidok="czytanie-chronologiczne" style="font-size:12.5px;color:var(--accent);cursor:pointer;font-weight:750;">Wszystkie dni ▾</span>'
     + '</div>'
     + '<div style="font-size:19px;font-weight:800;color:var(--text);letter-spacing:-0.01em;margin-bottom:4px;">' + esc(curPlan.name) + '</div>'
+    + (_wybranePodsum.liczba > 1
+        ? '<div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;line-height:1.5;overflow-wrap:anywhere;" data-wybrane-plany-podsumowanie="1">Wybrane plany: '
+          + _wybranePodsum.postepy.map(p => esc(p.plan.name) + ' <b>' + p.done + '/' + p.total + '</b>').join(' • ')
+          + '</div>'
+        : '')
     + cardSubHtml
     + '<div class="cenReadingPortions">'
     + fragmentsHtml
@@ -57206,6 +57367,24 @@ if($("centrum")){
       return;
     }
 
+    // 0b. Dodanie / usuniecie karty planu z widoku Centrum (v881).
+    // Postep planu zostaje zapisany niezaleznie od wyboru.
+    const planWyborBtn = ev.target.closest("[data-cplan-przelacz-wybor]");
+    if(planWyborBtn){
+      const pidWybor = planWyborBtn.dataset.cplanPrzelaczWybor;
+      const pInfoWybor = _centrPobierzPlanData(pidWybor);
+      const wynikWyboru = _centrPrzelaczWybranyPlan(pidWybor);
+      if(!wynikWyboru.ok){
+        toast("Zostaw co najmniej jeden wybrany plan w Centrum.", "info");
+      } else if(wynikWyboru.wybrany){
+        toast("Dodano kartę planu „" + pInfoWybor.name + "” do Centrum", "ok");
+      } else {
+        toast("Usunięto kartę planu „" + pInfoWybor.name + "” z widoku — postęp zachowany", "ok");
+      }
+      rysujCentrum();
+      return;
+    }
+
     // 1. Zmiana widoku
     const widokBtn = ev.target.closest("[data-cwidok]");
     if(widokBtn){
@@ -57223,6 +57402,7 @@ if($("centrum")){
       }
       const planOtw = widokBtn.dataset.cplanOtworz;
       if(planOtw){
+        _centrDodajPlanDoWybranych(planOtw);
         _centrAktywnyPlanId = planOtw;
         lsSet(KP + "CentrumAktywnyPlan", planOtw);
         _centrWybranyDzien = _centrZnajdzBiezacyDzienPlanu(planOtw);
@@ -57710,6 +57890,7 @@ if($("centrum")){
     const planWybierzBtn = ev.target.closest("[data-cplan-wybierz]");
     if(planWybierzBtn){
       const pid = planWybierzBtn.dataset.cplanWybierz;
+      _centrDodajPlanDoWybranych(pid);
       _centrAktywnyPlanId = pid;
       lsSet(KP + "CentrumAktywnyPlan", pid);
       _centrWybranyDzien = _centrZnajdzBiezacyDzienPlanu(pid);
@@ -57724,6 +57905,7 @@ if($("centrum")){
     const planOtworzRow = ev.target.closest("[data-cplan-otworz]");
     if(planOtworzRow && !ev.target.closest("button")){
       const pid = planOtworzRow.dataset.cplanOtworz;
+      _centrDodajPlanDoWybranych(pid);
       _centrAktywnyPlanId = pid;
       lsSet(KP + "CentrumAktywnyPlan", pid);
       _centrWybranyDzien = _centrZnajdzBiezacyDzienPlanu(pid);
@@ -57744,6 +57926,7 @@ if($("centrum")){
       if(p){
         p.active = true;
         lsSet(KP + "CentrumPlany", JSON.stringify(plany));
+        _centrDodajPlanDoWybranych(pid);
         _centrAktywnyPlanId = pid;
         lsSet(KP + "CentrumAktywnyPlan", pid);
         toast("Wznowiono plan „" + p.name + "”", "ok");
