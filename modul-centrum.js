@@ -327,7 +327,10 @@ function _centrDodajLubEdytujCel(dane){
     if(newCel.type === "steps" && (!newCel.steps || !Array.isArray(newCel.steps))){
       newCel.steps = [];
     }
-    cele.unshift(newCel);
+    // v887: nowy cel dodaje sie na koncu listy.
+    newCel.kolejnosc = cele.reduce((m, c) => Math.max(m, (typeof c.kolejnosc === "number" ? c.kolejnosc : -1)), -1) + 1;
+    newCel.modified = Date.now();
+    cele.push(newCel);
     if(typeof _centrCeleTab !== "undefined" && _centrCeleTab === "ukonczone" && !newCel.completed){
       _centrCeleTab = "aktywne";
     }
@@ -1172,12 +1175,13 @@ function _centrKartaCeluHtml(c){
   }
   if(isDone) metaParts.push('✓ Ukończony');
 
-  return '<div class="cenCelCard cenGoalCard' + (isDone ? ' completed done' : '') + (isTodayDoneCard && !isDone ? ' today-done' : '') + (isWeekMetCard && !isDone ? ' week-met' : '') + '" style="--cel-color:' + color + ';">'
+  return '<div class="cenCelCard cenGoalCard' + (isDone ? ' completed done' : '') + (isTodayDoneCard && !isDone ? ' today-done' : '') + (isWeekMetCard && !isDone ? ' week-met' : '') + '" data-cel-id="' + c.id + '" style="--cel-color:' + color + ';">'
     + '<div class="cenCelTop">'
     + '<span class="cenCelCatBadge" style="background:color-mix(in srgb, ' + color + ' 12%, transparent);color:' + color + ';">'
     + esc(cat.name)
     + '</span>'
     + (metaParts.length ? '<span class="cenCelMetaLine">' + esc(metaParts.join(' · ')) + '</span>' : '')
+    + '<button type="button" class="cenCelUchwyt" data-cel-uchwyt="' + c.id + '" title="Przeciągnij, aby przestawić kartę (strzałki na klawiaturze też działają)" aria-label="Przestaw kartę: przeciągnij albo użyj strzałek">⠿</button>'
     + '</div>'
 
     + '<div class="cenCelTyt" data-cel-edytuj="' + c.id + '" style="cursor:pointer;" title="Kliknij, aby edytować cel">' + esc(c.title) + '</div>'
@@ -1198,6 +1202,126 @@ function _centrKartaCeluHtml(c){
     + '</div>'
     + '</div>'
     + '</div>';
+}
+
+/* v887: kolejnosc kart celow i nawykow. Zapisywana w polu
+   "kolejnosc" przy celu (0,1,2,...); odczyt sortuje w rdzeniu
+   (_centrPobierzCele), wiec siatka kart, przeglad tygodnia i
+   mini-karty powitania pokazuja te sama kolejnosc, a kopia
+   zapasowa i synchronizacja Centrum niosa pole razem z celem.
+   Przestawianie dziala takze w widoku filtrowanym: widoczne
+   karty zajmuja te same miejsca w pelnej liscie, ukryte cele
+   zostaja na swoich pozycjach. */
+function _centrPrzestawCeleWidoczne(ids){
+  if(!Array.isArray(ids) || ids.length < 2) return false;
+  const cele = _centrPobierzCele();
+  const byId = {};
+  cele.forEach(c => { byId[c.id] = c; });
+  const slots = [];
+  cele.forEach((c, i) => { if(ids.indexOf(c.id) >= 0) slots.push(i); });
+  if(slots.length !== ids.length || ids.some(id => !byId[id])) return false;
+  const ordered = ids.map(id => byId[id]);
+  slots.forEach((slot, i) => { cele[slot] = ordered[i]; });
+  const teraz = Date.now();
+  cele.forEach((c, i) => { c.kolejnosc = i; c.modified = teraz; });
+  _centrZapiszCele(cele);
+  return true;
+}
+
+function _centrPrzesunCel(celId, kierunek){
+  let ids = Array.prototype.map.call(
+    document.querySelectorAll("#cenCeleGridWrap .cenCelCard[data-cel-id]"),
+    el => el.dataset.celId);
+  let idx = ids.indexOf(celId);
+  if(idx < 0){
+    ids = _centrPobierzCele().map(c => c.id);
+    idx = ids.indexOf(celId);
+  }
+  const j = idx + kierunek;
+  if(idx < 0 || j < 0 || j >= ids.length) return false;
+  const tmp = ids[idx]; ids[idx] = ids[j]; ids[j] = tmp;
+  if(_centrPrzestawCeleWidoczne(ids) && typeof rysujCentrum === "function") rysujCentrum();
+  return true;
+}
+
+/* Przeciaganie karty za uchwyt ⠿ (Pointer Events: dotyk i mysz).
+   Uchwyt ma touch-action:none, wiec przeciaganie nie przewija
+   strony; reszta karty (przyciski, przewijanie) dziala jak dotad.
+   Karta podaza za palcem, pozostale karty przesuwaja sie w
+   siatce, po puszczeniu kolejnosc zapisuje sie trwale. */
+let _centrPrzeciaganieCelu = null;
+if(typeof document !== "undefined" && !window._centrKolejnoscInit){
+  window._centrKolejnoscInit = true;
+  document.addEventListener("pointerdown", ev => {
+    const uchwyt = (ev.target && ev.target.closest) ? ev.target.closest("[data-cel-uchwyt]") : null;
+    if(!uchwyt) return;
+    if(ev.pointerType === "mouse" && ev.button !== 0) return;
+    const karta = uchwyt.closest(".cenCelCard");
+    const grid = karta && karta.parentElement;
+    if(!karta || !grid) return;
+    ev.preventDefault();
+    _centrPrzeciaganieCelu = {
+      karta: karta, grid: grid, pointerId: ev.pointerId,
+      startX: ev.clientX, startY: ev.clientY, ruszyl: false
+    };
+    karta.classList.add("cenCelPrzeciagana");
+    grid.classList.add("cenCelePrzeciaganie");
+    try { uchwyt.setPointerCapture(ev.pointerId); } catch(e){}
+  }, { passive: false });
+  document.addEventListener("pointermove", ev => {
+    const st = _centrPrzeciaganieCelu;
+    if(!st || ev.pointerId !== st.pointerId) return;
+    ev.preventDefault();
+    const dx = ev.clientX - st.startX;
+    const dy = ev.clientY - st.startY;
+    if(Math.hypot(dx, dy) > 4) st.ruszyl = true;
+    st.karta.style.transform = "translate(" + dx + "px," + dy + "px)";
+    const pod = document.elementsFromPoint(ev.clientX, ev.clientY);
+    let cel = null;
+    for(let i = 0; i < pod.length; i++){
+      const k = pod[i].closest ? pod[i].closest(".cenCelCard[data-cel-id]") : null;
+      if(k && k !== st.karta && k.parentElement === st.grid){ cel = k; break; }
+    }
+    if(cel){
+      const r = cel.getBoundingClientRect();
+      const po = (ev.clientY > r.top + r.height / 2)
+        || (Math.abs(ev.clientY - (r.top + r.height / 2)) < r.height / 2
+            && ev.clientX > r.left + r.width / 2);
+      const przed = st.karta.getBoundingClientRect();
+      if(po) st.grid.insertBefore(st.karta, cel.nextSibling);
+      else st.grid.insertBefore(st.karta, cel);
+      const poRect = st.karta.getBoundingClientRect();
+      st.startX += poRect.left - przed.left;
+      st.startY += poRect.top - przed.top;
+      st.karta.style.transform = "translate(" + (ev.clientX - st.startX) + "px," + (ev.clientY - st.startY) + "px)";
+    }
+  }, { passive: false });
+  const koniecPrzeciagania = ev => {
+    const st = _centrPrzeciaganieCelu;
+    if(!st || (ev && ev.pointerId !== undefined && ev.pointerId !== st.pointerId)) return;
+    _centrPrzeciaganieCelu = null;
+    st.karta.classList.remove("cenCelPrzeciagana");
+    st.karta.style.transform = "";
+    st.grid.classList.remove("cenCelePrzeciaganie");
+    if(st.ruszyl){
+      const ids = Array.prototype.map.call(
+        st.grid.querySelectorAll(".cenCelCard[data-cel-id]"),
+        el => el.dataset.celId);
+      if(_centrPrzestawCeleWidoczne(ids) && typeof rysujCentrum === "function") rysujCentrum();
+    }
+  };
+  document.addEventListener("pointerup", koniecPrzeciagania);
+  document.addEventListener("pointercancel", koniecPrzeciagania);
+  document.addEventListener("keydown", ev => {
+    const uchwyt = (ev.target && ev.target.closest) ? ev.target.closest("[data-cel-uchwyt]") : null;
+    if(!uchwyt) return;
+    let kierunek = 0;
+    if(ev.key === "ArrowLeft" || ev.key === "ArrowUp") kierunek = -1;
+    else if(ev.key === "ArrowRight" || ev.key === "ArrowDown") kierunek = 1;
+    if(!kierunek) return;
+    ev.preventDefault();
+    _centrPrzesunCel(uchwyt.dataset.celUchwyt, kierunek);
+  });
 }
 
 function _centrPrzegladTygodniaHtml(cele){
