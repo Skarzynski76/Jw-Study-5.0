@@ -2087,3 +2087,7 @@ html[data-theme="oled"] .plan-rem-active-plan-badge{
   border-color: rgba(59, 130, 246, 0.3);
   color: #93c5fd;
 }
+
+/* v881: przyciski wyboru planow — cele dotykowe min. 44 px, zawijanie na telefonie */
+.cenPlanBtnPrimary,.cenPlanBtnSec{min-height:44px}
+.cenPlanActionsRow{flex-wrap:wrap}

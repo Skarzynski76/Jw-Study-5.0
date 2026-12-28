@@ -5026,3 +5026,13 @@ html[data-theme="oled"] .cenCelPrimaryBtn.done{color:#34d399}
 .cenCompactLightPill strong[style*="#7c3aed"]{color:var(--kat-fiolet)!important}
 .cenCompactLightPill strong[style*="#d97706"]{color:var(--kat-bursztyn)!important}
 .cenCompactLightPill strong[style*="#059669"]{color:var(--kat-zielony)!important}
+
+/* v881: karty wybranych planow czytania w Centrum */
+.cenPlanCardsHead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:2px 0 12px}
+.cenPlanCardsTyt{font-size:16px;font-weight:800;color:var(--text,#0f172a);letter-spacing:-0.01em}
+.cenPlanCardNext{font-size:13px;line-height:1.45;color:var(--cen-text-muted,#475569);overflow-wrap:anywhere}
+.cenPlanCardNext b{color:var(--text,#0f172a)}
+.cenPlanCardAkcje{display:flex;gap:8px;flex-wrap:wrap}
+.cenPlanCardBtn{min-height:44px;padding:9px 14px;border-radius:12px;border:1px solid var(--cen-card-border,rgba(15,23,42,0.14));background:var(--cen-btn-bg,#f1f5f9);color:var(--cen-text,#0f172a);font-size:13px;font-weight:750;cursor:pointer}
+.cenPlanCardBtn.primary{background:#2563eb;border-color:#2563eb;color:#ffffff}
+.cenPlanCardBtn:focus-visible{outline:3px solid var(--accent,#2563eb);outline-offset:2px}

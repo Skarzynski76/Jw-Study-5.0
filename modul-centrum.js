@@ -3229,7 +3229,10 @@ function renderCentrumWidok(){
   const pct = pctNum.toFixed(1).replace(".", ",");
   const pctRound = Math.round(pctNum);
   const curDzienPlanu = Math.min(totalDni, _centrWybranyDzien || _centrZnajdzBiezacyDzienPlanu(curPlan.id));
-  const czyDzisCzytano = dniDone.has(curDzienPlanu);
+  /* v881: kazdy wybrany plan ma osobna karte; podsumowanie Pulpitu liczy
+     wszystkie wybrane plany, nie tylko aktywny. */
+  const wybranePodsum = _centrPodsumowanieWybranychPlanow();
+  const czyDzisCzytano = wybranePodsum.dzisWszystkie;
 
   const tematy = _centrPobierzTematyStudium();
   const tCount = tematy.length;
@@ -3270,35 +3273,69 @@ function renderCentrumWidok(){
     + '</div></div>'
     + '<div class="cenCompactLightPills">'
     + '<div class="cenCompactLightPill" data-cwidok="duchowe-cele">Zadania <strong style="color:#7c3aed;">' + doneHabitsToday + ' z ' + Math.max(activeHabits.length, celeAktywneCount) + ' dziś</strong></div>'
-    + '<div class="cenCompactLightPill" data-cwidok="czytanie-chronologiczne">Czytanie ' + (czyDzisCzytano ? '<strong style="color:#059669;">✓ Wykonano</strong>' : '<strong style="color:#d97706;">Oczekuje</strong>') + '</div>'
-    + '<div class="cenCompactLightPill" data-cwidok="czytanie-chronologiczne">Plan <strong style="color:#059669;">' + doneCount + '/' + totalDni + ' (' + pctRound + '%)</strong></div>'
+    + '<div class="cenCompactLightPill" data-cwidok="centrum">Czytanie ' + (czyDzisCzytano
+        ? '<strong style="color:#059669;">✓ Wykonano' + (wybranePodsum.liczba > 1 ? (' (' + wybranePodsum.dzisWykonane + '/' + wybranePodsum.liczba + ')') : '') + '</strong>'
+        : '<strong style="color:#d97706;">' + (wybranePodsum.liczba > 1 ? (wybranePodsum.dzisWykonane + ' z ' + wybranePodsum.liczba + ' planów dziś') : 'Oczekuje') + '</strong>') + '</div>'
+    + (wybranePodsum.liczba > 1
+        ? '<div class="cenCompactLightPill" data-cwidok="moje-plany">Plany <strong style="color:#059669;">' + wybranePodsum.liczba + ' wybrane</strong></div>'
+        : '<div class="cenCompactLightPill" data-cwidok="czytanie-chronologiczne">Plan <strong style="color:#059669;">' + doneCount + '/' + totalDni + ' (' + pctRound + '%)</strong></div>')
     + '</div></div>';
 
-  const ringGrad = 'conic-gradient(#2563eb 0% ' + Math.min(100, pctNum).toFixed(1) + '%, rgba(148,163,184,0.28) ' + Math.min(100, pctNum).toFixed(1) + '% 100%)';
+  /* v881: osobna karta kazdego wybranego planu czytania. Dotkniecie karty
+     otwiera plan; przycisk usuwa karte z widoku bez kasowania postepu.
+     Dane planow leniwych (Jezus, chronologiczne) nie sa potrzebne do
+     postepu — nastepny fragment pokazuje sie, gdy dane sa juz wczytane. */
+  const planCardColors = [
+    { top: "top-blue", ped: "ped-blue", kicker: "k-blue", ring: "#2563eb" },
+    { top: "top-emerald", ped: "ped-emerald", kicker: "k-emerald", ring: "#059669" },
+    { top: "top-violet", ped: "ped-violet", kicker: "k-violet", ring: "#7c3aed" },
+    { top: "top-amber", ped: "ped-amber", kicker: "k-amber", ring: "#ea580c" }
+  ];
+  const planCardsHtml = wybranePodsum.postepy.map((p, idx) => {
+    const col = planCardColors[idx % planCardColors.length];
+    const pPctRound = Math.round(p.pct);
+    const pRing = 'conic-gradient(' + col.ring + ' 0% ' + Math.min(100, p.pct).toFixed(1) + '%, rgba(148,163,184,0.28) ' + Math.min(100, p.pct).toFixed(1) + '% 100%)';
+    const isAktywny = (p.plan.id === _centrAktywnyPlanId);
+    const nastepnyHtml = p.ukonczony
+      ? '<div class="cenPlanCardNext">🎉 <b>Plan ukończony</b> — wszystkie dni przeczytane.</div>'
+      : '<div class="cenPlanCardNext">Następny: <b>Dzień ' + p.cur + '</b>'
+        + (p.nastepny ? (' • ' + esc(p.nastepny)) : ' • otwórz plan, aby zobaczyć fragment')
+        + '</div>';
+    return '<div class="cenExecCard ' + col.top + '" data-cwidok="czytanie-chronologiczne" data-cplan-otworz="' + p.plan.id + '" data-plan-karta="' + p.plan.id + '">'
+      + '<div class="cenExecCardHead">'
+      + '<div class="cenExecPed ' + col.ped + '"><div class="cenExecBook3d"></div></div>'
+      + '<div class="cenHeroInfo">'
+      + '<div class="cenExecKickerRow">'
+      + '<span class="cenExecKicker ' + col.kicker + '">' + esc(p.plan.catName || "Plan") + ' • ' + esc(p.plan.duration || (p.plan.days + ' dni')) + (isAktywny ? ' • ★ Aktywny' : '') + '</span>'
+      + '</div>'
+      + '<div class="cenExecTitle">' + esc(p.plan.name) + '</div>'
+      + '<div class="cenExecDesc">' + esc(p.plan.desc || "") + '</div>'
+      + '</div></div>'
+      + nastepnyHtml
+      + '<div class="cenExecFoot">'
+      + '<div style="flex:1;min-width:0;">'
+      + '<div class="cenHeroMetaRow" style="margin-bottom:7px;">'
+      + '<span class="cenHeroMetaLabel">Postęp planu</span>'
+      + '<span class="cenHeroMetaVal"><b>' + p.done + ' / ' + p.total + ' dni</b></span>'
+      + '</div>'
+      + '<div class="cenExecBarTrack"><div class="cenExecBarFill" style="width:' + Math.min(100, Math.max(p.done>0?3:0, p.pct)) + '%;"></div></div>'
+      + '</div>'
+      + '<div class="cenExecRing3d" style="background:' + pRing + ';"><div class="cenExecRing3dInner">' + pPctRound + '%</div></div>'
+      + '</div>'
+      + '<div class="cenPlanCardAkcje">'
+      + '<button type="button" class="cenPlanCardBtn primary" data-cwidok="czytanie-chronologiczne" data-cplan-otworz="' + p.plan.id + '">Otwórz plan ›</button>'
+      + '<button type="button" class="cenPlanCardBtn" data-cplan-przelacz-wybor="' + p.plan.id + '" title="Usuń kartę z widoku Centrum — postęp planu zostaje zapisany">Usuń z widoku</button>'
+      + '</div>'
+      + '</div>';
+  }).join('');
+
+  const planSectionHtml = '<div class="cenPlanCardsHead">'
+    + '<div class="cenPlanCardsTyt">Moje plany czytania (' + wybranePodsum.liczba + ')</div>'
+    + '<button type="button" class="cenHeroChangePlanBtn" data-cwidok="moje-plany" title="Wybierz plany, które mają mieć własne karty w Centrum">Wybierz plany ▾</button>'
+    + '</div>'
+    + '<div class="cenExecGrid cenPlanCardsGrid">' + planCardsHtml + '</div>';
 
   const modulesGridHtml = '<div class="cenExecGrid">'
-    // Karta 1: Aktywny plan czytania
-    + '<div class="cenExecCard top-blue" data-cwidok="czytanie-chronologiczne">'
-    + '<div class="cenExecCardHead">'
-    + '<div class="cenExecPed ped-blue"><div class="cenExecBook3d"></div></div>'
-    + '<div class="cenHeroInfo">'
-    + '<div class="cenExecKickerRow">'
-    + '<span class="cenExecKicker k-blue">' + esc(curPlan.catName || "Plan") + ' • ' + esc(curPlan.duration || (curPlan.days + ' dni')) + '</span>'
-    + '<button type="button" class="cenHeroChangePlanBtn" data-cwidok="moje-plany" title="Zmień aktywny plan czytania">Zmień plan ▾</button>'
-    + '</div>'
-    + '<div class="cenExecTitle">' + esc(curPlan.name) + '</div>'
-    + '<div class="cenExecDesc">' + esc(curPlan.desc) + '</div>'
-    + '</div></div>'
-    + '<div class="cenExecFoot">'
-    + '<div style="flex:1;min-width:0;">'
-    + '<div class="cenHeroMetaRow" style="margin-bottom:7px;">'
-    + '<span class="cenHeroMetaLabel">Postęp planu</span>'
-    + '<span class="cenHeroMetaVal"><b>' + doneCount + ' / ' + totalDni + ' dni</b></span>'
-    + '</div>'
-    + '<div class="cenExecBarTrack"><div class="cenExecBarFill" style="width:' + Math.min(100, Math.max(doneCount>0?3:0, pctNum)) + '%;"></div></div>'
-    + '</div>'
-    + '<div class="cenExecRing3d" style="background:' + ringGrad + ';"><div class="cenExecRing3dInner">' + pctRound + '%</div></div>'
-    + '</div></div>'
 
     // Karta 2: Studium osobiste
     + '<div class="cenExecCard top-emerald" data-cwidok="studium-osobiste">'
@@ -3338,12 +3375,13 @@ function renderCentrumWidok(){
     + '<div class="cenExecDesc">Śledź tempo czytania, ukończone fragmenty, serie dni i Światło na ścieżce.</div>'
     + '</div></div>'
     + '<div class="cenExecFoot">'
-    + '<span class="cenHeroMetaLabel">Ukończone dni</span>'
+    + '<span class="cenHeroMetaLabel">' + (wybranePodsum.liczba > 1 ? 'Ukończone dni (aktywny plan)' : 'Ukończone dni') + '</span>'
     + '<span class="cenHeroMetaVal val-orange">' + doneCount + ' z ' + totalDni + ' dni</span>'
     + '</div></div>'
     + '</div>';
 
   return userBannerHtml
+    + planSectionHtml
     + modulesGridHtml
     + _centrGenerujStopkeWersji();
 }

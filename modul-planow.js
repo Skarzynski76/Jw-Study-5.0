@@ -220,6 +220,7 @@ function _centrPokazLokalnaNotyfikacjePlanu(tytul, options, planId, curDzien){
           _centrObsluzAkcjePowiadomienia(options.data);
         } else if(typeof centrumPokaz === "function"){
           if(planId && planId !== _centrAktywnyPlanId){
+            if(typeof _centrDodajPlanDoWybranych === "function") _centrDodajPlanDoWybranych(planId);
             _centrAktywnyPlanId = planId;
             lsSet(KP + "CentrumAktywnyPlan", planId);
           }
@@ -705,7 +706,7 @@ function centrWidokCzytanieChrono(){
     + '<div class="cenSubPodtytul">' + esc(planInfo.name) + ' • ' + esc(planInfo.duration || (planInfo.days + ' dni')) + '</div>'
     + '</div></div>'
     + '<div style="display:flex;align-items:center;gap:8px;">'
-    + '<button type="button" class="cenHeroChangePlanBtn" data-cwidok="moje-plany" title="Przełącz plan czytania">Zmień plan (' + esc(planInfo.duration || (planInfo.days + ' dni')) + ') ▾</button>'
+    + '<button type="button" class="cenHeroChangePlanBtn" data-cwidok="moje-plany" title="Wybierz plany czytania">Moje plany (' + esc(planInfo.duration || (planInfo.days + ' dni')) + ') ▾</button>'
     + '<button type="button" class="cenNaglBtnIko" data-cakcja="przypomnienie-planu" title="Przypomnienia o czytaniu Biblii" style="position:relative;">' + (CEN_MODERN_ICO.bell || '🔔') + (_centrCzyPrzypomnienieWlaczone() ? '<span class="plan-rem-active-dot" title="Przypomnienie aktywne"></span>' : '') + '</button>'
     + '<button type="button" class="cenNaglBtnIko" data-cakcja="ustawienia-planu" title="Wybór i ustawienia planów">' + CEN_MODERN_ICO.gear + '</button>'
     + '</div></div>'
@@ -718,7 +719,7 @@ function centrWidokCzytanieChrono(){
     + '<button type="button" class="cenChronoAkcjaBtn" data-cwidok="statystyki"><span class="cenChronoIko3d">' + CEN_MODERN_ICO.chart + '</span><span>Statystyki</span></button>'
     + '<button type="button" class="cenChronoAkcjaBtn" data-cwidok="statystyki" data-cstat-tab="sciezka"><span class="cenChronoIko3d is-amber"><span class="cenLanternOrb3d" style="margin:0;width:16px;height:16px;background:radial-gradient(circle at 32% 32%, #fef9c3 0%, #fbbf24 45%, #ea580c 100%);box-shadow:0 0 10px rgba(245,158,11,0.6);"></span></span><span>Ścieżka</span></button>'
     + '<button type="button" class="cenChronoAkcjaBtn" data-cakcja="przypomnienie-planu" title="Przypomnienia o czytaniu Biblii" style="position:relative;"><span class="cenChronoIko3d is-amber">' + (CEN_MODERN_ICO.bell || '🔔') + '</span><span>Przypomnij' + (_centrCzyPrzypomnienieWlaczone() ? ' •' : '') + '</span></button>'
-    + '<button type="button" class="cenChronoAkcjaBtn" data-cwidok="moje-plany"><span class="cenChronoIko3d is-emerald">' + CEN_MODERN_ICO.clipboard + '</span><span>Zmień plan</span></button>'
+    + '<button type="button" class="cenChronoAkcjaBtn" data-cwidok="moje-plany"><span class="cenChronoIko3d is-emerald">' + CEN_MODERN_ICO.clipboard + '</span><span>Moje plany</span></button>'
     + '<button type="button" class="cenChronoAkcjaBtn" data-cakcja="resetuj-postep-planu" title="Wyczyść postęp i zacznij plan od nowa"><span class="cenChronoIko3d is-slate" style="font-size:17px;font-weight:800;color:#475569;">↺</span><span>Od nowa</span></button>'
     + '</div>'
 
@@ -1355,7 +1356,7 @@ function centrWidokMojePlany(tab){
     + '<button type="button" class="cenSubWsteczBtn" data-cwidok="centrum">' + CEN_MODERN_ICO.chevronLeft + ' <span>Centrum</span></button>'
     + '<div class="cenSubTytulBox">'
     + '<div class="cenSubTytul">Plany czytania Biblii</div>'
-    + '<div class="cenSubPodtytul">Wybierz lub skonfiguruj plan czytania</div>'
+    + '<div class="cenSubPodtytul">Zaznacz plany, które mają mieć własne karty w Centrum</div>'
     + '</div></div>'
     + '<div class="cenNaglAkcje">'
     + '<button type="button" class="cenNaglBtnIko" data-cakcja="przypomnienie-planu" title="Przypomnienia o czytaniu Biblii" style="position:relative;">' + (CEN_MODERN_ICO.bell || '🔔') + (_centrCzyPrzypomnienieWlaczone() ? '<span class="plan-rem-active-dot" title="Przypomnienie aktywne"></span>' : '') + '</button>'
@@ -1375,7 +1376,7 @@ function centrWidokMojePlany(tab){
     + '<div class="cenFruitPlanBannerIko">💡</div>'
     + '<div>'
     + '<div class="cenFruitPlanBannerTyt">Równoległe czytanie wielu planów</div>'
-    + '<div class="cenFruitPlanBannerSub">Każdy plan ma w 100% niezależny zapis postępu. Możesz prowadzić np. plan 90 dni i plan roczny jednocześnie – przełączasz się między nimi w dowolnej chwili bez utraty żadnego zaznaczonego dnia!</div>'
+    + '<div class="cenFruitPlanBannerSub">Zaznacz kilka planów przyciskiem „Dodaj do widoku” — każdy wybrany plan dostaje własną kartę w Centrum. Każdy plan ma niezależny zapis postępu, a usunięcie karty z widoku nie kasuje przeczytanych dni.</div>'
     + '</div></div></div>'
 
     + '<div class="cenPlanGrid">'
@@ -1386,6 +1387,7 @@ function centrWidokMojePlany(tab){
         const pctNum = totalDni > 0 ? (doneCount / totalDni) * 100 : 0;
         const pct = pctNum.toFixed(1).replace(".", ",");
         const isGlowny = (p.id === _centrAktywnyPlanId);
+        const isWybrany = _centrCzyPlanWybrany(p.id);
         const curDzien = _centrZnajdzBiezacyDzienPlanu(p.id);
         const isDone = doneCount >= totalDni && totalDni > 0;
         const catClass = 'card-' + (p.cat || 'chrono');
@@ -1399,7 +1401,8 @@ function centrWidokMojePlany(tab){
           + '<div class="cenPlanBadgeRow">'
           + '<span class="cenPlanCatBadge">' + esc(p.catName || "Plan") + '</span>'
           + '<span class="cenPlanDurationBadge">' + esc(p.duration || (p.days + ' dni')) + '</span>'
-          + (isGlowny ? '<span class="cenPlanActiveBadge">★ Twój aktywny plan</span>' : '')
+          + (isWybrany ? '<span class="cenPlanActiveBadge">✓ Wybrany do Centrum</span>' : '')
+          + (isGlowny ? '<span class="cenPlanActiveBadge">★ Aktywny</span>' : '')
           + '</div>'
           + '<div class="cenPlanTyt">' + esc(p.name) + '</div>'
           + '</div></div>'
@@ -1424,7 +1427,8 @@ function centrWidokMojePlany(tab){
           + '<div class="cenPlanActionsRow">'
           + (isGlowny
               ? '<button type="button" class="cenPlanBtnPrimary active" data-cplan-wybierz="' + p.id + '">Czytaj Dzień ' + curDzien + ' →</button>'
-              : '<button type="button" class="cenPlanBtnPrimary" data-cplan-wybierz="' + p.id + '">Wybierz ten plan</button>')
+              : '<button type="button" class="cenPlanBtnPrimary" data-cplan-wybierz="' + p.id + '">Otwórz plan</button>')
+          + '<button type="button" class="cenPlanBtnSec" data-cplan-przelacz-wybor="' + p.id + '" title="' + (isWybrany ? 'Usuń kartę tego planu z Centrum — postęp zostaje' : 'Dodaj kartę tego planu do Centrum') + '">' + (isWybrany ? 'Usuń z widoku' : 'Dodaj do widoku') + '</button>'
           + '<button type="button" class="cenPlanBtnSec" data-cwidok="lista-dni" data-cplan-otworz="' + p.id + '" title="Spis wszystkich dni">Lista dni</button>'
           + (doneCount > 0 ? '<button type="button" class="cenPlanBtnSec" data-cplan-reset="' + p.id + '" title="Zresetuj postęp tego planu">Resetuj</button>' : '')
           + '</div>'
