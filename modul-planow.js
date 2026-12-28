@@ -247,6 +247,8 @@ function _centrWyslijPrzypomnienie(opcje){
 
   const targetPlanId = (cfg.planId && cfg.planId !== "auto") ? cfg.planId : (_centrAktywnyPlanId || "chrono");
   const planInfo = _centrPobierzPlanData(targetPlanId);
+  // v882: plan z przyszla data startu jeszcze sie nie zaczal — bez przypomnienia.
+  if(!isTest && typeof _centrPlanStartInfo === "function" && _centrPlanStartInfo(planInfo.id).przyszly) return;
   const curDzien = _centrWybranyDzien || _centrZnajdzBiezacyDzienPlanu(planInfo.id);
 
   // Inteligentne pomijanie, jeśli dzisiejsze czytanie jest już ukończone
@@ -1376,7 +1378,7 @@ function centrWidokMojePlany(tab){
     + '<div class="cenFruitPlanBannerIko">💡</div>'
     + '<div>'
     + '<div class="cenFruitPlanBannerTyt">Równoległe czytanie wielu planów</div>'
-    + '<div class="cenFruitPlanBannerSub">Zaznacz kilka planów przyciskiem „Dodaj do widoku” — każdy wybrany plan dostaje własną kartę w Centrum. Każdy plan ma niezależny zapis postępu, a usunięcie karty z widoku nie kasuje przeczytanych dni.</div>'
+    + '<div class="cenFruitPlanBannerSub">Zaznacz kilka planów przyciskiem „Dodaj do widoku” — każdy wybrany plan dostaje własną kartę w Centrum. Każdy plan ma niezależny zapis postępu i własną datę startu (ustawisz ją przy planie, także na przyszłość, np. od 1 stycznia), a usunięcie karty z widoku nie kasuje przeczytanych dni.</div>'
     + '</div></div></div>'
 
     + '<div class="cenPlanGrid">'
@@ -1424,6 +1426,9 @@ function centrWidokMojePlany(tab){
           + '<div class="cenProgressBar"><div class="cenProgressFill" style="width:' + Math.min(100, Math.max(doneCount>0?3:0, pctNum)) + '%;"></div></div>'
           + '</div>'
 
+          + '<label class="cenPlanCardStart"><span>Data startu</span>'
+          + '<input type="date" data-cplan-start="' + p.id + '" value="' + esc(_centrPlanStartInfo(p.id).iso) + '" aria-label="Data startu planu ' + esc(p.name) + '">'
+          + '</label>'
           + '<div class="cenPlanActionsRow">'
           + (isGlowny
               ? '<button type="button" class="cenPlanBtnPrimary active" data-cplan-wybierz="' + p.id + '">Czytaj Dzień ' + curDzien + ' →</button>'
