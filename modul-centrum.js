@@ -1033,7 +1033,7 @@ function _centrKartaCeluHtml(c){
     const weekTargetMet = weekProgress.isTargetMet;
     const weekTargetValue = weekProgress.doneThisWeek + '/' + habitTarget + ' ' + (habitTarget === 1 ? 'dzień' : 'dni');
 
-    bodyHtml = '<div style="margin-bottom:10px;">'
+    bodyHtml = '<div class="cenCelTydzien" style="margin-bottom:10px;">'
       + '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:5px;">'
       + '<span style="color:var(--cen-text-muted);font-weight:550;">Tydzień: <b style="color:' + (weekTargetMet ? '#0d6f53' : color) + ';">' + weekTargetValue + '</b></span>'
       + '<span style="font-size:11px;font-weight:650;color:' + (weekTargetMet ? '#0d6f53' : 'var(--cen-text-muted)') + ';white-space:nowrap;">'
@@ -1046,7 +1046,7 @@ function _centrKartaCeluHtml(c){
     if(habitDuration > 0){
       const chalPct = Math.min(100, Math.round((streakInfo.total / habitDuration) * 100));
       const chalMet = streakInfo.total >= habitDuration;
-      bodyHtml += '<div style="margin-bottom:10px;padding:6px 10px;background:var(--cen-btn-bg);border:1px solid var(--cen-card-border);border-radius:8px;">'
+      bodyHtml += '<div class="cenCelWyzwanie" style="margin-bottom:10px;padding:6px 10px;background:var(--cen-btn-bg);border:1px solid var(--cen-card-border);border-radius:8px;">'
         + '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;margin-bottom:4px;">'
         + '<span style="font-weight:650;color:var(--cen-text);">Wyzwanie: <b style="color:' + (chalMet ? '#0d6f53' : color) + ';">' + streakInfo.total + ' / ' + habitDuration + ' dni</b></span>'
         + '<span style="font-size:10.5px;color:' + (chalMet ? '#0d6f53' : 'var(--cen-text-muted)') + ';font-weight:650;">' + (chalMet ? '✓ Zrobione' : (chalPct + '%')) + '</span>'
@@ -1061,7 +1061,7 @@ function _centrKartaCeluHtml(c){
       ? (streakInfo.current + ' ' + _centrOdmianaDni(streakInfo.current))
       : (weekStreak.current + ' ' + _centrOdmianaTygodni(weekStreak.current) + (streakInfo.current > 0 ? (' • ' + streakInfo.current + 'd') : ''));
 
-    bodyHtml += '<div style="display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--cen-text-muted);margin-bottom:12px;gap:8px;">'
+    bodyHtml += '<div class="cenCelSeria" style="display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--cen-text-muted);margin-bottom:12px;gap:8px;">'
       + '<span style="display:inline-flex;align-items:center;gap:4px;font-weight:650;color:' + (streakInfo.current > 0 || weekStreak.current > 0 ? '#a75516' : 'var(--cen-text-muted)') + ';" title="Bieżąca nieprzerwana seria">'
       + '🔥 Seria: ' + streakDisplay
       + '</span>'
@@ -1181,13 +1181,13 @@ function _centrKartaCeluHtml(c){
     + '</div>'
 
     + '<div class="cenCelTyt" data-cel-edytuj="' + c.id + '" style="cursor:pointer;" title="Kliknij, aby edytować cel">' + esc(c.title) + '</div>'
-    + (c.desc ? '<div class="cenCelOpis" data-cel-edytuj="' + c.id + '" style="cursor:pointer;" title="Kliknij, aby edytować cel">' + esc(c.desc) + '</div>' : '')
+    + (c.desc ? '<div class="cenCelOpis" data-cel-edytuj="' + c.id + '" style="cursor:pointer;" title="Kliknij, aby edytować cel">' + esc(c.desc) + '</div>' : '<div class="cenCelOpis cenCelOpisPusty" aria-hidden="true"></div>')
     + (c.verse ? '<div class="cenCelVerseBox" style="--cel-color:' + color + ';">'
         + '<span style="display:inline-flex;align-items:center;gap:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'
         + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;flex-shrink:0;opacity:0.75;"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>'
         + '<b>' + esc(c.verse) + '</b></span>'
         + '<button type="button" class="cenCelVerseBtn" data-copen-jw="' + esc(c.verse) + '" title="Otwórz werset w JW Library">' + CEN_MODERN_ICO.jw + ' JW Library</button>'
-        + '</div>' : '')
+        + '</div>' : ((c.type === "habit" && (parseInt(c.habitDuration, 10) || 0) > 0) ? '' : '<div class="cenCelSlotPusty" aria-hidden="true"></div>'))
 
     + bodyHtml
 
