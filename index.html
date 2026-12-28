@@ -23967,7 +23967,7 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
 <header id="appHeader">
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v886</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v887</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -24022,13 +24022,13 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
   <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v886)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v887)">
         <img src="icon-192.png" width="44" height="44" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v886</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v887</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v886) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v886</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v887) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v887</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -26486,9 +26486,9 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v886";
+const APP_BUILD = "v887";
 const APP_BUILD_DATE = "2026-12-28";
-const APP_FULL_VERSION = "5.0 (v886)";
+const APP_FULL_VERSION = "5.0 (v887)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -26659,6 +26659,13 @@ function lsGet(key, def){
   try{ v = localStorage.getItem(key); }catch(e){ return def; }
   if(v !== null) _lsLast.set(key, v);       // odświeżamy wiedzę o tym, co naprawdę leży w pamięci
   return v === null ? def : v;
+}
+/* Usuwanie klucza (v887: funkcja byla wolana m.in. przy imporcie
+   zastepujacym Centrum, ale nigdy nie zostala zdefiniowana, wiec
+   import konczyl sie bledem lsRem is not defined). */
+function lsRem(key){
+  try{ localStorage.removeItem(key); }catch(e){}
+  _lsLast.delete(key);
 }
 /* Gdy zapisu dokona inna karta tej samej aplikacji, nasza wiedza o stanie jest nieaktualna. */
 addEventListener("storage", e=>{
@@ -52918,7 +52925,16 @@ function _centrPobierzCele(){
           }
         });
         if(changed) _centrZapiszCele(filtArr, true);
-        return filtArr;
+        // v887: kolejnosc kart z pola "kolejnosc" (stabilnie; cele
+        // bez pola — stare dane — ida na koniec w kolejnosci tablicy).
+        return filtArr
+          .map((c, i) => ({ c: c, i: i }))
+          .sort((a, b) => {
+            const ka = (a.c && typeof a.c.kolejnosc === "number") ? a.c.kolejnosc : Infinity;
+            const kb = (b.c && typeof b.c.kolejnosc === "number") ? b.c.kolejnosc : Infinity;
+            return (ka - kb) || (a.i - b.i);
+          })
+          .map(x => x.c);
       }
     } catch(e){}
   }
@@ -53420,6 +53436,7 @@ function _centrImportDanych(centrumData, tryb){
             if(Array.isArray(incC.steps)) istniejacy.steps = incC.steps.map(s => ({ ...s }));
             if(incC.completed !== undefined) istniejacy.completed = (incC.completed === true || incC.completed === "true");
             if(incC.completedAt !== undefined) istniejacy.completedAt = incC.completedAt;
+            if(typeof incC.kolejnosc === "number") istniejacy.kolejnosc = incC.kolejnosc;
             istniejacy.modified = incMod;
             zmienionoTen = true;
           } else if(localMod > incMod){
@@ -54548,6 +54565,15 @@ function pokazChangelogModal(){
   const bodyEl = document.getElementById("changelogModalBody");
   if(bodyEl){
     bodyEl.innerHTML = `
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v887</span>
+          <span class="cl-ver-date">28 grudnia 2026</span>
+        </div>
+        <ul class="cl-list">
+          <li><b>Kolejność celów i nawyków:</b> karty w oknie „Duchowe cele i nawyki” można teraz przestawiać — przeciągnij kartę za uchwyt ⠿ w jej prawym górnym rogu albo użyj w menu ••• pozycji „Przenieś wcześniej” / „Przenieś później”. Kolejność zapisuje się na stałe, działa też w przeglądzie tygodnia i na ekranie powitalnym oraz przechodzi przez kopię zapasową i synchronizację. Nowe cele dodają się na końcu listy.</li>
+        </ul>
+      </div>
       <div class="cl-ver-card">
         <div class="cl-ver-head">
           <span class="cl-ver-num">v886</span>
@@ -58415,6 +58441,8 @@ if($("centrum")){
       dd.innerHTML =
         `<div class="dd-lbl">${esc(c.title)}</div>` +
         (c.type === "habit" ? `<div data-cm="kal">📅 Pełny kalendarz nawyku</div>` : "") +
+        `<div data-cm="wczesniej">◀ Przenieś wcześniej</div>` +
+        `<div data-cm="pozniej">▶ Przenieś później</div>` +
         `<div data-cm="edit">${ICO.edit}Edytuj cel / nawyk</div>` +
         `<div data-cm="done">${c.completed ? "↺ Przywróć do Aktywnych" : "🏆 Zakończ (przenieś do Ukończonych)"}</div>` +
         `<div class="dd-sep"></div>` +
@@ -58427,7 +58455,9 @@ if($("centrum")){
         const act = it.dataset.cm;
         dd.style.display = "none";
         dd._lastAnchor = null;
-        if(act === "kal" && typeof _centrPokazKalendarzNawyku === "function"){
+        if((act === "wczesniej" || act === "pozniej") && typeof _centrPrzesunCel === "function"){
+          _centrPrzesunCel(celId, act === "wczesniej" ? -1 : 1);
+        } else if(act === "kal" && typeof _centrPokazKalendarzNawyku === "function"){
           _centrPokazKalendarzNawyku(celId);
         } else if(act === "edit" && typeof _centrPokazModalCelu === "function"){
           _centrPokazModalCelu(celId);

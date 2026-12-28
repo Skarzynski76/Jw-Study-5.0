@@ -5639,3 +5639,37 @@ html[data-theme="oled"] .cenCeleWidok .btn[data-cel-cat].primary{
   .cenCeleWidok .cenCelWyzwanie{min-height:0}
   .cenCeleWidok .cenCelWeekRow{margin-top:0}
 }
+
+
+/* v887: przestawianie kolejnosci kart celow i nawykow (prosba
+   Grzegorza 2026-12-28). Uchwyt ⠿ w prawym gornym rogu karty
+   (cel dotykowy 44x44, touch-action:none, wiec przeciaganie nie
+   przewija strony), karta przeciagana uniesiona nad siatka,
+   pozostale karty przesuwaja sie, pokazujac miejsce docelowe.
+   Gradient/motyw, rowne karty v886, odstepy v885, kompaktowosc
+   v884 i kontrast AA bez zmian. */
+.cenCeleWidok .cenCelUchwyt{
+  margin-left:auto;flex:0 0 44px;width:44px;height:44px;min-height:44px;
+  display:inline-flex;align-items:center;justify-content:center;
+  border-radius:14px;border:1px solid transparent;
+  background:color-mix(in srgb, var(--cele-akcent) 8%, var(--cen-card-bg));
+  color:var(--cen-text-muted);font-size:18px;line-height:1;
+  cursor:grab;touch-action:none;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+}
+.cenCeleWidok .cenCelUchwyt:active{cursor:grabbing}
+.cenCeleWidok .cenCelUchwyt:focus-visible{
+  outline:2px solid var(--cele-akcent);outline-offset:2px;
+}
+.cenCeleWidok .cenCelTop{min-height:44px}
+.cenCeleWidok .cenCelCatBadge{white-space:nowrap;padding:5px 8px;font-size:10.5px;letter-spacing:0}
+.cenCeleWidok .cenCelMetaLine{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.cenCeleWidok .cenPlanGrid.cenCelePrzeciaganie .cenCelCard{
+  transition:transform .18s ease;
+}
+.cenCeleWidok .cenCelCard.cenCelPrzeciagana{
+  position:relative;z-index:30;transition:none !important;
+  box-shadow:var(--cele-cien-hover) !important;
+  border-color:color-mix(in srgb, var(--cele-akcent) 45%, transparent) !important;
+  opacity:.97;
+}
