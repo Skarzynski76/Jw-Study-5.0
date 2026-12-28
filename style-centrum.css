@@ -5269,3 +5269,79 @@ html[data-theme="oled"] .cenCeleWidok .btn[data-cel-cat].primary{
   .cenCeleWidok .cenSubTytul{white-space:normal}
   .cenCeleWidok .cenSubPodtytul{white-space:normal}
 }
+
+
+/* v884: kompaktowe okno "Duchowe cele i nawyki" (zgloszenie
+   Grzegorza 2026-12-28: "Za wielkie wszystkie okna"). Mniejsze
+   paddingi kart statystyk i nawykow, mniejsze odstepy sekcji,
+   nizsze zakladki/chipy, mniejszy pierscien rytmu i ikony,
+   wezsze przyciski stopki. Siatka kart min. 250 px zamiast 320,
+   wiec na iPadzie w poziomie (1180) znow 3 karty w rzedzie.
+   Wyglad v883 (miekki gradient z koloru przewodniego motywu)
+   bez zmian; kompaktowosc z paddingow/odstepow, nie z celow
+   dotykowych: przyciski >=44 px, kropki matrycy 36 px (v878),
+   kontrast AA (v877). Funkcje i dane bez zmian. */
+.cenCeleWidok{padding:12px 12px 14px;border-radius:24px}
+.cenCeleWidok .cenSubHeader{margin-bottom:10px}
+.cenCeleWidok .cenSubTytul{font-size:clamp(18px,2vw,21px)}
+.cenCeleWidok .cenSubPodtytul{font-size:12.5px}
+.cenCeleWidok .cenFragBtnJW{padding:8px 14px}
+.cenCeleWidok .cenCeleStatsRow{gap:10px;margin-top:0;margin-bottom:12px}
+.cenCeleWidok .cenCeleStatTile{padding:10px 12px;border-radius:18px;gap:3px}
+.cenCeleWidok .cenRing3d{width:44px;height:44px}
+.cenCeleWidok .cenRing3dIn{width:33px;height:33px;font-size:11px}
+.cenCeleWidok .cenCeleStatIko{
+  width:32px !important;height:32px !important;
+  min-width:32px !important;min-height:32px !important;
+  max-width:32px !important;max-height:32px !important;
+}
+.cenCeleWidok .cenCeleStatVal{font-size:15px}
+.cenCeleWidok .cenCeleStatLbl{font-size:11px}
+.cenCeleWidok>div:has(>.cenTabsRow){margin-bottom:8px !important;gap:8px !important}
+.cenCeleWidok .cenTabsRow{padding:3px}
+.cenCeleWidok .cenTabBtn{padding:8px 13px}
+.cenCeleWidok>div:has(>.btn[data-cel-cat]){
+  padding-bottom:6px !important;margin-bottom:8px !important;gap:5px !important;
+}
+.cenCeleWidok .btn[data-cel-cat]{padding:8px 12px !important}
+.cenCeleWidok .cenWeekMatrixBox{padding:10px 12px;border-radius:20px;margin-bottom:10px}
+.cenCeleWidok .cenWeekMatrixHead{margin-bottom:6px}
+.cenCeleWidok .cenWeekMatrixToggle{padding:6px 12px}
+.cenCeleWidok .cenWeekMatrixTable th{padding:2px 4px 5px}
+.cenCeleWidok .cenWeekMatrixTable td{padding:4px}
+.cenCeleWidok .cenPlanGrid{
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr)) !important;
+  gap:10px !important;
+}
+.cenCeleWidok .cenCelCard{padding:14px;border-radius:20px}
+.cenCeleWidok .cenCelTop{margin-bottom:8px;gap:8px}
+.cenCeleWidok .cenCelCatBadge{padding:3px 9px}
+.cenCeleWidok .cenCelTyt{font-size:15px}
+.cenCeleWidok .cenCelOpis{font-size:12.5px;line-height:1.4;margin-bottom:8px}
+.cenCeleWidok .cenCelVerseBox{padding:6px 8px 6px 10px;border-radius:13px;margin-bottom:10px}
+.cenCeleWidok .cenCelVerseBtn{padding:6px 11px}
+.cenCeleWidok .cenCelWeekRow{padding:6px 4px;border-radius:16px;margin-bottom:10px}
+.cenCeleWidok .cenCelDayBtn{min-height:48px;border-radius:13px}
+.cenCeleWidok .cenCelRingCircle{max-width:28px}
+.cenCeleWidok .cenCelFooter{gap:7px;padding-top:2px}
+.cenCeleWidok .cenCelActionsRow{gap:4px}
+.cenCeleWidok .cenCelIconBtn{width:40px;min-width:40px}
+.cenCeleWidok .cenCelPrimaryBtn{padding:9px 7px;font-size:12px}
+.cenCeleWidok .cenCelSecBtn{padding:0 7px;font-size:11.5px}
+.cenCeleWidok .cenCelNumBtn{padding:6px 11px}
+@media (max-width:640px){
+  .cenCeleWidok{padding:10px 10px 12px;border-radius:20px}
+  .cenCeleWidok .cenPlanGrid{grid-template-columns:1fr !important}
+  .cenCeleWidok .cenCelCard{padding:13px;border-radius:18px}
+  .cenCeleWidok .cenCeleStatTile{padding:9px 10px;border-radius:16px}
+}
+
+/* Waskie karty w 3 kolumnach: stopka w dwoch rzedach, zeby napis
+   przycisku glownego sie miescil (cele dotykowe nadal 44 px). */
+@media (min-width:1024px) and (max-width:1400px){
+  .cenCeleWidok .cenCelActionsRow{flex-wrap:wrap}
+  .cenCeleWidok .cenCelPrimaryBtn{flex:1 0 calc(100% - 44px);order:1}
+  .cenCeleWidok .cenCelIconBtn{order:2}
+  .cenCeleWidok .cenCelSecBtn{order:3;flex:1 1 30%}
+  .cenCeleWidok .cenCelSecBtn[data-cel-kalendarz]{flex:0 0 40px}
+}
