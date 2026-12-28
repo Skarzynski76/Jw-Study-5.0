@@ -23928,6 +23928,37 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
 .cenDzienTileBtnCheck{min-width:40px;min-height:40px;padding:6px 10px}
 </style>
 
+<style id="v879-poprawki">
+/* v879: okno nowej notatki na telefonie.
+   Diagnoza (Chromium 390x844, v876-v878): siatka jednokolumnowa
+   o wysokosci okna, kolumna metadanych bez min-height:0 brala
+   swoja tresc (915 px), a kolumna tytulu i tresci kurczyla sie
+   do 29 px — pole tytulu bylo tylko jasnym paskiem pod uchwytem,
+   placeholder uciety, tresc poza ekranem. Na waskich ekranach
+   cale okno przewija sie jako jedna kolumna: najpierw tytul
+   i tresc, potem metadane. Tablet bez zmian. */
+@media (max-width:768px){
+  #modalNew .nn-studio-grid{
+    display:block !important;
+    height:100%;max-height:100%;min-height:0;
+    overflow-y:auto !important;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain;
+  }
+  #modalNew .nn-studio-main,
+  #modalNew .nn-studio-side{
+    min-height:0;height:auto;max-height:none;
+    overflow:visible !important;
+  }
+  #modalNew .nn-studio-main{border-right:none}
+  #nnTitle{min-height:48px;scroll-margin-top:12px}
+  #nnContent{scroll-margin-top:12px}
+}
+/* Placeholder tytulu czytelny w kazdym motywie (bez przygaszania
+   opacity, ktore obnizalo kontrast ponizej AA). */
+#nnTitle::placeholder{color:var(--muted);opacity:1}
+</style>
+
 </head>
 <body>
 <div id="loading" role="status" aria-live="polite"><div class="spinner" aria-hidden="true"></div><div id="loadMsg">Wczytywanie notatek…</div></div>
@@ -23936,7 +23967,7 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
 <header id="appHeader">
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v878</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v879</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -23991,13 +24022,13 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
   <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v878)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v879)">
         <img src="icon-192.png" width="44" height="44" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v878</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v879</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v878) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v878</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v879) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v879</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -26455,9 +26486,9 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v878";
+const APP_BUILD = "v879";
 const APP_BUILD_DATE = "2026-12-28";
-const APP_FULL_VERSION = "5.0 (v878)";
+const APP_FULL_VERSION = "5.0 (v879)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -54238,8 +54269,18 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
-          <span class="cl-ver-num">v878</span>
+          <span class="cl-ver-num">v879</span>
           <span class="cl-ver-tag latest">Najnowsza</span>
+          <span class="cl-ver-date">28 grudnia 2026</span>
+        </div>
+        <div class="cl-ver-title">Tytuł nowej notatki widoczny na telefonie</div>
+        <ul class="cl-ver-list">
+          <li><b>Poprawka:</b> przy tworzeniu notatki na telefonie pole tytułu było ściśnięte do jasnego paska pod uchwytem okna, a metadane zajmowały cały ekran — nie dało się dodać tytułu. Teraz okno przewija się jako jedna kolumna: najpierw tytuł i treść, potem metadane.</li>
+        </ul>
+      </div>
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v878</span>
           <span class="cl-ver-date">28 grudnia 2026</span>
         </div>
         <div class="cl-ver-title">Większe cele dotykowe</div>
