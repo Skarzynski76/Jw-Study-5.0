@@ -1,3 +1,10 @@
+## 5.0 — 2026-12-28 (Karty nawyków równej wielkości — v886)
+
+- **Równe karty w oknie celów i nawyków:** wysokość i położenie sekcji karty zależały od treści — opis 0/1/2 linie, pole wersetu albo pasek wyzwania, stopka w jednym albo dwóch rzędach — więc matryce tygodnia i przyciski były na różnych wysokościach, a karta w drugim rzędzie była niższa. Teraz siatka rozciąga karty i wszystkie rzędy mają równą wysokość, opis rezerwuje dwie linie (dłuższy rośnie, nic nie jest ucinane), pole wersetu i pasek wyzwania mają równą wysokość, a matryca tygodnia jest dociskana do dołu karty, więc matryce, serie i stopki są na tej samej wysokości w całym rzędzie. Przy trzech kolumnach stopka zawsze układa się w dwa rzędy, tak samo w każdej karcie; karta w drugim rzędzie ma tę samą szerokość co powyżej. Na telefonie karta zachowuje wysokość treści.
+- **Czytelność i dotyk:** gradient z koloru przewodniego motywu, odstępy v885, kompaktowość v884, cele dotykowe (przyciski co najmniej 44 px, kropki matrycy 36 px, górna część co najmniej 40 px) i kontrast AA bez zmian.
+- **Testy:** regresja z nowym testem v886; praktyczny Chromium z czterema nawykami o różnej treści — pomiary prostokątów kart, matryc i stopek przed/po przy 1180 dzień/noc, 820, 590 i 390 dzień/noc, cele dotykowe, kontrast, brak przepełnień i błędów.
+- Bez zmian: funkcje okna, cele i nawyki oraz ich historia, notatki i ich dane, synchronizacja, edytor i klawiatura, aktualizacja po zgodzie użytkownika (bez `skipWaiting`).
+
 ## 5.0 — 2026-12-28 (Odstępy w oknie celów i nawyków — v885)
 
 - **Odstępy w górnej części okna:** po zmniejszeniu okien w v884 górne sekcje okna „Duchowe cele i nawyki” były zbyt gęsto. Teraz odstępy pionowe między liniami sekcji (nagłówek, statystyki, zakładki z wyszukiwarką, chipy kategorii, przegląd tygodnia) wynoszą 12 px, a poziome między elementami w linii 8–12 px; karty statystyk mają więcej oddechu wewnątrz. Kompaktowość v884 zasadniczo zachowana — wysokość rośnie tylko o odstępy, trzy karty nawyków nadal mieszczą się w jednym rzędzie na iPadzie w poziomie.

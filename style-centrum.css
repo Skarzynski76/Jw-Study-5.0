@@ -5579,3 +5579,63 @@ html[data-theme="oled"] .cenCeleWidok .btn[data-cel-cat].primary{
     margin-bottom:10px !important;gap:8px !important;
   }
 }
+
+
+/* v886: karty nawykow rownej wielkosci (zgloszenie Grzegorza
+   2026-12-28: "Czemu dolne okna nawykow sa roznej wielkosci").
+   Przyczyna: wysokosc i polozenie sekcji karty zalezaly od
+   tresci (opis 0/1/2 linie, pole wersetu albo pasek wyzwania,
+   stopka w 1 albo 2 rzedach). Teraz siatka rozciaga karty,
+   wszystkie rzedy maja rowna wysokosc, opis rezerwuje 2 linie
+   (dluzszy rosnie, nic nie jest ucinane), pole wersetu i pasek
+   wyzwania maja rowna wysokosc slotu, matryca tygodnia jest
+   dociskana do dolu (margin-top:auto), wiec matryce, serie i
+   stopki sa na tej samej wysokosci w calym rzedzie. Stopka przy
+   szerokosci 3 kolumn zawsze w dwoch rzedach, tak samo w kazdej
+   karcie. Na telefonie (1 kolumna) karta ma wysokosc tresci.
+   Gradient/motyw, odstepy v885, kompaktowosc v884, cele
+   dotykowe (przyciski >=44, kropki 36, gora >=40) i kontrast
+   AA bez zmian. Funkcje i dane bez zmian. */
+.cenCeleWidok .cenPlanGrid{align-items:stretch}
+@media (min-width:641px){
+  .cenCeleWidok .cenPlanGrid{grid-auto-rows:1fr}
+}
+.cenCeleWidok .cenCelCard{
+  height:100%;justify-content:flex-start;box-sizing:border-box;
+}
+.cenCeleWidok .cenCelTop{min-height:24px;align-items:center}
+.cenCeleWidok .cenCelTyt{min-height:20px}
+.cenCeleWidok .cenCelOpis{min-height:35px}
+.cenCeleWidok .cenCelVerseBox,
+.cenCeleWidok .cenCelWyzwanie,
+.cenCeleWidok .cenCelSlotPusty{
+  min-height:56px;box-sizing:border-box;margin-bottom:10px;
+}
+.cenCeleWidok .cenCelVerseBox{align-items:center}
+.cenCeleWidok .cenCelWyzwanie{
+  display:flex;flex-direction:column;justify-content:center;
+}
+.cenCeleWidok .cenCelWeekRow{margin-top:auto}
+.cenCeleWidok .cenCelSeria{min-height:18px}
+.cenCeleWidok .cenCelFooter{margin-top:0}
+/* Stopka przy 3 kolumnach zawsze tak samo: glowny przycisk i
+   menu w pierwszym rzedzie, stoper i kalendarz w drugim. */
+@media (min-width:1024px) and (max-width:1500px){
+  .cenCeleWidok .cenCelActionsRow{flex-wrap:wrap}
+  .cenCeleWidok .cenCelPrimaryBtn{
+    flex:1 0 calc(100% - 47px);order:1;
+  }
+  .cenCeleWidok .cenCelIconBtn{order:2}
+  .cenCeleWidok .cenCelSecBtn{order:3;flex:1 1 30%}
+  .cenCeleWidok .cenCelSecBtn[data-cel-kalendarz]{flex:0 0 40px}
+}
+/* Telefon: jedna kolumna, karta o wysokosci tresci, bez pustych
+   slotow; sekcje nadal spojne. */
+@media (max-width:480px){
+  .cenCeleWidok .cenCelOpis{min-height:0}
+  .cenCeleWidok .cenCelOpisPusty,
+  .cenCeleWidok .cenCelSlotPusty{display:none}
+  .cenCeleWidok .cenCelVerseBox,
+  .cenCeleWidok .cenCelWyzwanie{min-height:0}
+  .cenCeleWidok .cenCelWeekRow{margin-top:0}
+}
