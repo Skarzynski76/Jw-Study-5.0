@@ -5040,3 +5040,232 @@ html[data-theme="oled"] .cenCelPrimaryBtn.done{color:#34d399}
 /* v882: data startu planu na karcie Centrum i na liscie planow. */
 .cenPlanCardStart{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:13px;font-weight:700;color:var(--cen-text-muted,#475569)}
 .cenPlanCardStart input[type="date"]{min-height:44px;padding:6px 10px;border:1px solid var(--cen-border,rgba(100,116,139,.35));border-radius:10px;background:var(--cen-btn-bg,#fff);color:var(--text,#0f172a);font:inherit;font-weight:650;color-scheme:light dark}
+
+
+/* v883: wariant B okna "Duchowe cele i nawyki" (wybor Grzegorza
+   2026-12-28) — miekki gradient gornej czesci okna przechodzacy w tlo,
+   unoszace sie karty z miekkimi cieniami, pastelowe kropki tygodnia,
+   duze zaokraglenia, malo ramek. Kolor NIE jest staly lawendowy:
+   gradient i akcenty licza sie z koloru przewodniego motywu
+   (--th-accent z kompozycji wlasnej, inaczej --accent motywu
+   dzien/noc/OLED/sepia/szalwia), wiec zmiana motywu albo wlasnego
+   koloru przewodniego zmienia cale okno spojnie. W nocy/OLED
+   gradient jest ciemna odmiana akcentu na ciemnym tle, karty ciemne.
+   Tylko wyglad tego okna; funkcje, dane i kolejnosc bez zmian.
+   Kontrast v877 i cele dotykowe v878 zachowane (przyciski >=44 px,
+   kropki matrycy 36 px). */
+.cenCeleWidok{
+  --cele-akcent:var(--th-accent, var(--accent));
+  --cele-akcent2:var(--accent2, var(--cele-akcent));
+  --cele-cien:0 14px 34px color-mix(in srgb, var(--cele-akcent) 16%, transparent),
+              0 2px 6px rgba(15,23,42,.05);
+  --cele-cien-hover:0 20px 44px color-mix(in srgb, var(--cele-akcent) 22%, transparent),
+              0 3px 8px rgba(15,23,42,.06);
+  background:linear-gradient(180deg,
+    color-mix(in srgb, var(--cele-akcent) 30%, var(--cen-bg)) 0,
+    color-mix(in srgb, var(--cele-akcent) 16%, var(--cen-bg)) 190px,
+    color-mix(in srgb, var(--cele-akcent) 5%, var(--cen-bg)) 380px,
+    transparent 560px);
+  border-radius:30px;
+  padding:20px 20px 24px;
+  margin:-4px -4px 0;
+  box-sizing:border-box;
+}
+html[data-theme="dark"] .cenCeleWidok{
+  background:linear-gradient(180deg,
+    color-mix(in srgb, var(--cele-akcent) 24%, var(--cen-bg)) 0,
+    color-mix(in srgb, var(--cele-akcent) 12%, var(--cen-bg)) 190px,
+    color-mix(in srgb, var(--cele-akcent) 4%, var(--cen-bg)) 380px,
+    transparent 560px);
+  --cele-cien:0 14px 34px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.35);
+  --cele-cien-hover:0 20px 44px rgba(0,0,0,.55), 0 3px 8px rgba(0,0,0,.4);
+}
+html[data-theme="oled"] .cenCeleWidok{
+  background:linear-gradient(180deg,
+    color-mix(in srgb, var(--cele-akcent) 18%, #000) 0,
+    color-mix(in srgb, var(--cele-akcent) 8%, #000) 190px,
+    transparent 460px);
+  --cele-cien:0 14px 34px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.05);
+  --cele-cien-hover:0 20px 44px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.08);
+}
+/* Naglowek okna na gradiencie */
+.cenCeleWidok .cenSubHeader{margin-bottom:18px}
+.cenCeleWidok .cenSubTytul{font-size:clamp(19px,2.4vw,24px);font-weight:800;letter-spacing:-.01em;white-space:normal}
+.cenCeleWidok .cenSubPodtytul{font-size:13px;white-space:normal;
+  color:color-mix(in srgb, var(--cen-text) 68%, var(--cen-text-muted))}
+.cenCeleWidok .cenSubWsteczBtn{
+  min-height:44px;border-radius:999px;border-color:transparent;
+  background:color-mix(in srgb, var(--cen-card-bg) 82%, transparent);
+  box-shadow:0 6px 18px color-mix(in srgb, var(--cele-akcent) 16%, transparent);
+}
+.cenCeleWidok .cenSubWsteczBtn:hover{
+  background:var(--cen-card-bg);color:var(--cele-akcent);
+  border-color:color-mix(in srgb, var(--cele-akcent) 35%, transparent);
+}
+.cenCeleWidok .cenNaglBtnIko{
+  width:44px !important;height:44px !important;
+  min-width:44px !important;min-height:44px !important;
+  max-width:44px !important;max-height:44px !important;
+  border-radius:50%;border-color:transparent;
+  background:color-mix(in srgb, var(--cen-card-bg) 85%, transparent);
+  box-shadow:0 6px 18px color-mix(in srgb, var(--cele-akcent) 16%, transparent);
+}
+.cenCeleWidok .cenNaglBtnIko:hover{background:var(--cen-card-bg);color:var(--cele-akcent)}
+.cenCeleWidok .cenFragBtnJW{
+  min-height:44px;border-radius:999px;padding:10px 18px;
+  background:linear-gradient(135deg,
+    color-mix(in srgb, var(--cele-akcent) 84%, #000) 0%,
+    var(--cele-akcent) 100%);
+  color:#fff;border:none;
+  box-shadow:0 10px 24px color-mix(in srgb, var(--cele-akcent) 38%, transparent);
+}
+.cenCeleWidok .cenFragBtnJW:hover{
+  background:linear-gradient(135deg,
+    color-mix(in srgb, var(--cele-akcent) 76%, #000) 0%,
+    color-mix(in srgb, var(--cele-akcent) 94%, #000) 100%);
+  transform:translateY(-1px);
+}
+/* Karty statystyk: unoszace sie, bez ciezkich ramek */
+.cenCeleWidok .cenCeleStatsRow{gap:14px;margin-bottom:20px}
+.cenCeleWidok .cenCeleStatTile{
+  background:var(--cen-card-bg);
+  border:1px solid color-mix(in srgb, var(--cele-akcent) 10%, transparent);
+  border-radius:24px;padding:16px 18px;
+  box-shadow:var(--cele-cien);
+}
+.cenCeleWidok .cenCeleStatTile:hover{
+  transform:translateY(-2px);box-shadow:var(--cele-cien-hover);
+  border-color:color-mix(in srgb, var(--cele-akcent) 22%, transparent);
+}
+.cenCeleWidok .cenCeleStatIko{
+  width:40px !important;height:40px !important;
+  min-width:40px !important;min-height:40px !important;
+  max-width:40px !important;max-height:40px !important;
+  border-radius:50%;box-shadow:none;
+}
+.cenCeleWidok .cenRing3d{
+  background:conic-gradient(from 0deg, var(--cele-akcent) 0% var(--pct,0%),
+    color-mix(in srgb, var(--cele-akcent) 16%, transparent) var(--pct,0%) 100%);
+  box-shadow:0 8px 20px color-mix(in srgb, var(--cele-akcent) 30%, transparent);
+}
+/* Zakladki i chipy kategorii: miekkie pigulki */
+.cenCeleWidok .cenTabsRow{
+  background:color-mix(in srgb, var(--cen-card-bg) 78%, transparent);
+  border-color:transparent;border-radius:999px;padding:5px;
+  box-shadow:0 8px 22px color-mix(in srgb, var(--cele-akcent) 14%, transparent);
+}
+.cenCeleWidok .cenTabBtn{min-height:44px;border-radius:999px;padding:10px 18px}
+.cenCeleWidok .cenTabBtn.active{
+  background:linear-gradient(135deg,
+    color-mix(in srgb, var(--cele-akcent) 86%, #000) 0%,
+    var(--cele-akcent) 100%);
+  box-shadow:0 8px 20px color-mix(in srgb, var(--cele-akcent) 36%, transparent);
+}
+.cenCeleWidok .btn[data-cel-cat]{
+  min-height:44px;border-radius:999px !important;padding:10px 16px !important;
+  border-color:transparent;
+  background:color-mix(in srgb, var(--cen-card-bg) 82%, transparent);
+  box-shadow:0 6px 16px color-mix(in srgb, var(--cele-akcent) 12%, transparent);
+}
+.cenCeleWidok .btn[data-cel-cat].primary{
+  background:linear-gradient(135deg,
+    color-mix(in srgb, var(--cele-akcent) 86%, #000) 0%,
+    var(--cele-akcent) 100%);
+  box-shadow:0 8px 20px color-mix(in srgb, var(--cele-akcent) 34%, transparent);
+}
+.cenCeleWidok .cenSzukajInp{
+  min-height:44px;border-radius:999px !important;border-color:transparent !important;
+  background:color-mix(in srgb, var(--cen-card-bg) 88%, transparent) !important;
+  box-shadow:0 8px 22px color-mix(in srgb, var(--cele-akcent) 14%, transparent);
+}
+/* Przeglad tygodnia i karty nawykow */
+.cenCeleWidok .cenWeekMatrixBox{
+  background:var(--cen-card-bg);
+  border:1px solid color-mix(in srgb, var(--cele-akcent) 10%, transparent);
+  border-radius:26px;padding:16px 18px;box-shadow:var(--cele-cien);
+}
+.cenCeleWidok .cenWeekMatrixToggle{
+  min-height:44px;border-radius:999px;padding:8px 16px;border-color:transparent;
+  background:color-mix(in srgb, var(--cele-akcent) 10%, var(--cen-card-bg));
+  color:var(--cen-text);
+}
+.cenCeleWidok .cenWeekMatrixDot{
+  background:color-mix(in srgb, var(--cel-color, var(--cele-akcent)) 12%, var(--cen-card-bg));
+  border-color:transparent;
+}
+.cenCeleWidok .cenWeekMatrixDot.on{background:var(--cel-color, var(--cele-akcent));color:#fff}
+.cenCeleWidok .cenCelCard{
+  background:var(--cen-card-bg);
+  border:1px solid color-mix(in srgb, var(--cele-akcent) 10%, transparent);
+  border-top:1px solid color-mix(in srgb, var(--cele-akcent) 10%, transparent);
+  border-radius:26px;padding:20px;
+  box-shadow:var(--cele-cien) !important;
+}
+.cenCeleWidok .cenCelCard:hover{
+  transform:translateY(-3px);box-shadow:var(--cele-cien-hover) !important;
+  border-color:color-mix(in srgb, var(--cele-akcent) 24%, transparent);
+}
+.cenCeleWidok .cenCelCatBadge{border-radius:999px;padding:5px 12px}
+.cenCeleWidok .cenCelVerseBox{
+  border-left:none;border-radius:16px;padding:10px 12px;
+  background:color-mix(in srgb, var(--cel-color, var(--cele-akcent)) 8%, var(--cen-card-bg));
+}
+.cenCeleWidok .cenCelVerseBtn{min-height:44px;border-radius:999px;padding:8px 14px}
+.cenCeleWidok .cenCelWeekRow{
+  background:color-mix(in srgb, var(--cele-akcent) 6%, var(--cen-card-bg));
+  border-color:transparent;border-radius:20px;padding:10px 6px;
+}
+.cenCeleWidok .cenCelDayBtn{min-height:52px;border-radius:16px}
+.cenCeleWidok .cenCelRingCircle{
+  background:color-mix(in srgb, var(--cel-color, var(--cele-akcent)) 12%, var(--cen-card-bg));
+  box-shadow:none;
+}
+.cenCeleWidok .cenCelDayBtn.done .cenCelRingCircle{
+  background:var(--cel-color, var(--cele-akcent));color:#fff;
+  box-shadow:0 6px 16px color-mix(in srgb, var(--cel-color, var(--cele-akcent)) 38%, transparent) !important;
+}
+.cenCeleWidok .cenCelFooter{border-top-color:transparent;padding-top:4px}
+.cenCeleWidok .cenCelPrimaryBtn{
+  min-height:44px;height:auto;border-radius:999px;padding:11px 18px;
+  background:linear-gradient(135deg,
+    color-mix(in srgb, var(--cel-color, var(--cele-akcent)) 88%, #000) 0%,
+    var(--cel-color, var(--cele-akcent)) 100%);
+  box-shadow:0 10px 22px color-mix(in srgb, var(--cel-color, var(--cele-akcent)) 34%, transparent);
+}
+.cenCeleWidok .cenCelPrimaryBtn.done{
+  background:color-mix(in srgb, #10b981 18%, var(--cen-card-bg));
+  box-shadow:none;
+}
+.cenCeleWidok .cenCelSecBtn,
+.cenCeleWidok .cenCelIconBtn{
+  min-height:44px;height:44px;border-radius:999px;border-color:transparent;
+  background:color-mix(in srgb, var(--cele-akcent) 8%, var(--cen-card-bg));
+}
+.cenCeleWidok .cenCelIconBtn{width:44px;min-width:44px}
+.cenCeleWidok .cenCelNumBtn{min-height:44px;border-radius:999px;padding:8px 14px}
+.cenCeleWidok .cenProgressBar{
+  background:color-mix(in srgb, var(--cele-akcent) 12%, var(--cen-card-bg));
+}
+
+/* Noc/OLED: akcent jest jasny (#10b981), wiec gradient przyciskow
+   przyciemniamy, zeby bialy tekst mial AA (jak .btn.primary w v877,
+   tam ciemny tekst; tu ciemniejszy gradient dziala tez dla wlasnej
+   kompozycji koloru). */
+html[data-theme="dark"] .cenCeleWidok .cenTabBtn.active,
+html[data-theme="oled"] .cenCeleWidok .cenTabBtn.active,
+html[data-theme="dark"] .cenCeleWidok .cenFragBtnJW,
+html[data-theme="oled"] .cenCeleWidok .cenFragBtnJW,
+html[data-theme="dark"] .cenCeleWidok .btn[data-cel-cat].primary,
+html[data-theme="oled"] .cenCeleWidok .btn[data-cel-cat].primary{
+  background:linear-gradient(135deg,
+    color-mix(in srgb, var(--cele-akcent) 52%, #000) 0%,
+    color-mix(in srgb, var(--cele-akcent) 66%, #000) 100%);
+  color:#fff;
+}
+@media (max-width:640px){
+  .cenCeleWidok{padding:16px 14px 20px;border-radius:24px;margin:-2px -2px 0}
+  .cenCeleWidok .cenCelCard{padding:16px;border-radius:22px}
+  .cenCeleWidok .cenCeleStatTile{padding:14px;border-radius:20px}
+  .cenCeleWidok .cenSubTytul{white-space:normal}
+  .cenCeleWidok .cenSubPodtytul{white-space:normal}
+}

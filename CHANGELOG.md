@@ -1,3 +1,11 @@
+## 5.0 — 2026-12-28 (Miękki gradient celów i nawyków — v883)
+
+- **Wariant B okna „Duchowe cele i nawyki”:** miękki gradient górnej części okna przechodzący w tło, unoszące się karty statystyk i nawyków z miękkimi cieniami zamiast ciężkich ramek, pastelowe kropki tygodnia, duże zaokrąglenia i pigułkowe przyciski. Tylko wygląd tego okna; funkcje, dane, układ informacji i kolejność bez zmian, inne okna bez zmian.
+- **Kolor podąża za motywem przewodnim:** gradient i akcenty liczą się z koloru przewodniego (`--th-accent` własnej kompozycji, inaczej `--accent` motywu), nie ze stałej lawendy. Zmiana motywu dzień/noc/OLED/sepia/szałwia i własnego koloru przewodniego zmienia okno spójnie; w nocy i OLED gradient jest ciemny, karty ciemne, bez jasnych plam.
+- **Czytelność i dotyk:** kontrast tekstu co najmniej AA we wszystkich motywach (v877 bez regresji), przyciski co najmniej 44 px i kropki matrycy tygodnia 36 px (v878 bez regresji), dolny pasek karty nawyku bez regresji.
+- **Testy:** regresja z nowym testem v883; praktyczny Chromium — okno celów 1180 dzień/noc/OLED/sepia/szałwia, 820, 590 i 390 dzień/noc, własny kolor przewodni zielony i pomarańczowy (gradient zmienia się), kontrast AA, brak przepełnień i błędów, wykonanie nawyku działa.
+- Bez zmian: notatki i ich dane, cele i nawyki oraz ich historia, synchronizacja, edytor i klawiatura, aktualizacja po zgodzie użytkownika (bez `skipWaiting`).
+
 ## 5.0 — 2026-12-28 (Data startu planu czytania — v882)
 
 - **Wybór daty startu:** każdy plan czytania ma własną datę startu, ustawianą polem daty na karcie planu w Centrum i na liście planów (domyślnie dziś). Data może być przyszła (np. 1 stycznia 2027) — karta pokazuje wtedy „Start: <data> • zaczyna się za X dni”, dzień 1 nie jest zaległy, a Pulpit Studium, powitanie i przypomnienia nie liczą planu do dzisiejszego czytania, dopóki się nie zacznie. Data przeszła przelicza dzisiejszy dzień i zaległe dni; karta pokazuje liczbę zaległych dni. Zmiana daty nie kasuje odhaczeń ani postępu.
