@@ -1226,7 +1226,7 @@ function _centrPrzegladTygodniaHtml(cele){
     const wp = _centrObliczPostepTygodniowyNawyku(c);
     const cells = weekDates.map(wd => {
       const done = !!(c.history && c.history[wd.iso]);
-      return '<td><button type="button" class="cenWeekMatrixDot' + (done ? ' on' : '') + (wd.isToday ? ' today' : '') + '" data-cel-habit-day="' + c.id + '" data-date="' + wd.iso + '" title="' + esc(c.title) + ' — ' + wd.lbl + ' (' + wd.iso + ')">✓</button></td>';
+      return '<td><button type="button" class="cenWeekMatrixDot' + (done ? ' on' : '') + (wd.isToday ? ' today' : '') + '" data-day="' + wd.lbl + '" data-cel-habit-day="' + c.id + '" data-date="' + wd.iso + '" title="' + esc(c.title) + ' — ' + wd.lbl + ' (' + wd.iso + ')" aria-label="' + esc(c.title) + ' — ' + wd.lbl + ' (' + wd.iso + ')">✓</button></td>';
     }).join('');
     return '<tr style="--cel-color:' + color + ';">'
       + '<td><span class="cenWeekMatrixName" data-cel-edytuj="' + c.id + '" title="' + esc(c.title) + '"><span class="cenWeekMatrixColorDot"></span><span class="cenWeekMatrixNameTxt">' + esc(c.title) + '</span></span></td>'

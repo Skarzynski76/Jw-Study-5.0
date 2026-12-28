@@ -1717,6 +1717,13 @@ test('v884: kompaktowe okno celow, 3 karty w rzedzie, cele dotykowe zachowane',(
  assert(!/\.btn\[data-cel-cat\]\{[^}]*min-height:(3[0-9]|4[0-3])px/.test(seg),'Chipy nadal >=44 px');
  // telefon: jedna kolumna kart
  assert(seg.includes('@media (max-width:640px)'),'Reguly telefoniczne v884');
+ // przeglad tygodnia o polowe: nawyki w kolumnach, etykieta dnia na kropce
+ assert(seg.includes('przeglad tygodnia o polowe'),'Warstwa przegladu o polowe istnieje');
+ assert(seg.includes('grid-template-columns:repeat(auto-fit,minmax(min(100%,252px),1fr))'),'Nawyki przegladu w kolumnach obok siebie');
+ assert(seg.includes('.cenCeleWidok .cenWeekMatrixTable thead{display:none}'),'Naglowek tabeli nie zajmuje wysokosci');
+ assert(seg.includes('content:attr(data-day)'),'Etykieta dnia na kropce przegladu');
+ const modulCentrum=fs.readFileSync(path.join(root,'modul-centrum.js'),'utf8');
+ assert(modulCentrum.includes('data-day="\' + wd.lbl + \'"'),'Kropka przegladu ma data-day');
 });
 
 (async()=>{let failed=0;for(const t of tests){try{let timer;try{await Promise.race([Promise.resolve().then(t.fn),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Przekroczono czas testu')),10000);})]);}finally{clearTimeout(timer);}console.log('OK  '+t.name);}catch(e){failed++;console.error('FAIL '+t.name+'\n'+e.stack);}}console.log('\n'+(tests.length-failed)+'/'+tests.length+' testów OK');if(failed)process.exitCode=1;})();
