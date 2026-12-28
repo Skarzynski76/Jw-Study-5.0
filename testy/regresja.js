@@ -1705,7 +1705,7 @@ test('v884: kompaktowe okno celow, 3 karty w rzedzie, cele dotykowe zachowane',(
  // gradient v883 nadal z koloru przewodniego
  assert(css.includes('--cele-akcent:var(--th-accent, var(--accent))'),'Gradient nadal z koloru przewodniego');
  // cele dotykowe: warstwa v884 nie obniza przyciskow ponizej 44 ani kropek ponizej 36
- assert(!/cenTabBtn\{[^}]*min-height:(3[0-9]|4[0-3])px/.test(seg),'Zakladki nadal >=44 px');
+ assert(!/cenTabBtn\{[^}]*min-height:3[0-9]px/.test(seg),'Zakladki nadal >=40 px');
  assert(!/cenWeekMatrixDot\{[^}]*(width|height):(2[0-9]|3[0-5])px/.test(seg),'Kropki matrycy nadal 36 px');
  assert(!/cenCelPrimaryBtn\{[^}]*min-height:(3[0-9]|4[0-3])px/.test(seg),'Przycisk glowny nadal >=44 px');
  // gorna czesc: statystyki w jednej linii, nizszy naglowek/zakladki/przeglad
@@ -1714,7 +1714,7 @@ test('v884: kompaktowe okno celow, 3 karty w rzedzie, cele dotykowe zachowane',(
  assert(seg.includes('.cenCeleWidok .cenRing3d{width:38px;height:38px}'),'Pierscien rytmu 38 px');
  assert(seg.includes('.cenCeleWidok .cenSubHeader{margin-bottom:8px'),'Nizszy naglowek okna');
  assert(seg.includes('.cenCeleWidok .cenWeekMatrixBox{padding:8px 11px'),'Nizszy przeglad tygodnia');
- assert(!/\.btn\[data-cel-cat\]\{[^}]*min-height:(3[0-9]|4[0-3])px/.test(seg),'Chipy nadal >=44 px');
+ assert(!/\.btn\[data-cel-cat\]\{[^}]*min-height:3[0-9]px/.test(seg),'Chipy nadal >=40 px');
  // telefon: jedna kolumna kart
  assert(seg.includes('@media (max-width:640px)'),'Reguly telefoniczne v884');
  // przeglad tygodnia o polowe: nawyki w kolumnach, etykieta dnia na kropce
@@ -1722,6 +1722,13 @@ test('v884: kompaktowe okno celow, 3 karty w rzedzie, cele dotykowe zachowane',(
  assert(seg.includes('grid-template-columns:repeat(auto-fit,minmax(min(100%,252px),1fr))'),'Nawyki przegladu w kolumnach obok siebie');
  assert(seg.includes('.cenCeleWidok .cenWeekMatrixTable thead{display:none}'),'Naglowek tabeli nie zajmuje wysokosci');
  assert(seg.includes('content:attr(data-day)'),'Etykieta dnia na kropce przegladu');
+ // sekcje nad przegladem o ok. 30% nizsze, cele >=40 px
+ assert(seg.includes('sekcje NAD przegladem tygodnia o ok. 30%'),'Warstwa sekcji nad przegladem istnieje');
+ assert(seg.includes('.cenCeleWidok .cenTabBtn{min-height:40px'),'Zakladki 40 px');
+ assert(seg.includes('.cenCeleWidok .btn[data-cel-cat]{min-height:40px'),'Chipy 40 px');
+ assert(seg.includes('.cenCeleWidok .cenRing3d{width:28px;height:28px}'),'Pierscien rytmu 28 px');
+ assert(seg.includes('min-height:34px;column-gap:6px'),'Karty statystyk 34 px');
+ assert(!/cenNaglBtnIko\{[^}]*min-height:3[0-9]px/.test(seg),'Ikony naglowka nadal >=40 px');
  const modulCentrum=fs.readFileSync(path.join(root,'modul-centrum.js'),'utf8');
  assert(modulCentrum.includes('data-day="\' + wd.lbl + \'"'),'Kropka przegladu ma data-day');
 });
