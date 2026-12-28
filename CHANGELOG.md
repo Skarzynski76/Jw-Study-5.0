@@ -1,3 +1,11 @@
+## 5.0 — 2026-12-28 (Kompaktowe cele i nawyki — v884)
+
+- **Mniejsze okna w „Duchowe cele i nawyki”:** mniejsze paddingi kart statystyk i nawyków, mniejsze odstępy sekcji, niższe zakładki i chipy kategorii, mniejszy pierścień rytmu i ikony statystyk, węższe przyciski stopki karty. Siatka kart nawyków ma minimum 250 px zamiast 320 px, więc na iPadzie w poziomie znów mieszczą się trzy karty w jednym rzędzie, a całe okno wymaga znacznie mniej przewijania.
+- **Wygląd v883 zachowany:** miękki gradient z koloru przewodniego motywu, unoszące się karty i pastelowe kropki tygodnia bez zmian; zmiana motywu i własnego koloru nadal zmienia okno spójnie, w nocy i OLED ciemno.
+- **Czytelność i dotyk:** kompaktowość z paddingów i odstępów, nie z celów dotykowych — przyciski co najmniej 44 px, kropki matrycy tygodnia 36 px (v878 bez regresji), kontrast AA (v877 bez regresji), dolny pasek karty nawyku bez regresji.
+- **Testy:** regresja z nowym testem v884; praktyczny Chromium — 1180 dzień/noc (trzy karty w jednym rzędzie, pomiary przed/po), 820, 590 i 390 dzień/noc, cele dotykowe, kontrast, brak przepełnień i błędów, wykonanie nawyku działa.
+- Bez zmian: funkcje okna, cele i nawyki oraz ich historia, notatki i ich dane, synchronizacja, edytor i klawiatura, aktualizacja po zgodzie użytkownika (bez `skipWaiting`).
+
 ## 5.0 — 2026-12-28 (Miękki gradient celów i nawyków — v883)
 
 - **Wariant B okna „Duchowe cele i nawyki”:** miękki gradient górnej części okna przechodzący w tło, unoszące się karty statystyk i nawyków z miękkimi cieniami zamiast ciężkich ramek, pastelowe kropki tygodnia, duże zaokrąglenia i pigułkowe przyciski. Tylko wygląd tego okna; funkcje, dane, układ informacji i kolejność bez zmian, inne okna bez zmian.
