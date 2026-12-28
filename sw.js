@@ -1,6 +1,6 @@
 /* JW Study — Service Worker (Obsługa trybu offline) */
 const CACHE_PREFIX = 'jwstudy-' + encodeURIComponent(self.registration.scope) + '-';
-const BUILD = 'v881';
+const BUILD = 'v882';
 const CACHE = CACHE_PREFIX + BUILD;
 
 /* v865 (ciężki start): w precache zostaje tylko to, co potrzebne do
@@ -28,27 +28,27 @@ const CORE = [
    podczas instalacji PWA. Dzięki temu pierwszy start na telefonie nie wymaga
    od razu kilku megabajtów PDF/OCR/WASM. */
 const OPTIONAL = [
-  /* v866-v881: moduly i style sekcji importu/eksportu/kopii, map i historii wersji,
+  /* v866-v882: moduly i style sekcji importu/eksportu/kopii, map i historii wersji,
      synchronizacji, planow czytania, celow/nawykow i statystyk Centrum,
      narzedzi obrazow i kolorowania oraz silnik eksportu dokumentow.
-     Adres z wersja (?v=v881) sprawia, ze po aktualizacji stary modul nie przenosi
+     Adres z wersja (?v=v882) sprawia, ze po aktualizacji stary modul nie przenosi
      sie ze starego cache — pierwsze uzycie pobiera nowy. Dane planu
      „Zycie i sluzba Jezusa” i planow „Biblia chronologicznie” bez wersji:
      po aktualizacji przenosza sie ze starego cache, wiec offline dziala
      od razu; przy pierwszym uzyciu pobieraja sie raz i zostaja w cache. */
-  './modul-plikow.js?v=v881',
-  './export-engine.js?v=v881',
-  './modul-map.js?v=v881',
-  './modul-sync.js?v=v881',
-  './modul-planow.js?v=v881',
-  './modul-centrum.js?v=v881',
-  './modul-obrazow.js?v=v881',
-  './style-centrum.css?v=v881',
-  './style-plany.css?v=v881',
-  './style-sync.css?v=v881',
-  './style-pliki.css?v=v881',
-  './style-mapy.css?v=v881',
-  './style-obrazy.css?v=v881',
+  './modul-plikow.js?v=v882',
+  './export-engine.js?v=v882',
+  './modul-map.js?v=v882',
+  './modul-sync.js?v=v882',
+  './modul-planow.js?v=v882',
+  './modul-centrum.js?v=v882',
+  './modul-obrazow.js?v=v882',
+  './style-centrum.css?v=v882',
+  './style-plany.css?v=v882',
+  './style-sync.css?v=v882',
+  './style-pliki.css?v=v882',
+  './style-mapy.css?v=v882',
+  './style-obrazy.css?v=v882',
   './jesus-plan-data.js',
   './plan-chrono-data.js',
   './public/audio/las-ambient.mp3',

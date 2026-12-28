@@ -3273,9 +3273,11 @@ function renderCentrumWidok(){
     + '</div></div>'
     + '<div class="cenCompactLightPills">'
     + '<div class="cenCompactLightPill" data-cwidok="duchowe-cele">Zadania <strong style="color:#7c3aed;">' + doneHabitsToday + ' z ' + Math.max(activeHabits.length, celeAktywneCount) + ' dziś</strong></div>'
-    + '<div class="cenCompactLightPill" data-cwidok="centrum">Czytanie ' + (czyDzisCzytano
-        ? '<strong style="color:#059669;">✓ Wykonano' + (wybranePodsum.liczba > 1 ? (' (' + wybranePodsum.dzisWykonane + '/' + wybranePodsum.liczba + ')') : '') + '</strong>'
-        : '<strong style="color:#d97706;">' + (wybranePodsum.liczba > 1 ? (wybranePodsum.dzisWykonane + ' z ' + wybranePodsum.liczba + ' planów dziś') : 'Oczekuje') + '</strong>') + '</div>'
+    + '<div class="cenCompactLightPill" data-cwidok="centrum">Czytanie ' + (wybranePodsum.dzisRazem === 0
+        ? '<strong style="color:#2563eb;">🗓 Start: ' + esc(_centrPlanStartDataStr(wybranePodsum.najblizszyStart)) + '</strong>'
+        : czyDzisCzytano
+          ? '<strong style="color:#059669;">✓ Wykonano' + (wybranePodsum.dzisRazem > 1 ? (' (' + wybranePodsum.dzisWykonane + '/' + wybranePodsum.dzisRazem + ')') : '') + '</strong>'
+          : '<strong style="color:#d97706;">' + (wybranePodsum.dzisRazem > 1 ? (wybranePodsum.dzisWykonane + ' z ' + wybranePodsum.dzisRazem + ' planów dziś') : 'Oczekuje') + '</strong>') + '</div>'
     + (wybranePodsum.liczba > 1
         ? '<div class="cenCompactLightPill" data-cwidok="moje-plany">Plany <strong style="color:#059669;">' + wybranePodsum.liczba + ' wybrane</strong></div>'
         : '<div class="cenCompactLightPill" data-cwidok="czytanie-chronologiczne">Plan <strong style="color:#059669;">' + doneCount + '/' + totalDni + ' (' + pctRound + '%)</strong></div>')
@@ -3298,9 +3300,15 @@ function renderCentrumWidok(){
     const isAktywny = (p.plan.id === _centrAktywnyPlanId);
     const nastepnyHtml = p.ukonczony
       ? '<div class="cenPlanCardNext">🎉 <b>Plan ukończony</b> — wszystkie dni przeczytane.</div>'
-      : '<div class="cenPlanCardNext">Następny: <b>Dzień ' + p.cur + '</b>'
-        + (p.nastepny ? (' • ' + esc(p.nastepny)) : ' • otwórz plan, aby zobaczyć fragment')
-        + '</div>';
+      : p.przyszly
+        ? '<div class="cenPlanCardNext">🗓 <b>Start: ' + esc(_centrPlanStartDataStr(p.startISO)) + '</b> • zaczyna się za ' + p.zaDni + (p.zaDni === 1 ? ' dzień' : ' dni') + ' • Dzień 1: ' + esc(p.nastepny || 'otwórz plan, aby zobaczyć fragment') + '</div>'
+        : '<div class="cenPlanCardNext">Następny: <b>Dzień ' + p.cur + '</b>'
+          + (p.nastepny ? (' • ' + esc(p.nastepny)) : ' • otwórz plan, aby zobaczyć fragment')
+          + (p.zalegle > 0 ? (' • <b>zaległe dni: ' + p.zalegle + '</b>') : '')
+          + '</div>';
+    const startRowHtml = '<label class="cenPlanCardStart"><span>Data startu</span>'
+      + '<input type="date" data-cplan-start="' + p.plan.id + '" value="' + esc(p.startISO) + '" aria-label="Data startu planu ' + esc(p.plan.name) + '">'
+      + '</label>';
     return '<div class="cenExecCard ' + col.top + '" data-cwidok="czytanie-chronologiczne" data-cplan-otworz="' + p.plan.id + '" data-plan-karta="' + p.plan.id + '">'
       + '<div class="cenExecCardHead">'
       + '<div class="cenExecPed ' + col.ped + '"><div class="cenExecBook3d"></div></div>'
@@ -3322,6 +3330,7 @@ function renderCentrumWidok(){
       + '</div>'
       + '<div class="cenExecRing3d" style="background:' + pRing + ';"><div class="cenExecRing3dInner">' + pPctRound + '%</div></div>'
       + '</div>'
+      + startRowHtml
       + '<div class="cenPlanCardAkcje">'
       + '<button type="button" class="cenPlanCardBtn primary" data-cwidok="czytanie-chronologiczne" data-cplan-otworz="' + p.plan.id + '">Otwórz plan ›</button>'
       + '<button type="button" class="cenPlanCardBtn" data-cplan-przelacz-wybor="' + p.plan.id + '" title="Usuń kartę z widoku Centrum — postęp planu zostaje zapisany">Usuń z widoku</button>'

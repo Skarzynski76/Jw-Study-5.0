@@ -23967,7 +23967,7 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
 <header id="appHeader">
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v881</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v882</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -24022,13 +24022,13 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
   <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v881)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v882)">
         <img src="icon-192.png" width="44" height="44" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v881</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v882</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v881) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v881</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v882) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v882</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -26486,9 +26486,9 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v881";
+const APP_BUILD = "v882";
 const APP_BUILD_DATE = "2026-12-28";
-const APP_FULL_VERSION = "5.0 (v881)";
+const APP_FULL_VERSION = "5.0 (v882)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -52411,6 +52411,56 @@ function _centrPobierzPlanStartDate(planId){
   return calculatedStart;
 }
 
+/* v882: wybor daty startu planu. Data startu kazdego planu zapisuje sie
+   osobno (CentrumPlanStart_<id>, format RRRR-MM-DD) — ten sam klucz, ktory
+   dotad ustawial sie samoczynnie. Uzytkownik moze ja zmienic na karcie
+   planu w Centrum i na liscie planow, takze na date przyszla (plan
+   zaczyna sie wtedy dopiero tego dnia) albo przeszla (zaleglosci licza
+   sie od niej). Zmiana daty nie kasuje odhaczen. */
+function _centrPlanStartISO(planId){
+  const raw = lsGet(KP + "CentrumPlanStart_" + planId, null);
+  if(raw && /^\d{4}-\d{2}-\d{2}$/.test(String(raw))){
+    const d = new Date(raw + "T00:00:00");
+    if(!isNaN(d.getTime())) return String(raw);
+  }
+  return null;
+}
+function _centrUstawPlanStart(planId, iso){
+  if(!_centrZnaneIdPlanow().includes(planId)) return false;
+  if(!iso || !/^\d{4}-\d{2}-\d{2}$/.test(String(iso))) return false;
+  const d = new Date(iso + "T00:00:00");
+  if(isNaN(d.getTime()) || _centrFormatujDateISO(d) !== iso) return false;
+  lsSet(KP + "CentrumPlanStart_" + planId, iso);
+  if(typeof bumpDirty === "function") bumpDirty();
+  return true;
+}
+function _centrPlanStartInfo(planId){
+  const plan = _centrPobierzPlanData(planId);
+  const start = _centrPobierzPlanStartDate(plan.id);
+  const now = new Date();
+  now.setHours(0,0,0,0);
+  const calDay = Math.round((now.getTime() - start.getTime()) / 86400000) + 1;
+  const doneSet = _centrPobierzUkonczoneDni(plan.id);
+  let zalegle = 0;
+  if(calDay > 1){
+    const doDnia = Math.min(calDay - 1, plan.days || 0);
+    for(let d = 1; d <= doDnia; d++) if(!doneSet.has(d)) zalegle++;
+  }
+  return {
+    iso: _centrFormatujDateISO(start),
+    start: start,
+    calDay: calDay,
+    przyszly: calDay < 1,
+    zaDni: calDay < 1 ? (1 - calDay) : 0,
+    zalegle: zalegle
+  };
+}
+function _centrPlanStartDataStr(iso){
+  const d = new Date(String(iso) + "T00:00:00");
+  if(isNaN(d.getTime())) return String(iso || "");
+  return d.toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
 /* 7. Odczyt i zapis postępu użytkownika */
 function _centrPobierzUkonczoneDni(planId){
   planId = planId || _centrAktywnyPlanId || "chrono";
@@ -52566,6 +52616,10 @@ function _centrDodajPlanDoWybranych(id){
   if(_centrZnaneIdPlanow().includes(id) && !ids.includes(id)){
     ids.push(id);
     _centrZapiszWybranePlany(ids);
+    /* v882: dodany plan dostaje date startu od razu — dzis, a gdy ma juz
+       postep, date wyliczona z biezacego dnia (jak dotad). Uzytkownik
+       moze ja potem zmienic na karcie planu. */
+    if(!_centrPlanStartISO(id)) _centrPobierzPlanStartDate(id);
   }
   return ids;
 }
@@ -52586,6 +52640,7 @@ function _centrPrzelaczWybranyPlan(id){
   if(!_centrZnaneIdPlanow().includes(id)) return { ok: false, wybrany: false, ids: ids, powod: "nieznany" };
   ids.push(id);
   _centrZapiszWybranePlany(ids);
+  if(!_centrPlanStartISO(id)) _centrPobierzPlanStartDate(id);
   return { ok: true, wybrany: true, ids: ids };
 }
 function _centrPostepPlanu(id){
@@ -52601,11 +52656,15 @@ function _centrPostepPlanu(id){
       ? dzien.f.map(f => f.r).join(", ")
       : (dzien.t || "");
   }
+  const startInfo = _centrPlanStartInfo(plan.id);
   return {
     plan: plan, done: done, total: total,
     pct: total > 0 ? (done / total) * 100 : 0,
     cur: cur, nastepny: nastepny,
-    ukonczony: total > 0 && done >= total
+    ukonczony: total > 0 && done >= total,
+    startISO: startInfo.iso, przyszly: startInfo.przyszly,
+    zaDni: startInfo.zaDni, zalegle: startInfo.zalegle,
+    calDay: startInfo.calDay
   };
 }
 function _centrCzyDzisPlanWykonany(id){
@@ -52626,11 +52685,19 @@ function _centrCzyDzisPlanWykonany(id){
 function _centrPodsumowanieWybranychPlanow(){
   const ids = _centrWybranePlanyIds();
   const postepy = ids.map(id => _centrPostepPlanu(id));
-  const dzisWykonane = ids.filter(id => _centrCzyDzisPlanWykonany(id)).length;
+  /* v882: plan z przyszla data startu jeszcze sie nie zaczal — nie liczy
+     sie do dzisiejszego czytania ani jako zaleglosc. */
+  const dzisIds = ids.filter((id, i) => !postepy[i].przyszly);
+  const dzisWykonane = dzisIds.filter(id => _centrCzyDzisPlanWykonany(id)).length;
+  const przyszle = postepy.filter(p => p.przyszly);
   return {
     ids: ids, postepy: postepy, liczba: ids.length,
     dzisWykonane: dzisWykonane,
-    dzisWszystkie: ids.length > 0 && dzisWykonane === ids.length
+    dzisRazem: dzisIds.length,
+    dzisWszystkie: dzisIds.length > 0 && dzisWykonane === dzisIds.length,
+    najblizszyStart: przyszle.length
+      ? przyszle.slice().sort((a, b) => a.startISO < b.startISO ? -1 : 1)[0].startISO
+      : null
   };
 }
 
@@ -53137,6 +53204,14 @@ function _centrEksportDanych(){
     celeDeleted: celeDeletedArr,
     aktywnyPlan: lsGet(KP + "CentrumAktywnyPlan", null),
     wybranePlany: _centrWybranePlanyIds(),
+    datyStartu: (() => {
+      const map = {};
+      _centrZnaneIdPlanow().forEach(id => {
+        const iso = _centrPlanStartISO(id);
+        if(iso) map[id] = iso;
+      });
+      return map;
+    })(),
     curDay: lsGet(KP + "CentrumCurDay", null),
     curTemat: lsGet(KP + "CentrumCurTemat", null),
     widok: lsGet(CENTR_WIDOK_KLUCZ, null),
@@ -53394,6 +53469,18 @@ function _centrImportDanych(centrumData, tryb){
       });
       if(mergedWybrane.length !== curWybrane.length) _centrZapiszWybranePlany(mergedWybrane);
     }
+  }
+
+  // 5c. Daty startu planow (v882): kopia zastepujaca ustawia je dokladnie
+  // jak w pliku, laczenie uzupelnia brakujace (jak wybrane plany).
+  if(centrumData.datyStartu && typeof centrumData.datyStartu === "object"){
+    if(isReplace){
+      _centrZnaneIdPlanow().forEach(id => lsRem(KP + "CentrumPlanStart_" + id));
+    }
+    Object.keys(centrumData.datyStartu).forEach(id => {
+      const iso = centrumData.datyStartu[id];
+      if(isReplace || !_centrPlanStartISO(id)) _centrUstawPlanStart(id, iso);
+    });
   }
 
   if(isReplace){
@@ -54462,6 +54549,15 @@ function pokazChangelogModal(){
   if(bodyEl){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v882</span>
+          <span class="cl-ver-date">28 grudnia 2026</span>
+        </div>
+        <ul class="cl-list">
+          <li><b>Data startu planu:</b> każdy plan czytania ma własną datę startu, którą ustawisz na jego karcie w Centrum albo na liście planów. Możesz wybrać datę przyszłą (np. 1 stycznia) — plan zacznie się dopiero tego dnia i do tego czasu nie liczy się jako zaległość — albo przeszłą. Zmiana daty nie kasuje przeczytanych dni, a data zapisuje się w kopii i synchronizacji razem z postępem.</li>
+        </ul>
+      </div>
+      <div class="cl-ver">
         <div class="cl-ver-head">
           <span class="cl-ver-num">v881</span>
           <span class="cl-ver-tag latest">Najnowsza</span>
@@ -56239,7 +56335,7 @@ function renderEkranPowitalny(){
       + '<div class="cenHeroRing3d" style="background:' + heroRingGrad + ';"><div class="cenHeroRing3dInner">' + heroPctRound + '%</div></div>'
       + '<div>'
       + '<div style="font-size:10.5px;color:rgba(236,253,245,0.75);font-weight:750;text-transform:uppercase;letter-spacing:0.04em;">' + (_wybranePodsum.liczba > 1 ? ('Plany czytania (' + _wybranePodsum.liczba + ')') : 'Plan czytania') + '</div>'
-      + '<div style="font-size:13.5px;font-weight:800;color:#ffffff;">Dzień ' + curDzien + ' z ' + totalDni + (_wybranePodsum.liczba > 1 ? (' • dziś ' + _wybranePodsum.dzisWykonane + '/' + _wybranePodsum.liczba) : '') + '</div>'
+      + '<div style="font-size:13.5px;font-weight:800;color:#ffffff;">Dzień ' + curDzien + ' z ' + totalDni + (_wybranePodsum.dzisRazem > 1 ? (' • dziś ' + _wybranePodsum.dzisWykonane + '/' + _wybranePodsum.dzisRazem) : '') + '</div>'
       + '</div>'
       + '</div>'
       + '</div></div>'
@@ -56336,13 +56432,23 @@ function renderEkranPowitalny(){
         + '</div>';
     }
   } else {
-    const isPastDue = (curDzien < calDayForToday);
+    const _startInfoPow = _centrPlanStartInfo(curPlan.id);
+    const isPastDue = (!_startInfoPow.przyszly && curDzien < calDayForToday);
     const isAhead = (curDzien > calDayForToday);
 
     let btnText = '';
     let btnIcon = '📖';
 
-    if(isPastDue){
+    if(_startInfoPow.przyszly){
+      cardTagHtml = '<span class="cenWelcomeTag" style="background:rgba(59,130,246,0.12);color:#2563eb;font-weight:750;">🗓 Start: ' + esc(_centrPlanStartDataStr(_startInfoPow.iso)) + ' • zaczyna się za ' + _startInfoPow.zaDni + (_startInfoPow.zaDni === 1 ? ' dzień' : ' dni') + '</span>';
+      cardSubHtml = '<div style="font-size:13px;color:var(--muted);margin-bottom:16px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">'
+        + '<span>Dzień 1 z ' + totalDni + '</span>'
+        + '<span style="color:var(--border);">•</span>'
+        + '<span>Zaplanowany na: ' + planDayDateCap + '</span>'
+        + '</div>';
+      btnText = 'Oznacz Dzień 1 jako przeczytany z wyprzedzeniem';
+      btnIcon = '🗓';
+    } else if(isPastDue){
       cardTagHtml = '<span class="cenWelcomeTag" style="background:rgba(245,158,11,0.12);color:#d97706;font-weight:750;">⚠️ Zaległy fragment</span>';
       cardSubHtml = '<div style="font-size:13px;color:var(--muted);margin-bottom:16px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">'
         + '<span>Dzień ' + curDzien + ' z ' + totalDni + '</span>'
@@ -57334,7 +57440,22 @@ if($("centrum")){
     }
   });
 
+  $("centrum").addEventListener("change", ev=>{
+    const startInp = ev.target.closest ? ev.target.closest("[data-cplan-start]") : null;
+    if(startInp){
+      const pidStart = startInp.dataset.cplanStart;
+      const pInfoStart = _centrPobierzPlanData(pidStart);
+      if(_centrUstawPlanStart(pidStart, startInp.value)){
+        toast("Data startu planu „" + pInfoStart.name + "”: " + _centrPlanStartDataStr(startInp.value), "ok");
+      } else {
+        toast("Nie udało się ustawić daty startu.", "info");
+      }
+      rysujCentrum();
+    }
+  });
+
   $("centrum").addEventListener("click", async ev=>{
+    if(ev.target.closest && ev.target.closest("[data-cplan-start]")) return;
     const tdEdytuj = ev.target.closest("[data-cakcja='tekst-dzienny-edytuj']");
     if(tdEdytuj){ const f=$("tdFormularz"); if(f){ f.hidden=!f.hidden; if(!f.hidden){ const t=$("tdWersetInp"); if(t) t.focus(); } } return; }
     const tdZapisz = ev.target.closest("[data-cakcja='tekst-dzienny-zapisz']");
