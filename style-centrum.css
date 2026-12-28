@@ -5345,3 +5345,66 @@ html[data-theme="oled"] .cenCeleWidok .btn[data-cel-cat].primary{
   .cenCeleWidok .cenCelSecBtn{order:3;flex:1 1 30%}
   .cenCeleWidok .cenCelSecBtn[data-cel-kalendarz]{flex:0 0 40px}
 }
+
+/* v884 (dopelnienie): kompaktowa GORNA czesc okna celow
+   (zgloszenie Grzegorza 2026-12-28: "Ale te goorne okna tez
+   zmienisz"). Karty statystyk w jednej linii (ikona + etykieta +
+   liczba), nizszy naglowek, zakladki, chipy i przeglad tygodnia,
+   mniejsze odstepy sekcji. Cele dotykowe nadal >=44 px, kropki
+   matrycy 36 px, gradient/motyw v883 i kontrast AA bez zmian. */
+.cenCeleWidok{padding-top:10px}
+.cenCeleWidok .cenSubHeader{margin-bottom:8px;gap:8px}
+.cenCeleWidok .cenSubHeaderLewo{gap:9px}
+.cenCeleWidok .cenSubTytul{font-size:clamp(17px,1.9vw,20px);line-height:1.15}
+.cenCeleWidok .cenSubPodtytul{font-size:12px;margin-top:1px;line-height:1.25}
+.cenCeleWidok .cenSubWsteczBtn{padding:6px 12px;font-size:13px}
+.cenCeleWidok .cenNaglAkcje{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cenCeleWidok .cenFragBtnJW{padding:6px 13px;font-size:13px}
+.cenCeleWidok .cenCeleStatsRow{gap:8px;margin-bottom:8px}
+.cenCeleWidok .cenCeleStatTile{
+  padding:7px 11px;border-radius:16px;min-height:52px;
+  display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:8px;
+}
+.cenCeleWidok .cenCeleStatTop{display:contents}
+.cenCeleWidok .cenCeleStatIko{
+  width:28px !important;height:28px !important;
+  min-width:28px !important;min-height:28px !important;
+  max-width:28px !important;max-height:28px !important;
+}
+.cenCeleWidok .cenCeleStatIko svg{
+  width:15px !important;height:15px !important;
+  min-width:15px !important;min-height:15px !important;
+  max-width:15px !important;max-height:15px !important;
+}
+.cenCeleWidok .cenCeleStatIko{order:1}
+.cenCeleWidok .cenCeleStatLbl{font-size:11px;line-height:1.2;min-width:0;order:2}
+.cenCeleWidok .cenCeleStatVal{order:3}
+.cenCeleWidok .cenCeleStatVal{font-size:15px;white-space:nowrap}
+.cenCeleWidok .cenCeleStatTile:first-child{gap:9px !important}
+.cenCeleWidok .cenRing3d{width:38px;height:38px}
+.cenCeleWidok .cenRing3dIn{width:28px;height:28px;font-size:10px}
+.cenCeleWidok .cenCeleStatTile:first-child .cenCeleStatVal{font-size:14.5px !important}
+.cenCeleWidok>div:has(>.cenTabsRow){margin-bottom:6px !important;gap:6px !important}
+.cenCeleWidok .cenTabsRow{padding:2px}
+.cenCeleWidok .cenTabBtn{padding:6px 11px;font-size:13px}
+.cenCeleWidok .cenSzukajInp{font-size:12.5px}
+.cenCeleWidok>div:has(>.btn[data-cel-cat]){
+  padding-bottom:4px !important;margin-bottom:6px !important;gap:5px !important;
+}
+.cenCeleWidok .btn[data-cel-cat]{padding:6px 11px !important;font-size:12.5px}
+.cenCeleWidok .cenWeekMatrixBox{padding:8px 11px;border-radius:18px;margin-bottom:8px}
+.cenCeleWidok .cenWeekMatrixHead{margin-bottom:3px;gap:8px}
+.cenCeleWidok .cenWeekMatrixTitle{font-size:13px}
+.cenCeleWidok .cenWeekMatrixToggle{padding:5px 11px;font-size:12px}
+.cenCeleWidok .cenWeekMatrixTable th{padding:1px 4px 3px}
+.cenCeleWidok .cenWeekMatrixTable td{padding:2px 4px}
+@media (max-width:640px){
+  .cenCeleWidok{padding-top:8px}
+  .cenCeleWidok .cenCeleStatTile{padding:6px 9px;min-height:50px;column-gap:6px}
+  .cenCeleWidok .cenCeleStatLbl{font-size:10.5px}
+  .cenCeleWidok .cenCeleStatVal{font-size:14px}
+  .cenCeleWidok .cenRing3d{width:36px;height:36px}
+  .cenCeleWidok .cenRing3dIn{width:27px;height:27px}
+  .cenCeleWidok .cenTabBtn{padding:6px 9px;font-size:12.5px}
+  .cenCeleWidok .btn[data-cel-cat]{padding:6px 9px !important;font-size:12px}
+}

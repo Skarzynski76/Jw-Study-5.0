@@ -1708,6 +1708,13 @@ test('v884: kompaktowe okno celow, 3 karty w rzedzie, cele dotykowe zachowane',(
  assert(!/cenTabBtn\{[^}]*min-height:(3[0-9]|4[0-3])px/.test(seg),'Zakladki nadal >=44 px');
  assert(!/cenWeekMatrixDot\{[^}]*(width|height):(2[0-9]|3[0-5])px/.test(seg),'Kropki matrycy nadal 36 px');
  assert(!/cenCelPrimaryBtn\{[^}]*min-height:(3[0-9]|4[0-3])px/.test(seg),'Przycisk glowny nadal >=44 px');
+ // gorna czesc: statystyki w jednej linii, nizszy naglowek/zakladki/przeglad
+ assert(seg.includes('grid-template-columns:auto 1fr auto'),'Statystyki w jednej linii: ikona+etykieta+liczba');
+ assert(seg.includes('.cenCeleWidok .cenCeleStatTile{\n  padding:7px 11px'),'Kompaktowy padding statystyk');
+ assert(seg.includes('.cenCeleWidok .cenRing3d{width:38px;height:38px}'),'Pierscien rytmu 38 px');
+ assert(seg.includes('.cenCeleWidok .cenSubHeader{margin-bottom:8px'),'Nizszy naglowek okna');
+ assert(seg.includes('.cenCeleWidok .cenWeekMatrixBox{padding:8px 11px'),'Nizszy przeglad tygodnia');
+ assert(!/\.btn\[data-cel-cat\]\{[^}]*min-height:(3[0-9]|4[0-3])px/.test(seg),'Chipy nadal >=44 px');
  // telefon: jedna kolumna kart
  assert(seg.includes('@media (max-width:640px)'),'Reguly telefoniczne v884');
 });
