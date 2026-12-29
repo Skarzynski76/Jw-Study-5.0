@@ -2103,7 +2103,7 @@ test('v890: import programu wydarzenia z PDF (etap 2)',()=>{
  assert(jsC.includes('data-wyd-piesn'),'Chip piesni przy punkcie');
  assert(jsC.includes('1102016800'),'Docid spiewnika w adresie finder piesni');
  assert(jsC.includes('1102022960'),'Wyjatek docid piesni 160');
- assert(jsC.includes('data-szkic-piesn'),'Pole piesni w szkicu importu');
+ assert(!jsC.includes('data-szkic-piesn'),'Bez pola piesni w szkicu importu');
  const htmlP=fs.readFileSync(path.join(root,'index.html'),'utf8');
  assert(htmlP.includes('piesn: piesn'),'Pole piesni w normalizacji punktu');
  // wersja
@@ -2195,6 +2195,42 @@ test('v891: import prawdziwych programow PDF',()=>{
  assert(jsC.includes('dodaj-info'),'Reczne dodawanie piesni');
  assert(!jsC.includes('ℹ️ informacyjnie'),'Bez napisu informacyjnego przy piesni');
  assert(!jsC.includes('+ Pieśń/muzyka'),'Bez przycisku Piesn/muzyka');
+ // lekki szkic: bez pola piesni przy punkcie i bez strzalek
+ assert(!jsC.includes('punkt-gora')&&!jsC.includes('punkt-dol')
+   &&!jsC.includes('sesja-gora')&&!jsC.includes('sesja-dol')
+   &&!jsC.includes('szkic-punkt-gora')&&!jsC.includes('>↑<')&&!jsC.includes('>↓<'),
+   'Bez przyciskow strzalek w szkicu i programie');
+ assert(!jsC.includes('data-szkic-piesn'),
+   'Bez pola numeru piesni w szkicu: sam chip miedzy punktami');
+ assert(jsC.includes('data-wyd-uchwyt'),'Przestawianie punktow przeciąganiem za uchwyt');
+ const tp=ctx._wydParsujProgramPdf([
+  'Kongres regionalny 2027','2–4 lipca 2027','Sesja poranna',
+  '9:30 Wykład o radości, Pieśń 88 — Jan Kowalski',
+  '10:00 Drugi wykład','Pieśń 99'].join('\n'),'t.pdf');
+ const tpP=tp.sesje[0].punkty;
+ assert.equal(tpP[0].piesn,'','Piesn nie jest polem punktu z tytulu');
+ assert.equal(tpP[1].info,true,'Piesn z tytulu punktu to chip po punkcie');
+ assert.equal(tpP[1].piesn,'88','Numer chipa z tytulu punktu');
+ assert.equal(tpP[2].piesn,'','Piesn z linii pomocniczej nie jest polem punktu');
+ assert.equal(tpP[3].info,true,'Piesn z linii pomocniczej to chip po punkcie');
+ assert.equal(tpP[3].piesn,'99','Numer chipa z linii pomocniczej');
+ // migracja: stary punkt z polem piesn -> chip miedzy punktami
+ const ctxN={console,Date,Math,JSON,lsGet:()=>null,lsSet(){},KP:'jws'};
+ vm.createContext(ctxN);
+ vm.runInContext('const _CENTR_RODZAJE_WYDARZEN=["kongres","zgromadzenie","kurs","zebranie","inne"];'
+   +fn('_centrNowyIdWydarzenia')+fn('_centrCzyTytulInfoWydarzenia')
+   +fn('_centrNormPunktWydarzenia')+fn('_centrNormWydarzenie'),ctxN);
+ const mig=ctxN._centrNormWydarzenie({id:'wyd_3',nazwa:'Kongres',rodzaj:'kongres',
+   sesje:[{id:'ses_3',tytul:'Sesja',punkty:[
+     {id:'pkt_x',tytul:'Wykład',piesn:'88',notatkaGuid:'nota9'},
+     {id:'pkt_y',tytul:'Drugi wykład'}]}]});
+ const mp=mig.sesje[0].punkty;
+ assert.equal(mp.length,3,'Stare pole piesn wydzielone do chipa');
+ assert.equal(mp[0].piesn,'','Punkt bez pola piesn po migracji');
+ assert.equal(mp[0].notatkaGuid,'nota9','Notatka punktu zachowana w migracji');
+ assert.equal(mp[1].info,true,'Chip piesni miedzy punktami po migracji');
+ assert.equal(mp[1].piesn,'88','Numer chipa po migracji');
+ assert.equal(mp[2].tytul,'Drugi wykład','Kolejnosc punktow zachowana');
  // wersja
  const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
  assert(sw.includes("const BUILD = 'v891';"),'sw.js BUILD ma byc v891');

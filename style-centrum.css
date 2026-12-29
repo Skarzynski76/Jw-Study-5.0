@@ -5794,7 +5794,7 @@ html[data-theme="dark"] .cenWydTerazKropka,html[data-theme="oled"] .cenWydTerazK
 .cenWydPunkt.teraz{border-color:var(--cen-akcent);
   background:color-mix(in srgb,var(--cen-akcent) 8%,var(--cen-card-bg))}
 .cenWydPunkt.ukonczony .cenWydPunktTyt{color:var(--cen-text-muted)}
-.cenWydPunkt.cenWydPrzeciagany{position:relative;z-index:30;opacity:.97;
+.cenWydPunkt.cenWydPrzeciagany,.cenWydInfo.cenWydPrzeciagany{position:relative;z-index:30;opacity:.97;
   border-color:color-mix(in srgb,var(--cen-akcent) 45%,transparent)}
 .cenWydUchwyt{width:44px;min-width:44px;min-height:44px;border:none;background:transparent;cursor:grab;
   color:var(--cen-text-muted);font-size:17px;border-radius:12px;touch-action:none;align-self:flex-start}
@@ -5848,17 +5848,16 @@ html[data-theme="dark"] .cenWydUkonczonyZnak,html[data-theme="oled"] .cenWydUkon
 .cenWydSzkicSesjaTyt{flex:1;min-width:0;min-height:44px;padding:9px 12px;border-radius:12px;
   border:1px solid var(--cen-input-border);background:var(--cen-input-bg);
   color:var(--cen-input-color);font-size:14px;font-weight:800;font-family:inherit;box-sizing:border-box}
-.cenWydSzkicPunkt{display:grid;grid-template-columns:104px 1fr 1fr 92px auto;gap:8px;
+.cenWydSzkicPunkt{display:grid;grid-template-columns:104px 1fr 1fr auto;gap:8px;
   align-items:center;margin-bottom:8px}
 .cenWydSzkicPunkt input{min-height:44px;padding:9px 10px;border-radius:12px;
   border:1px solid var(--cen-input-border);background:var(--cen-input-bg);
   color:var(--cen-input-color);font-size:13.5px;font-family:inherit;box-sizing:border-box;width:100%}
-.cenWydSzkicPunktAkcje{display:inline-flex;gap:6px;align-items:center;grid-column:5;grid-row:1}
+.cenWydSzkicPunktAkcje{display:inline-flex;gap:6px;align-items:center;grid-column:4;grid-row:1}
 .cenWydSzkicPunkt input[data-szkic-tytul]{grid-column:2/4;grid-row:1}
-.cenWydSzkicPunkt input[data-szkic-piesn]{grid-column:4;grid-row:1}
 .cenWydSzkicPunkt input[data-szkic-mowca]{grid-column:2;grid-row:2}
-.cenWydSzkicPunkt input[data-szkic-wersety]{grid-column:3/6;grid-row:2}
-.cenWydSzkicPytania{grid-column:1/6;grid-row:3;min-height:44px;padding:9px 10px;
+.cenWydSzkicPunkt input[data-szkic-wersety]{grid-column:3/5;grid-row:2}
+.cenWydSzkicPytania{grid-column:1/5;grid-row:3;min-height:44px;padding:9px 10px;
   border-radius:12px;border:1px solid var(--cen-input-border);
   background:var(--cen-input-bg);color:var(--cen-input-color);
   font-size:13.5px;font-family:inherit;box-sizing:border-box;width:100%;resize:vertical}
@@ -5871,10 +5870,9 @@ html[data-theme="dark"] .cenWydUkonczonyZnak,html[data-theme="oled"] .cenWydUkon
 @media (max-width:640px){
   .cenWydSzkicPunkt{grid-template-columns:88px 1fr}
   .cenWydSzkicPunkt input[data-szkic-tytul]{grid-column:2;grid-row:1}
-  .cenWydSzkicPunkt input[data-szkic-piesn]{grid-column:2;grid-row:2}
-  .cenWydSzkicPunkt input[data-szkic-mowca]{grid-column:1/3;grid-row:3}
-  .cenWydSzkicPunkt input[data-szkic-wersety]{grid-column:1/3;grid-row:4}
-  .cenWydSzkicPunktAkcje{grid-column:1/3;grid-row:5}
-  .cenWydSzkicPytania{grid-column:1/3;grid-row:6}
+  .cenWydSzkicPunkt input[data-szkic-mowca]{grid-column:1/3;grid-row:2}
+  .cenWydSzkicPunkt input[data-szkic-wersety]{grid-column:1/3;grid-row:3}
+  .cenWydSzkicPunktAkcje{grid-column:1/3;grid-row:4}
+  .cenWydSzkicPytania{grid-column:1/3;grid-row:5}
   .cenWydSzkicAkcjePrawo{margin-left:0}
 }
