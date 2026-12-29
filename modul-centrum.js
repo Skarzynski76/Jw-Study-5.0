@@ -4779,9 +4779,10 @@ function _wydPunkty(w){
   (w.sesje || []).forEach(s => (s.punkty || []).forEach(p => out.push({ sesja: s, punkt: p })));
   return out;
 }
-/* v891: muzyka i piesni to wstawki informacyjne miedzy punktami
-   (flaga info), nie punkty programu: bez notatki, bez stanu
-   teraz/ukonczony i bez liczenia do postepu. */
+/* v891: napis „Muzyka i pieśń” nie jest punktem ani wpisem programu.
+   Między punktami zostaje wyłącznie chip pieśni z linkiem do JW Library
+   (flaga info + numer pieśni); czysta muzyka bez numeru jest pomijana.
+   Bez notatki, bez stanu teraz/ukończony i bez liczenia do postępu. */
 function _wydCzyInfo(p){ return !!(p && p.info); }
 function _wydPunktyWlasciwe(w){
   return _wydPunkty(w).filter(x => !_wydCzyInfo(x.punkt));
@@ -4895,19 +4896,18 @@ function _wydPunktFormularzHtml(punkt){
   const v = punkt || { godzina: "", tytul: "", mowca: "", wersety: "", piesn: "", pytania: "" };
   const info = _wydCzyInfo(punkt) || !!(_wydPunktFormularz && _wydPunktFormularz.info);
   return '<section class="cenWydForm cenWydFormPunkt" aria-label="'
-    + (info ? "Formularz wstawki informacyjnej" : "Formularz punktu programu") + '">'
+    + (info ? "Formularz pieśni" : "Formularz punktu programu") + '">'
     + '<div class="cenWydFormTyt">' + (info
-        ? (punkt ? "Edytuj wstawkę (pieśń/muzyka)" : "Nowa wstawka informacyjna (pieśń/muzyka)")
+        ? (punkt ? "Edytuj pieśń" : "Dodaj pieśń")
         : (punkt ? "Edytuj punkt" : "Nowy punkt programu")) + '</div>'
-    + (info ? '<div class="cenWydInfoOpis">Wstawka pokazuje się tylko informacyjnie '
-        + 'pomiędzy punktami, z linkiem do JW Library — bez notatki i bez postępu.</div>' : '')
+    + (info ? '<div class="cenWydInfoOpis">Między punktami pokaże się tylko '
+        + 'link do pieśni w JW Library — bez napisu „Muzyka i pieśń”, bez notatki i bez postępu.</div>' : '')
     + '<div class="cenWydFormSiatka">'
     + '<label class="cenWydPole"><span>Godzina</span>'
     + '<input id="wydInpPunktGodzina" type="time" value="' + esc(v.godzina || "") + '"></label>'
-    + '<label class="cenWydPole cenWydPoleSzer2"><span>' + (info ? "Treść wstawki" : "Tytuł punktu") + '</span>'
+    + (info ? '' : '<label class="cenWydPole cenWydPoleSzer2"><span>Tytuł punktu</span>'
     + '<input id="wydInpPunktTytul" type="text" value="' + esc(v.tytul)
-    + '" placeholder="' + (info ? "np. Pieśń nr 123 i modlitwa" : "np. Przemówienie przewodniczącego")
-    + '" autocomplete="off"></label>'
+    + '" placeholder="np. Przemówienie przewodniczącego" autocomplete="off"></label>')
     + (info ? '' : '<label class="cenWydPole"><span>Mówca</span>'
     + '<input id="wydInpPunktMowca" type="text" value="' + esc(v.mowca || "") + '" autocomplete="off"></label>')
     + '<label class="cenWydPole"><span>Pieśń (numer)</span>'
@@ -4923,7 +4923,7 @@ function _wydPunktFormularzHtml(punkt){
     + '<div class="cenWydFormAkcje">'
     + '<button type="button" class="cenWydBtn" data-wyd-akcja="anuluj-punkt">Anuluj</button>'
     + '<button type="button" class="cenWydBtn primary" data-wyd-akcja="zapisz-punkt">'
-    + (punkt ? "Zapisz zmiany" : (info ? "Dodaj wstawkę" : "Dodaj punkt")) + '</button></div></section>';
+    + (punkt ? "Zapisz zmiany" : (info ? "Dodaj pieśń" : "Dodaj punkt")) + '</button></div></section>';
 }
 function _wydWersetyChipy(wersety){
   const refs = String(wersety || "").split(/[;\n]/).map(s => s.trim()).filter(Boolean);
@@ -4950,23 +4950,22 @@ function _wydPiesniChipy(piesn){
     '<button type="button" class="cenWydWerset cenWydPiesn" data-wyd-piesn="' + nr
     + '" title="Otwórz pieśń ' + nr + ' w JW Library">🎵 Pieśń ' + nr + '</button>').join("") + '</span>';
 }
-/* Wstawka informacyjna (muzyka/piesn/przerwa) miedzy punktami:
-   tylko informacja z linkiem do JW Library, bez notatki i postepu. */
+/* Między punktami zostaje wyłącznie chip pieśni z linkiem do
+   JW Library. Napis „Muzyka i pieśń” ani czysta muzyka bez numeru
+   pieśni nie tworzą żadnego wpisu programu. */
 function _wydInfoHtml(w, sesja, punkt, idx, ile){
-  const ikona = /^muzyka/i.test(punkt.tytul) ? "🎼"
-    : (/^przerwa/i.test(punkt.tytul) ? "☕" : "🎵");
+  const chipy = _wydPiesniChipy(punkt.piesn);
+  if(!chipy) return "";
   return '<div class="cenWydInfo" data-wyd-wiersz="' + punkt.id + '">'
     + (punkt.godzina ? '<span class="cenWydGodzina">' + esc(punkt.godzina) + '</span>' : '')
-    + '<span class="cenWydInfoIkona" aria-hidden="true">' + ikona + '</span>'
-    + '<span class="cenWydInfoTyt">' + esc(punkt.tytul) + '</span>'
-    + _wydPiesniChipy(punkt.piesn)
+    + chipy
     + '<span class="cenWydInfoAkcje">'
     + '<button type="button" class="cenWydBtn iko" data-wyd-akcja="punkt-gora" data-wyd-sesja="' + sesja.id
     + '" data-wyd-punkt="' + punkt.id + '" ' + (idx === 0 ? "disabled " : "")
-    + 'title="Przenieś wstawkę wyżej" aria-label="Przenieś wstawkę wyżej">↑</button>'
+    + 'title="Przenieś pieśń wyżej" aria-label="Przenieś pieśń wyżej">↑</button>'
     + '<button type="button" class="cenWydBtn iko" data-wyd-akcja="punkt-dol" data-wyd-sesja="' + sesja.id
     + '" data-wyd-punkt="' + punkt.id + '" ' + (idx === ile - 1 ? "disabled " : "")
-    + 'title="Przenieś wstawkę niżej" aria-label="Przenieś wstawkę niżej">↓</button>'
+    + 'title="Przenieś pieśń niżej" aria-label="Przenieś pieśń niżej">↓</button>'
     + '<button type="button" class="cenWydBtn" data-wyd-akcja="edytuj-punkt" data-wyd-sesja="' + sesja.id
     + '" data-wyd-punkt="' + punkt.id + '">Edytuj</button>'
     + '<button type="button" class="cenWydBtn danger" data-wyd-akcja="usun-punkt" data-wyd-sesja="' + sesja.id
@@ -5069,7 +5068,7 @@ function centrWidokWydarzenie(id){
       + (sIdx === w.sesje.length - 1 ? "disabled " : "") + 'title="Przenieś sesję niżej" aria-label="Przenieś sesję niżej">↓</button>'
       + '<button type="button" class="cenWydBtn" data-wyd-akcja="edytuj-sesje" data-wyd-sesja="' + sesja.id + '">Edytuj</button>'
       + '<button type="button" class="cenWydBtn danger" data-wyd-akcja="usun-sesje" data-wyd-sesja="' + sesja.id + '">Usuń</button>'
-      + '<button type="button" class="cenWydBtn" data-wyd-akcja="dodaj-info" data-wyd-sesja="' + sesja.id + '">+ Pieśń/muzyka</button>'
+      + '<button type="button" class="cenWydBtn" data-wyd-akcja="dodaj-info" data-wyd-sesja="' + sesja.id + '">+ Pieśń</button>'
       + '<button type="button" class="cenWydBtn primary" data-wyd-akcja="dodaj-punkt" data-wyd-sesja="' + sesja.id + '">+ Punkt</button>'
       + '</div></div>';
     if(_wydSesjaFormularz && _wydSesjaFormularz.sesjaId === sesja.id)
@@ -5234,7 +5233,7 @@ if(typeof document !== "undefined" && !window._wydarzeniaInit){
       else if(akcja === "szkic-dodaj-punkt" && sz.sesje[si])
         sz.sesje[si].punkty.push({ godzina: "", tytul: "Nowy punkt", mowca: "", wersety: "", piesn: "", pytania: "" });
       else if(akcja === "szkic-dodaj-info" && sz.sesje[si])
-        sz.sesje[si].punkty.push({ godzina: "", tytul: "Pieśń nr ", mowca: "", wersety: "", piesn: "", pytania: "", info: true });
+        sz.sesje[si].punkty.push({ godzina: "", tytul: "", mowca: "", wersety: "", piesn: "", pytania: "", info: true });
       else if(akcja === "szkic-usun-punkt" && sz.sesje[si])
         sz.sesje[si].punkty.splice(pi, 1);
       else if((akcja === "szkic-punkt-gora" || akcja === "szkic-punkt-dol") && sz.sesje[si]){
@@ -5328,9 +5327,11 @@ if(typeof document !== "undefined" && !window._wydarzeniaInit){
     if(akcja === "edytuj-punkt"){ _wydPunktFormularz = { sesjaId: sesjaId, punktId: punktId }; rysujCentrum(); return; }
     if(akcja === "anuluj-punkt"){ _wydPunktFormularz = null; rysujCentrum(); return; }
     if(akcja === "zapisz-punkt"){
-      const tytul = val("wydInpPunktTytul");
-      if(!tytul){ toast("Wpisz tytuł punktu", "err"); return; }
       const czyInfo = !!(_wydPunktFormularz && _wydPunktFormularz.info);
+      const tytul = czyInfo ? "" : val("wydInpPunktTytul");
+      if(!czyInfo && !tytul){ toast("Wpisz tytuł punktu", "err"); return; }
+      if(czyInfo && !/\d{1,3}/.test(val("wydInpPunktPiesn"))){
+        toast("Wpisz numer pieśni — sama muzyka bez numeru nie jest dodawana", "err"); return; }
       const dane = {
         godzina: val("wydInpPunktGodzina"),
         tytul: tytul,
@@ -5363,11 +5364,12 @@ if(typeof document !== "undefined" && !window._wydarzeniaInit){
       const p = s && s.punkty.find(x => x.id === punktId);
       if(!p) return;
       const zgoda = typeof askConfirm === "function"
-        ? await askConfirm(_wydCzyInfo(p) ? "Usunąć wstawkę?" : "Usunąć punkt?",
-            (_wydCzyInfo(p) ? "Wstawka „<b>" : "Punkt „<b>") + esc(p.tytul) + "</b>” zniknie z programu. "
+        ? await askConfirm(_wydCzyInfo(p) ? "Usunąć pieśń?" : "Usunąć punkt?",
+            (_wydCzyInfo(p) ? "Link do pieśni" : "Punkt „<b>" + esc(p.tytul) + "</b>”")
+            + " zniknie z programu. "
             + (p.notatkaGuid ? "Jego notatka <b>zostanie</b> w notatkach." : ""),
-            { okLabel: _wydCzyInfo(p) ? "Usuń wstawkę" : "Usuń punkt", danger: true })
-        : confirm("Usunąć „" + p.tytul + "”?");
+            { okLabel: _wydCzyInfo(p) ? "Usuń pieśń" : "Usuń punkt", danger: true })
+        : confirm("Usunąć ten wpis z programu?");
       if(!zgoda) return;
       _wydMutuj(wydId, ev2 => {
         const s2 = ev2.sesje.find(x => x.id === sesjaId);
@@ -5590,10 +5592,14 @@ function _wydParsujProgramPdf(tekst, nazwaPliku){
     szkic.sesje.push(biezacaSesja); ostatniPunkt = null; return biezacaSesja;
   };
   const zapewnijSesje = () => biezacaSesja || nowaSesja(biezacyDzien || "Program");
-  const dodajPunkt = p => { zapewnijSesje().punkty.push(p);
+  const dodajPunkt = p => {
+    /* Napis „Muzyka i pieśń” nie jest punktem ani wpisem programu:
+       zostaje wyłącznie chip pieśni, a czysta muzyka bez numeru
+       pieśni jest pomijana jak napisy końcowe. */
+    if(p.info && !/\d{1,3}/.test(String(p.piesn || ""))) return null;
+    if(p.info) p.tytul = "";
+    zapewnijSesje().punkty.push(p);
     if(!p.info) ostatniPunkt = p; return p; };
-  /* Muzyka i piesni nie sa punktami programu: tylko wstawki
-     informacyjne miedzy punktami, z linkiem do JW Library. */
   const czyInfoTytul = t => {
     const s = czysc(t);
     return /^pie(?:ś|s)(?:ń|n)\s*(?:nr\.?\s*)?\d{1,3}(\s+i\s+(modlitwa|ogłoszenia|ogloszenia)(\s+i\s+(modlitwa|ogłoszenia|ogloszenia))?)?\s*\.?$/i.test(s)
@@ -5805,8 +5811,8 @@ function _wydSzkicHtml(){
     + '<div class="cenWydSzkicOpis">Z pliku „' + esc(sz.zrodlo || "PDF") + '” rozpoznano '
     + sz.sesje.length + ' ' + centrOdmiana(sz.sesje.length, "sesję", "sesje", "sesji")
     + ' i ' + ilePunktow + ' ' + centrOdmiana(ilePunktow, "punkt", "punkty", "punktów")
-    + (ileInfo ? '. Muzyka i pieśni (' + ileInfo + ') są tylko wstawkami informacyjnymi '
-      + 'pomiędzy punktami, z linkiem do JW Library' : '')
+    + (ileInfo ? '. Pieśni (' + ileInfo + ') są tylko linkami do JW Library '
+      + 'pomiędzy punktami, bez napisu „Muzyka i pieśń”' : '')
     + ' Popraw tytuły, godziny i mówców, usuń zbędne punkty albo przestaw je przyciskami ↑/↓. '
     + 'Wydarzenie powstanie dopiero po przycisku „Utwórz wydarzenie”.</div>'
     + '<label class="cenWydPole cenWydPoleSzer"><span>Nazwa wydarzenia</span>'
@@ -5838,12 +5844,10 @@ function _wydSzkicHtml(){
       if(p.info){
         h += '<div class="cenWydSzkicPunkt cenWydSzkicInfo">'
           + '<input type="time" data-szkic-godzina="' + si + ':' + pi + '" value="' + esc(p.godzina || "")
-          + '" aria-label="Godzina wstawki">'
-          + '<input type="text" class="cenWydSzkicTytul" data-szkic-tytul="' + si + ':' + pi
-          + '" value="' + esc(p.tytul) + '" aria-label="Treść wstawki informacyjnej" autocomplete="off">'
-          + '<span class="cenWydSzkicInfoZnak">ℹ️ informacyjnie' + _wydPiesniChipy(p.piesn) + '</span>'
+          + '" aria-label="Godzina pieśni">'
+          + _wydPiesniChipy(p.piesn)
           + '<input type="text" data-szkic-piesn="' + si + ':' + pi + '" value="' + esc(p.piesn || "")
-          + '" placeholder="Pieśń nr" aria-label="Numer pieśni wstawki" inputmode="numeric" autocomplete="off">'
+          + '" placeholder="Pieśń nr" aria-label="Numer pieśni" inputmode="numeric" autocomplete="off">'
           + akcjeSzkic + '</div>';
         return;
       }
@@ -5867,7 +5871,7 @@ function _wydSzkicHtml(){
       + '<button type="button" class="cenWydBtn" data-wyd-akcja="szkic-dodaj-punkt" data-szkic-sesja="'
       + si + '">+ Dodaj punkt</button>'
       + '<button type="button" class="cenWydBtn" data-wyd-akcja="szkic-dodaj-info" data-szkic-sesja="'
-      + si + '">+ Pieśń/muzyka</button></div></div>';
+      + si + '">+ Pieśń</button></div></div>';
   });
   h += '<div class="cenWydFormAkcje">'
     + '<button type="button" class="cenWydBtn" data-wyd-akcja="szkic-dodaj-sesje">+ Dodaj sesję</button>'
@@ -6078,9 +6082,9 @@ function _wydUtworzZeSzkicu(){
   if(!sz.nazwa){ toast("Wpisz nazwę wydarzenia", "err"); return; }
   const sesje = sz.sesje.map(s2 => ({
     id: _centrNowyIdWydarzenia("ses_"), tytul: s2.tytul || "Program",
-    punkty: s2.punkty.filter(p => p.tytul).map(p => ({
+    punkty: s2.punkty.filter(p => p.info ? /\d{1,3}/.test(String(p.piesn || "")) : p.tytul).map(p => ({
       id: _centrNowyIdWydarzenia("pkt_"), godzina: p.godzina || "",
-      tytul: p.tytul, mowca: p.mowca || "", wersety: p.wersety || "",
+      tytul: p.info ? "" : p.tytul, mowca: p.mowca || "", wersety: p.wersety || "",
       piesn: p.piesn || "", pytania: p.info ? "" : (p.pytania || ""),
       info: !!p.info, stan: "", notatkaGuid: ""
     }))

@@ -2000,14 +2000,17 @@ test('v890: program wydarzenia (etap 1)',()=>{
      {id:'pkt_c',tytul:'Wykład o muzyce w życiu chrześcijanina',stan:'teraz'},
      {id:'pkt_d',tytul:'Przerwa i muzyka'}]}]});
  const sp=stare.sesje[0].punkty;
- assert.equal(sp[0].info,true,'Stara Muzyka jako wstawka informacyjna');
+ assert.equal(sp[0].info,true,'Stara Muzyka nie jest punktem');
+ assert.equal(sp[0].tytul,'','Napis Muzyka znika, bez numeru piesni nic sie nie pokazuje');
  assert.equal(sp[0].stan,'','Wstawka bez stanu ukonczony');
- assert.equal(sp[1].info,true,'Stara piesn jako wstawka informacyjna');
+ assert.equal(sp[1].info,true,'Stara piesn tylko jako chip');
+ assert.equal(sp[1].tytul,'','Napis piesni znika, zostaje sam chip');
  assert.equal(sp[1].stan,'','Wstawka bez stanu teraz');
  assert.equal(sp[1].notatkaGuid,'nota1','Powiazana notatka starej piesni zachowana');
  assert.equal(sp[2].info,false,'Wyklad o muzyce zostaje punktem');
  assert.equal(sp[2].stan,'teraz','Prawdziwy punkt teraz zostaje');
- assert.equal(sp[3].info,true,'Przerwa z muzyka jako wstawka');
+ assert.equal(sp[3].info,true,'Przerwa z muzyka nie jest punktem');
+ assert.equal(sp[3].piesn,'','Przerwa z muzyka bez numeru piesni: nic sie nie pokazuje');
  assert.equal(ctx._centrNormWydarzenie({nazwa:'X',rodzaj:'cos',dataOd:'zla'}).rodzaj,'inne','Nieznany rodzaj -> inne');
  // wersja
  const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
@@ -2083,8 +2086,9 @@ test('v890: import programu wydarzenia z PDF (etap 2)',()=>{
   '9:30 Pieśń 123 i modlitwa','9:40 Wykład (Rzymian 12:12) — Jan Kowalski',
   'Pieśń nr 45','Sesja południowa','13:30 Pieśń 160','13:40 Drugi wykład',
   'Pieśń 7'].join('\n'),'x.pdf');
- assert.equal(ps.sesje[0].punkty.length,3,'Sesja: wstawka, punkt, wstawka');
- assert.equal(ps.sesje[0].punkty[0].info,true,'Piesn z modlitwa to wstawka informacyjna, nie punkt');
+ assert.equal(ps.sesje[0].punkty.length,3,'Sesja: chip piesni, punkt, chip piesni');
+ assert.equal(ps.sesje[0].punkty[0].info,true,'Piesn z modlitwa to sam chip, nie punkt');
+ assert.equal(ps.sesje[0].punkty[0].tytul,'','Bez napisu Muzyka i piesn przy chipie');
  assert.equal(ps.sesje[0].punkty[0].piesn,'123','Piesn z modlitwa rozpoznana');
  assert.equal(ps.sesje[0].punkty[1].info,undefined,'Wyklad zostaje prawdziwym punktem');
  assert.equal(ps.sesje[0].punkty[1].wersety,'Rzymian 12:12','Werset punktu do JW Library');
@@ -2101,7 +2105,7 @@ test('v890: import programu wydarzenia z PDF (etap 2)',()=>{
  assert(jsC.includes('1102022960'),'Wyjatek docid piesni 160');
  assert(jsC.includes('data-szkic-piesn'),'Pole piesni w szkicu importu');
  const htmlP=fs.readFileSync(path.join(root,'index.html'),'utf8');
- assert(htmlP.includes('piesn: String(p.piesn'),'Pole piesni w normalizacji punktu');
+ assert(htmlP.includes('piesn: piesn'),'Pole piesni w normalizacji punktu');
  // wersja
  const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
  assert(sw.includes("const BUILD = 'v891';"),'sw.js BUILD ma byc v890');
@@ -2163,11 +2167,11 @@ test('v891: import prawdziwych programow PDF',()=>{
  assert.equal(g.sesje[0].tytul,'Przed południem','Sesja przed poludniem');
  assert.equal(g.sesje[1].tytul,'Po południu','Sesja po poludniu');
  const wszystkie=g.sesje.flatMap(s2=>s2.punkty);
- assert.equal(wszystkie.length,11,'Punkty i wstawki, bez smieci');
+ assert.equal(wszystkie.length,9,'Punkty i same chipy piesni, bez smieci');
  assert.equal(wszystkie.filter(p2=>!p2.info).length,3,'Tylko 3 prawdziwe punkty');
- assert.equal(wszystkie.filter(p2=>p2.info).length,8,'8 wstawek: 2x muzyka i 6 piesni');
- assert(wszystkie.filter(p2=>p2.info).every(p2=>/^(Muzyka|Pieśń)/.test(p2.tytul)),
-   'Wstawki to tylko muzyka i piesnie');
+ assert.equal(wszystkie.filter(p2=>p2.info).length,6,'6 chipow piesni, czysta muzyka pominieta');
+ assert(wszystkie.filter(p2=>p2.info).every(p2=>p2.tytul===''&&/\d/.test(p2.piesn)),
+   'Bez napisu Muzyka i piesn, zostaja same chipy z numerem');
  assert.equal(wszystkie.map(p2=>p2.piesn).filter(Boolean).join(','),
    '12,45,67,89,101,160','Szesc piesni rozpoznanych');
  assert(wszystkie.some(p2=>p2.tytul.includes('Szczęśliwy jest ten')),
@@ -2186,9 +2190,11 @@ test('v891: import prawdziwych programow PDF',()=>{
  const symp=wszystkie.find(p2=>p2.tytul.startsWith('Sympozjum'));
  assert(symp.pytania.includes('• Prosty tryb życia'),'Podpunkty sympozjum przy punkcie');
  assert(jsC.includes('data-szkic-pytania'),'Pole pytan przy punkcie w szkicu');
- assert(jsC.includes('cenWydInfo'),'Wiersz informacyjny muzyki/piesni w programie');
- assert(jsC.includes('cenWydSzkicInfo'),'Wiersz informacyjny w szkicu importu');
- assert(jsC.includes('dodaj-info'),'Reczne dodawanie wstawki piesn/muzyka');
+ assert(jsC.includes('cenWydInfo'),'Sam chip piesni miedzy punktami w programie');
+ assert(jsC.includes('cenWydSzkicInfo'),'Sam chip piesni w szkicu importu');
+ assert(jsC.includes('dodaj-info'),'Reczne dodawanie piesni');
+ assert(!jsC.includes('ℹ️ informacyjnie'),'Bez napisu informacyjnego przy piesni');
+ assert(!jsC.includes('+ Pieśń/muzyka'),'Bez przycisku Piesn/muzyka');
  // wersja
  const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
  assert(sw.includes("const BUILD = 'v891';"),'sw.js BUILD ma byc v891');
