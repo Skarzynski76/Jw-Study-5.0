@@ -29260,7 +29260,8 @@ async function szkicOdzyskaj(card,n){
   if(!s) s=szkicAwaryjnyWczytaj(n.g);
   if(!s||s.g!==n.g) return false;
   const zapisanyH=sanitize(s.h||"");
-  const takiSam=(s.t||"").trim()===(n.t||"").trim() && zapisanyH===sanitize(n.h||esc(n.c||""));
+  const takiSam=(s.t||"").trim()===(n.t||"").trim() && (zapisanyH===sanitize(n.h||esc(n.c||""))
+    || htmlToPlain(zapisanyH).replace(/\s+/g," ").trim()===(n.c||"").replace(/\s+/g," ").trim());
   const czasSzkicu=Date.parse(s.ts||"")||0, czasNotatki=Date.parse(n.mo||"")||0;
   if(takiSam || (czasNotatki && czasSzkicu<=czasNotatki)){ szkicUsun(n.g); return false; }
   const tak=await askConfirm("Odzyskać niezapisany szkic?",
@@ -57511,6 +57512,7 @@ function rysujCentrumWnetrze306(el){
     + opakowana + '</div></div>';
   setHtml(el, html);
   if(typeof _centrInicjalizujAnimacjeSciezki === "function") _centrInicjalizujAnimacjeSciezki();
+  if(typeof _wydMontujOkno === "function") _wydMontujOkno();
 }
 
 /** Nagłówek mówi, jaki dziś dzień — Centrum ma być „na dziś", nie „ogólnie". */

@@ -2104,6 +2104,13 @@ test('v890: import programu wydarzenia z PDF (etap 2)',()=>{
  assert(jsC.includes('1102016800'),'Docid spiewnika w adresie finder piesni');
  assert(jsC.includes('1102022960'),'Wyjatek docid piesni 160');
  assert(!jsC.includes('data-szkic-piesn'),'Bez pola piesni w szkicu importu');
+ // wariant B: waski program, duze okno punktu obok
+ assert(jsC.includes('cenWydUklad')&&jsC.includes('cenWydProgramKol')&&jsC.includes('wydOknoPunktu'),
+   'Wariant B: uklad dwoch kolumn z oknem punktu');
+ assert(jsC.includes('wybierz-punkt')&&jsC.includes('_wydMontujOkno')&&jsC.includes('_wydZapiszOkno'),
+   'Wariant B: klikniecie tytulu przelacza okno, zapis automatyczny');
+ assert(fs.readFileSync(path.join(root,'style-centrum.css'),'utf8').includes('@media (min-width:1024px)')&&fs.readFileSync(path.join(root,'style-centrum.css'),'utf8').includes('minmax(300px,355px)'),
+   'Wariant B: waska kolumna programu od 1024px');
  const htmlP=fs.readFileSync(path.join(root,'index.html'),'utf8');
  assert(htmlP.includes('piesn: piesn'),'Pole piesni w normalizacji punktu');
  // wersja

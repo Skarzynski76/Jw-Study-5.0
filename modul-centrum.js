@@ -4762,6 +4762,8 @@ const _WYD_RODZAJE = {
 let _wydFormularz = null;      // {id?} edycja wydarzenia
 let _wydSesjaFormularz = null; // {sesjaId?}
 let _wydPunktFormularz = null; // {sesjaId, punktId?}
+let _wydWybrany = null; // {wydId, sesjaId, punktId} wariant B: okno punktu obok programu
+let _wydOknoNota = null; let _wydOknoTimer = null;
 
 function _wydDataStr(iso){
   if(!iso) return "";
@@ -4973,7 +4975,8 @@ function _wydPunktHtml(w, sesja, punkt, idx, ile){
   if(_wydCzyInfo(punkt)) return _wydInfoHtml(w, sesja, punkt, idx, ile);
   const nota = punkt.notatkaGuid && typeof notes !== "undefined"
     ? notes.find(n => n.g === punkt.notatkaGuid && !n.del) : null;
-  const stanKlasa = punkt.stan === "teraz" ? " teraz" : (punkt.stan === "ukonczony" ? " ukonczony" : "");
+  const stanKlasa = (punkt.stan === "teraz" ? " teraz" : (punkt.stan === "ukonczony" ? " ukonczony" : ""))
+    + (_wydWybrany && _wydWybrany.wydId === w.id && _wydWybrany.punktId === punkt.id ? " wybrany" : "");
   return '<article class="cenWydPunkt' + stanKlasa + '" data-wyd-punkt="' + punkt.id
     + '" data-wyd-wiersz="' + punkt.id + '">'
     + '<button type="button" class="cenWydUchwyt" data-wyd-uchwyt="' + punkt.id
@@ -4982,7 +4985,9 @@ function _wydPunktHtml(w, sesja, punkt, idx, ile){
     + '<div class="cenWydPunktTresc">'
     + '<div class="cenWydPunktGora">'
     + (punkt.godzina ? '<span class="cenWydGodzina">' + esc(punkt.godzina) + '</span>' : '')
-    + '<span class="cenWydPunktTyt">' + esc(punkt.tytul) + '</span>'
+    + '<button type="button" class="cenWydPunktTyt cenWydPunktTytBtn" data-wyd-akcja="wybierz-punkt"'
+    + ' data-wyd-id="' + w.id + '" data-wyd-sesja="' + sesja.id + '" data-wyd-punkt="' + punkt.id
+    + '" title="Otwórz okno tego punktu">' + esc(punkt.tytul) + '</button>'
     + (punkt.stan === "teraz" ? '<span class="cenWydTerazKropka">● teraz</span>' : '')
     + (punkt.stan === "ukonczony" ? '<span class="cenWydUkonczonyZnak">✓ ukończony</span>' : '')
     + '</div>'
@@ -5043,7 +5048,8 @@ function centrWidokWydarzenie(id){
       + 'a potem punkty programu z godziną, mówcą i wersetami.</div>'
       + '<button type="button" class="cenWydBtn primary" data-wyd-akcja="dodaj-sesje">+ Dodaj sesję</button></div>';
   }
-  tresc += w.sesje.map((sesja, sIdx) => {
+  tresc += '<div class="cenWydUklad"><div class="cenWydProgramKol">'
+    + w.sesje.map((sesja, sIdx) => {
     const sWlasciwe = sesja.punkty.filter(p => !_wydCzyInfo(p));
     const sUkonczone = sWlasciwe.filter(p => p.stan === "ukonczony").length;
     let html = '<section class="cenWydSesja" data-wyd-sesja-sekcja="' + sesja.id + '">'
@@ -5083,10 +5089,92 @@ function centrWidokWydarzenie(id){
     + esc(w.pytania || "") + '</textarea>'
     + '<div class="cenWydFormAkcje">'
     + '<button type="button" class="cenWydBtn primary" data-wyd-akcja="zapisz-pytania">Zapisz pytania</button>'
-    + '</div></section>';
+    + '</div></section></div>'
+    + '<aside class="cenWydOkno" id="wydOknoPunktu" aria-label="Okno punktu programu">'
+    + _wydOknoHtml(w) + '</aside></div>';
   return tresc;
 }
-function _wydNotatkaPunktu(w, sesja, punkt){
+
+/* v891 wariant B: wąski program po lewej, duże okno punktu po prawej
+   (tablet w poziomie). Kliknięcie tytułu punktu przełącza okno obok;
+   edytor to istniejąca karta notatki (noteCard + toggleEdit), więc
+   pasek narzędzi, bloki, wersety, multimedia i szkice działają jak
+   w pełnym ekranie. Zapis automatyczny przy pisaniu i przy przełączeniu. */
+function _wydSzeroki(){ return typeof window !== "undefined" && window.innerWidth >= 1024; }
+function _wydWybranyPunkt(w){
+  if(!_wydWybrany || _wydWybrany.wydId !== w.id) return null;
+  for(const s of w.sesje){ const p = s.punkty.find(x => x.id === _wydWybrany.punktId);
+    if(p && !_wydCzyInfo(p)) return { sesja: s, punkt: p }; }
+  return null;
+}
+function _wydOknoHtml(w){
+  const sel = _wydWybranyPunkt(w);
+  if(!sel) return '<div class="cenWydOknoPusto"><div class="cenWydPustoIko">📝</div>'
+    + '<div class="cenWydPustoTyt">Wybierz punkt programu</div>'
+    + '<div class="cenWydPustoOpis">Kliknij tytuł punktu po lewej, a jego notatka '
+    + 'otworzy się tutaj, obok programu.</div></div>';
+  const { sesja, punkt } = sel;
+  const idx = sesja.punkty.indexOf(punkt);
+  const sasiednie = [sesja.punkty[idx-1], sesja.punkty[idx+1]]
+    .filter(p => p && _wydCzyInfo(p) && p.piesn);
+  return '<div class="cenWydOknoNaglowek">'
+    + '<div class="cenWydOknoMeta">' + esc(sesja.tytul)
+    + (punkt.godzina ? ' • ' + esc(punkt.godzina) : '') + '</div>'
+    + '<div class="cenWydOknoTyt">' + esc(punkt.tytul) + '</div>'
+    + '<div class="cenWydPunktMeta">'
+    + (punkt.mowca ? '<span>🎙 ' + esc(punkt.mowca) + '</span>' : '')
+    + _wydWersetyChipy(punkt.wersety)
+    + sasiednie.map(p => _wydPiesniChipy(p.piesn)).join("")
+    + '</div>'
+    + (punkt.pytania ? '<div class="cenWydPytania"><b>Pytania powtórkowe:</b> '
+        + esc(punkt.pytania).replace(/\n/g, "<br>") + '</div>' : '')
+    + '</div><div class="cenWydOknoEdytor" id="wydOknoEdytor"></div>';
+}
+function _wydZapiszOkno(){
+  const pane = document.getElementById("wydOknoPunktu");
+  const card = pane && pane.querySelector(".ncard.editing");
+  const n = _wydOknoNota;
+  if(!card || !n) return;
+  const titleEl = card.querySelector(".ntitle"), contEl = card.querySelector(".ncontent");
+  if(!contEl) return;
+  if(typeof przPrzenumeruj === "function") przPrzenumeruj(contEl);
+  let clean = sanitize(contEl.innerHTML), plain = htmlToPlain(clean);
+  if(plain.trim() === "Brak dodatkowej treści"){ clean = ""; plain = ""; }
+  const tytul = titleEl ? titleEl.textContent.trim() : n.t;
+  if(clean === n.h && plain === n.c && tytul === n.t) return;
+  n.t = tytul; n.h = clean; n.c = plain;
+  if(typeof markDirty === "function") markDirty(n); else if(typeof saveNote === "function") saveNote(n);
+  if(typeof szkicUsun === "function") szkicUsun(n.g);
+  const stan = card.querySelector(".editbar .editSaveState");
+  if(stan){ stan.dataset.state = "saved"; stan.textContent = "Zapisano"; }
+}
+function _wydMontujOkno(){
+  const pane = document.getElementById("wydOknoPunktu");
+  if(!pane || !_wydSzeroki()) return;
+  const w = _wydZnajdz(_centrWybraneWydarzenieId);
+  const sel = w && _wydWybranyPunkt(w);
+  const host = document.getElementById("wydOknoEdytor");
+  if(!sel || !host) return;
+  const nota = _wydNotatkaPunktu(w, sel.sesja, sel.punkt, false);
+  if(!nota || typeof noteCard !== "function") return;
+  _wydOknoNota = nota;
+  host.innerHTML = "";
+  const card = noteCard(nota);
+  card.classList.add("cenWydOknoKarta");
+  host.appendChild(card);
+  /* Szkic awaryjny o tej samej treści co zapisana notatka (autosave okna)
+     nie ma pytać o odzyskanie przy każdym otwarciu punktu. */
+  const wlacz = () => { if(typeof toggleEdit === "function" && !card.classList.contains("editing"))
+    toggleEdit(card, nota); };
+  if(typeof szkicUsun === "function" && typeof sanitize === "function"){
+    Promise.resolve(szkicUsun(nota.g)).then(wlacz, wlacz);
+  } else wlacz();
+  card.addEventListener("input", () => {
+    clearTimeout(_wydOknoTimer);
+    _wydOknoTimer = setTimeout(_wydZapiszOkno, 700);
+  });
+}
+function _wydNotatkaPunktu(w, sesja, punkt, otworz){
   let nota = punkt.notatkaGuid && typeof notes !== "undefined"
     ? notes.find(n => n.g === punkt.notatkaGuid && !n.del) : null;
   if(!nota && typeof notes !== "undefined"){
@@ -5100,7 +5188,7 @@ function _wydNotatkaPunktu(w, sesja, punkt){
         const p = s && s.punkty.find(x => x.id === punkt.id);
         if(p) p.notatkaGuid = nota.g;
       });
-    if(typeof selectNote === "function") selectNote(nota.g);
+    if(otworz !== false && typeof selectNote === "function") selectNote(nota.g);
     return nota;
   }
   if(typeof createNote !== "function") return null;
@@ -5130,7 +5218,7 @@ function _wydNotatkaPunktu(w, sesja, punkt){
     if(p) p.notatkaGuid = nota.g;
   });
   toast("Utworzono notatkę punktu „" + punkt.tytul + "”", "ok");
-  if(typeof selectNote === "function") selectNote(nota.g);
+  if(otworz !== false && typeof selectNote === "function") selectNote(nota.g);
   return nota;
 }
 async function _wydUsunWydarzenie(id){
@@ -5210,6 +5298,7 @@ if(typeof document !== "undefined" && !window._wydarzeniaInit){
     const btn = ev.target && ev.target.closest ? ev.target.closest("[data-wyd-akcja]") : null;
     if(!btn || btn.disabled) return;
     const akcja = btn.dataset.wydAkcja;
+    if(akcja !== "wybierz-punkt") _wydZapiszOkno();
     const wydId = btn.dataset.wydId || _centrWybraneWydarzenieId;
     const sesjaId = btn.dataset.wydSesja;
     const punktId = btn.dataset.wydPunkt;
@@ -5378,11 +5467,15 @@ if(typeof document !== "undefined" && !window._wydarzeniaInit){
       });
       return;
     }
-    if(akcja === "punkt-notatka"){
+    if(akcja === "punkt-notatka" || akcja === "wybierz-punkt"){
       const w = _wydZnajdz(wydId);
       const s = w && w.sesje.find(x => x.id === sesjaId);
       const p = s && s.punkty.find(x => x.id === punktId);
-      if(w && s && p && !_wydCzyInfo(p)) _wydNotatkaPunktu(w, s, p);
+      if(!w || !s || !p || _wydCzyInfo(p)) return;
+      _wydZapiszOkno();
+      _wydWybrany = { wydId: w.id, sesjaId: s.id, punktId: p.id };
+      if(_wydSzeroki()){ rysujCentrum(); }
+      else _wydNotatkaPunktu(w, s, p);
       return;
     }
     if(akcja === "zapisz-pytania"){
