@@ -14057,7 +14057,7 @@ blockquote.callout-werset{
 .ncontent > div.callout-goal{--callout:#2563eb;--callout-icon:"🎯"}
 .ncontent > div.callout-gem{--callout:#8b5cf6;--callout-icon:"💎"}
 .ncontent > div.callout-important{--callout:#d97706;--callout-icon:"❗"}
-.ncontent > div.callout-conclusion{--callout:#059669;--callout-icon:"✓"}
+.ncontent > div.callout-conclusion{--callout:#a16207;--callout-icon:"✓"}
 .ncontent > div.callout-question{--callout:#0284c7;--callout-icon:"❓"}
 .ncontent > div.callout-example{--callout:#7c3aed;--callout-icon:"💡"}
 .fsBreadcrumbs{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);margin-bottom:8px;font-weight:500;user-select:none;max-width:var(--fsMax,960px);width:100%}
@@ -23588,7 +23588,12 @@ html[data-theme="oled"] #search::placeholder{color:#9db3a6 !important;opacity:1}
 .ncontent div.callout-goal{--callout:#4f46e5;--callout-icon:"\1F3AF"}
 .ncontent div.callout-gem{--callout:#0d9488;--callout-icon:"\1F48E"}
 .ncontent div.callout-important{--callout:#dc2626;--callout-icon:"\2757"}
-.ncontent div.callout-conclusion{--callout:#059669;--callout-icon:"\2713"}
+/* v892: Wniosek w odcieniu zoltym (Klejnot zostaje teal). */
+.ncontent div.callout-conclusion{--callout:#a16207;--callout-icon:"\2713";
+  background:color-mix(in srgb,#eab308 17%,var(--panel))}
+html[data-theme="dark"] .ncontent div.callout-conclusion,
+html[data-theme="oled"] .ncontent div.callout-conclusion{
+  background:color-mix(in srgb,#eab308 21%,var(--panel))}
 .ncontent div.callout-question{--callout:#d97706;--callout-icon:"\2753"}
 .ncontent div.callout-example{--callout:#2563eb;--callout-icon:"\1F4A1"}
 html[data-theme="dark"] .ncontent div.callout,
@@ -23605,9 +23610,9 @@ html[data-theme="oled"] .ncontent div.callout::before{
 }
 /* Stare klasy bez klasy bazowej .callout (np. z czytnika) tez maja wyglad. */
 .ncontent div.callout-idea{
-  margin:18px 0;padding:13px 16px;border:1px solid rgba(5,150,105,.38);
-  border-left:4px solid #059669;border-radius:12px;
-  background:color-mix(in srgb,#059669 9%,var(--panel));
+  margin:18px 0;padding:13px 16px;border:1px solid rgba(161,98,7,.42);
+  border-left:4px solid #a16207;border-radius:12px;
+  background:color-mix(in srgb,#eab308 17%,var(--panel));
 }
 
 /* v854: graficzne ikony blokow w menu wstawiania — kolorowy kafelek SVG
@@ -23623,7 +23628,7 @@ html[data-theme="oled"] .ncontent div.callout::before{
 #ebPop .calloutIco-goal{--callout:#4f46e5}
 #ebPop .calloutIco-gem{--callout:#0d9488}
 #ebPop .calloutIco-important{--callout:#dc2626}
-#ebPop .calloutIco-conclusion{--callout:#059669}
+#ebPop .calloutIco-conclusion{--callout:#a16207}
 #ebPop .calloutIco-question{--callout:#d97706}
 #ebPop .calloutIco-example{--callout:#2563eb}
 </style>
@@ -23975,7 +23980,7 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
 <header id="appHeader">
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v891</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v892</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -24030,13 +24035,13 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
   <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v891)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v892)">
         <img src="icon-192.png" width="44" height="44" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v891</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v892</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v891) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v891</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v892) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v892</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -26494,9 +26499,9 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v891";
+const APP_BUILD = "v892";
 const APP_BUILD_DATE = "2026-12-29";
-const APP_FULL_VERSION = "5.0 (v891)";
+const APP_FULL_VERSION = "5.0 (v892)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -53077,6 +53082,10 @@ function _centrNormPunktWydarzenia(p){
   const tytul = String(p.tytul || "").trim().slice(0,300);
   const info = p.info === true ||
     (p.info === undefined && _centrCzyTytulInfoWydarzenia(tytul));
+  /* v892: sympozjum to naglowek grupy (bez notatki i bez postepu),
+     a jego czesci to wlasciwe punkty z wlasna notatka. */
+  const sympozjum = p.sympozjum === true && !info;
+  const czescSympozjum = p.czescSympozjum === true && !info && !sympozjum;
   if(!tytul && !info) return null;
   let piesn = String(p.piesn || "").trim().slice(0,100);
   if(info && !/\d{1,3}/.test(piesn)){
@@ -53092,7 +53101,11 @@ function _centrNormPunktWydarzenia(p){
     piesn: piesn,
     pytania: String(p.pytania || "").slice(0,4000),
     info: info,
-    stan: (!info && (p.stan === "teraz" || p.stan === "ukonczony")) ? p.stan : "",
+    sympozjum: sympozjum,
+    czescSympozjum: czescSympozjum,
+    sympozjumTytul: czescSympozjum
+      ? String(p.sympozjumTytul || "").trim().slice(0,300) : "",
+    stan: (!info && !sympozjum && (p.stan === "teraz" || p.stan === "ukonczony")) ? p.stan : "",
     notatkaGuid: String(p.notatkaGuid || "").slice(0,120)
   };
 }
@@ -53114,19 +53127,46 @@ function _centrNormWydarzenie(w){
            prawdziwy punkt miał numer pieśni, dostają osobny chip
            pomiędzy punktami (zaraz po punkcie), bez utraty danych. */
         .flatMap(p => {
-          if(p.info || !/\d{1,3}/.test(String(p.piesn || ""))) return [p];
+          if(p.info || p.sympozjum || !/\d{1,3}/.test(String(p.piesn || ""))) return [p];
           const chip = { id: (p.id + "_piesn").slice(0,80), godzina: "",
             tytul: "", mowca: "", wersety: "", piesn: p.piesn,
-            pytania: "", info: true, stan: "", notatkaGuid: "" };
+            pytania: "", info: true, sympozjum: false, czescSympozjum: false,
+            sympozjumTytul: "", stan: "", notatkaGuid: "" };
           p.piesn = "";
           return [p, chip];
+        })
+        /* v892 migracja: stare sympozjum z czesciami • w polu pytan
+           (v889-v891) rozdziela sie na naglowek grupy i czesci
+           z wlasnymi notatkami; notatka i stan przechodza na
+           pierwsza czesc, pytania powtorkowe na ostatnia. */
+        .flatMap(p => {
+          if(p.info || p.sympozjum || p.czescSympozjum) return [p];
+          if(!/^sympozjum\b/i.test(p.tytul)) return [p];
+          const linie = String(p.pytania || "").split("\n");
+          const czesci = linie.filter(l => /^[•·-]\s+/.test(l.trim()));
+          if(!czesci.length) return [p];
+          const reszta = linie.filter(l => !/^[•·-]\s+/.test(l.trim()))
+            .join("\n").trim();
+          const out = [Object.assign({}, p, { sympozjum: true,
+            czescSympozjum: false, sympozjumTytul: "", stan: "",
+            pytania: "", notatkaGuid: "" })];
+          czesci.forEach((l, i) => out.push({
+            id: (p.id + "_cz" + (i + 1)).slice(0,80), godzina: "",
+            tytul: l.trim().replace(/^[•·-]\s+/, ""), mowca: "",
+            wersety: "", piesn: "",
+            pytania: i === czesci.length - 1 ? reszta : "",
+            info: false, sympozjum: false, czescSympozjum: true,
+            sympozjumTytul: p.tytul,
+            stan: i === 0 ? p.stan : "",
+            notatkaGuid: i === 0 ? p.notatkaGuid : "" }));
+          return out;
         })
     };
   }).filter(Boolean);
   /* Punkt "teraz" jest jeden w calym wydarzeniu (wstawki info nigdy). */
   let terazWidziany = false;
   sesje.forEach(s => s.punkty.forEach(p => {
-    if(p.info) p.stan = "";
+    if(p.info || p.sympozjum) p.stan = "";
     else if(p.stan === "teraz"){ if(terazWidziany) p.stan = ""; terazWidziany = true; }
   }));
   return {
@@ -54796,6 +54836,15 @@ function pokazChangelogModal(){
   const bodyEl = document.getElementById("changelogModalBody");
   if(bodyEl){
     bodyEl.innerHTML = `
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v892</span>
+          <span class="cl-ver-date">29 grudnia 2026</span>
+        </div>
+        <ul class="cl-list">
+          <li><b>Import bez okna roboczego i sympozjum:</b> po wskazaniu programu w PDF wydarzenie tworzy się od razu i otwiera w widoku B — program po lewej, okno punktu po prawej, pierwszy punkt wybrany. Nie ma już formularza ani okna roboczego; nazwę i datę poprawisz w menu ••• wydarzenia, a mówcę i wersety każdego punktu wpisujesz u góry okna punktu — zapisują się automatycznie i pokazują przy punkcie na liście. Sympozjum jest teraz grupą: nagłówek „Sympozjum: …”, a pod nim wcięte części, każda z własną notatką — kliknięcie części otwiera jej okno obok programu, a postęp liczy części. Części rozpoznają się z punktorów • i z punktów o godzinach pod nagłówkiem sympozjum; stare wydarzenia z częściami w polu pytań rozdzielają się same, bez utraty notatek. Blok „Wniosek” ma teraz miękkie żółte tło i bursztynowy nagłówek, wyraźnie inny niż tealowy „Klejnot duchowy” — w oknie punktu, edytorze, czytniku, eksporcie i druku, w każdym motywie.</li>
+        </ul>
+      </div>
       <div class="cl-ver-card">
         <div class="cl-ver-head">
           <span class="cl-ver-num">v891</span>
