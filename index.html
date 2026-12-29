@@ -23975,7 +23975,7 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
 <header id="appHeader">
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v890</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v891</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -24030,13 +24030,13 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
   <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v890)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v891)">
         <img src="icon-192.png" width="44" height="44" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v890</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v891</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v890) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v890</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v891) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v891</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -26494,9 +26494,9 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v890";
+const APP_BUILD = "v891";
 const APP_BUILD_DATE = "2026-12-29";
-const APP_FULL_VERSION = "5.0 (v890)";
+const APP_FULL_VERSION = "5.0 (v891)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -53059,10 +53059,23 @@ const _CENTR_RODZAJE_WYDARZEN = ["kongres","zgromadzenie","kurs","zebranie","inn
 function _centrNowyIdWydarzenia(pref){
   return pref + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2,8);
 }
+/* v891: muzyka i piesni nie sa punktami programu, tylko wstawkami
+   informacyjnymi miedzy punktami (flaga info, link do JW Library,
+   bez notatki i bez postepu). Stare wydarzenia z v889/v890, w ktorych
+   piesn/muzyka byla punktem, sa rozpoznawane po tytule i wyswietlane
+   informacyjnie; dane (w tym powiazana notatka) zostaja bez utraty. */
+function _centrCzyTytulInfoWydarzenia(tytul){
+  const t = String(tytul || "").trim();
+  return /^pie(?:ś|s)(?:ń|n)\s*(?:nr\.?\s*)?\d{1,3}(\s+i\s+(modlitwa|ogłoszenia|ogloszenia)(\s+i\s+(modlitwa|ogłoszenia|ogloszenia))?)?\s*\.?$/i.test(t)
+    || /^muzyka(\s+(wstępna|wstepna|końcowa|koncowa|i\s+pie(?:ś|s)(?:ń|n).*))?\s*\.?$/i.test(t)
+    || /^przerwa(\s+.*(muzyk|pie(?:ś|s)(?:ń|n)).*)?\s*\.?$/i.test(t);
+}
 function _centrNormPunktWydarzenia(p){
   if(!p || typeof p !== "object") return null;
   const tytul = String(p.tytul || "").trim().slice(0,300);
   if(!tytul) return null;
+  const info = p.info === true ||
+    (p.info === undefined && _centrCzyTytulInfoWydarzenia(tytul));
   return {
     id: String(p.id || _centrNowyIdWydarzenia("pkt_")).slice(0,80),
     godzina: String(p.godzina || "").trim().slice(0,20),
@@ -53071,7 +53084,8 @@ function _centrNormPunktWydarzenia(p){
     wersety: String(p.wersety || "").trim().slice(0,500),
     piesn: String(p.piesn || "").trim().slice(0,100),
     pytania: String(p.pytania || "").slice(0,4000),
-    stan: (p.stan === "teraz" || p.stan === "ukonczony") ? p.stan : "",
+    info: info,
+    stan: (!info && (p.stan === "teraz" || p.stan === "ukonczony")) ? p.stan : "",
     notatkaGuid: String(p.notatkaGuid || "").slice(0,120)
   };
 }
@@ -53091,10 +53105,11 @@ function _centrNormWydarzenie(w){
         .map(_centrNormPunktWydarzenia).filter(Boolean)
     };
   }).filter(Boolean);
-  /* Punkt "teraz" jest jeden w calym wydarzeniu. */
+  /* Punkt "teraz" jest jeden w calym wydarzeniu (wstawki info nigdy). */
   let terazWidziany = false;
   sesje.forEach(s => s.punkty.forEach(p => {
-    if(p.stan === "teraz"){ if(terazWidziany) p.stan = ""; terazWidziany = true; }
+    if(p.info) p.stan = "";
+    else if(p.stan === "teraz"){ if(terazWidziany) p.stan = ""; terazWidziany = true; }
   }));
   return {
     id: String(w.id || _centrNowyIdWydarzenia("wyd_")).slice(0,80),
@@ -54763,6 +54778,15 @@ function pokazChangelogModal(){
   const bodyEl = document.getElementById("changelogModalBody");
   if(bodyEl){
     bodyEl.innerHTML = `
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v891</span>
+          <span class="cl-ver-date">29 grudnia 2026</span>
+        </div>
+        <ul class="cl-list">
+          <li><b>Import prawdziwych programów PDF:</b> programy kongresów i zgromadzeń pobrane ze strony jw.org zapisują polskie znaki w nietypowy sposób, przez co import gubił pieśni i psuł tytuły („Pie s n”, „Szcz© sliwy”). Teraz aplikacja łączy rozdzielone litery i naprawia znaki przed ułożeniem szkicu, więc „Pieśń nr 7 i modlitwa” i „Szczęśliwy jest ten…” rozpoznają się poprawnie, a pieśni znów są odnośnikami do JW Library. Nagłówki „PRZED POŁUDNIEM” i „PO POŁUDNIU” tworzą sesje, napisy końcowe, stopki i inne linie niebędące punktami programu nie trafiają do szkicu, podpunkty sympozjum dołączają do swojego punktu, a pytania powtórkowe z końca programu trafiają do ostatniego punktu, widoczne w jego oknie i notatce. Muzyka i pieśni nie są punktami programu — pokazują się tylko informacyjnie pomiędzy punktami, z linkiem otwierającym pieśń w JW Library, bez własnej notatki i bez liczenia do postępu.</li>
+        </ul>
+      </div>
       <div class="cl-ver-card">
         <div class="cl-ver-head">
           <span class="cl-ver-num">v890</span>
