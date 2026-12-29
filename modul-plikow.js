@@ -1724,7 +1724,7 @@ blockquote{margin:14px 18px;padding:10px 16px;border-left:3px solid #2e7a5f;bord
 .callout-goal{--callout:#4f46e5;background:#eef0ff}
 .callout-gem{--callout:#0d9488;background:#e6f6f3}
 .callout-important{--callout:#dc2626;background:#fdf0f0}
-.callout-conclusion{--callout:#059669;background:#effaf5}
+.callout-conclusion{--callout:#a16207;background:#fef9c3}
 .callout-question{--callout:#d97706;background:#fdf6e9}
 .callout-example{--callout:#2563eb;background:#eef5ff}
 h1,h2,h3{break-after:avoid;page-break-after:avoid}
@@ -1928,7 +1928,7 @@ function printNote(n){
       #jwPrintOnly .callout-goal{--callout:#4f46e5;background:#eef0ff!important}
       #jwPrintOnly .callout-gem{--callout:#0d9488;background:#e6f6f3!important}
       #jwPrintOnly .callout-important{--callout:#dc2626;background:#fdf0f0!important}
-      #jwPrintOnly .callout-conclusion{--callout:#059669;background:#effaf5!important}
+      #jwPrintOnly .callout-conclusion{--callout:#a16207;background:#fef9c3!important}
       #jwPrintOnly .callout-question{--callout:#d97706;background:#fdf6e9!important}
       #jwPrintOnly .callout-example{--callout:#2563eb;background:#eef5ff!important}
       #jwPrintOnly ul,#jwPrintOnly ol{margin:6px 0 10px 22px!important;padding:0!important}
