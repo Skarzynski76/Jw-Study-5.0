@@ -23975,7 +23975,7 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
 <header id="appHeader">
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v890</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v891</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -24030,13 +24030,13 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
   <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v890)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v891)">
         <img src="icon-192.png" width="44" height="44" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v890</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v891</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v890) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v890</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v891) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v891</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -26494,9 +26494,9 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v890";
+const APP_BUILD = "v891";
 const APP_BUILD_DATE = "2026-12-29";
-const APP_FULL_VERSION = "5.0 (v890)";
+const APP_FULL_VERSION = "5.0 (v891)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -29260,7 +29260,8 @@ async function szkicOdzyskaj(card,n){
   if(!s) s=szkicAwaryjnyWczytaj(n.g);
   if(!s||s.g!==n.g) return false;
   const zapisanyH=sanitize(s.h||"");
-  const takiSam=(s.t||"").trim()===(n.t||"").trim() && zapisanyH===sanitize(n.h||esc(n.c||""));
+  const takiSam=(s.t||"").trim()===(n.t||"").trim() && (zapisanyH===sanitize(n.h||esc(n.c||""))
+    || htmlToPlain(zapisanyH).replace(/\s+/g," ").trim()===(n.c||"").replace(/\s+/g," ").trim());
   const czasSzkicu=Date.parse(s.ts||"")||0, czasNotatki=Date.parse(n.mo||"")||0;
   if(takiSam || (czasNotatki && czasSzkicu<=czasNotatki)){ szkicUsun(n.g); return false; }
   const tak=await askConfirm("Odzyskać niezapisany szkic?",
@@ -53059,19 +53060,39 @@ const _CENTR_RODZAJE_WYDARZEN = ["kongres","zgromadzenie","kurs","zebranie","inn
 function _centrNowyIdWydarzenia(pref){
   return pref + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2,8);
 }
+/* v891: napis „Muzyka i pieśń” nie jest punktem ani wpisem programu.
+   Między punktami zostaje wyłącznie chip pieśni (flaga info + numer,
+   link do JW Library, bez notatki i bez postępu), a czysta muzyka bez
+   numeru nie jest wyświetlana. Stare wydarzenia z v889/v890, w których
+   pieśń/muzyka była punktem, są rozpoznawane po tytule; numer pieśni
+   jest wyciągany z tytułu, a dane (w tym powiązana notatka) zostają. */
+function _centrCzyTytulInfoWydarzenia(tytul){
+  const t = String(tytul || "").trim();
+  return /^pie(?:ś|s)(?:ń|n)\s*(?:nr\.?\s*)?\d{1,3}(\s+i\s+(modlitwa|ogłoszenia|ogloszenia)(\s+i\s+(modlitwa|ogłoszenia|ogloszenia))?)?\s*\.?$/i.test(t)
+    || /^muzyka(\s+(wstępna|wstepna|końcowa|koncowa|i\s+pie(?:ś|s)(?:ń|n).*))?\s*\.?$/i.test(t)
+    || /^przerwa(\s+.*(muzyk|pie(?:ś|s)(?:ń|n)).*)?\s*\.?$/i.test(t);
+}
 function _centrNormPunktWydarzenia(p){
   if(!p || typeof p !== "object") return null;
   const tytul = String(p.tytul || "").trim().slice(0,300);
-  if(!tytul) return null;
+  const info = p.info === true ||
+    (p.info === undefined && _centrCzyTytulInfoWydarzenia(tytul));
+  if(!tytul && !info) return null;
+  let piesn = String(p.piesn || "").trim().slice(0,100);
+  if(info && !/\d{1,3}/.test(piesn)){
+    const mPiesn = tytul.match(/pie(?:ś|s)(?:ń|n)\s*(?:nr\.?\s*)?(\d{1,3})/i);
+    if(mPiesn) piesn = mPiesn[1];
+  }
   return {
     id: String(p.id || _centrNowyIdWydarzenia("pkt_")).slice(0,80),
     godzina: String(p.godzina || "").trim().slice(0,20),
-    tytul: tytul,
+    tytul: info ? "" : tytul,
     mowca: String(p.mowca || "").trim().slice(0,200),
     wersety: String(p.wersety || "").trim().slice(0,500),
-    piesn: String(p.piesn || "").trim().slice(0,100),
+    piesn: piesn,
     pytania: String(p.pytania || "").slice(0,4000),
-    stan: (p.stan === "teraz" || p.stan === "ukonczony") ? p.stan : "",
+    info: info,
+    stan: (!info && (p.stan === "teraz" || p.stan === "ukonczony")) ? p.stan : "",
     notatkaGuid: String(p.notatkaGuid || "").slice(0,120)
   };
 }
@@ -53089,12 +53110,24 @@ function _centrNormWydarzenie(w){
       tytul: tytul,
       punkty: (Array.isArray(s.punkty) ? s.punkty : []).slice(0,200)
         .map(_centrNormPunktWydarzenia).filter(Boolean)
+        /* Pieśń nie jest polem punktu: stare dane z v890, w których
+           prawdziwy punkt miał numer pieśni, dostają osobny chip
+           pomiędzy punktami (zaraz po punkcie), bez utraty danych. */
+        .flatMap(p => {
+          if(p.info || !/\d{1,3}/.test(String(p.piesn || ""))) return [p];
+          const chip = { id: (p.id + "_piesn").slice(0,80), godzina: "",
+            tytul: "", mowca: "", wersety: "", piesn: p.piesn,
+            pytania: "", info: true, stan: "", notatkaGuid: "" };
+          p.piesn = "";
+          return [p, chip];
+        })
     };
   }).filter(Boolean);
-  /* Punkt "teraz" jest jeden w calym wydarzeniu. */
+  /* Punkt "teraz" jest jeden w calym wydarzeniu (wstawki info nigdy). */
   let terazWidziany = false;
   sesje.forEach(s => s.punkty.forEach(p => {
-    if(p.stan === "teraz"){ if(terazWidziany) p.stan = ""; terazWidziany = true; }
+    if(p.info) p.stan = "";
+    else if(p.stan === "teraz"){ if(terazWidziany) p.stan = ""; terazWidziany = true; }
   }));
   return {
     id: String(w.id || _centrNowyIdWydarzenia("wyd_")).slice(0,80),
@@ -54765,6 +54798,15 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
+          <span class="cl-ver-num">v891</span>
+          <span class="cl-ver-date">29 grudnia 2026</span>
+        </div>
+        <ul class="cl-list">
+          <li><b>Import prawdziwych programów PDF:</b> programy kongresów i zgromadzeń pobrane ze strony jw.org zapisują polskie znaki w nietypowy sposób, przez co import gubił pieśni i psuł tytuły („Pie s n”, „Szcz© sliwy”). Teraz aplikacja łączy rozdzielone litery i naprawia znaki przed ułożeniem szkicu, więc „Pieśń nr 7 i modlitwa” i „Szczęśliwy jest ten…” rozpoznają się poprawnie, a pieśni znów są odnośnikami do JW Library. Nagłówki „PRZED POŁUDNIEM” i „PO POŁUDNIU” tworzą sesje, napisy końcowe, stopki i inne linie niebędące punktami programu nie trafiają do szkicu, podpunkty sympozjum dołączają do swojego punktu, a pytania powtórkowe z końca programu trafiają do ostatniego punktu, widoczne w jego oknie i notatce. Napis „Muzyka i pieśń” nie jest dodawany jako punkt ani wpis programu — pomiędzy punktami zostaje wyłącznie link otwierający pieśń w JW Library, a czysta muzyka bez numeru pieśni jest pomijana, bez własnej notatki i bez liczenia do postępu. Szkic importu jest lżejszy: punkt ma tylko godzinę, tytuł, mówcę, wersety i usunięcie — bez pola pieśni przy każdym punkcie i bez przycisków strzałek; kolejność punktów zmienisz po utworzeniu wydarzenia przeciąganiem za uchwyt ⠿.</li>
+        </ul>
+      </div>
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
           <span class="cl-ver-num">v890</span>
           <span class="cl-ver-date">29 grudnia 2026</span>
         </div>
@@ -54778,7 +54820,7 @@ function pokazChangelogModal(){
           <span class="cl-ver-date">29 grudnia 2026</span>
         </div>
         <ul class="cl-list">
-          <li><b>Program wydarzenia:</b> w Centrum jest nowa sekcja „Program wydarzenia”. Utwórz kongres, zgromadzenie, kurs albo zebranie, dodaj sesje i punkty programu z godziną, mówcą i wersetami, oznaczaj punkt bieżący („teraz”) i ukończone, przestawiaj punkty przeciąganiem za uchwyt ⠿ albo przyciskami i wpisuj pytania powtórkowe. Każdy punkt ma własną notatkę z etykietą wydarzenia, otwieraną jednym dotknięciem, z powrotem do programu. Program zapisuje się w kopii zapasowej i synchronizacji Centrum; usunięcie wydarzenia nie kasuje notatek punktów bez Twojego wyboru.</li>
+          <li><b>Program wydarzenia:</b> w Centrum jest nowa sekcja „Program wydarzenia”. Utwórz kongres, zgromadzenie, kurs albo zebranie, dodaj sesje i punkty programu z godziną, mówcą i wersetami, oznaczaj punkt bieżący („teraz”) i ukończone, przestawiaj punkty przeciąganiem za uchwyt ⠿ i wpisuj pytania powtórkowe. Każdy punkt ma własną notatkę z etykietą wydarzenia, otwieraną jednym dotknięciem, z powrotem do programu. Program zapisuje się w kopii zapasowej i synchronizacji Centrum; usunięcie wydarzenia nie kasuje notatek punktów bez Twojego wyboru.</li>
         </ul>
       </div>
       <div class="cl-ver-card">
@@ -57470,6 +57512,7 @@ function rysujCentrumWnetrze306(el){
     + opakowana + '</div></div>';
   setHtml(el, html);
   if(typeof _centrInicjalizujAnimacjeSciezki === "function") _centrInicjalizujAnimacjeSciezki();
+  if(typeof _wydMontujOkno === "function") _wydMontujOkno();
 }
 
 /** Nagłówek mówi, jaki dziś dzień — Centrum ma być „na dziś", nie „ogólnie". */
