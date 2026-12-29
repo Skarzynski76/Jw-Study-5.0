@@ -4826,19 +4826,24 @@ function _wydFormularzHtml(w){
 }
 function centrWidokWydarzenia(){
   const lista = _centrPobierzWydarzenia();
-  const akcje = '<button type="button" class="cenWydBtn primary" data-wyd-akcja="nowe">+ Nowe wydarzenie</button>';
+  const akcje = '<button type="button" class="cenWydBtn" data-wyd-akcja="import-pdf">📄 Importuj program z PDF</button>'
+    + '<button type="button" class="cenWydBtn primary" data-wyd-akcja="nowe">+ Nowe wydarzenie</button>'
+    + '<input type="file" id="wydPdfPlik" accept="application/pdf,.pdf" hidden>';
   let tresc = _wydNaglowek("Program wydarzenia",
     lista.length ? (lista.length + " " + centrOdmiana(lista.length, "wydarzenie", "wydarzenia", "wydarzeń")
       + " • program punkt po punkcie, notatka do każdego punktu")
       : "Kongresy, zgromadzenia i kursy punkt po punkcie",
     "centrum", "Centrum", akcje);
+  if(_wydImportStan) tresc += _wydImportStanHtml();
+  if(_wydSzkic) tresc += _wydSzkicHtml();
   if(_wydFormularz) tresc += _wydFormularzHtml(_wydFormularz.id ? _wydZnajdz(_wydFormularz.id) : null);
-  if(!lista.length && !_wydFormularz){
+  if(!lista.length && !_wydFormularz && !_wydSzkic && !_wydImportStan){
     tresc += '<div class="cenWydPusto"><div class="cenWydPustoIko">🗓️</div>'
       + '<div class="cenWydPustoTyt">Nie masz jeszcze wydarzeń</div>'
       + '<div class="cenWydPustoOpis">Utwórz wydarzenie, dodaj sesje i punkty programu, '
       + 'a każdy punkt dostanie własną notatkę z etykietą wydarzenia.</div>'
-      + '<button type="button" class="cenWydBtn primary" data-wyd-akcja="nowe">+ Nowe wydarzenie</button></div>';
+      + '<div class="cenWydPustoAkcje"><button type="button" class="cenWydBtn primary" data-wyd-akcja="nowe">+ Nowe wydarzenie</button>'
+      + '<button type="button" class="cenWydBtn" data-wyd-akcja="import-pdf">📄 Importuj program z PDF</button></div></div>';
     return tresc;
   }
   tresc += '<div class="cenWydSiatka">' + lista.map(w => {
@@ -4880,7 +4885,7 @@ function _wydSesjaFormularzHtml(sesja){
     + (sesja ? "Zapisz zmiany" : "Dodaj sesję") + '</button></div></section>';
 }
 function _wydPunktFormularzHtml(punkt){
-  const v = punkt || { godzina: "", tytul: "", mowca: "", wersety: "", pytania: "" };
+  const v = punkt || { godzina: "", tytul: "", mowca: "", wersety: "", piesn: "", pytania: "" };
   return '<section class="cenWydForm cenWydFormPunkt" aria-label="Formularz punktu programu">'
     + '<div class="cenWydFormTyt">' + (punkt ? "Edytuj punkt" : "Nowy punkt programu") + '</div>'
     + '<div class="cenWydFormSiatka">'
@@ -4891,6 +4896,9 @@ function _wydPunktFormularzHtml(punkt){
     + '" placeholder="np. Przemówienie przewodniczącego" autocomplete="off"></label>'
     + '<label class="cenWydPole"><span>Mówca</span>'
     + '<input id="wydInpPunktMowca" type="text" value="' + esc(v.mowca || "") + '" autocomplete="off"></label>'
+    + '<label class="cenWydPole"><span>Pieśń (numer)</span>'
+    + '<input id="wydInpPunktPiesn" type="text" inputmode="numeric" value="' + esc(v.piesn || "")
+    + '" placeholder="np. 123" autocomplete="off"></label>'
     + '<label class="cenWydPole cenWydPoleSzer2"><span>Wersety (odnośniki, oddziel średnikiem)</span>'
     + '<input id="wydInpPunktWersety" type="text" value="' + esc(v.wersety || "")
     + '" placeholder="np. Rzymian 12:12; Psalm 37:5" autocomplete="off"></label>'
@@ -4910,6 +4918,24 @@ function _wydWersetyChipy(wersety){
     '<button type="button" class="cenWydWerset" data-copen-jw="' + esc(r)
     + '" title="Otwórz w JW Library">📖 ' + esc(r) + '</button>').join("") + '</span>';
 }
+/* Odnosnik do piesni w JW Library: finder jw.org z docid dokumentu
+   spiewnika (na urzadzeniu z JW Library otwiera aplikacje, bez niej
+   strone jw.org). Docid wiekszosci piesni to 1102016800 + numer;
+   znany wyjatek z realnego odnosnika: piesn 160. */
+const _WYD_PIESN_DOCID_WYJATKI = { 160: 1102022960 };
+function _wydPiesnUrl(nr){
+  const n = parseInt(nr, 10);
+  if(!n || n < 1 || n > 999) return null;
+  const docid = _WYD_PIESN_DOCID_WYJATKI[n] || (1102016800 + n);
+  return "https://www.jw.org/finder?srcid=jwlshare&wtlocale=P&prefer=lang&docid=" + docid;
+}
+function _wydPiesniChipy(piesn){
+  const numery = String(piesn || "").match(/\d{1,3}/g) || [];
+  if(!numery.length) return "";
+  return '<span class="cenWydWersety">' + numery.map(nr =>
+    '<button type="button" class="cenWydWerset cenWydPiesn" data-wyd-piesn="' + nr
+    + '" title="Otwórz pieśń ' + nr + ' w JW Library">🎵 Pieśń ' + nr + '</button>').join("") + '</span>';
+}
 function _wydPunktHtml(w, sesja, punkt, idx, ile){
   const nota = punkt.notatkaGuid && typeof notes !== "undefined"
     ? notes.find(n => n.g === punkt.notatkaGuid && !n.del) : null;
@@ -4927,6 +4953,7 @@ function _wydPunktHtml(w, sesja, punkt, idx, ile){
     + '</div>'
     + '<div class="cenWydPunktMeta">'
     + (punkt.mowca ? '<span>🎙 ' + esc(punkt.mowca) + '</span>' : '')
+    + _wydPiesniChipy(punkt.piesn)
     + _wydWersetyChipy(punkt.wersety)
     + '</div>'
     + (punkt.pytania
@@ -5054,6 +5081,7 @@ function _wydNotatkaPunktu(w, sesja, punkt){
   if(punkt.godzina) meta.push("Godzina: " + esc(punkt.godzina));
   if(punkt.mowca) meta.push("Mówca: " + esc(punkt.mowca));
   if(punkt.wersety) meta.push("Wersety: " + esc(punkt.wersety));
+  if(punkt.piesn) meta.push("Pieśń: " + esc(punkt.piesn));
   let h = '<p>' + meta.join("<br>") + '</p>'
     + '<h3>Najważniejsze punkty</h3><ul><li>&nbsp;</li><li>&nbsp;</li></ul>'
     + '<div class="callout callout-gem"><b>Klejnot duchowy</b><br><br></div>'
@@ -5131,6 +5159,16 @@ function _wydPrzesunPunkt(sesjaId, punktId, kierunek){
 if(typeof document !== "undefined" && !window._wydarzeniaInit){
   window._wydarzeniaInit = true;
   document.addEventListener("click", async ev => {
+    const piesnBtn = ev.target && ev.target.closest ? ev.target.closest("[data-wyd-piesn]") : null;
+    if(piesnBtn){
+      const url = _wydPiesnUrl(piesnBtn.dataset.wydPiesn);
+      if(url){
+        toast("Otwieranie pieśni " + piesnBtn.dataset.wydPiesn + " w aplikacji JW Library…");
+        if(typeof openUrlJWL === "function") openUrlJWL(url);
+        else window.open(url, "_blank");
+      }
+      return;
+    }
     const btn = ev.target && ev.target.closest ? ev.target.closest("[data-wyd-akcja]") : null;
     if(!btn || btn.disabled) return;
     const akcja = btn.dataset.wydAkcja;
@@ -5138,6 +5176,32 @@ if(typeof document !== "undefined" && !window._wydarzeniaInit){
     const sesjaId = btn.dataset.wydSesja;
     const punktId = btn.dataset.wydPunkt;
     const val = id => { const el = document.getElementById(id); return el ? el.value.trim() : ""; };
+    if(akcja === "import-pdf"){
+      const inp = document.getElementById("wydPdfPlik");
+      if(inp) inp.click();
+      return;
+    }
+    if(akcja === "import-zamknij"){ _wydImportStan = null; rysujCentrum(); return; }
+    if(akcja === "szkic-anuluj"){ _wydSzkic = null; rysujCentrum(); return; }
+    if(akcja === "szkic-utworz"){ _wydUtworzZeSzkicu(); return; }
+    if(akcja.indexOf("szkic-") === 0){
+      const sz = _wydZbierzSzkic(); if(!sz) return;
+      const si = +btn.dataset.szkicSesja, pi = +btn.dataset.szkicPunkt;
+      if(akcja === "szkic-dodaj-sesje")
+        sz.sesje.push({ tytul: "Nowa sesja", punkty: [] });
+      else if(akcja === "szkic-usun-sesje") sz.sesje.splice(si, 1);
+      else if(akcja === "szkic-dodaj-punkt" && sz.sesje[si])
+        sz.sesje[si].punkty.push({ godzina: "", tytul: "Nowy punkt", mowca: "", wersety: "", piesn: "", pytania: "" });
+      else if(akcja === "szkic-usun-punkt" && sz.sesje[si])
+        sz.sesje[si].punkty.splice(pi, 1);
+      else if((akcja === "szkic-punkt-gora" || akcja === "szkic-punkt-dol") && sz.sesje[si]){
+        const j = pi + (akcja === "szkic-punkt-gora" ? -1 : 1);
+        const pkt = sz.sesje[si].punkty;
+        if(j >= 0 && j < pkt.length){ const t = pkt[pi]; pkt[pi] = pkt[j]; pkt[j] = t; }
+      }
+      rysujCentrum();
+      return;
+    }
     if(akcja === "nowe"){ _wydFormularz = {}; rysujCentrum(); return; }
     if(akcja === "edytuj"){ _wydFormularz = { id: wydId }; rysujCentrum(); return; }
     if(akcja === "anuluj-formularz"){ _wydFormularz = null; rysujCentrum(); return; }
@@ -5227,6 +5291,7 @@ if(typeof document !== "undefined" && !window._wydarzeniaInit){
         tytul: tytul,
         mowca: val("wydInpPunktMowca"),
         wersety: val("wydInpPunktWersety"),
+        piesn: val("wydInpPunktPiesn"),
         pytania: val("wydInpPunktPytania")
       };
       _wydMutuj(wydId, w => {
@@ -5289,6 +5354,13 @@ if(typeof document !== "undefined" && !window._wydarzeniaInit){
       toast("Zapisano pytania powtórkowe", "ok");
       return;
     }
+  });
+  document.addEventListener("change", ev => {
+    const inp = ev.target;
+    if(!inp || inp.id !== "wydPdfPlik") return;
+    const file = inp.files && inp.files[0];
+    inp.value = "";
+    if(file) _wydImportujPdf(file);
   });
   /* Przeciąganie punktu za uchwyt ⠿ w obrębie sesji (Pointer Events:
      dotyk i mysz; uchwyt ma touch-action:none, więc nie przewija strony). */
@@ -5370,12 +5442,454 @@ if(typeof document !== "undefined" && !window._wydarzeniaInit){
   });
 }
 
+/* =====================================================================
+   v890: IMPORT PROGRAMU WYDARZENIA Z PDF (etap 2).
+   Uzytkownik sam wskazuje plik PDF programu (np. pobrany z jw.org);
+   aplikacja czyta go lokalnie PDF.js (leniwa biblioteka inteligentnego
+   importu, offline po pierwszym uzyciu), uklada szkic sesji i punktow
+   do poprawki i dopiero po zatwierdzeniu tworzy wydarzenie jak reczne.
+   Zadnego pobierania z wol.jw.org (CORS), zadnego JWPUB; wersety tylko
+   jako odnosniki rozpoznane z tekstu programu, bez cytatow.
+   ===================================================================== */
+let _wydSzkic = null;       // szkic programu z PDF do poprawki
+let _wydImportStan = null;  // {etap} postep albo {blad} komunikat bledu
+
+/* Parser struktury programu (czysta funkcja, testowalna): tekst PDF ->
+   {nazwa, rodzaj, dataOd, dataDo, miejsce, pytania, sesje:[{tytul,
+   punkty:[{godzina,tytul,mowca,wersety,pytania}]}]}. Linie
+   nierozpoznane trafiaja do szkicu jako punkty do poprawki. */
+function _wydParsujProgramPdf(tekst, nazwaPliku){
+  const MIESIACE = { stycznia:1, lutego:2, marca:3, kwietnia:4, maja:5,
+    czerwca:6, lipca:7, sierpnia:8, wrzesnia:9, "września":9,
+    pazdziernika:10, "października":10, listopada:11, grudnia:12 };
+  const DNI = ["poniedzialek","poniedziałek","wtorek","sroda","środa",
+    "czwartek","piatek","piątek","sobota","sobote","sobotę","niedziela","niedziele","niedzielę"];
+  const KSIEGI = ["Powtorzonego Prawa","Powtórzonego Prawa","Dzieje Apostolskie",
+    "1 Samuela","2 Samuela","1 Krolow","2 Krolow","1 Królów","2 Królów",
+    "1 Kronik","2 Kronik","1 Koryntian","2 Koryntian","1 Tesaloniczan",
+    "2 Tesaloniczan","1 Tymoteusza","2 Tymoteusza","1 Piotra","2 Piotra",
+    "1 Jana","2 Jana","3 Jana","Rodzaju","Wyjscia","Wyjścia","Kaplanska",
+    "Kapłańska","Liczb","Jozuego","Sedziow","Sędziów","Rut","Ezdrasza",
+    "Nehemiasza","Estery","Hioba","Psalm","Psalmy","Przyslow","Przysłów",
+    "Kaznodziei","Piesn nad Piesniami","Pieśń nad Pieśniami","Izajasza",
+    "Jeremiasza","Lamentacje","Ezechiela","Daniela","Ozeasza","Joela",
+    "Amosa","Abdiasza","Jonasza","Micheasza","Nahuma","Habakuka",
+    "Sofoniasza","Aggeusza","Zachariasza","Malachiasza","Mateusza","Marka",
+    "Lukasza","Łukasza","Jana","Rzymian","Galatow","Galatów","Efezjan",
+    "Filipian","Kolosan","Tytusa","Filemona","Hebrajczykow","Hebrajczyków",
+    "Jakuba","Judy","Objawienie","Rodz","Wyj","Kapl","Kapł","Powt","Joz",
+    "Sedz","Sędz","1 Sam","2 Sam","1 Krol","2 Krol","1 Król","2 Król",
+    "1 Kron","2 Kron","Ezd","Neh","Est","Ps","Prz","Kazn","Iz","Jer","Lam",
+    "Ezech","Dan","Oz","Am","Abd","Jon","Mich","Nah","Hab","Sof","Agg",
+    "Zach","Mal","Mat","Mar","Luk","Łuk","Jan","Dz","Rzym","1 Kor","2 Kor",
+    "Gal","Ef","Filip","Kol","1 Tes","2 Tes","1 Tym","2 Tym","Tyt","Filem",
+    "Hebr","Jak","Obj"];
+  const wersetRe = new RegExp("(?:^|[\\s(„\"'])((" +
+    KSIEGI.slice().sort((a,b)=>b.length-a.length)
+      .map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|") +
+    ")\\.?\\s+\\d{1,3}:\\d{1,3}(?:\\s*[-–—]\\s*\\d{1,3})?(?:\\s*,\\s*\\d{1,3})*)", "g");
+  const czysc = s => String(s || "").replace(/\s+/g, " ").trim();
+  const iso = (r,m,d) => r + "-" + String(m).padStart(2,"0") + "-" + String(d).padStart(2,"0");
+  function wyciagnijWersety(s){
+    const refs = [];
+    const reszta = String(s || "").replace(wersetRe, (caly, ref) => {
+      refs.push(czysc(ref)); return " ";
+    });
+    return { refs: refs, reszta: czysc(reszta.replace(/\(\s*\)/g, " ").replace(/\)(?=\s*[—–-])/g, "")
+      .replace(/\s+([,;:.)])/g, "$1").replace(/[(,;:\-–—)]\s*$/, "")) };
+  }
+  function datyZNaglowka(s){
+    s = " " + czysc(s).toLowerCase() + " ";
+    let m = s.match(/(\d{1,2})\s*[–—-]\s*(\d{1,2})\s+([a-ząćęłńóśźż]+)\s+(\d{4})/);
+    if(m && MIESIACE[m[3]]) return { od: iso(m[4], MIESIACE[m[3]], m[1]),
+      do: iso(m[4], MIESIACE[m[3]], m[2]) };
+    m = s.match(/(\d{1,2})\s+([a-ząćęłńóśźż]+)\s*[–—-]\s*(\d{1,2})\s+([a-ząćęłńóśźż]+)\s+(\d{4})/);
+    if(m && MIESIACE[m[2]] && MIESIACE[m[4]]) return {
+      od: iso(m[5], MIESIACE[m[2]], m[1]), do: iso(m[5], MIESIACE[m[4]], m[3]) };
+    m = s.match(/(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})\s*[–—-]\s*(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})/);
+    if(m) return { od: iso(m[3], m[2], m[1]), do: iso(m[6], m[5], m[4]) };
+    m = s.match(/(\d{1,2})\s+([a-ząćęłńóśźż]+)\s+(\d{4})/);
+    if(m && MIESIACE[m[2]]) return { od: iso(m[3], MIESIACE[m[2]], m[1]), do: "" };
+    m = s.match(/(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})/);
+    if(m) return { od: iso(m[3], m[2], m[1]), do: "" };
+    return { od: "", do: "" };
+  }
+  const linie = String(tekst || "").split(/\r?\n/).map(czysc)
+    .filter(l => l && !/^\d{1,3}$/.test(l) && !/^strona \d+/i.test(l));
+  const szkic = { nazwa: "", rodzaj: "inne", dataOd: "", dataDo: "",
+    miejsce: "", pytania: "", sesje: [] };
+  let biezacyDzien = "", biezacaSesja = null, ostatniPunkt = null;
+  let trybPytan = false, naglowek = [];
+  const nowaSesja = tytul => {
+    biezacaSesja = { tytul: czysc(tytul) || "Program", punkty: [] };
+    szkic.sesje.push(biezacaSesja); ostatniPunkt = null; return biezacaSesja;
+  };
+  const zapewnijSesje = () => biezacaSesja || nowaSesja(biezacyDzien || "Program");
+  const dodajPunkt = p => { zapewnijSesje().punkty.push(p); ostatniPunkt = p; return p; };
+  function wyciagnijPiesni(s){
+    const numery = [];
+    const reszta = String(s || "").replace(
+      /pie(?:ś|s)(?:ń|n)\s*(?:nr\.?\s*)?(\d{1,3})/gi,
+      (caly, nr) => { numery.push(nr); return " "; });
+    return { numery: numery, reszta: czysc(reszta) };
+  }
+  function rozdzielMowce(tytul){
+    let m = tytul.match(/^(.*?)\s*[—–-]\s*([A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż]+(?:\s+[A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż]+){1,3})$/);
+    if(m && m[1].length >= 4) return { tytul: czysc(m[1]), mowca: czysc(m[2]) };
+    m = tytul.match(/^(.*?)\s*\(([A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż]+(?:\s+[A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż]+){1,3})\)$/);
+    if(m && m[1].length >= 4) return { tytul: czysc(m[1]), mowca: czysc(m[2]) };
+    return { tytul: tytul, mowca: "" };
+  }
+  for(let i = 0; i < linie.length; i++){
+    const linia = linie[i];
+    const niska = linia.toLowerCase();
+    /* Naglowek wydarzenia: pierwsze linie przed programem. */
+    if(!szkic.sesje.length && !ostatniPunkt && naglowek.length < 8 &&
+       !/^\d{1,2}[:.]\d{2}\b/.test(linia) &&
+       !DNI.some(d => niska === d || niska.startsWith(d + " ") || niska.startsWith(d + ",")) &&
+       !/sesja\s+(poranna|poludniowa|południowa|popoludniowa|popołudniowa|wieczorna)/.test(niska)){
+      naglowek.push(linia);
+      if(/kongres/.test(niska)) szkic.rodzaj = "kongres";
+      else if(/zgromadzenie/.test(niska)) szkic.rodzaj = "zgromadzenie";
+      else if(/\bkurs\b/.test(niska)) szkic.rodzaj = "kurs";
+      else if(/zebranie/.test(niska)) szkic.rodzaj = "zebranie";
+      if((!szkic.nazwa || /^program\b/i.test(szkic.nazwa)) && /(kongres|zgromadzenie|kurs)/.test(niska) && linia.length >= 8)
+        szkic.nazwa = czysc(linia.replace(/program\s*(kongresu|zgromadzenia|kursu)?\s*[:\-–—]?\s*/i, m2 =>
+          /kongres|zgromadzenie|kurs/i.test(m2) ? m2 : ""));
+      const d = datyZNaglowka(linia);
+      if(d.od && !szkic.dataOd){ szkic.dataOd = d.od; szkic.dataDo = d.do; }
+      continue;
+    }
+    /* Pytania powtorkowe calego wydarzenia. */
+    if(/^pytania(\s+powtorkowe|\s+powtórkowe|\s+do\s+powtorki|\s+do\s+powtórki)?\s*:?$/.test(niska)){
+      trybPytan = true; continue;
+    }
+    /* Dzien tygodnia / sesja. */
+    const dzien = DNI.find(d => niska === d || niska.startsWith(d + " ") || niska.startsWith(d + ","));
+    const sesjaM = niska.match(/sesja\s+(poranna|poludniowa|południowa|popoludniowa|popołudniowa|wieczorna)/)
+      || niska.match(/^(poranna|poludniowa|południowa|popoludniowa|popołudniowa|wieczorna)\s+sesja/);
+    if(dzien && linia.length <= 60 && !/^\d/.test(linia)){
+      biezacyDzien = czysc(linia.replace(/\s*\d{1,2}\s+[a-ząćęłńóśźż]+\s+\d{4}\s*$/i, "")
+        .replace(/[,:\-–—]\s*$/, ""));
+      biezacyDzien = biezacyDzien.charAt(0).toUpperCase() + biezacyDzien.slice(1);
+      const d = datyZNaglowka(linia);
+      if(d.od && !szkic.dataOd) szkic.dataOd = d.od;
+      if(d.od && (!szkic.dataDo || d.od > szkic.dataDo)) szkic.dataDo = d.od;
+      trybPytan = false;
+      if(sesjaM) nowaSesja(biezacyDzien + " — sesja " + sesjaM[1]);
+      else { biezacaSesja = null; ostatniPunkt = null; }
+      continue;
+    }
+    if(sesjaM && linia.length <= 70){
+      trybPytan = false;
+      nowaSesja((biezacyDzien ? biezacyDzien + " — " : "") + "Sesja " + sesjaM[1]);
+      continue;
+    }
+    if(/^czesc\s+\d|^część\s+\d/i.test(linia) && linia.length <= 70){
+      trybPytan = false; nowaSesja(linia); continue;
+    }
+    /* Punkt z godzina na poczatku linii. */
+    const godzM = linia.match(/^(\d{1,2})[:.](\d{2})(?:\s*[–—-]\s*\d{1,2}[:.]\d{2})?\s*[.)\-–—:]?\s+(.+)$/);
+    if(godzM && +godzM[1] <= 23 && +godzM[2] <= 59){
+      trybPytan = false;
+      const w = wyciagnijWersety(godzM[3]);
+      const piesni = wyciagnijPiesni(godzM[3]);
+      const mm = rozdzielMowce(w.reszta || godzM[3]);
+      dodajPunkt({ godzina: String(+godzM[1]).padStart(2,"0") + ":" + godzM[2],
+        tytul: mm.tytul || godzM[3], mowca: mm.mowca,
+        wersety: w.refs.join("; "), piesn: piesni.numery.join(", "), pytania: "" });
+      continue;
+    }
+    if(trybPytan){
+      szkic.pytania = (szkic.pytania ? szkic.pytania + "\n" : "") + linia;
+      continue;
+    }
+    const piesnLinia = linia.match(/^pie(?:ś|s)(?:ń|n)\s*(?:nr\.?\s*)?(\d{1,3})\b\s*(.*)$/i);
+    if(piesnLinia && linia.length <= 60){
+      /* Piesn na poczatku/koncu sesji to osobny punkt programu. */
+      dodajPunkt({ godzina: "", tytul: linia, mowca: "", wersety: "",
+        piesn: piesnLinia[1], pytania: "" });
+      continue;
+    }
+    /* Linie pomocnicze punktu: mowca / wersety / zawiniety tytul. */
+    const mowcaM = linia.match(/^mowca\s*:\s*(.+)$/i) || linia.match(/^mówca\s*:\s*(.+)$/i);
+    if(mowcaM && ostatniPunkt){ ostatniPunkt.mowca = czysc(mowcaM[1]); continue; }
+    const w = wyciagnijWersety(linia);
+    if(w.refs.length && !w.reszta && ostatniPunkt){
+      ostatniPunkt.wersety = [ostatniPunkt.wersety].concat(w.refs)
+        .filter(Boolean).join("; ");
+      continue;
+    }
+    if(ostatniPunkt && (/^[a-ząćęłńóśźż]/.test(linia) ||
+       /[,;:]$/.test(ostatniPunkt.tytul) ||
+       /\b(i|oraz|a|w|na|do|z|ze|o|u|po|za|jak|ktory|który|ktora|która)$/i.test(ostatniPunkt.tytul))){
+      const mm = rozdzielMowce(czysc(ostatniPunkt.tytul + " " + (w.reszta || linia)));
+      ostatniPunkt.tytul = mm.tytul;
+      if(mm.mowca && !ostatniPunkt.mowca) ostatniPunkt.mowca = mm.mowca;
+      if(w.refs.length) ostatniPunkt.wersety =
+        [ostatniPunkt.wersety].concat(w.refs).filter(Boolean).join("; ");
+      continue;
+    }
+    /* Nierozpoznana linia: punkt do poprawki, nic nie ginie. */
+    const mm2 = rozdzielMowce(w.reszta || linia);
+    dodajPunkt({ godzina: "", tytul: mm2.tytul || linia, mowca: mm2.mowca,
+      wersety: w.refs.join("; "),
+      piesn: wyciagnijPiesni(linia).numery.join(", "), pytania: "" });
+  }
+  if(!szkic.nazwa){
+    szkic.nazwa = czysc(naglowek.find(l => l.length >= 8) ||
+      String(nazwaPliku || "").replace(/\.pdf$/i, "").replace(/[-_]+/g, " ")) ||
+      "Wydarzenie z PDF";
+  }
+  if(szkic.rodzaj === "inne"){
+    const n = szkic.nazwa.toLowerCase();
+    if(/kongres/.test(n)) szkic.rodzaj = "kongres";
+    else if(/zgromadzenie/.test(n)) szkic.rodzaj = "zgromadzenie";
+    else if(/\bkurs\b/.test(n)) szkic.rodzaj = "kurs";
+  }
+  szkic.sesje = szkic.sesje.filter(s2 => s2.punkty.length);
+  if(!szkic.sesje.length) szkic.sesje = [{ tytul: "Program", punkty: [] }];
+  return szkic;
+}
+
+function _wydImportStanHtml(){
+  const st = _wydImportStan || {};
+  if(st.blad) return '<section class="cenWydImportStan blad" role="alert">'
+    + '<div class="cenWydImportStanTyt">Nie udało się zaimportować programu</div>'
+    + '<div class="cenWydImportStanOpis">' + esc(st.blad) + '</div>'
+    + '<div class="cenWydFormAkcje"><button type="button" class="cenWydBtn" '
+    + 'data-wyd-akcja="import-zamknij">Zamknij</button></div></section>';
+  return '<section class="cenWydImportStan" aria-live="polite">'
+    + '<div class="cenWydImportStanTyt">📄 Import programu z PDF</div>'
+    + '<div class="cenWydImportStanOpis">' + esc(st.etap || "Czytam plik…") + '</div>'
+    + '<div class="cenWydPasek"><div class="cenWydPasekWyp" style="width:'
+    + Math.max(4, Math.min(100, st.procent || 8)) + '%"></div></div></section>';
+}
+function _wydSzkicHtml(){
+  const sz = _wydSzkic;
+  const opcje = Object.keys(_WYD_RODZAJE).map(k =>
+    '<option value="' + k + '"' + (sz.rodzaj === k ? " selected" : "") + '>'
+    + _WYD_RODZAJE[k] + '</option>').join("");
+  const ilePunktow = sz.sesje.reduce((n, s2) => n + s2.punkty.length, 0);
+  let h = '<section class="cenWydSzkic" aria-label="Szkic programu z PDF">'
+    + '<div class="cenWydFormTyt">Szkic programu z PDF — sprawdź i popraw</div>'
+    + '<div class="cenWydSzkicOpis">Z pliku „' + esc(sz.zrodlo || "PDF") + '” rozpoznano '
+    + sz.sesje.length + ' ' + centrOdmiana(sz.sesje.length, "sesję", "sesje", "sesji")
+    + ' i ' + ilePunktow + ' ' + centrOdmiana(ilePunktow, "punkt", "punkty", "punktów")
+    + '. Popraw tytuły, godziny i mówców, usuń zbędne punkty albo przestaw je przyciskami ↑/↓. '
+    + 'Wydarzenie powstanie dopiero po przycisku „Utwórz wydarzenie”.</div>'
+    + '<label class="cenWydPole cenWydPoleSzer"><span>Nazwa wydarzenia</span>'
+    + '<input id="wydSzkicNazwa" type="text" value="' + esc(sz.nazwa) + '" autocomplete="off"></label>'
+    + '<div class="cenWydFormSiatka">'
+    + '<label class="cenWydPole"><span>Rodzaj</span><select id="wydSzkicRodzaj">' + opcje + '</select></label>'
+    + '<label class="cenWydPole"><span>Data od</span><input id="wydSzkicDataOd" type="date" value="' + esc(sz.dataOd || "") + '"></label>'
+    + '<label class="cenWydPole"><span>Data do</span><input id="wydSzkicDataDo" type="date" value="' + esc(sz.dataDo || "") + '"></label>'
+    + '<label class="cenWydPole"><span>Miejsce (opcjonalnie)</span>'
+    + '<input id="wydSzkicMiejsce" type="text" value="' + esc(sz.miejsce || "") + '" autocomplete="off"></label>'
+    + '</div>';
+  sz.sesje.forEach((sesja, si) => {
+    h += '<div class="cenWydSzkicSesja">'
+      + '<div class="cenWydSzkicSesjaNag">'
+      + '<input type="text" class="cenWydSzkicSesjaTyt" data-szkic-sesja-tytul="' + si
+      + '" value="' + esc(sesja.tytul) + '" aria-label="Tytuł sesji" autocomplete="off">'
+      + '<button type="button" class="cenWydBtn danger" data-wyd-akcja="szkic-usun-sesje" data-szkic-sesja="'
+      + si + '">Usuń sesję</button></div>';
+    sesja.punkty.forEach((p, pi) => {
+      h += '<div class="cenWydSzkicPunkt">'
+        + '<input type="time" data-szkic-godzina="' + si + ':' + pi + '" value="' + esc(p.godzina || "")
+        + '" aria-label="Godzina punktu">'
+        + '<input type="text" class="cenWydSzkicTytul" data-szkic-tytul="' + si + ':' + pi
+        + '" value="' + esc(p.tytul) + '" aria-label="Tytuł punktu" autocomplete="off">'
+        + '<input type="text" data-szkic-mowca="' + si + ':' + pi + '" value="' + esc(p.mowca || "")
+        + '" placeholder="Mówca" aria-label="Mówca punktu" autocomplete="off">'
+        + '<input type="text" data-szkic-wersety="' + si + ':' + pi + '" value="' + esc(p.wersety || "")
+        + '" placeholder="Wersety" aria-label="Wersety punktu" autocomplete="off">'
+        + '<input type="text" data-szkic-piesn="' + si + ':' + pi + '" value="' + esc(p.piesn || "")
+        + '" placeholder="Pieśń nr" aria-label="Numer pieśni punktu" inputmode="numeric" autocomplete="off">'
+        + '<span class="cenWydSzkicPunktAkcje">'
+        + '<button type="button" class="cenWydBtn iko" data-wyd-akcja="szkic-punkt-gora" data-szkic-sesja="'
+        + si + '" data-szkic-punkt="' + pi + '" ' + (pi === 0 ? "disabled " : "")
+        + 'title="Przenieś punkt wyżej" aria-label="Przenieś punkt wyżej">↑</button>'
+        + '<button type="button" class="cenWydBtn iko" data-wyd-akcja="szkic-punkt-dol" data-szkic-sesja="'
+        + si + '" data-szkic-punkt="' + pi + '" ' + (pi === sesja.punkty.length - 1 ? "disabled " : "")
+        + 'title="Przenieś punkt niżej" aria-label="Przenieś punkt niżej">↓</button>'
+        + '<button type="button" class="cenWydBtn danger" data-wyd-akcja="szkic-usun-punkt" data-szkic-sesja="'
+        + si + '" data-szkic-punkt="' + pi + '">Usuń</button></span></div>';
+    });
+    h += '<div class="cenWydFormAkcje cenWydSzkicDodaj">'
+      + '<button type="button" class="cenWydBtn" data-wyd-akcja="szkic-dodaj-punkt" data-szkic-sesja="'
+      + si + '">+ Dodaj punkt</button></div></div>';
+  });
+  h += '<div class="cenWydFormAkcje">'
+    + '<button type="button" class="cenWydBtn" data-wyd-akcja="szkic-dodaj-sesje">+ Dodaj sesję</button>'
+    + '<span class="cenWydSzkicAkcjePrawo">'
+    + '<button type="button" class="cenWydBtn" data-wyd-akcja="szkic-anuluj">Anuluj</button>'
+    + '<button type="button" class="cenWydBtn primary" data-wyd-akcja="szkic-utworz">Utwórz wydarzenie</button>'
+    + '</span></div></section>';
+  return h;
+}
+/* Zbierz poprawki ze szkicu w DOM z powrotem do _wydSzkic. */
+function _wydZbierzSzkic(){
+  if(!_wydSzkic || typeof document === "undefined") return _wydSzkic;
+  const val = id => { const el = document.getElementById(id);
+    return el ? el.value.trim() : null; };
+  const nazwa = val("wydSzkicNazwa"); if(nazwa !== null) _wydSzkic.nazwa = nazwa;
+  const rodzaj = val("wydSzkicRodzaj"); if(rodzaj) _wydSzkic.rodzaj = rodzaj;
+  const od = val("wydSzkicDataOd"); if(od !== null) _wydSzkic.dataOd = od;
+  const doD = val("wydSzkicDataDo"); if(doD !== null) _wydSzkic.dataDo = doD;
+  const miejsce = val("wydSzkicMiejsce"); if(miejsce !== null) _wydSzkic.miejsce = miejsce;
+  document.querySelectorAll("[data-szkic-sesja-tytul]").forEach(el => {
+    const s2 = _wydSzkic.sesje[+el.dataset.szkicSesjaTytul];
+    if(s2) s2.tytul = el.value.trim() || s2.tytul;
+  });
+  const pola = [["szkicGodzina","godzina"],["szkicTytul","tytul"],
+    ["szkicMowca","mowca"],["szkicWersety","wersety"],["szkicPiesn","piesn"]];
+  pola.forEach(([attr, pole]) => {
+    document.querySelectorAll("[data-" + attr.replace(/([A-Z])/g, "-$1").toLowerCase() + "]")
+      .forEach(el => {
+        const czesci = String(el.dataset[attr] || "").split(":");
+        const s2 = _wydSzkic.sesje[+czesci[0]];
+        const p = s2 && s2.punkty[+czesci[1]];
+        if(p) p[pole] = el.value.trim();
+      });
+  });
+  return _wydSzkic;
+}
+function _wydPdfLib(){
+  if(window.pdfjsLib){
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = "./lib/smart-import/pdf.worker.min.js";
+    return Promise.resolve(window.pdfjsLib);
+  }
+  return new Promise((res, rej) => {
+    const el = document.createElement("script");
+    el.src = "./lib/smart-import/pdf.min.js";
+    el.onload = () => {
+      if(!window.pdfjsLib){ rej(new Error("Nie udało się wczytać czytnika PDF.")); return; }
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = "./lib/smart-import/pdf.worker.min.js";
+      res(window.pdfjsLib);
+    };
+    el.onerror = () => rej(new Error("Nie udało się wczytać czytnika PDF. "
+      + "Przy pierwszym imporcie potrzebne jest połączenie z internetem; potem działa offline."));
+    document.head.appendChild(el);
+  });
+}
+/* Linie tekstu strony PDF: grupowanie elementow po wspolrzednej y. */
+function _wydLiniePdf(items){
+  const wiersze = new Map();
+  (items || []).forEach(it => {
+    const s = String(it.str || "");
+    if(!s.trim()) return;
+    const tr = it.transform || [];
+    const y = Math.round((tr[5] || 0) / 3) * 3;
+    if(!wiersze.has(y)) wiersze.set(y, []);
+    wiersze.get(y).push({ x: tr[4] || 0, s: s });
+  });
+  return Array.from(wiersze.keys()).sort((a, b) => b - a).map(y =>
+    wiersze.get(y).sort((a, b) => a.x - b.x).map(c => c.s).join(" ")
+      .replace(/\s+/g, " ").trim()).filter(Boolean);
+}
+async function _wydImportujPdf(file){
+  _wydSzkic = null;
+  const mobilny = typeof importNaUrzadzeniuMobilnym === "function"
+    && importNaUrzadzeniuMobilnym();
+  const limitBajtow = (mobilny ? 45 : 120) * 1024 * 1024;
+  const limitStron = mobilny ? 120 : 400;
+  const rozmiar = b => typeof ludzkiRozmiar === "function"
+    ? ludzkiRozmiar(b) : Math.round(b / 1048576) + " MB";
+  try {
+    if(!file) return;
+    if(!/\.pdf$/i.test(file.name) && file.type !== "application/pdf")
+      throw new Error("Wybrany plik nie jest plikiem PDF. Wskaż program wydarzenia "
+        + "pobrany jako PDF, np. ze strony jw.org.");
+    if(!file.size) throw new Error("Wybrany plik PDF jest pusty.");
+    if(file.size > limitBajtow)
+      throw new Error("Plik ma " + rozmiar(file.size) + ", a bezpieczny limit dla tego "
+        + "urządzenia to " + rozmiar(limitBajtow) + ".");
+    _wydImportStan = { etap: "Wczytuję czytnik PDF…", procent: 6 };
+    rysujCentrum();
+    const pdfjs = await _wydPdfLib();
+    const buf = await file.arrayBuffer();
+    const task = pdfjs.getDocument({ data: new Uint8Array(buf), isEvalSupported: false });
+    let tekst = "";
+    try {
+      const doc = await task.promise;
+      if(doc.numPages > limitStron)
+        throw new Error("PDF ma " + doc.numPages + " stron; bezpieczny limit dla tego "
+          + "urządzenia to " + limitStron + " stron.");
+      for(let i = 1; i <= doc.numPages; i++){
+        _wydImportStan = { etap: "Czytam program „" + file.name + "”: strona "
+          + i + " z " + doc.numPages + "…",
+          procent: 10 + Math.round(i / doc.numPages * 80) };
+        rysujCentrum();
+        const page = await doc.getPage(i);
+        try {
+          const content = await page.getTextContent();
+          tekst += _wydLiniePdf(content.items).join("\n") + "\n";
+        } finally { try { page.cleanup(); } catch(e){} }
+      }
+    } catch(e) {
+      if(e && e.name === "PasswordException")
+        throw new Error("PDF jest chroniony hasłem. Otwórz go w czytniku PDF, zapisz kopię "
+          + "bez hasła i zaimportuj ją ponownie.");
+      if(e && (e.name === "InvalidPDFException" || e.name === "MissingPDFException"))
+        throw new Error("Nie udało się odczytać tego pliku jako PDF — może być uszkodzony "
+          + "albo nie jest programem wydarzenia.");
+      throw e;
+    } finally { try { await task.destroy(); } catch(e){} }
+    if(tekst.replace(/\s/g, "").length < 40)
+      throw new Error("Ten PDF nie ma warstwy tekstu — wygląda na skan. Program z jw.org "
+        + "pobierz jako PDF z tekstem; skan możesz najpierw zamienić na notatkę inteligentnym "
+        + "importem z OCR, a program ułożyć ręcznie.");
+    _wydImportStan = { etap: "Układam szkic programu…", procent: 96 };
+    rysujCentrum();
+    const szkic = _wydParsujProgramPdf(tekst, file.name);
+    szkic.zrodlo = file.name;
+    _wydSzkic = szkic;
+    _wydImportStan = null;
+    rysujCentrum();
+    toast("Rozpoznano szkic programu — sprawdź punkty i zatwierdź", "ok");
+  } catch(e) {
+    _wydImportStan = { blad: (e && e.message) || "Nieznany błąd importu PDF." };
+    rysujCentrum();
+  }
+}
+function _wydUtworzZeSzkicu(){
+  const sz = _wydZbierzSzkic();
+  if(!sz) return;
+  if(!sz.nazwa){ toast("Wpisz nazwę wydarzenia", "err"); return; }
+  const sesje = sz.sesje.map(s2 => ({
+    id: _centrNowyIdWydarzenia("ses_"), tytul: s2.tytul || "Program",
+    punkty: s2.punkty.filter(p => p.tytul).map(p => ({
+      id: _centrNowyIdWydarzenia("pkt_"), godzina: p.godzina || "",
+      tytul: p.tytul, mowca: p.mowca || "", wersety: p.wersety || "",
+      piesn: p.piesn || "", pytania: p.pytania || "", stan: "", notatkaGuid: ""
+    }))
+  })).filter(s2 => s2.punkty.length);
+  const lista = _centrPobierzWydarzenia();
+  const nowe = _centrNormWydarzenie({
+    id: _centrNowyIdWydarzenia("wyd_"), nazwa: sz.nazwa, rodzaj: sz.rodzaj,
+    dataOd: sz.dataOd || "", dataDo: sz.dataDo || "", miejsce: sz.miejsce || "",
+    uwagi: "", pytania: sz.pytania || "", sesje: sesje,
+    created: Date.now(), modified: Date.now()
+  });
+  if(!nowe){ toast("Nie udało się utworzyć wydarzenia ze szkicu", "err"); return; }
+  lista.push(nowe);
+  _centrZapiszWydarzenia(lista);
+  _centrUstawWybraneWydarzenie(nowe.id);
+  _wydSzkic = null;
+  centrWidok = "wydarzenie";
+  lsSet(CENTR_WIDOK_KLUCZ, centrWidok);
+  toast("Utworzono wydarzenie „" + nowe.nazwa + "” z programu PDF", "ok");
+  rysujCentrum();
+}
+
+
 /* Rejestr wejsc modulu dla zaczepow w rdzeniu (index.html). */
 window.__modulCentrum = {
   centrWidokCele, renderCentrumWidok, centrWidokStudiumOsobiste,
   centrWidokTematSzczegoly, centrPodstronaProjektow, centrPodstronaKolejki,
   centrOstatnieSekcje, centrPodstronaBezpieczenstwa,
-  centrWidokWydarzenia, centrWidokWydarzenie,
+  centrWidokWydarzenia, centrWidokWydarzenie, _wydParsujProgramPdf,
   centrumToggleNotatki, centrumMenuProjektow, centrumNowyProjekt,
   centrumEdytujProjekt, centrumKolorProjektu, centrumUsunProjekt,
   _centrOtworzStoper, _centrPokazModalCelu, _centrPokazKalendarzNawyku
