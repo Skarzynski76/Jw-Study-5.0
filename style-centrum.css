@@ -52,7 +52,7 @@
   opacity: 0.12;
   filter: blur(40px);
 }
-.cenHeroCard.card-blue::after { background: #3b82f6; }
+.cenHeroCard.card-blue::after { background: var(--cen-akcent); }
 .cenHeroCard.card-green::after { background: #10b981; }
 .cenHeroCard.card-purple::after { background: #a855f7; }
 .cenHeroCard.card-orange::after { background: #f97316; }
@@ -78,9 +78,9 @@
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
 }
 .cenHeroCard.card-blue .cenHeroIkoBox {
-  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  background: linear-gradient(135deg, var(--cen-akcent), var(--cen-akcent-ciemny));
   color: #ffffff;
-  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--cen-akcent) 35%, transparent);
 }
 .cenHeroCard.card-green .cenHeroIkoBox {
   background: linear-gradient(135deg, #10b981, #059669);
@@ -274,7 +274,7 @@
   right: 0;
   height: 4px;
 }
-.cenExecCard.top-blue::before { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+.cenExecCard.top-blue::before { background: linear-gradient(90deg, var(--cen-akcent), var(--cen-akcent2)); }
 .cenExecCard.top-emerald::before { background: linear-gradient(90deg, #059669, #34d399); }
 .cenExecCard.top-violet::before { background: linear-gradient(90deg, #7c3aed, #c084fc); }
 .cenExecCard.top-amber::before { background: linear-gradient(90deg, #ea580c, #fbbf24); }
@@ -308,8 +308,8 @@
   width: 24px;
   height: 28px;
   border-radius: 3px 6px 6px 3px;
-  background: linear-gradient(135deg, #ffffff 0%, #dbeafe 100%);
-  box-shadow: -3px 3px 0 #1e40af, 0 4px 10px rgba(0, 0, 0, 0.25);
+  background: linear-gradient(135deg, #ffffff 0%, color-mix(in srgb, var(--cen-akcent) 18%, #ffffff) 100%);
+  box-shadow: -3px 3px 0 var(--cen-akcent-ciemny), 0 4px 10px rgba(0, 0, 0, 0.25);
   position: relative;
   transform: rotate(-6deg);
 }
@@ -320,7 +320,7 @@
   top: 4px;
   bottom: 4px;
   width: 2px;
-  background: #93c5fd;
+  background: var(--cen-akcent2);
   border-radius: 2px;
 }
 .cenExecBook3d::after {
@@ -395,7 +395,7 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
-.cenExecKicker.k-blue { color: #2563eb; }
+.cenExecKicker.k-blue { color: var(--cen-akcent); }
 .cenExecKicker.k-emerald { color: #059669; }
 .cenExecKicker.k-violet { color: #7c3aed; }
 .cenExecKicker.k-amber { color: #ea580c; }
@@ -430,8 +430,8 @@
 .cenExecBarFill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #3b82f6, #2563eb, #60a5fa);
-  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  background: linear-gradient(90deg, var(--cen-akcent), var(--cen-akcent), var(--cen-akcent2));
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--cen-akcent) 45%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 .cenExecRing3d {
   width: 48px;
@@ -439,7 +439,7 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.18), inset 0 1px 2px rgba(255, 255, 255, 0.7);
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--cen-akcent) 18%, transparent), inset 0 1px 2px rgba(255, 255, 255, 0.7);
   flex-shrink: 0;
 }
 .cenCompactLightHero {
@@ -510,14 +510,14 @@ html[data-theme="oled"] .cenCompactLightHero{
   place-items: center;
   font-size: 11px;
   font-weight: 800;
-  color: #1e40af;
+  color: var(--cen-akcent-ciemny);
   box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.08);
 }
 html[data-theme="dark"] .cenExecRing3dInner{
-  color: #93c5fd;
+  color: var(--cen-akcent2);
 }
 html[data-theme="oled"] .cenExecRing3dInner{
-  color: #93c5fd;
+  color: var(--cen-akcent2);
 }
 @media (max-width: 780px){
 .cenExecHero{
@@ -736,10 +736,10 @@ html[data-theme="dark"] .cenHeroProjBadge {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #2563eb;
+  color: var(--cen-akcent);
 }
 html[data-theme="dark"] .cenHeroTag {
-  color: #60a5fa;
+  color: var(--cen-akcent2);
 }
 .cenCeleHeaderBanner {
   background: var(--cen-card-bg);
@@ -820,7 +820,7 @@ html[data-theme="dark"] .cenHeroTag {
   box-shadow: inset 0 1.5px 3px rgba(0,0,0,0.06);
 }
 .cenCelDayBtn.done .cenCelRingCircle {
-  box-shadow: inset 0 1.5px 1px rgba(255,255,255,0.45), 0 5px 12px color-mix(in srgb, var(--cel-color, #2563eb) 36%, transparent) !important;
+  box-shadow: inset 0 1.5px 1px rgba(255,255,255,0.45), 0 5px 12px color-mix(in srgb, var(--cel-color, var(--cen-akcent)) 36%, transparent) !important;
 }
 .cenCeleStatTile:hover {
   border-color: var(--cen-card-border-hover);
@@ -973,7 +973,7 @@ html[data-theme="dark"] .cenHeroTag {
   font-style: italic;
   color: var(--cen-text-muted);
   background: var(--cen-btn-bg);
-  border-left: 3px solid var(--cel-color, #3b82f6);
+  border-left: 3px solid var(--cel-color, var(--cen-akcent));
   padding: 6px 10px;
   border-radius: 0 8px 8px 0;
   margin-bottom: 14px;
@@ -1069,7 +1069,7 @@ html[data-theme="dark"] .cenHeroTag {
   text-overflow: clip;
 }
 .cenCelDayBtn.today .cenCelDayLbl {
-  color: var(--cel-color, #2563eb);
+  color: var(--cel-color, var(--cen-akcent));
   font-weight: 800;
 }
 .cenCelRingCircle {
@@ -1090,17 +1090,17 @@ html[data-theme="dark"] .cenHeroTag {
   box-sizing: border-box;
 }
 .cenCelDayBtn.done .cenCelRingCircle {
-  background: var(--cel-color, #2563eb);
+  background: var(--cel-color, var(--cen-akcent));
   color: #ffffff;
-  box-shadow: 0 3px 10px color-mix(in srgb, var(--cel-color, #2563eb) 35%, transparent);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--cel-color, var(--cen-akcent)) 35%, transparent);
 }
 .cenCelDayBtn.today:not(.done) .cenCelRingCircle {
-  border: 2px solid var(--cel-color, #2563eb);
-  color: var(--cel-color, #2563eb);
-  box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--cel-color, #2563eb) 18%, transparent);
+  border: 2px solid var(--cel-color, var(--cen-akcent));
+  color: var(--cel-color, var(--cen-akcent));
+  box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--cel-color, var(--cen-akcent)) 18%, transparent);
 }
 .cenCelDayBtn.today.done .cenCelRingCircle {
-  box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--cel-color, #2563eb) 25%, transparent), 0 3px 10px color-mix(in srgb, var(--cel-color, #2563eb) 35%, transparent);
+  box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--cel-color, var(--cen-akcent)) 25%, transparent), 0 3px 10px color-mix(in srgb, var(--cel-color, var(--cen-akcent)) 35%, transparent);
 }
 .cenCelDayBtn.future:not(.done):not(.today) .cenCelRingCircle {
   border: 1.5px dashed rgba(148, 163, 184, 0.35);
@@ -1120,7 +1120,7 @@ html[data-theme="dark"] .cenHeroTag {
   line-height: 1;
 }
 .cenCelDayBtn.today .cenCelDayNum {
-  color: var(--cel-color, #2563eb);
+  color: var(--cel-color, var(--cen-akcent));
   font-weight: 800;
 }
 .cenCelNumWrap {
@@ -1165,8 +1165,8 @@ html[data-theme="dark"] .cenHeroTag {
   transition: all 0.14s ease;
 }
 .cenCelNumBtn:hover {
-  border-color: var(--cel-color, #3b82f6);
-  color: var(--cel-color, #3b82f6);
+  border-color: var(--cel-color, var(--cen-akcent));
+  color: var(--cel-color, var(--cen-akcent));
   transform: translateY(-1px);
 }
 .cenCelStepsList {
@@ -1236,7 +1236,7 @@ html[data-theme="dark"] .cenHeroTag {
 }
 .cenCelPrimaryBtn {
   flex: 1;
-  background: var(--cel-color, #3b82f6);
+  background: var(--cel-color, var(--cen-akcent));
   color: #ffffff;
   border: none;
   border-radius: 10px;
@@ -1513,8 +1513,8 @@ html[data-theme="dark"] .cenHeroTag {
 }
 .cenCelKalBtn:hover {
   background: var(--cen-card-border-hover);
-  color: var(--cel-color, #3b82f6);
-  border-color: var(--cel-color, #3b82f6);
+  color: var(--cel-color, var(--cen-akcent));
+  border-color: var(--cel-color, var(--cen-akcent));
   transform: translateY(-1px);
 }
 .cenCelKalBtn svg {
@@ -1532,8 +1532,8 @@ html[data-theme="dark"] .cenHeroTag {
   font-weight: 700;
   padding: 4px 9px;
   border-radius: 7px;
-  background: color-mix(in srgb, var(--cel-color, #3b82f6) 12%, transparent);
-  color: var(--cel-color, #3b82f6);
+  background: color-mix(in srgb, var(--cel-color, var(--cen-akcent)) 12%, transparent);
+  color: var(--cel-color, var(--cen-akcent));
 }
 .cenCelKalStatsGrid {
   display: grid;
@@ -1614,16 +1614,16 @@ html[data-theme="dark"] .cenHeroTag {
 }
 .cenKalCelCell:hover {
   transform: scale(1.06);
-  border-color: var(--cel-color, #3b82f6);
+  border-color: var(--cel-color, var(--cen-akcent));
   z-index: 2;
 }
 .cenKalCelCell.today {
-  box-shadow: 0 0 0 2px var(--cel-color, #3b82f6);
+  box-shadow: 0 0 0 2px var(--cel-color, var(--cen-akcent));
   font-weight: 800;
 }
 .cenKalCelCell.done {
-  background: var(--cel-color, #3b82f6) !important;
-  border-color: var(--cel-color, #3b82f6) !important;
+  background: var(--cel-color, var(--cen-akcent)) !important;
+  border-color: var(--cel-color, var(--cen-akcent)) !important;
   color: #ffffff !important;
 }
 .cenKalCelCell.done .cenKalCelNum {
@@ -1644,7 +1644,7 @@ html[data-theme="dark"] .cenHeroTag {
   line-height: 1;
   margin-top: 2px;
   height: 9px;
-  color: var(--cel-color, #3b82f6);
+  color: var(--cel-color, var(--cen-akcent));
 }
 .cenKalCelEmpty {
   aspect-ratio: 1;
@@ -1666,13 +1666,13 @@ html[data-theme="dark"] .cenHeroTag {
   border-radius: 999px;
   font-size: 11px;
   font-weight: 700;
-  background: color-mix(in srgb, var(--cel-color, #3b82f6) 14%, transparent);
-  color: var(--cel-color, #3b82f6);
-  border: 1px solid color-mix(in srgb, var(--cel-color, #3b82f6) 28%, transparent);
+  background: color-mix(in srgb, var(--cel-color, var(--cen-akcent)) 14%, transparent);
+  color: var(--cel-color, var(--cen-akcent));
+  border: 1px solid color-mix(in srgb, var(--cel-color, var(--cen-akcent)) 28%, transparent);
   transition: all 0.15s ease;
 }
 .cenCelTimeBadge:hover {
-  background: color-mix(in srgb, var(--cel-color, #3b82f6) 24%, transparent);
+  background: color-mix(in srgb, var(--cel-color, var(--cen-akcent)) 24%, transparent);
   transform: translateY(-1px);
 }
 .cenCelTimerPillBtn {
@@ -1683,14 +1683,14 @@ html[data-theme="dark"] .cenHeroTag {
   border-radius: 999px;
   font-size: 11.5px;
   font-weight: 700;
-  background: color-mix(in srgb, var(--cel-color, #3b82f6) 14%, transparent);
-  color: var(--cel-color, #3b82f6);
-  border: 1px solid color-mix(in srgb, var(--cel-color, #3b82f6) 28%, transparent);
+  background: color-mix(in srgb, var(--cel-color, var(--cen-akcent)) 14%, transparent);
+  color: var(--cel-color, var(--cen-akcent));
+  border: 1px solid color-mix(in srgb, var(--cel-color, var(--cen-akcent)) 28%, transparent);
   cursor: pointer;
   transition: all 0.15s ease;
 }
 .cenCelTimerPillBtn:hover {
-  background: var(--cel-color, #3b82f6);
+  background: var(--cel-color, var(--cen-akcent));
   color: #ffffff;
   transform: translateY(-1px);
 }
@@ -1723,7 +1723,7 @@ html[data-theme="dark"] .cenHeroTag {
 }
 .cenTimerSvgProgress {
   fill: none;
-  stroke: var(--cel-color, #3b82f6);
+  stroke: var(--cel-color, var(--cen-akcent));
   stroke-width: 8;
   stroke-linecap: round;
   transition: stroke-dashoffset 0.3s linear;
@@ -1771,20 +1771,20 @@ html[data-theme="dark"] .cenHeroTag {
   transition: all 0.14s ease;
 }
 .cenTimerAdjBtn:hover {
-  border-color: var(--cel-color, #3b82f6);
-  color: var(--cel-color, #3b82f6);
+  border-color: var(--cel-color, var(--cen-akcent));
+  color: var(--cel-color, var(--cen-akcent));
 }
 .cenTimerMainBtn {
   font-size: 14px;
   font-weight: 700;
   padding: 10px 22px;
   border-radius: 12px;
-  background: var(--cel-color, #3b82f6);
+  background: var(--cel-color, var(--cen-akcent));
   border: none;
   color: #ffffff;
   cursor: pointer;
   transition: all 0.14s ease;
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.28);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--cen-akcent) 28%, transparent);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1792,10 +1792,10 @@ html[data-theme="dark"] .cenHeroTag {
 .cenTimerMainBtn:hover {
   opacity: 0.94;
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(59, 130, 246, 0.38);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--cen-akcent) 38%, transparent);
 }
 .cenTimerDoneBanner {
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(59, 130, 246, 0.12));
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), color-mix(in srgb, var(--cen-akcent) 12%, transparent));
   border: 1.5px solid #10b981;
   border-radius: 16px;
   padding: 14px;
@@ -1822,13 +1822,13 @@ html[data-theme="dark"] .cenHeroTag {
   transition: all 0.15s ease;
 }
 .cenTimerPresetChip:hover {
-  border-color: var(--cel-color, #3b82f6);
-  color: var(--cel-color, #3b82f6);
+  border-color: var(--cel-color, var(--cen-akcent));
+  color: var(--cel-color, var(--cen-akcent));
 }
 .cenTimerPresetChip.active {
-  background: color-mix(in srgb, var(--cel-color, #3b82f6) 15%, transparent);
-  border-color: var(--cel-color, #3b82f6);
-  color: var(--cel-color, #3b82f6);
+  background: color-mix(in srgb, var(--cel-color, var(--cen-akcent)) 15%, transparent);
+  border-color: var(--cel-color, var(--cen-akcent));
+  color: var(--cel-color, var(--cen-akcent));
   font-weight: 700;
 }
 .cenTimerModeToggle {
@@ -1881,8 +1881,8 @@ html[data-theme="dark"] .cenHeroTag {
 }
 .cenTimerBgBtn:hover {
   background: var(--cen-btn-hover-bg);
-  color: var(--cel-color, var(--cen-accent, #3b82f6));
-  border-color: var(--cel-color, var(--cen-accent, #3b82f6));
+  color: var(--cel-color, var(--cen-akcent));
+  border-color: var(--cel-color, var(--cen-akcent));
 }
 .cenFloatingTimer {
   position: fixed;
@@ -1896,7 +1896,7 @@ html[data-theme="dark"] .cenHeroTag {
   background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1.5px solid var(--cel-color, #3b82f6);
+  border: 1.5px solid var(--cel-color, var(--cen-akcent));
   border-radius: 999px;
   box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(255, 255, 255, 0.2);
   color: var(--cen-text, #1e293b);
@@ -1918,7 +1918,7 @@ html[data-theme="dark"] .cenHeroTag {
 }
 html[data-theme="dark"] .cenFloatingTimer {
   background: rgba(26, 34, 46, 0.94);
-  border-color: var(--cel-color, #60a5fa);
+  border-color: var(--cel-color, var(--cen-akcent2));
   box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 .cenFloatingTimer.done {
@@ -1973,7 +1973,7 @@ html[data-theme="dark"] .cenFloatingTimer {
   left: 0;
   height: 3px;
   width: 0%;
-  background: var(--cel-color, #3b82f6);
+  background: var(--cel-color, var(--cen-akcent));
   border-radius: 0 0 999px 999px;
   transition: width 0.35s ease, background 0.3s ease;
   pointer-events: none;
@@ -1982,8 +1982,8 @@ html[data-theme="dark"] .cenFloatingTimer {
 .cenFloatTimerPct {
   font-size: 10.5px;
   font-weight: 700;
-  color: var(--cel-color, #3b82f6);
-  background: rgba(59, 130, 246, 0.12);
+  color: var(--cel-color, var(--cen-akcent));
+  background: color-mix(in srgb, var(--cen-akcent) 12%, transparent);
   padding: 1px 6px;
   border-radius: 999px;
   line-height: 1.2;
@@ -1993,7 +1993,7 @@ html[data-theme="dark"] .cenFloatingTimer {
 }
 html[data-theme="dark"] .cenFloatTimerPct {
   background: rgba(96, 165, 250, 0.18);
-  color: var(--cel-color, #93c5fd);
+  color: var(--cel-color, var(--cen-akcent2));
 }
 .cenFloatTimerTitle {
   font-size: 11px;
@@ -2064,9 +2064,9 @@ html[data-theme="dark"] .cenFloatTimerPct {
   }
 }
 .cenCelTimerActive {
-  background: rgba(59, 130, 246, 0.14) !important;
-  color: #2563eb !important;
-  border-color: #3b82f6 !important;
+  background: color-mix(in srgb, var(--cen-akcent) 14%, transparent) !important;
+  color: var(--cen-akcent) !important;
+  border-color: var(--cen-akcent) !important;
   font-weight: 700 !important;
   animation: cenTimerPulse 1.8s ease-in-out infinite;
 }
@@ -2103,13 +2103,13 @@ html[data-theme="dark"] .cenFloatTimerPct {
   height: 44px;
   min-width: 44px;
   border-radius: 13px;
-  background: color-mix(in srgb, var(--goal-color, #3b82f6) 16%, var(--sel));
-  border: 1.5px solid color-mix(in srgb, var(--goal-color, #3b82f6) 38%, transparent);
-  color: var(--goal-color, #3b82f6);
+  background: color-mix(in srgb, var(--goal-color, var(--cen-akcent)) 16%, var(--sel));
+  border: 1.5px solid color-mix(in srgb, var(--goal-color, var(--cen-akcent)) 38%, transparent);
+  color: var(--goal-color, var(--cen-akcent));
   font-size: 22px;
   display: grid;
   place-items: center;
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--goal-color, #3b82f6) 20%, transparent);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--goal-color, var(--cen-akcent)) 20%, transparent);
   transition: all 0.2s ease;
 }
 .cenGoalHeaderTitles {
@@ -2119,7 +2119,7 @@ html[data-theme="dark"] .cenFloatTimerPct {
   font-size: 10px;
   font-weight: 750;
   letter-spacing: 0.1em;
-  color: var(--goal-color, #3b82f6);
+  color: var(--goal-color, var(--cen-akcent));
   display: block;
   text-transform: uppercase;
   margin-bottom: 2px;
@@ -2178,8 +2178,8 @@ html[data-theme="dark"] .cenFloatTimerPct {
   outline: none;
 }
 .cenGoalInput:focus {
-  border-color: var(--goal-color, #3b82f6);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--goal-color, #3b82f6) 18%, transparent);
+  border-color: var(--goal-color, var(--cen-akcent));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--goal-color, var(--cen-akcent)) 18%, transparent);
 }
 .cenGoalTextarea {
   width: 100%;
@@ -2198,8 +2198,8 @@ html[data-theme="dark"] .cenFloatTimerPct {
   outline: none;
 }
 .cenGoalTextarea:focus {
-  border-color: var(--goal-color, #3b82f6);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--goal-color, #3b82f6) 18%, transparent);
+  border-color: var(--goal-color, var(--cen-akcent));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--goal-color, var(--cen-akcent)) 18%, transparent);
 }
 .cenGoalCatsGrid {
   display: flex;
@@ -2223,15 +2223,15 @@ html[data-theme="dark"] .cenFloatTimerPct {
   -webkit-tap-highlight-color: transparent;
 }
 .cenGoalCatChip:hover {
-  border-color: color-mix(in srgb, var(--chip-color, #3b82f6) 50%, var(--border));
-  background: color-mix(in srgb, var(--chip-color, #3b82f6) 8%, var(--panel));
+  border-color: color-mix(in srgb, var(--chip-color, var(--cen-akcent)) 50%, var(--border));
+  background: color-mix(in srgb, var(--chip-color, var(--cen-akcent)) 8%, var(--panel));
   transform: translateY(-1px);
 }
 .cenGoalCatChip.active {
-  background: color-mix(in srgb, var(--chip-color, #3b82f6) 16%, var(--panel));
-  border-color: var(--chip-color, #3b82f6);
-  color: var(--chip-color, #3b82f6);
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--chip-color, #3b82f6) 20%, transparent);
+  background: color-mix(in srgb, var(--chip-color, var(--cen-akcent)) 16%, var(--panel));
+  border-color: var(--chip-color, var(--cen-akcent));
+  color: var(--chip-color, var(--cen-akcent));
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--chip-color, var(--cen-akcent)) 20%, transparent);
 }
 .cenChipIco {
   font-size: 14px;
@@ -2257,14 +2257,14 @@ html[data-theme="dark"] .cenFloatTimerPct {
   gap: 3px;
 }
 .cenGoalTypeCard:hover {
-  border-color: color-mix(in srgb, var(--goal-color, #3b82f6) 40%, var(--border));
+  border-color: color-mix(in srgb, var(--goal-color, var(--cen-akcent)) 40%, var(--border));
   background: var(--sel);
   transform: translateY(-1px);
 }
 .cenGoalTypeCard.active {
-  border-color: var(--goal-color, #3b82f6);
-  background: color-mix(in srgb, var(--goal-color, #3b82f6) 12%, var(--panel));
-  box-shadow: 0 3px 12px color-mix(in srgb, var(--goal-color, #3b82f6) 16%, transparent);
+  border-color: var(--goal-color, var(--cen-akcent));
+  background: color-mix(in srgb, var(--goal-color, var(--cen-akcent)) 12%, var(--panel));
+  box-shadow: 0 3px 12px color-mix(in srgb, var(--goal-color, var(--cen-akcent)) 16%, transparent);
 }
 .cenGoalSubpanel {
   background: var(--sel);
@@ -2401,32 +2401,32 @@ html[data-theme="dark"] .cenFloatTimerPct {
   font-family: inherit !important;
 }
 .cenGoalModal input[type="text"]:focus{
-  border-color: var(--goal-color, var(--cen-accent, #3b82f6)) !important;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--goal-color, var(--cen-accent, #3b82f6)) 20%, transparent) !important;
+  border-color: var(--goal-color, var(--cen-akcent)) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--goal-color, var(--cen-akcent)) 20%, transparent) !important;
 }
 .cenGoalModal input[type="number"]:focus{
-  border-color: var(--goal-color, var(--cen-accent, #3b82f6)) !important;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--goal-color, var(--cen-accent, #3b82f6)) 20%, transparent) !important;
+  border-color: var(--goal-color, var(--cen-akcent)) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--goal-color, var(--cen-akcent)) 20%, transparent) !important;
 }
 .cenGoalModal input[type="date"]:focus{
-  border-color: var(--goal-color, var(--cen-accent, #3b82f6)) !important;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--goal-color, var(--cen-accent, #3b82f6)) 20%, transparent) !important;
+  border-color: var(--goal-color, var(--cen-akcent)) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--goal-color, var(--cen-akcent)) 20%, transparent) !important;
 }
 .cenGoalModal select:focus{
-  border-color: var(--goal-color, var(--cen-accent, #3b82f6)) !important;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--goal-color, var(--cen-accent, #3b82f6)) 20%, transparent) !important;
+  border-color: var(--goal-color, var(--cen-akcent)) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--goal-color, var(--cen-akcent)) 20%, transparent) !important;
 }
 .cenGoalModal .cenGoalInput:focus{
-  border-color: var(--goal-color, var(--cen-accent, #3b82f6)) !important;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--goal-color, var(--cen-accent, #3b82f6)) 20%, transparent) !important;
+  border-color: var(--goal-color, var(--cen-akcent)) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--goal-color, var(--cen-akcent)) 20%, transparent) !important;
 }
 .cenGoalModal .cenFieldInpSmall:focus{
-  border-color: var(--goal-color, var(--cen-accent, #3b82f6)) !important;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--goal-color, var(--cen-accent, #3b82f6)) 20%, transparent) !important;
+  border-color: var(--goal-color, var(--cen-akcent)) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--goal-color, var(--cen-akcent)) 20%, transparent) !important;
 }
 .cenGoalModal textarea.cenGoalTextarea:focus{
-  border-color: var(--goal-color, var(--cen-accent, #3b82f6)) !important;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--goal-color, var(--cen-accent, #3b82f6)) 20%, transparent) !important;
+  border-color: var(--goal-color, var(--cen-akcent)) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--goal-color, var(--cen-akcent)) 20%, transparent) !important;
 }
 .cenGoalModal .cenGoalInput{
   padding: 8px 12px !important;
@@ -2494,11 +2494,11 @@ html[data-theme="dark"] .cenGoalModal input[type="date"]::-webkit-calendar-picke
   background: var(--sel);
 }
 .cenUnitChip.active {
-  color: var(--goal-color, #3b82f6);
-  border-color: var(--goal-color, #3b82f6);
-  background: color-mix(in srgb, var(--goal-color, #3b82f6) 14%, var(--panel));
+  color: var(--goal-color, var(--cen-akcent));
+  border-color: var(--goal-color, var(--cen-akcent));
+  background: color-mix(in srgb, var(--goal-color, var(--cen-akcent)) 14%, var(--panel));
   font-weight: 700;
-  box-shadow: 0 1px 4px color-mix(in srgb, var(--goal-color, #3b82f6) 20%, transparent);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--goal-color, var(--cen-akcent)) 20%, transparent);
 }
 .cenGoalRowTwoCol {
   display: grid;
@@ -2602,7 +2602,7 @@ html[data-theme="dark"] .cenGoalModal input[type="date"]::-webkit-calendar-picke
   gap: 10px;
 }
 .cenTemplateCard:hover {
-  border-color: #3b82f6;
+  border-color: var(--cen-akcent);
   background: var(--sel);
   transform: translateY(-2px);
   box-shadow: 0 4px 16px rgba(0,0,0,0.06);
@@ -2699,9 +2699,9 @@ html[data-theme="dark"] .cenGoalModal input[type="date"]::-webkit-calendar-picke
   touch-action: manipulation;
 }
 .cenCalNavBtn:hover {
-  background: color-mix(in srgb, var(--cel-color, #3b82f6) 12%, var(--panel));
-  border-color: var(--cel-color, #3b82f6);
-  color: var(--cel-color, #3b82f6);
+  background: color-mix(in srgb, var(--cel-color, var(--cen-akcent)) 12%, var(--panel));
+  border-color: var(--cel-color, var(--cen-akcent));
+  color: var(--cel-color, var(--cen-akcent));
   transform: scale(1.05);
 }
 .cenCalTodayBtn {
@@ -2709,15 +2709,15 @@ html[data-theme="dark"] .cenGoalModal input[type="date"]::-webkit-calendar-picke
   font-weight: 650;
   padding: 5px 11px;
   border-radius: 8px;
-  background: color-mix(in srgb, var(--cel-color, #3b82f6) 12%, var(--panel));
-  border: 1px solid color-mix(in srgb, var(--cel-color, #3b82f6) 30%, var(--border));
-  color: var(--cel-color, #3b82f6);
+  background: color-mix(in srgb, var(--cel-color, var(--cen-akcent)) 12%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--cel-color, var(--cen-akcent)) 30%, var(--border));
+  color: var(--cel-color, var(--cen-akcent));
   cursor: pointer;
   transition: all 0.15s ease;
   touch-action: manipulation;
 }
 .cenCalTodayBtn:hover {
-  background: color-mix(in srgb, var(--cel-color, #3b82f6) 22%, var(--panel));
+  background: color-mix(in srgb, var(--cel-color, var(--cen-akcent)) 22%, var(--panel));
   transform: translateY(-1px);
 }
 .cenCalWeekHeader {
@@ -2761,8 +2761,8 @@ html[data-theme="dark"] .cenGoalModal input[type="date"]::-webkit-calendar-picke
   user-select: none;
 }
 .cenCalDayCell.is-today {
-  border-color: var(--cel-color, #3b82f6);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--cel-color, #3b82f6) 25%, transparent);
+  border-color: var(--cel-color, var(--cen-akcent));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--cel-color, var(--cen-akcent)) 25%, transparent);
   font-weight: 800;
 }
 .cenCalDayCell.is-today::after {
@@ -2772,13 +2772,13 @@ html[data-theme="dark"] .cenGoalModal input[type="date"]::-webkit-calendar-picke
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: var(--cel-color, #3b82f6);
+  background: var(--cel-color, var(--cen-akcent));
 }
 .cenCalDayCell.is-done {
-  background: var(--cel-color, #3b82f6) !important;
+  background: var(--cel-color, var(--cen-akcent)) !important;
   color: #ffffff !important;
-  border-color: var(--cel-color, #3b82f6) !important;
-  box-shadow: 0 3px 10px color-mix(in srgb, var(--cel-color, #3b82f6) 38%, transparent);
+  border-color: var(--cel-color, var(--cen-akcent)) !important;
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--cel-color, var(--cen-akcent)) 38%, transparent);
 }
 .cenCalDayCell.is-done .cenCalDayCheck {
   font-size: 10px;
@@ -4735,7 +4735,7 @@ html[data-theme="oled"] .cenCard{
 .cenScriptureBanner {
   text-align: center;
   padding: 20px 24px;
-  background: linear-gradient(135deg, rgba(37, 99, 235, 0.05), rgba(124, 58, 237, 0.05));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--cen-akcent) 5%, transparent), rgba(124, 58, 237, 0.05));
   border-radius: 16px;
   border: 1px solid var(--border);
   margin-bottom: 22px;
@@ -4752,7 +4752,7 @@ html[data-theme="oled"] .cenCard{
 .cenScriptureSource {
   font-size: 12.5px;
   font-weight: 750;
-  color: var(--accent, #2563eb);
+  color: var(--accent, var(--cen-akcent));
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
@@ -5034,8 +5034,8 @@ html[data-theme="oled"] .cenCelPrimaryBtn.done{color:#34d399}
 .cenPlanCardNext b{color:var(--text,#0f172a)}
 .cenPlanCardAkcje{display:flex;gap:8px;flex-wrap:wrap}
 .cenPlanCardBtn{min-height:44px;padding:9px 14px;border-radius:12px;border:1px solid var(--cen-card-border,rgba(15,23,42,0.14));background:var(--cen-btn-bg,#f1f5f9);color:var(--cen-text,#0f172a);font-size:13px;font-weight:750;cursor:pointer}
-.cenPlanCardBtn.primary{background:#2563eb;border-color:#2563eb;color:#ffffff}
-.cenPlanCardBtn:focus-visible{outline:3px solid var(--accent,#2563eb);outline-offset:2px}
+.cenPlanCardBtn.primary{background:var(--cen-akcent-ciemny);border-color:var(--cen-akcent-ciemny);color:#ffffff}
+.cenPlanCardBtn:focus-visible{outline:3px solid var(--accent,var(--cen-akcent));outline-offset:2px}
 
 /* v882: data startu planu na karcie Centrum i na liscie planow. */
 .cenPlanCardStart{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:13px;font-weight:700;color:var(--cen-text-muted,#475569)}
@@ -5673,3 +5673,59 @@ html[data-theme="oled"] .cenCeleWidok .btn[data-cel-cat].primary{
   border-color:color-mix(in srgb, var(--cele-akcent) 45%, transparent) !important;
   opacity:.97;
 }
+
+
+/* v888: pakiet 2 audytu zgodnosci stylu v887 + usterki pakietu 1
+   (prosba Grzegorza 2026-12-29: "Zrob pakiet 2 i napraw usterki").
+   Wspolny kontener okna Centrum (.cenOknoWidok) z miekkim
+   gradientem z koloru motywu przewodniego — te same proporcje co
+   okno celow v883 (dzien 30%->16%->5%, noc 24%->12%->4%,
+   OLED 18%->8% na czerni), token --cen-akcent z rdzenia zamiast
+   --cele-akcent. Kontener obejmuje dashboard, plany, statystyki
+   i podstrony; ekran powitalny (pakiet 6) i cele (wlasny
+   .cenCeleWidok) bez zmian. Akcje i aktywne zakladki w calym
+   Centrum biora kolor z --cen-akcent / --cen-akcent-ciemny
+   zamiast stalego niebieskiego; kolory kategorii celow
+   (var(--cel-color)) zostaja. Naglowek/zakladki (pakiet 3),
+   kompaktowanie kart (pakiet 4) i modal wzorcowy (pakiet 5)
+   swiadomie bez zmian. */
+.cenOknoWidok{
+  background:linear-gradient(180deg,
+    color-mix(in srgb, var(--cen-akcent) 30%, var(--cen-bg)) 0,
+    color-mix(in srgb, var(--cen-akcent) 16%, var(--cen-bg)) 190px,
+    color-mix(in srgb, var(--cen-akcent) 5%, var(--cen-bg)) 380px,
+    transparent 560px);
+  border-radius:24px;
+  padding:12px 12px 14px;
+  margin:-4px -4px 0;
+  box-sizing:border-box;
+}
+html[data-theme="dark"] .cenOknoWidok{
+  background:linear-gradient(180deg,
+    color-mix(in srgb, var(--cen-akcent) 24%, var(--cen-bg)) 0,
+    color-mix(in srgb, var(--cen-akcent) 12%, var(--cen-bg)) 190px,
+    color-mix(in srgb, var(--cen-akcent) 4%, var(--cen-bg)) 380px,
+    transparent 560px);
+}
+html[data-theme="oled"] .cenOknoWidok{
+  background:linear-gradient(180deg,
+    color-mix(in srgb, var(--cen-akcent) 18%, #000) 0,
+    color-mix(in srgb, var(--cen-akcent) 8%, #000) 190px,
+    transparent 460px);
+}
+@media (max-width:640px){
+  .cenOknoWidok{padding:10px 8px 14px;border-radius:20px;margin:-2px -2px 0}
+}
+/* Pakiet 1: pusty stan widoku "Ostatnie" (wczesniej sama belka
+   naglowka i pusta przestrzen). */
+.cenOstatniePuste{
+  background:var(--cen-card-bg);
+  border:1px solid color-mix(in srgb, var(--cen-akcent) 12%, transparent);
+  border-radius:20px;
+  padding:28px 22px;
+  text-align:center;
+  box-shadow:0 14px 34px color-mix(in srgb, var(--cen-akcent) 12%, transparent);
+}
+.cenOstatniePusteIko{font-size:30px;line-height:1;margin-bottom:10px}
+.cenOstatniePusteTyt{font-size:16px;font-weight:800;color:var(--cen-text);margin-bottom:6px}
+.cenOstatniePusteOpis{font-size:13px;line-height:1.5;color:var(--cen-text-muted);max-width:460px;margin:0 auto}

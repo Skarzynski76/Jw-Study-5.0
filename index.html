@@ -219,9 +219,12 @@ input{font-family:inherit}
 .btn.danger:hover{filter:brightness(1.06)}
 :root {
   --cen-bg: var(--bg);
+  --cen-akcent: var(--th-accent, var(--accent));
+  --cen-akcent2: var(--accent2, var(--cen-akcent));
+  --cen-akcent-ciemny: color-mix(in srgb, var(--cen-akcent) 82%, #000000);
   --cen-card-bg: var(--panel);
   --cen-card-border: rgba(0, 0, 0, 0.08);
-  --cen-card-border-hover: rgba(37, 99, 235, 0.4);
+  --cen-card-border-hover: color-mix(in srgb, var(--cen-akcent) 40%, transparent);
   --cen-text: #0f172a;
   --cen-text-sub: #334155;
   --cen-text-muted: #64748b;
@@ -232,13 +235,13 @@ input{font-family:inherit}
   --cen-btn-color: #334155;
   --cen-btn-hover-bg: rgba(0, 0, 0, 0.09);
   --cen-btn-hover-color: #0f172a;
-  --cen-zadanie-bg: linear-gradient(135deg, #f0f7ff 0%, #e0e7ff 100%);
-  --cen-zadanie-border: rgba(59, 130, 246, 0.35);
-  --cen-zadanie-tyt: #1e3a8a;
-  --cen-zadanie-podtyt: #2563eb;
-  --cen-zadanie-iko-bg: #dbeafe;
-  --cen-zadanie-iko-border: rgba(59, 130, 246, 0.3);
-  --cen-zadanie-iko-color: #1d4ed8;
+  --cen-zadanie-bg: linear-gradient(135deg, color-mix(in srgb, var(--cen-akcent) 6%, var(--cen-card-bg)) 0%, color-mix(in srgb, var(--cen-akcent) 13%, var(--cen-card-bg)) 100%);
+  --cen-zadanie-border: color-mix(in srgb, var(--cen-akcent) 35%, transparent);
+  --cen-zadanie-tyt: var(--cen-text);
+  --cen-zadanie-podtyt: var(--cen-akcent);
+  --cen-zadanie-iko-bg: color-mix(in srgb, var(--cen-akcent) 16%, var(--cen-card-bg));
+  --cen-zadanie-iko-border: color-mix(in srgb, var(--cen-akcent) 30%, transparent);
+  --cen-zadanie-iko-color: var(--cen-akcent-ciemny);
   --cen-banner-bg: rgba(0, 0, 0, 0.025);
   --cen-banner-border: rgba(0, 0, 0, 0.07);
   --cen-banner-tyt: #0f172a;
@@ -247,9 +250,9 @@ input{font-family:inherit}
   --cen-progress-track: rgba(0, 0, 0, 0.08);
   --cen-cal-grid-bg: var(--panel);
   --cen-cal-cell-bg: rgba(0, 0, 0, 0.025);
-  --cen-cal-cell-hover: rgba(37, 99, 235, 0.08);
-  --cen-cal-cell-active: rgba(37, 99, 235, 0.14);
-  --cen-cal-cell-border: #3b82f6;
+  --cen-cal-cell-hover: color-mix(in srgb, var(--cen-akcent) 8%, transparent);
+  --cen-cal-cell-active: color-mix(in srgb, var(--cen-akcent) 14%, transparent);
+  --cen-cal-cell-border: var(--cen-akcent);
   --cen-cal-day-color: #0f172a;
   --cen-frag-check-border: rgba(0, 0, 0, 0.25);
   --cen-frag-check-bg: rgba(0, 0, 0, 0.02);
@@ -265,6 +268,7 @@ input{font-family:inherit}
   --cen-radial-bg: rgba(0, 0, 0, 0.08);
 }
 html[data-theme="dark"]{
+  --cen-akcent-ciemny: color-mix(in srgb, var(--cen-akcent) 58%, #000000);
   --cen-bg: #0d1217;
   --cen-card-bg: #151d28;
   --cen-card-border: rgba(255, 255, 255, 0.08);
@@ -280,12 +284,12 @@ html[data-theme="dark"]{
   --cen-btn-hover-bg: rgba(255, 255, 255, 0.14);
   --cen-btn-hover-color: #ffffff;
   --cen-zadanie-bg: linear-gradient(135deg, #151e2c, #131b26);
-  --cen-zadanie-border: rgba(59, 130, 246, 0.25);
+  --cen-zadanie-border: color-mix(in srgb, var(--cen-akcent) 25%, transparent);
   --cen-zadanie-tyt: #ffffff;
   --cen-zadanie-podtyt: #94a3b8;
-  --cen-zadanie-iko-bg: rgba(59, 130, 246, 0.12);
-  --cen-zadanie-iko-border: rgba(59, 130, 246, 0.25);
-  --cen-zadanie-iko-color: #60a5fa;
+  --cen-zadanie-iko-bg: color-mix(in srgb, var(--cen-akcent) 12%, transparent);
+  --cen-zadanie-iko-border: color-mix(in srgb, var(--cen-akcent) 25%, transparent);
+  --cen-zadanie-iko-color: var(--cen-akcent2);
   --cen-banner-bg: rgba(255, 255, 255, 0.025);
   --cen-banner-border: rgba(255, 255, 255, 0.06);
   --cen-banner-tyt: #ffffff;
@@ -295,8 +299,8 @@ html[data-theme="dark"]{
   --cen-cal-grid-bg: #151d28;
   --cen-cal-cell-bg: rgba(255, 255, 255, 0.025);
   --cen-cal-cell-hover: rgba(255, 255, 255, 0.08);
-  --cen-cal-cell-active: rgba(37, 99, 235, 0.25);
-  --cen-cal-cell-border: #3b82f6;
+  --cen-cal-cell-active: color-mix(in srgb, var(--cen-akcent) 25%, transparent);
+  --cen-cal-cell-border: var(--cen-akcent);
   --cen-cal-day-color: #ffffff;
   --cen-frag-check-border: rgba(255, 255, 255, 0.25);
   --cen-frag-check-bg: rgba(255, 255, 255, 0.03);
@@ -327,12 +331,12 @@ html[data-theme="oled"]{
   --cen-btn-hover-bg: rgba(255, 255, 255, 0.14);
   --cen-btn-hover-color: #ffffff;
   --cen-zadanie-bg: linear-gradient(135deg, #151e2c, #131b26);
-  --cen-zadanie-border: rgba(59, 130, 246, 0.25);
+  --cen-zadanie-border: color-mix(in srgb, var(--cen-akcent) 25%, transparent);
   --cen-zadanie-tyt: #ffffff;
   --cen-zadanie-podtyt: #94a3b8;
-  --cen-zadanie-iko-bg: rgba(59, 130, 246, 0.12);
-  --cen-zadanie-iko-border: rgba(59, 130, 246, 0.25);
-  --cen-zadanie-iko-color: #60a5fa;
+  --cen-zadanie-iko-bg: color-mix(in srgb, var(--cen-akcent) 12%, transparent);
+  --cen-zadanie-iko-border: color-mix(in srgb, var(--cen-akcent) 25%, transparent);
+  --cen-zadanie-iko-color: var(--cen-akcent2);
   --cen-banner-bg: rgba(255, 255, 255, 0.025);
   --cen-banner-border: rgba(255, 255, 255, 0.06);
   --cen-banner-tyt: #ffffff;
@@ -342,8 +346,8 @@ html[data-theme="oled"]{
   --cen-cal-grid-bg: #151d28;
   --cen-cal-cell-bg: rgba(255, 255, 255, 0.025);
   --cen-cal-cell-hover: rgba(255, 255, 255, 0.08);
-  --cen-cal-cell-active: rgba(37, 99, 235, 0.25);
-  --cen-cal-cell-border: #3b82f6;
+  --cen-cal-cell-active: color-mix(in srgb, var(--cen-akcent) 25%, transparent);
+  --cen-cal-cell-border: var(--cen-akcent);
   --cen-cal-day-color: #ffffff;
   --cen-frag-check-border: rgba(255, 255, 255, 0.25);
   --cen-frag-check-bg: rgba(255, 255, 255, 0.03);
@@ -359,6 +363,7 @@ html[data-theme="oled"]{
   --cen-radial-bg: rgba(255, 255, 255, 0.08);
 }
 html[data-theme="oled"] {
+  --cen-akcent-ciemny: color-mix(in srgb, var(--cen-akcent) 58%, #000000);
   --cen-bg: #000000;
   --cen-card-bg: #0a0a0c;
   --cen-card-border: rgba(255, 255, 255, 0.1);
@@ -560,8 +565,8 @@ html[data-theme="sepia"] {
   box-shadow: none;
 }
 .cenExecPed.ped-blue {
-  background: linear-gradient(145deg, #3b82f6, #1d4ed8);
-  box-shadow: 0 10px 22px rgba(37, 99, 235, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+  background: linear-gradient(145deg, var(--cen-akcent), var(--cen-akcent-ciemny));
+  box-shadow: 0 10px 22px color-mix(in srgb, var(--cen-akcent) 28%, transparent), inset 0 1px 1px rgba(255, 255, 255, 0.5);
 }
 .cenProgressBar {
   width: 100%;
@@ -573,7 +578,7 @@ html[data-theme="sepia"] {
 }
 .cenProgressFill {
   height: 100%;
-  background: linear-gradient(90deg, #3b82f6, #60a5fa);
+  background: linear-gradient(90deg, var(--cen-akcent), var(--cen-akcent2));
   border-radius: 99px;
   transition: width 0.4s ease;
 }
@@ -630,9 +635,9 @@ html[data-theme="sepia"] {
   stroke: currentColor;
 }
 .cenSubWsteczBtn:hover {
-  background: var(--cen-btn-hover-bg, rgba(37, 99, 235, 0.15));
-  border-color: #3b82f6;
-  color: #3b82f6;
+  background: var(--cen-btn-hover-bg, color-mix(in srgb, var(--cen-akcent) 15%, transparent));
+  border-color: var(--cen-akcent);
+  color: var(--cen-akcent);
   transform: translateX(-2px);
 }
 .cenSubWsteczBtn:active {
@@ -687,9 +692,9 @@ html[data-theme="sepia"] {
   white-space: nowrap;
 }
 .cenTabBtn.active {
-  background: #2563eb;
+  background: var(--cen-akcent-ciemny);
   color: #ffffff;
-  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--cen-akcent) 35%, transparent);
 }
 .cenTabBtn:hover:not(.active) {
   color: var(--cen-tab-hover-color);
@@ -1002,8 +1007,8 @@ html[data-theme="oled"] .cenTrackLantern.is-next{
 }
 .cenHeroChangePlanBtn:hover {
   background: var(--cen-btn-hover);
-  color: #2563eb;
-  border-color: #2563eb;
+  color: var(--cen-akcent);
+  border-color: var(--cen-akcent);
 }
 .cenBoczPoz svg{
   width: 17px !important;
@@ -1085,7 +1090,7 @@ html[data-theme="oled"] .cenTrackLantern.is-next{
   line-height: 1.25;
 }
 .cenGoalTypeCard.active .cenGtTitle {
-  color: var(--goal-color, #3b82f6);
+  color: var(--goal-color, var(--cen-akcent));
 }
 .cenGtDesc {
   font-size: 11px;
@@ -1180,7 +1185,7 @@ html[data-theme="oled"] .cenTrackLantern.is-next{
 }
 .cenCalDayCell:hover:not(.faded) {
   transform: scale(1.08);
-  border-color: var(--cel-color, #3b82f6);
+  border-color: var(--cel-color, var(--cen-akcent));
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.09);
   z-index: 2;
 }
@@ -23082,27 +23087,27 @@ header{
   border-bottom:1px solid rgba(61,86,72,.16) !important;
   box-shadow:0 2px 12px rgba(38,51,44,.08) !important;
 }
-header .brand-name{color:#2f5d49 !important}
-header .brand-name .ver{color:#718078 !important}
-header .brand-sub{color:#718078 !important}
-header .btn{
+html:not([data-theme=dark]):not([data-theme=oled]) header .brand-name{color:#2f5d49 !important}
+html:not([data-theme=dark]):not([data-theme=oled]) header .brand-name .ver{color:#718078 !important}
+html:not([data-theme=dark]):not([data-theme=oled]) header .brand-sub{color:#718078 !important}
+html:not([data-theme=dark]):not([data-theme=oled]) header .btn{
   background:rgba(255,255,255,.62) !important;
   border-color:rgba(61,86,72,.14) !important;
   color:#385344 !important;
 }
-header .btn:hover{background:#fffefa !important;border-color:rgba(85,123,104,.38) !important}
+html:not([data-theme=dark]):not([data-theme=oled]) header .btn:hover{background:#fffefa !important;border-color:rgba(85,123,104,.38) !important}
 header .btn.primary{
   background:#557b68 !important;
   border-color:#557b68 !important;
   color:#fffefa !important;
   box-shadow:0 3px 10px rgba(85,123,104,.22) !important;
 }
-header .fontctl,
-header .ikony-grupa{border-color:rgba(61,86,72,.16) !important;background:rgba(255,255,255,.32) !important}
-header .fontctl button,
-header .ikony-grupa .btn{background:transparent !important;color:#557b68 !important}
-header .fontctl button:hover,
-header .ikony-grupa .btn:hover{background:rgba(85,123,104,.10) !important}
+html:not([data-theme=dark]):not([data-theme=oled]) header .fontctl,
+html:not([data-theme=dark]):not([data-theme=oled]) header .ikony-grupa{border-color:rgba(61,86,72,.16) !important;background:rgba(255,255,255,.32) !important}
+html:not([data-theme=dark]):not([data-theme=oled]) header .fontctl button,
+html:not([data-theme=dark]):not([data-theme=oled]) header .ikony-grupa .btn{background:transparent !important;color:#557b68 !important}
+html:not([data-theme=dark]):not([data-theme=oled]) header .fontctl button:hover,
+html:not([data-theme=dark]):not([data-theme=oled]) header .ikony-grupa .btn:hover{background:rgba(85,123,104,.10) !important}
 /* Strzałki cofania/przejścia dalej muszą być czytelne także na iPadzie.
    Wcześniej cienka ikona na półprzezroczystym tle wyglądała jak wyłączona. */
 header .ikony-grupa{
@@ -23119,7 +23124,7 @@ header #btnUndo, header #btnRedo{
 header #btnUndo .ic, header #btnRedo .ic{width:24px !important;height:24px !important;stroke-width:2.5 !important;}
 header #btnUndo:not(:disabled):hover, header #btnRedo:not(:disabled):hover{background:rgba(255,255,255,.26) !important;border-color:rgba(255,255,255,.45) !important;transform:translateY(-1px);}
 header #btnUndo:disabled, header #btnRedo:disabled{color:rgba(255,255,255,.48) !important;background:rgba(255,255,255,.07) !important;border-color:rgba(255,255,255,.14) !important;box-shadow:none !important;opacity:1 !important;}
-header #sortSel{
+html:not([data-theme=dark]):not([data-theme=oled]) header #sortSel{
   background:rgba(255,255,255,.62) !important;
   color:#385344 !important;
   border-color:rgba(61,86,72,.16) !important;
@@ -23161,11 +23166,11 @@ header #sortSel{
 .ntools{background:#f7faf7;border-top-color:rgba(61,86,72,.10)}
 .sbtn{color:#557b68}
 .sbtn:hover{background:#edf3ee;border-color:#8eae9c}
-#modernSidebar{background:#fbfcfa !important;border-right-color:rgba(61,86,72,.12) !important}
-#modernSidebar .sidebar-nav button.active,
-#modernSidebar .sidebar-nav a.active{background:#e8f0ea !important;color:#3f6b55 !important}
-#modernSidebar .sidebar-nav button:hover,
-#modernSidebar .sidebar-nav a:hover{background:#f0f5f1 !important}
+html:not([data-theme=dark]):not([data-theme=oled]) #modernSidebar{background:#fbfcfa !important;border-right-color:rgba(61,86,72,.12) !important}
+html:not([data-theme=dark]):not([data-theme=oled]) #modernSidebar .sidebar-nav button.active,
+html:not([data-theme=dark]):not([data-theme=oled]) #modernSidebar .sidebar-nav a.active{background:#e8f0ea !important;color:#3f6b55 !important}
+html:not([data-theme=dark]):not([data-theme=oled]) #modernSidebar .sidebar-nav button:hover,
+html:not([data-theme=dark]):not([data-theme=oled]) #modernSidebar .sidebar-nav a:hover{background:#f0f5f1 !important}
 html[data-theme="dark"] #search,
 html[data-theme="oled"] #search{color:#fff !important;-webkit-text-fill-color:#fff !important;color-scheme:dark !important}
 html[data-theme="dark"] header,
@@ -23889,7 +23894,10 @@ html[data-theme="dark"] .btn.primary, html[data-theme="oled"] .btn.primary{
 /* Zamykanie okien i czyszczenie filtra. */
 .modal-close{width:44px;height:44px;min-width:44px;min-height:44px;
   display:inline-flex;align-items:center;justify-content:center;
-  padding:0 !important;flex:0 0 auto}
+  padding:0 !important;flex:0 0 auto;background:var(--panel);
+  border:1px solid var(--border);border-radius:999px;
+  color:var(--muted);font-size:16px;line-height:1;cursor:pointer}
+.modal-close:hover{background:var(--sel);color:var(--text)}
 .sidebarSearchClear{width:40px !important;height:40px !important;
   font-size:13px !important;right:2px !important}
 /* Naglowek: Cofnij/Ponow, A-/A+, narzedzia wyszukiwania. */
@@ -23967,7 +23975,7 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
 <header id="appHeader">
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v887</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v888</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -24022,13 +24030,13 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
   <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v887)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v888)">
         <img src="icon-192.png" width="44" height="44" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v887</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v888</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v887) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v887</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v888) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v888</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -25786,7 +25794,7 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
 
         <div style="margin-top:10px; display:flex; flex-direction:column; gap:6px;">
           <label class="cenCheckRow" style="margin:0; padding:9px 12px; background:var(--cen-card-bg); border:1px solid var(--cen-card-border); border-radius:8px; cursor:pointer; font-size:12px; font-weight:600; display:flex; align-items:center; gap:8px;">
-            <input type="checkbox" id="celInpHabitAutoRenew" checked style="accent-color:var(--cen-accent, #3b82f6); width:16px; height:16px; cursor:pointer;" />
+            <input type="checkbox" id="celInpHabitAutoRenew" checked style="accent-color:var(--cen-akcent); width:16px; height:16px; cursor:pointer;" />
             <span>Automatycznie odświeżaj na kolejny okres (kolejne 7 dni / cykl)</span>
           </label>
           <div style="font-size:11px; color:var(--cen-text-muted); line-height:1.4; padding:0 4px;">
@@ -25983,9 +25991,9 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
   <div class="modal cenGoalModal" role="dialog" aria-modal="true" style="max-width:490px !important; width:min(490px, 95vw) !important;">
     <div class="cenGoalHeader">
       <div class="cenGoalHeaderLeft">
-        <div class="cenGoalIconBadge" id="modalPlanRemIconBadge" style="background:rgba(59,130,246,0.12);color:#3b82f6;">🔔</div>
+        <div class="cenGoalIconBadge" id="modalPlanRemIconBadge" style="background:color-mix(in srgb, var(--cen-akcent) 12%, transparent);color:var(--cen-akcent);">🔔</div>
         <div class="cenGoalHeaderTitles">
-          <span class="cenGoalKicker" style="color:var(--cen-accent, #3b82f6);">✦ PRZYPOMNIENIE O CZYTANIU BIBLII</span>
+          <span class="cenGoalKicker" style="color:var(--cen-akcent);">✦ PRZYPOMNIENIE O CZYTANIU BIBLII</span>
           <h3 class="cenGoalTitle">Codzienny nawyk czytania</h3>
           <p class="cenGoalSubtext">Ustaw godzinę i powiadomienie, aby nie zapomnieć o Słowie Bożym</p>
         </div>
@@ -26486,9 +26494,9 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v887";
-const APP_BUILD_DATE = "2026-12-28";
-const APP_FULL_VERSION = "5.0 (v887)";
+const APP_BUILD = "v888";
+const APP_BUILD_DATE = "2026-12-29";
+const APP_FULL_VERSION = "5.0 (v888)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -54567,6 +54575,15 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
+          <span class="cl-ver-num">v888</span>
+          <span class="cl-ver-date">29 grudnia 2026</span>
+        </div>
+        <ul class="cl-list">
+          <li><b>Spójny styl Centrum:</b> Pulpit, plany, statystyki i podstrony mają wspólne okno z gradientem z koloru motywu, jak okno celów, a przyciski i aktywne zakładki biorą kolor z motywu zamiast stałego niebieskiego. Naprawione też usterki: nocny pasek ikon i nagłówek, zamykanie synchronizacji i map, banner katalogu planów, pusty widok „Ostatnie”, 🔥/🏆 w seriach i spory synchronizacji bez mapy myśli.</li>
+        </ul>
+      </div>
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
           <span class="cl-ver-num">v887</span>
           <span class="cl-ver-date">28 grudnia 2026</span>
         </div>
@@ -57231,8 +57248,12 @@ function rysujCentrumWnetrze306(el){
   else if(centrWidok === "bezpieczenstwo") tresc = centrNaglowekWidoku() + centrPodstronaBezpieczenstwa();
   else tresc = renderCentrumWidok();
 
+  /* v888 pakiet 2: kontener okna Centrum (gradient motywu);
+     powitanie bez (pakiet 6), cele maja wlasny. */
+  const opakowana = ["powitanie","duchowe-cele","cele"].includes(centrWidok)
+    ? tresc : '<div class="cenOknoWidok">' + tresc + '</div>';
   const html = '<div class="cenCentrumShell">' + centrBoczna() + '<div class="cenCentrumMain">'
-    + tresc + '</div></div>';
+    + opakowana + '</div></div>';
   setHtml(el, html);
   if(typeof _centrInicjalizujAnimacjeSciezki === "function") _centrInicjalizujAnimacjeSciezki();
 }
@@ -57436,7 +57457,7 @@ if($("centrum")){
           + filtered.map(item=>{
               const isDone = dniDone.has(item.d);
               const isCur = item.d === curDzien;
-              return '<div class="cenRowItem" style="' + (isCur ? 'border-color:#3b82f6;background:rgba(37,99,235,0.1);' : '') + '" data-cwidok="dzien" data-cdzien="' + item.d + '">'
+              return '<div class="cenRowItem" style="' + (isCur ? 'border-color:var(--cen-akcent);background:color-mix(in srgb, var(--cen-akcent) 10%, transparent);' : '') + '" data-cwidok="dzien" data-cdzien="' + item.d + '">'
                 + '<div class="cenRowLewo">'
                 + '<div>'
                 + '<div class="cenRowTyt" style="' + (isCur ? 'color:#60a5fa;' : '') + '">Dzień ' + item.d + (isCur ? ' (Bieżący)' : '') + '</div>'
