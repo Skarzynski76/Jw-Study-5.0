@@ -20,6 +20,20 @@
    w tle, syncNowyUid) zostaly w rdzeniu.
    ========================================================================== */
 "use strict";
+/* v888 pakiet 1: pomocnicze funkcje roznic (jak w modul-map.js),
+   zeby spory synchronizacji dzialaly bez modulu map. */
+function skrotTekstu(t, ile){
+  const czysty = String(t||"").replace(/\s+/g," ").trim();
+  if(!czysty) return "<i>(pusta)</i>";
+  return esc(czysty.length > ile ? czysty.slice(0, ile) + "…" : czysty);
+}
+function dataPolska(iso){
+  if(!iso) return "—";
+  const d = new Date(iso);
+  if(isNaN(d)) return "—";
+  return d.toLocaleDateString("pl", {day:"numeric", month:"long", year:"numeric"}) +
+         " " + d.toTimeString().slice(0,5);
+}
 /* ==========================================================================
    JW Study — sync.js
    UZGADNIANIE DANYCH MIĘDZY URZĄDZENIAMI (iPhone ↔ iPad ↔ Mac)

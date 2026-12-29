@@ -1032,10 +1032,10 @@ function centrWidokListaDni(filtr, szukaj){
         const isDone = dniDone.has(item.d);
         const isCur = item.d === curDzien;
         const isMissed = !isDone && (item.d < curDzien);
-        return '<div class="cenRowItem' + (isMissed ? ' is-missed' : '') + '" style="' + (isCur ? 'border-color:#3b82f6;background:rgba(37,99,235,0.08);' : (isMissed ? 'border-left:4px solid #ef4444;background:rgba(239,68,68,0.05);' : '')) + '" data-cwidok="dzien" data-cdzien="' + item.d + '">'
+        return '<div class="cenRowItem' + (isMissed ? ' is-missed' : '') + '" style="' + (isCur ? 'border-color:var(--cen-akcent);background:color-mix(in srgb, var(--cen-akcent) 8%, transparent);' : (isMissed ? 'border-left:4px solid #ef4444;background:rgba(239,68,68,0.05);' : '')) + '" data-cwidok="dzien" data-cdzien="' + item.d + '">'
           + '<div class="cenRowLewo">'
           + '<div>'
-          + '<div class="cenRowTyt" style="' + (isCur ? 'color:#2563eb;font-weight:700;' : (isMissed ? 'color:#dc2626;font-weight:700;' : '')) + '">Dzień ' + item.d + (isCur ? ' (Bieżący)' : (isMissed ? ' (Nieprzeczytane)' : '')) + '</div>'
+          + '<div class="cenRowTyt" style="' + (isCur ? 'color:var(--cen-akcent);font-weight:700;' : (isMissed ? 'color:#dc2626;font-weight:700;' : '')) + '">Dzień ' + item.d + (isCur ? ' (Bieżący)' : (isMissed ? ' (Nieprzeczytane)' : '')) + '</div>'
           + '<div class="cenRowPodtyt">' + (item.f ? item.f.length : 0) + ' fragmenty • ' + esc(item.t) + '</div>'
           + '</div></div>'
           + '<div style="display:flex;align-items:center;gap:10px;">'
@@ -1120,7 +1120,7 @@ function centrWidokStatystyki(tab){
         + '<span class="cenStatLabel">Dni ' + _s + '\u2013' + _e + '</span>'
         + '<span class="cenStatVal" style="font-size:14px;">' + _sd + ' / ' + _st + ' (' + _sp + '%)</span>'
         + '</div>'
-        + '<div class="cenProgressBar"><div class="cenProgressFill" style="width:' + Math.max(2,_sp) + '%;background:' + (_sp===100?'#10b981':'#3b82f6') + ';"></div></div>'
+        + '<div class="cenProgressBar"><div class="cenProgressFill" style="width:' + Math.max(2,_sp) + '%;background:' + (_sp===100?'#10b981':'var(--cen-akcent)') + ';"></div></div>'
         + '</div>';
     }
     return _nagl + '<div class="cenStatsGrid" style="grid-template-columns:1fr;">' + _sHtml + '</div>';
@@ -1136,7 +1136,7 @@ function centrWidokStatystyki(tab){
     if(_sCh > 0) _serArr.push({ start: _sChStart, len: _sCh });
     _serArr.sort((a,b) => b.len - a.len);
     const _serHtml = _serArr.length ? _serArr.slice(0,10).map((_sr,i) => {
-      const _med = i===0 ? '\U0001f3c6 ' : i===1 ? '\U0001f948 ' : i===2 ? '\U0001f949 ' : (i+1)+'. ';
+      const _med = i===0 ? '🏆 ' : i===1 ? '🥈 ' : i===2 ? '🥉 ' : (i+1)+'. ';
       return '<div class="cenStatCard">'
         + '<span class="cenStatLabel">' + _med + 'Dni ' + _sr.start + '\u2013' + (_sr.start+_sr.len-1) + '</span>'
         + '<span class="cenStatVal" style="color:' + (i===0?'#10b981':'var(--cen-text-muted)') + ';">' + _sr.len + ' dni</span>'
@@ -1144,8 +1144,8 @@ function centrWidokStatystyki(tab){
     }).join('') : '<div class="cenPusto">Brak ukończonych serii. Zacznij czytać, aby zobaczyć swój postęp!</div>';
     return _nagl
       + '<div class="cenStatCard" style="margin-bottom:16px;flex-direction:column;align-items:stretch;gap:8px;">'
-      + '<div style="display:flex;justify-content:space-between;"><span class="cenStatLabel">Obecna seria</span><span class="cenStatVal" style="color:#fb923c;">' + (_curSer > 0 ? _curSer + ' dni \U0001f525' : 'Zacznij dzi\u015b!') + '</span></div>'
-      + '<div style="display:flex;justify-content:space-between;"><span class="cenStatLabel">Najd\u0142u\u017csza seria</span><span class="cenStatVal" style="color:#10b981;">' + (_bestSer > 0 ? _bestSer + ' dni \U0001f3c6' : '\u2014') + '</span></div>'
+      + '<div style="display:flex;justify-content:space-between;"><span class="cenStatLabel">Obecna seria</span><span class="cenStatVal" style="color:#fb923c;">' + (_curSer > 0 ? _curSer + ' dni 🔥' : 'Zacznij dzi\u015b!') + '</span></div>'
+      + '<div style="display:flex;justify-content:space-between;"><span class="cenStatLabel">Najd\u0142u\u017csza seria</span><span class="cenStatVal" style="color:#10b981;">' + (_bestSer > 0 ? _bestSer + ' dni 🏆' : '\u2014') + '</span></div>'
       + '</div>'
       + '<div class="cenSecHeadTyt">Wszystkie serie</div>'
       + '<div class="cenStatsGrid">' + _serHtml + '</div>';
@@ -1373,7 +1373,7 @@ function centrWidokMojePlany(tab){
     + '<button type="button" class="cenTabBtn' + (tab==="temat"?' active':'') + '" data-cplan-tab="temat">Pisma Greckie i Tematyczne</button>'
     + '</div>'
 
-    + '<div class="cenFruitPlanBanner" style="margin-bottom:16px;background:rgba(59,130,246,0.06);border-color:rgba(59,130,246,0.22);cursor:default;">'
+    + '<div class="cenFruitPlanBanner" style="margin-bottom:16px;cursor:default;">'
     + '<div class="cenFruitPlanBannerLewo">'
     + '<div class="cenFruitPlanBannerIko">💡</div>'
     + '<div>'

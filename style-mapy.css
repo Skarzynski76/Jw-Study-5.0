@@ -307,3 +307,42 @@ html[data-theme="oled"] .mm-verse-chip{
   font-size: 12.5px; font-weight: 700; color: var(--text);
   padding: 0 6px; max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+
+
+/* v888 (pakiet 1 audytu stylu): karty roznic w oknie roznic
+   JW Library — te same reguly co w style-sync.css, zeby okno
+   wygladalo tak samo bez wzgledu na to, ktory modul zaladowal
+   sie pierwszy (mapa czy synchronizacja). */
+.roz-wstep{ font-size:13.5px; line-height:1.6; color:var(--muted); }
+.roz-hurt{ display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 6px; }
+.roz-lista{
+  max-height:min(52vh, 460px); overflow:auto;
+  border:1px solid var(--border); border-radius:12px; padding:6px;
+  background:var(--bg);
+}
+.roz-tyt{ font-weight:600; font-size:14px; margin-bottom:2px; }
+.roz-powod{ font-size:12px; color:var(--muted); margin-bottom:8px; }
+.roz-pary{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+@media (max-width:640px){
+.roz-pary{ grid-template-columns:1fr; }
+}
+.roz-opcja{
+  display:grid; gap:3px; cursor:pointer;
+  border:1.5px solid var(--border); border-radius:10px; padding:8px 10px;
+  background:var(--panel);
+}
+.roz-opcja.wybrana{ border-color:var(--accent2); background:var(--sel); }
+.roz-opcja input{ display:none; }
+.roz-skad{ font-weight:600; font-size:12.5px; }
+.roz-data{ font-size:11.5px; color:var(--muted); }
+.roz-tresc{ font-size:12.5px; line-height:1.5; }
+.roz-podsum{ font-size:13px; margin:8px 0 0; }
+label.roz-opcja{
+  display:grid; gap:3px; margin:0;
+  text-transform:none; letter-spacing:normal;
+  font-size:inherit; font-weight:400; color:var(--text);
+}
+label.roz-opcja .roz-skad{ font-weight:600; font-size:12.5px; color:var(--text); }
+label.roz-opcja .roz-data{ font-size:11.5px; color:var(--muted); }
+label.roz-opcja .roz-tresc{ font-size:12.5px; line-height:1.5; color:var(--text); }
+label.roz-opcja .roz-data:empty{ display:none; }

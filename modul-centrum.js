@@ -3400,7 +3400,7 @@ function renderCentrumWidok(){
     + '<div class="cenCompactLightPills">'
     + '<div class="cenCompactLightPill" data-cwidok="duchowe-cele">Zadania <strong style="color:#7c3aed;">' + doneHabitsToday + ' z ' + Math.max(activeHabits.length, celeAktywneCount) + ' dziś</strong></div>'
     + '<div class="cenCompactLightPill" data-cwidok="centrum">Czytanie ' + (wybranePodsum.dzisRazem === 0
-        ? '<strong style="color:#2563eb;">🗓 Start: ' + esc(_centrPlanStartDataStr(wybranePodsum.najblizszyStart)) + '</strong>'
+        ? '<strong style="color:var(--cen-akcent);">🗓 Start: ' + esc(_centrPlanStartDataStr(wybranePodsum.najblizszyStart)) + '</strong>'
         : czyDzisCzytano
           ? '<strong style="color:#059669;">✓ Wykonano' + (wybranePodsum.dzisRazem > 1 ? (' (' + wybranePodsum.dzisWykonane + '/' + wybranePodsum.dzisRazem + ')') : '') + '</strong>'
           : '<strong style="color:#d97706;">' + (wybranePodsum.dzisRazem > 1 ? (wybranePodsum.dzisWykonane + ' z ' + wybranePodsum.dzisRazem + ' planów dziś') : 'Oczekuje') + '</strong>') + '</div>'
@@ -3414,7 +3414,7 @@ function renderCentrumWidok(){
      Dane planow leniwych (Jezus, chronologiczne) nie sa potrzebne do
      postepu — nastepny fragment pokazuje sie, gdy dane sa juz wczytane. */
   const planCardColors = [
-    { top: "top-blue", ped: "ped-blue", kicker: "k-blue", ring: "#2563eb" },
+    { top: "top-blue", ped: "ped-blue", kicker: "k-blue", ring: "var(--cen-akcent)" },
     { top: "top-emerald", ped: "ped-emerald", kicker: "k-emerald", ring: "#059669" },
     { top: "top-violet", ped: "ped-violet", kicker: "k-violet", ring: "#7c3aed" },
     { top: "top-amber", ped: "ped-amber", kicker: "k-amber", ring: "#ea580c" }
@@ -3552,7 +3552,7 @@ function centrWidokStudiumOsobiste(tab){
         const _snip2 = (_on2.c || (_on2.h ? String(_on2.h).replace(/<[^>]*>/g," ") : "")).trim().slice(0,100);
         return '<div class="cenRowItem" data-cnotatka-otworz="'+_on2.g+'">'
           + '<div class="cenRowLewo">'
-          + '<div style="width:36px;height:36px;border-radius:10px;background:var(--cen-btn-bg);display:flex;align-items:center;justify-content:center;color:#2563eb;flex-shrink:0;">' + CEN_MODERN_ICO.note + '</div>'
+          + '<div style="width:36px;height:36px;border-radius:10px;background:var(--cen-btn-bg);display:flex;align-items:center;justify-content:center;color:var(--cen-akcent);flex-shrink:0;">' + CEN_MODERN_ICO.note + '</div>'
           + '<div><div class="cenRowTyt">'+esc(_on2.t||"Bez tytułu")+'</div><div class="cenRowPodtyt">'+esc(_snip2)+(_snip2.length>=100?'…':'')+'</div></div>'
           + '</div><span class="cenPozStrz">' + CEN_MODERN_ICO.chevron + '</span></div>';
       }).join('');
@@ -3660,7 +3660,7 @@ function centrWidokTematSzczegoly(tematId){
         const snippet = (n.c || (n.h ? String(n.h).replace(/<[^>]*>/g," ") : "")).slice(0, 110);
         return '<div class="cenRowItem" data-cnotatka-otworz="'+n.g+'">'
           + '<div class="cenRowLewo">'
-          + '<div style="width:36px;height:36px;border-radius:10px;background:var(--cen-btn-bg);display:flex;align-items:center;justify-content:center;color:#2563eb;flex-shrink:0;">'
+          + '<div style="width:36px;height:36px;border-radius:10px;background:var(--cen-btn-bg);display:flex;align-items:center;justify-content:center;color:var(--cen-akcent);flex-shrink:0;">'
           + CEN_MODERN_ICO.note
           + '</div>'
           + '<div>'
@@ -4560,13 +4560,28 @@ function centrKafelPublikacji(pu){
 
 function centrOstatnieSekcje(kont){
   const ulamki=(typeof readFracAll==="function")?readFracAll():{};
+  /* v888 (pakiet 1 audytu stylu): pusty widok "Ostatnie" pokazywal
+     sama belke naglowka i pusta przestrzen. Gdy nie ma zadnej
+     ostatniej pracy, pokazujemy karte z wyjasnieniem. */
+  const _studiowane = centrOstatnioStudiowane(kont?kont.n.g:null);
+  const _dodane = centrOstatnioDodane();
+  const _wersety = centrWersety();
+  if(!_studiowane.length && !_dodane.length && !_wersety.length){
+    return '<div class="cenOstatniePuste">'
+      + '<div class="cenOstatniePusteIko">🕘</div>'
+      + '<div class="cenOstatniePusteTyt">Nie ma tu jeszcze ostatniej pracy</div>'
+      + '<div class="cenOstatniePusteOpis">Gdy otworzysz albo dodasz notatki, '
+      + 'pojawią się tutaj ostatnio studiowane materiały, nowe notatki '
+      + 'i ostatnio używane wersety — żeby łatwo wrócić do tego miejsca.</div>'
+      + '</div>';
+  }
   let h='<div class="cenSiatka cenSiatkaTrio">';
   h+=centrSekcja("studiowane","Ostatnio studiowane",CEN_IKO.czyt,
-    centrOstatnioStudiowane(kont?kont.n.g:null).map(n=>centrWierszStudiowane(n,ulamki[n.g]||0)),{wszystkie:"studiowane"});
+    _studiowane.map(n=>centrWierszStudiowane(n,ulamki[n.g]||0)),{wszystkie:"studiowane"});
   h+=centrSekcja("dodane","Ostatnio dodane",CEN_IKO.nowe,
-    centrOstatnioDodane().map(centrWierszDodane),{wszystkie:"dodane"});
+    _dodane.map(centrWierszDodane),{wszystkie:"dodane"});
   h+=centrSekcja("wersety","Ostatnio używane wersety",CEN_IKO.wers,
-    centrWersety().map(w=>
+    _wersety.map(w=>
       '<button type="button" class="cenPoz" data-cwers="'+w.b+':'+w.ch+'"><span class="cenPozIko">'+CEN_IKO.wers+'</span><span class="cenNazwa">'+esc(w.etykieta)+'</span>'
       +'<span class="cenOpis">'+w.ile+' '+esc(centrOdmiana(w.ile,"notatka","notatki","notatek"))+'</span><span class="cenPozStrz">'+CEN_IKO.strz+'</span></button>'),
     {wszystkie:"wersety"});
@@ -4599,7 +4614,7 @@ function centrPodstronaProjektow(){
   const statsHtml = '<div class="cenProjStatsRow">'
     + '<div class="cenProjStatTile">'
     + '<div class="cenProjStatTop">'
-    + '<div class="cenProjStatIko" style="background:rgba(59,130,246,0.12);color:#3b82f6;">'
+    + '<div class="cenProjStatIko" style="background:color-mix(in srgb, var(--cen-akcent) 12%, transparent);color:var(--cen-akcent);">'
     + '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px;min-width:18px;min-height:18px;max-width:18px;max-height:18px;display:block;flex-shrink:0;"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>'
     + '</div>'
     + '<div class="cenProjStatVal">' + totalCount + '</div>'
@@ -4690,7 +4705,7 @@ function centrPodstronaKolejki(pole){
   const pusto='<div class="cenPodPusto">Dodasz tu notatkę przez <b>Więcej → Centrum Studium</b>.</div>';
   const pedCls = jestKolejka ? "ped-blue" : "ped-amber";
   const ikoHtml = jestKolejka ? '<div class="cenExecBook3d"></div>' : '<div class="cenExecNotes3d"></div>';
-  const podStyle = jestKolejka ? '--pod-c1:#2563eb;--pod-c2:#60a5fa;' : '--pod-c1:#d97706;--pod-c2:#fbbf24;';
+  const podStyle = jestKolejka ? '--pod-c1:var(--cen-akcent);--pod-c2:var(--cen-akcent2);' : '--pod-c1:#d97706;--pod-c2:#fbbf24;';
   const tyt = jestKolejka ? "Do przeczytania" : "Do opracowania";
   const opis = jestKolejka ? "Materiały odłożone do spokojnego przeczytania." : "Pomysły i szkice czekające na rozwinięcie.";
   return '<section class="cenPodstrona cenSpatialPod" style="' + podStyle + '">'
