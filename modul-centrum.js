@@ -4927,12 +4927,13 @@ function _wydPunktFormularzHtml(punkt){
     + '<button type="button" class="cenWydBtn primary" data-wyd-akcja="zapisz-punkt">'
     + (punkt ? "Zapisz zmiany" : (info ? "Dodaj pieśń" : "Dodaj punkt")) + '</button></div></section>';
 }
-function _wydWersetyChipy(wersety){
+function _wydWersetyChipy(wersety, dopisek){
   const refs = String(wersety || "").split(/[;\n]/).map(s => s.trim()).filter(Boolean);
   if(!refs.length) return "";
   return '<span class="cenWydWersety">' + refs.map(r =>
     '<button type="button" class="cenWydWerset" data-copen-jw="' + esc(r)
-    + '" title="Otwórz w JW Library">📖 ' + esc(r) + '</button>').join("") + '</span>';
+    + '" title="Otwórz w JW Library">' + (dopisek ? "" : "📖 ") + esc(r)
+    + (dopisek ? " · JW Library" : "") + '</button>').join("") + '</span>';
 }
 /* Odnosnik do piesni w JW Library: finder jw.org z docid dokumentu
    spiewnika (na urzadzeniu z JW Library otwiera aplikacje, bez niej
@@ -4945,12 +4946,21 @@ function _wydPiesnUrl(nr){
   const docid = _WYD_PIESN_DOCID_WYJATKI[n] || (1102016800 + n);
   return "https://www.jw.org/finder?srcid=jwlshare&wtlocale=P&prefer=lang&docid=" + docid;
 }
-function _wydPiesniChipy(piesn){
+function _wydPiesniChipy(piesn, dopisek){
   const numery = String(piesn || "").match(/\d{1,3}/g) || [];
   if(!numery.length) return "";
   return '<span class="cenWydWersety">' + numery.map(nr =>
     '<button type="button" class="cenWydWerset cenWydPiesn" data-wyd-piesn="' + nr
-    + '" title="Otwórz pieśń ' + nr + ' w JW Library">🎵 Pieśń ' + nr + '</button>').join("") + '</span>';
+    + '" title="Otwórz pieśń ' + nr + ' w JW Library">'
+    + (dopisek ? "Pieśń " + nr + " · JW Library" : "🎵 Pieśń " + nr)
+    + '</button>').join("") + '</span>';
+}
+/* Menu •••: akcje punktu/sesji/wydarzenia schowane, zeby lista programu
+   wygladala jak makieta B (same wiersze), a funkcje zostaly. */
+function _wydMenuHtml(etykieta, przyciski){
+  return '<details class="cenWydMenu"><summary aria-label="' + esc(etykieta)
+    + '" title="' + esc(etykieta) + '">•••</summary>'
+    + '<div class="cenWydMenuPanel">' + przyciski + '</div></details>';
 }
 /* Między punktami zostaje wyłącznie chip pieśni z linkiem do
    JW Library. Napis „Muzyka i pieśń” ani czysta muzyka bez numeru
@@ -4964,56 +4974,59 @@ function _wydInfoHtml(w, sesja, punkt, idx, ile){
     + ' aria-label="Przestaw pieśń: przeciągnij albo użyj strzałek na klawiaturze">⠿</button>'
     + (punkt.godzina ? '<span class="cenWydGodzina">' + esc(punkt.godzina) + '</span>' : '')
     + chipy
-    + '<span class="cenWydInfoAkcje">'
-    + '<button type="button" class="cenWydBtn" data-wyd-akcja="edytuj-punkt" data-wyd-sesja="' + sesja.id
-    + '" data-wyd-punkt="' + punkt.id + '">Edytuj</button>'
-    + '<button type="button" class="cenWydBtn danger" data-wyd-akcja="usun-punkt" data-wyd-sesja="' + sesja.id
-    + '" data-wyd-punkt="' + punkt.id + '">Usuń</button>'
-    + '</span></div>';
+    + _wydMenuHtml("Akcje pieśni",
+        '<button type="button" class="cenWydBtn" data-wyd-akcja="edytuj-punkt" data-wyd-sesja="' + sesja.id
+        + '" data-wyd-punkt="' + punkt.id + '">Edytuj pieśń</button>'
+        + '<button type="button" class="cenWydBtn danger" data-wyd-akcja="usun-punkt" data-wyd-sesja="' + sesja.id
+        + '" data-wyd-punkt="' + punkt.id + '">Usuń pieśń</button>')
+    + '</div>';
 }
 function _wydPunktHtml(w, sesja, punkt, idx, ile){
   if(_wydCzyInfo(punkt)) return _wydInfoHtml(w, sesja, punkt, idx, ile);
   const nota = punkt.notatkaGuid && typeof notes !== "undefined"
     ? notes.find(n => n.g === punkt.notatkaGuid && !n.del) : null;
+  const wybrany = _wydWybrany && _wydWybrany.wydId === w.id && _wydWybrany.punktId === punkt.id;
   const stanKlasa = (punkt.stan === "teraz" ? " teraz" : (punkt.stan === "ukonczony" ? " ukonczony" : ""))
-    + (_wydWybrany && _wydWybrany.wydId === w.id && _wydWybrany.punktId === punkt.id ? " wybrany" : "");
+    + (wybrany ? " wybrany" : "");
+  const meta = [];
+  if(punkt.mowca) meta.push('<span class="cenWydMowca">' + esc(punkt.mowca) + '</span>');
+  if(punkt.wersety) meta.push(_wydWersetyChipy(punkt.wersety));
   return '<article class="cenWydPunkt' + stanKlasa + '" data-wyd-punkt="' + punkt.id
     + '" data-wyd-wiersz="' + punkt.id + '">'
     + '<button type="button" class="cenWydUchwyt" data-wyd-uchwyt="' + punkt.id
     + '" data-wyd-sesja="' + sesja.id + '" title="Przeciągnij, aby przestawić punkt (strzałki na klawiaturze też działają)"'
     + ' aria-label="Przestaw punkt: przeciągnij albo użyj strzałek">⠿</button>'
+    + (punkt.godzina ? '<span class="cenWydGodzina">' + esc(punkt.godzina) + '</span>'
+                      : '<span class="cenWydGodzina"></span>')
     + '<div class="cenWydPunktTresc">'
-    + '<div class="cenWydPunktGora">'
-    + (punkt.godzina ? '<span class="cenWydGodzina">' + esc(punkt.godzina) + '</span>' : '')
     + '<button type="button" class="cenWydPunktTyt cenWydPunktTytBtn" data-wyd-akcja="wybierz-punkt"'
     + ' data-wyd-id="' + w.id + '" data-wyd-sesja="' + sesja.id + '" data-wyd-punkt="' + punkt.id
     + '" title="Otwórz okno tego punktu">' + esc(punkt.tytul) + '</button>'
-    + (punkt.stan === "teraz" ? '<span class="cenWydTerazKropka">● teraz</span>' : '')
-    + (punkt.stan === "ukonczony" ? '<span class="cenWydUkonczonyZnak">✓ ukończony</span>' : '')
-    + '</div>'
-    + '<div class="cenWydPunktMeta">'
-    + (punkt.mowca ? '<span>🎙 ' + esc(punkt.mowca) + '</span>' : '')
-    + _wydWersetyChipy(punkt.wersety)
-    + '</div>'
+    + (meta.length ? '<div class="cenWydPunktMeta">' + meta.join('<span class="cenWydMetaSep">·</span>') + '</div>' : '')
     + (punkt.pytania
       ? '<div class="cenWydPytania"><b>Pytania powtórkowe:</b> '
         + esc(punkt.pytania).replace(/\n/g, "<br>") + '</div>' : '')
-    + '<div class="cenWydPunktAkcje">'
-    + '<button type="button" class="cenWydBtn primary" data-wyd-akcja="punkt-notatka" data-wyd-id="' + w.id
-    + '" data-wyd-sesja="' + sesja.id + '" data-wyd-punkt="' + punkt.id + '">'
-    + (nota ? "📝 Otwórz notatkę" : "📝 Utwórz notatkę") + '</button>'
-    + '<button type="button" class="cenWydBtn' + (punkt.stan === "teraz" ? " on" : "")
-    + '" data-wyd-akcja="punkt-teraz" data-wyd-sesja="' + sesja.id + '" data-wyd-punkt="' + punkt.id
-    + '" aria-pressed="' + (punkt.stan === "teraz") + '">● Teraz</button>'
-    + '<button type="button" class="cenWydBtn' + (punkt.stan === "ukonczony" ? " on" : "")
-    + '" data-wyd-akcja="punkt-ukonczony" data-wyd-sesja="' + sesja.id + '" data-wyd-punkt="' + punkt.id
-    + '" aria-pressed="' + (punkt.stan === "ukonczony") + '">✓ Ukończony</button>'
-    + '<span class="cenWydPunktAkcjePrawo">'
-    + '<button type="button" class="cenWydBtn" data-wyd-akcja="edytuj-punkt" data-wyd-sesja="' + sesja.id
-    + '" data-wyd-punkt="' + punkt.id + '">Edytuj</button>'
-    + '<button type="button" class="cenWydBtn danger" data-wyd-akcja="usun-punkt" data-wyd-sesja="' + sesja.id
-    + '" data-wyd-punkt="' + punkt.id + '">Usuń</button>'
-    + '</span></div></div></article>';
+    + '</div>'
+    + (punkt.stan === "ukonczony"
+        ? '<span class="cenWydUkonczonyZnak" title="Ukończony" aria-label="Ukończony">✓</span>' : '')
+    + (punkt.stan === "teraz"
+        ? '<span class="cenWydTerazKropka" title="Punkt bieżący">● teraz</span>' : '')
+    + (wybrany ? '<span class="cenWydWybranyZnak" aria-hidden="true">›</span>' : '')
+    + _wydMenuHtml("Akcje punktu",
+        '<button type="button" class="cenWydBtn" data-wyd-akcja="punkt-notatka" data-wyd-id="' + w.id
+        + '" data-wyd-sesja="' + sesja.id + '" data-wyd-punkt="' + punkt.id + '">'
+        + (nota ? "📝 Otwórz notatkę na cały ekran" : "📝 Utwórz notatkę") + '</button>'
+        + '<button type="button" class="cenWydBtn' + (punkt.stan === "teraz" ? " on" : "")
+        + '" data-wyd-akcja="punkt-teraz" data-wyd-sesja="' + sesja.id + '" data-wyd-punkt="' + punkt.id
+        + '" aria-pressed="' + (punkt.stan === "teraz") + '">● Teraz</button>'
+        + '<button type="button" class="cenWydBtn' + (punkt.stan === "ukonczony" ? " on" : "")
+        + '" data-wyd-akcja="punkt-ukonczony" data-wyd-sesja="' + sesja.id + '" data-wyd-punkt="' + punkt.id
+        + '" aria-pressed="' + (punkt.stan === "ukonczony") + '">✓ Ukończony</button>'
+        + '<button type="button" class="cenWydBtn" data-wyd-akcja="edytuj-punkt" data-wyd-sesja="' + sesja.id
+        + '" data-wyd-punkt="' + punkt.id + '">Edytuj punkt</button>'
+        + '<button type="button" class="cenWydBtn danger" data-wyd-akcja="usun-punkt" data-wyd-sesja="' + sesja.id
+        + '" data-wyd-punkt="' + punkt.id + '">Usuń punkt</button>')
+    + '</article>';
 }
 function centrWidokWydarzenie(id){
   const w = _wydZnajdz(id) || _centrPobierzWydarzenia()[0] || null;
@@ -5030,9 +5043,10 @@ function centrWidokWydarzenie(id){
   const punkty = _wydPunktyWlasciwe(w);
   const ukonczone = punkty.filter(x => x.punkt.stan === "ukonczony").length;
   const daty = _wydZakresDat(w);
-  const akcje = '<button type="button" class="cenWydBtn" data-wyd-akcja="edytuj" data-wyd-id="' + w.id + '">Edytuj</button>'
-    + '<button type="button" class="cenWydBtn danger" data-wyd-akcja="usun" data-wyd-id="' + w.id + '">Usuń</button>'
-    + '<button type="button" class="cenWydBtn primary" data-wyd-akcja="dodaj-sesje">+ Sesja</button>';
+  const akcje = _wydMenuHtml("Akcje wydarzenia",
+    '<button type="button" class="cenWydBtn" data-wyd-akcja="dodaj-sesje">+ Dodaj sesję</button>'
+    + '<button type="button" class="cenWydBtn" data-wyd-akcja="edytuj" data-wyd-id="' + w.id + '">Edytuj wydarzenie</button>'
+    + '<button type="button" class="cenWydBtn danger" data-wyd-akcja="usun" data-wyd-id="' + w.id + '">Usuń wydarzenie</button>');
   let tresc = _wydNaglowek(w.nazwa,
     (_WYD_RODZAJE[w.rodzaj] || _WYD_RODZAJE.inne)
       + (daty ? " • " + daty : "") + (w.miejsce ? " • " + w.miejsce : "")
@@ -5049,6 +5063,10 @@ function centrWidokWydarzenie(id){
       + '<button type="button" class="cenWydBtn primary" data-wyd-akcja="dodaj-sesje">+ Dodaj sesję</button></div>';
   }
   tresc += '<div class="cenWydUklad"><div class="cenWydProgramKol">'
+    + '<div class="cenWydProgramNag"><span class="cenWydProgramTyt">Program</span>'
+    + (punkty.length ? '<span class="cenWydProgramPostep">ukończone '
+        + ukonczone + '/' + punkty.length + '</span>' : '')
+    + '</div>'
     + w.sesje.map((sesja, sIdx) => {
     const sWlasciwe = sesja.punkty.filter(p => !_wydCzyInfo(p));
     const sUkonczone = sWlasciwe.filter(p => p.stan === "ukonczony").length;
@@ -5057,15 +5075,16 @@ function centrWidokWydarzenie(id){
       + '<div class="cenWydSesjaTyt">' + esc(sesja.tytul)
       + (sWlasciwe.length
         ? ' <span class="cenWydSesjaPostep">' + sUkonczone + '/' + sWlasciwe.length + '</span>' : '')
-      + '</div><div class="cenWydSesjaAkcje">'
-      + '<button type="button" class="cenWydUchwyt" data-wyd-sesja-uchwyt="' + sesja.id + '"'
+      + '</div>'
+      + '<button type="button" class="cenWydUchwyt cenWydSesjaUchwyt" data-wyd-sesja-uchwyt="' + sesja.id + '"'
       + ' title="Przestaw sesję strzałkami na klawiaturze"'
       + ' aria-label="Przestaw sesję: użyj strzałek na klawiaturze">⠿</button>'
-      + '<button type="button" class="cenWydBtn" data-wyd-akcja="edytuj-sesje" data-wyd-sesja="' + sesja.id + '">Edytuj</button>'
-      + '<button type="button" class="cenWydBtn danger" data-wyd-akcja="usun-sesje" data-wyd-sesja="' + sesja.id + '">Usuń</button>'
-      + '<button type="button" class="cenWydBtn" data-wyd-akcja="dodaj-info" data-wyd-sesja="' + sesja.id + '">+ Pieśń</button>'
-      + '<button type="button" class="cenWydBtn primary" data-wyd-akcja="dodaj-punkt" data-wyd-sesja="' + sesja.id + '">+ Punkt</button>'
-      + '</div></div>';
+      + _wydMenuHtml("Akcje sesji",
+          '<button type="button" class="cenWydBtn" data-wyd-akcja="dodaj-punkt" data-wyd-sesja="' + sesja.id + '">+ Dodaj punkt</button>'
+          + '<button type="button" class="cenWydBtn" data-wyd-akcja="dodaj-info" data-wyd-sesja="' + sesja.id + '">+ Dodaj pieśń</button>'
+          + '<button type="button" class="cenWydBtn" data-wyd-akcja="edytuj-sesje" data-wyd-sesja="' + sesja.id + '">Edytuj sesję</button>'
+          + '<button type="button" class="cenWydBtn danger" data-wyd-akcja="usun-sesje" data-wyd-sesja="' + sesja.id + '">Usuń sesję</button>')
+      + '</div>';
     if(_wydSesjaFormularz && _wydSesjaFormularz.sesjaId === sesja.id)
       html += _wydSesjaFormularzHtml(sesja);
     if(_wydPunktFormularz && _wydPunktFormularz.sesjaId === sesja.id && !_wydPunktFormularz.punktId)
@@ -5082,14 +5101,14 @@ function centrWidokWydarzenie(id){
       html += '<div class="cenWydSesjaPusta">Brak punktów w tej sesji. Dodaj pierwszy punkt programu.</div>';
     return html + '</section>';
   }).join("");
-  tresc += '<section class="cenWydPytaniaWydarzenia">'
-    + '<div class="cenWydSesjaTyt">Pytania powtórkowe</div>'
+  tresc += '<details class="cenWydPytaniaWydarzenia">'
+    + '<summary>Pytania powtórkowe wydarzenia</summary>'
     + '<div class="cenWydPytaniaOpis">Pytania z programu wydarzenia i miejsce na Twoje odpowiedzi w notatkach punktów.</div>'
     + '<textarea id="wydInpPytaniaWydarzenia" rows="4" placeholder="Wpisz pytania powtórkowe z programu…">'
     + esc(w.pytania || "") + '</textarea>'
     + '<div class="cenWydFormAkcje">'
     + '<button type="button" class="cenWydBtn primary" data-wyd-akcja="zapisz-pytania">Zapisz pytania</button>'
-    + '</div></section></div>'
+    + '</div></details></div>'
     + '<aside class="cenWydOkno" id="wydOknoPunktu" aria-label="Okno punktu programu">'
     + _wydOknoHtml(w) + '</aside></div>';
   return tresc;
@@ -5115,20 +5134,22 @@ function _wydOknoHtml(w){
     + 'otworzy się tutaj, obok programu.</div></div>';
   const { sesja, punkt } = sel;
   const idx = sesja.punkty.indexOf(punkt);
-  const sasiednie = [sesja.punkty[idx-1], sesja.punkty[idx+1]]
-    .filter(p => p && _wydCzyInfo(p) && p.piesn);
+  const nastepna = sesja.punkty.slice(idx+1).find(p => _wydCzyInfo(p) && p.piesn);
+  const poprzednia = sesja.punkty.slice(0, idx).reverse().find(p => _wydCzyInfo(p) && p.piesn);
+  const sasiednie = [nastepna || poprzednia].filter(Boolean);
+  const chipy = (punkt.mowca
+      ? '<span class="cenWydOknoChip">' + esc(punkt.mowca) + '</span>' : '')
+    + _wydWersetyChipy(punkt.wersety, true)
+    + sasiednie.map(p => _wydPiesniChipy(p.piesn, true)).join("");
   return '<div class="cenWydOknoNaglowek">'
-    + '<div class="cenWydOknoMeta">' + esc(sesja.tytul)
-    + (punkt.godzina ? ' • ' + esc(punkt.godzina) : '') + '</div>'
+    + '<div class="cenWydOknoMeta">'
+    + (punkt.godzina ? esc(punkt.godzina) + ' · ' : '') + esc(sesja.tytul) + '</div>'
     + '<div class="cenWydOknoTyt">' + esc(punkt.tytul) + '</div>'
-    + '<div class="cenWydPunktMeta">'
-    + (punkt.mowca ? '<span>🎙 ' + esc(punkt.mowca) + '</span>' : '')
-    + _wydWersetyChipy(punkt.wersety)
-    + sasiednie.map(p => _wydPiesniChipy(p.piesn)).join("")
-    + '</div>'
+    + (chipy ? '<div class="cenWydOknoChipy">' + chipy + '</div>' : '')
     + (punkt.pytania ? '<div class="cenWydPytania"><b>Pytania powtórkowe:</b> '
         + esc(punkt.pytania).replace(/\n/g, "<br>") + '</div>' : '')
-    + '</div><div class="cenWydOknoEdytor" id="wydOknoEdytor"></div>';
+    + '</div><div class="cenWydOknoEdytor" id="wydOknoEdytor"></div>'
+    + '<div class="cenWydOknoStopka" id="wydOknoZapis">zapisano automatycznie</div>';
 }
 function _wydZapiszOkno(){
   const pane = document.getElementById("wydOknoPunktu");
@@ -5147,6 +5168,8 @@ function _wydZapiszOkno(){
   if(typeof szkicUsun === "function") szkicUsun(n.g);
   const stan = card.querySelector(".editbar .editSaveState");
   if(stan){ stan.dataset.state = "saved"; stan.textContent = "Zapisano"; }
+  const stopka = document.getElementById("wydOknoZapis");
+  if(stopka) stopka.textContent = "zapisano automatycznie";
 }
 function _wydMontujOkno(){
   const pane = document.getElementById("wydOknoPunktu");
@@ -5193,16 +5216,9 @@ function _wydNotatkaPunktu(w, sesja, punkt, otworz){
   }
   if(typeof createNote !== "function") return null;
   const tag = typeof createTag === "function" ? createTag(w.nazwa) : null;
-  const meta = [];
-  meta.push(esc(w.nazwa) + (sesja ? " • " + esc(sesja.tytul) : ""));
-  if(punkt.godzina) meta.push("Godzina: " + esc(punkt.godzina));
-  if(punkt.mowca) meta.push("Mówca: " + esc(punkt.mowca));
-  if(punkt.wersety) meta.push("Wersety: " + esc(punkt.wersety));
-  if(punkt.piesn) meta.push("Pieśń: " + esc(punkt.piesn));
-  let h = '<p>' + meta.join("<br>") + '</p>'
-    + '<h3>Najważniejsze punkty</h3><ul><li>&nbsp;</li><li>&nbsp;</li></ul>'
+  let h = '<p><br></p>'
     + '<div class="callout callout-gem"><b>Klejnot duchowy</b><br><br></div>'
-    + '<h3>Co zastosuję</h3><ul class="tasklist"><li>&nbsp;</li></ul>';
+    + '<div class="callout callout-conclusion"><b>Wniosek</b><br><br></div>';
   if(punkt.pytania)
     h += '<h3>Pytania powtórkowe</h3><p>' + esc(punkt.pytania).replace(/\n/g, "<br>") + '</p>';
   nota = createNote({
