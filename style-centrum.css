@@ -5729,3 +5729,98 @@ html[data-theme="oled"] .cenOknoWidok{
 .cenOstatniePusteIko{font-size:30px;line-height:1;margin-bottom:10px}
 .cenOstatniePusteTyt{font-size:16px;font-weight:800;color:var(--cen-text);margin-bottom:6px}
 .cenOstatniePusteOpis{font-size:13px;line-height:1.5;color:var(--cen-text-muted);max-width:460px;margin:0 auto}
+
+/* v889: Program wydarzenia (etap 1) — lista wydarzen, sesje, punkty,
+   formularze. Jezyk v888: karty na --cen-card-bg, akcent z motywu
+   (--cen-akcent / --cen-akcent-ciemny), gradient daje .cenOknoWidok.
+   Cele dotykowe: przyciski min. 44px, ikony 44x44, uchwyt 44x44. */
+.cenWydBtn{min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--cen-btn-border);
+  background:var(--cen-btn-bg);color:var(--cen-btn-color);font-size:13px;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.cenWydBtn:hover{background:var(--cen-btn-hover-bg);color:var(--cen-btn-hover-color)}
+.cenWydBtn.primary{background:var(--cen-akcent-ciemny);border-color:var(--cen-akcent-ciemny);color:#fff}
+.cenWydBtn.primary:hover{filter:brightness(1.08);color:#fff}
+.cenWydBtn.danger{color:#b91c1c}
+html[data-theme="dark"] .cenWydBtn.danger,html[data-theme="oled"] .cenWydBtn.danger{color:#fca5a5}
+.cenWydBtn.on{background:color-mix(in srgb,var(--cen-akcent) 18%,var(--cen-card-bg));
+  border-color:var(--cen-akcent);color:var(--cen-text)}
+.cenWydBtn.iko{width:44px;min-width:44px;padding:8px 0}
+.cenWydBtn:disabled{opacity:.38;cursor:default}
+.cenWydSiatka{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.cenWydKarta{background:var(--cen-card-bg);border:1px solid var(--cen-card-border);border-radius:20px;
+  padding:14px 16px;box-shadow:var(--cen-card-shadow);display:flex;flex-direction:column;gap:8px}
+.cenWydKartaGora{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cenWydRodzaj{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--cen-akcent-ciemny);background:color-mix(in srgb,var(--cen-akcent) 14%,var(--cen-card-bg));
+  border-radius:999px;padding:4px 10px}
+html[data-theme="dark"] .cenWydRodzaj,html[data-theme="oled"] .cenWydRodzaj{color:var(--cen-akcent2)}
+.cenWydTerazKropka{font-size:12px;font-weight:800;color:var(--cen-akcent-ciemny)}
+html[data-theme="dark"] .cenWydTerazKropka,html[data-theme="oled"] .cenWydTerazKropka{color:var(--cen-akcent2)}
+.cenWydKartaTyt{font-size:16px;font-weight:800;color:var(--cen-text);line-height:1.3}
+.cenWydKartaMeta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12.5px;color:var(--cen-text-muted)}
+.cenWydPasek{height:8px;border-radius:999px;background:var(--cen-progress-track);overflow:hidden}
+.cenWydPasekWyp{height:100%;border-radius:999px;background:var(--cen-akcent)}
+.cenWydKartaAkcje{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:4px}
+.cenWydPusto{background:var(--cen-card-bg);border:1px solid var(--cen-card-border);border-radius:20px;
+  padding:28px 22px;text-align:center;box-shadow:var(--cen-card-shadow)}
+.cenWydPustoIko{font-size:30px;line-height:1;margin-bottom:10px}
+.cenWydPustoTyt{font-size:16px;font-weight:800;color:var(--cen-text);margin-bottom:6px}
+.cenWydPustoOpis{font-size:13px;color:var(--cen-text-muted);line-height:1.5;max-width:520px;margin:0 auto 14px}
+.cenWydForm{background:var(--cen-card-bg);border:1px solid color-mix(in srgb,var(--cen-akcent) 30%,var(--cen-card-border));
+  border-radius:20px;padding:16px;box-shadow:var(--cen-card-shadow);margin-bottom:12px}
+.cenWydFormPunkt{margin:8px 0}
+.cenWydFormTyt{font-size:15px;font-weight:800;color:var(--cen-text);margin-bottom:12px}
+.cenWydFormSiatka{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.cenWydPole{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;color:var(--cen-text-sub)}
+.cenWydPoleSzer{margin-bottom:10px}
+.cenWydPoleSzer2{grid-column:span 2}
+.cenWydPole input,.cenWydPole select,.cenWydPole textarea,.cenWydPytaniaWydarzenia textarea{
+  min-height:44px;padding:9px 12px;border-radius:12px;border:1px solid var(--cen-input-border);
+  background:var(--cen-input-bg);color:var(--cen-input-color);font-size:14px;font-family:inherit;
+  box-sizing:border-box;width:100%}
+.cenWydPole textarea,.cenWydPytaniaWydarzenia textarea{line-height:1.45;resize:vertical}
+.cenWydFormAkcje{display:flex;justify-content:flex-end;gap:8px;margin-top:12px;flex-wrap:wrap}
+.cenWydUwagi{background:var(--cen-banner-bg);border:1px solid var(--cen-banner-border);border-radius:16px;
+  padding:12px 14px;font-size:13px;color:var(--cen-text-sub);line-height:1.5;margin-bottom:12px}
+.cenWydSesja{margin-bottom:16px}
+.cenWydSesjaNaglowek{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.cenWydSesjaTyt{font-size:15px;font-weight:800;color:var(--cen-text)}
+.cenWydSesjaPostep{font-size:12px;font-weight:700;color:var(--cen-text-muted)}
+.cenWydSesjaAkcje{display:flex;gap:6px;flex-wrap:wrap}
+.cenWydSesjaPusta{font-size:13px;color:var(--cen-text-muted);padding:10px 4px}
+.cenWydPunkty{display:flex;flex-direction:column;gap:8px}
+.cenWydPunkt{display:flex;gap:6px;background:var(--cen-card-bg);border:1px solid var(--cen-card-border);
+  border-radius:18px;padding:10px 12px 10px 6px;box-shadow:var(--cen-card-shadow)}
+.cenWydPunkt.teraz{border-color:var(--cen-akcent);
+  background:color-mix(in srgb,var(--cen-akcent) 8%,var(--cen-card-bg))}
+.cenWydPunkt.ukonczony .cenWydPunktTyt{color:var(--cen-text-muted)}
+.cenWydPunkt.cenWydPrzeciagany{position:relative;z-index:30;opacity:.97;
+  border-color:color-mix(in srgb,var(--cen-akcent) 45%,transparent)}
+.cenWydUchwyt{width:44px;min-width:44px;min-height:44px;border:none;background:transparent;cursor:grab;
+  color:var(--cen-text-muted);font-size:17px;border-radius:12px;touch-action:none;align-self:flex-start}
+.cenWydUchwyt:active{cursor:grabbing}
+.cenWydPunktTresc{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.cenWydPunktGora{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.cenWydGodzina{font-size:13px;font-weight:800;color:var(--cen-akcent-ciemny);white-space:nowrap}
+html[data-theme="dark"] .cenWydGodzina,html[data-theme="oled"] .cenWydGodzina{color:var(--cen-akcent2)}
+.cenWydPunktTyt{font-size:15px;font-weight:800;color:var(--cen-text);line-height:1.35}
+.cenWydUkonczonyZnak{font-size:12px;font-weight:800;color:#047857}
+html[data-theme="dark"] .cenWydUkonczonyZnak,html[data-theme="oled"] .cenWydUkonczonyZnak{color:#6ee7b7}
+.cenWydPunktMeta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:12.5px;color:var(--cen-text-muted)}
+.cenWydWersety{display:inline-flex;flex-wrap:wrap;gap:6px}
+.cenWydWerset{min-height:40px;padding:6px 12px;border-radius:999px;cursor:pointer;font-size:12.5px;font-weight:700;
+  border:1px solid color-mix(in srgb,var(--cen-akcent) 35%,transparent);
+  background:color-mix(in srgb,var(--cen-akcent) 10%,var(--cen-card-bg));color:var(--cen-text)}
+.cenWydPytania{font-size:13px;color:var(--cen-text-sub);line-height:1.5;
+  background:var(--cen-banner-bg);border:1px solid var(--cen-banner-border);border-radius:12px;padding:9px 12px}
+.cenWydPunktAkcje{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cenWydPunktAkcjePrawo{display:inline-flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.cenWydPytaniaWydarzenia{background:var(--cen-card-bg);border:1px solid var(--cen-card-border);
+  border-radius:20px;padding:16px;box-shadow:var(--cen-card-shadow);margin-top:4px}
+.cenWydPytaniaOpis{font-size:12.5px;color:var(--cen-text-muted);margin:4px 0 10px;line-height:1.5}
+@media (max-width:640px){
+  .cenWydSiatka{grid-template-columns:1fr}
+  .cenWydPoleSzer2{grid-column:span 1}
+  .cenWydPunktAkcjePrawo{margin-left:0}
+  .cenWydSesjaNaglowek{align-items:flex-start;flex-direction:column}
+}
