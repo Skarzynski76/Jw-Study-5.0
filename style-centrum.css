@@ -5824,3 +5824,40 @@ html[data-theme="dark"] .cenWydUkonczonyZnak,html[data-theme="oled"] .cenWydUkon
   .cenWydPunktAkcjePrawo{margin-left:0}
   .cenWydSesjaNaglowek{align-items:flex-start;flex-direction:column}
 }
+
+/* v890: import programu z PDF — stan importu i szkic do poprawki. */
+.cenWydPustoAkcje{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.cenWydImportStan{background:var(--cen-card-bg);border:1px solid var(--cen-card-border);
+  border-radius:20px;padding:16px;box-shadow:var(--cen-card-shadow);margin-bottom:12px}
+.cenWydImportStan.blad{border-color:color-mix(in srgb,#b91c1c 45%,var(--cen-card-border))}
+.cenWydImportStanTyt{font-size:15px;font-weight:800;color:var(--cen-text);margin-bottom:6px}
+.cenWydImportStanOpis{font-size:13px;color:var(--cen-text-muted);line-height:1.5;margin-bottom:10px}
+.cenWydSzkic{background:var(--cen-card-bg);border:1px solid color-mix(in srgb,var(--cen-akcent) 30%,var(--cen-card-border));
+  border-radius:20px;padding:16px;box-shadow:var(--cen-card-shadow);margin-bottom:12px}
+.cenWydSzkicOpis{font-size:13px;color:var(--cen-text-muted);line-height:1.5;margin-bottom:12px}
+.cenWydSzkicSesja{margin-top:14px;border-top:1px solid var(--cen-card-border);padding-top:12px}
+.cenWydSzkicSesjaNag{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.cenWydSzkicSesjaTyt{flex:1;min-width:0;min-height:44px;padding:9px 12px;border-radius:12px;
+  border:1px solid var(--cen-input-border);background:var(--cen-input-bg);
+  color:var(--cen-input-color);font-size:14px;font-weight:800;font-family:inherit;box-sizing:border-box}
+.cenWydSzkicPunkt{display:grid;grid-template-columns:104px 1fr 1fr 92px auto;gap:8px;
+  align-items:center;margin-bottom:8px}
+.cenWydSzkicPunkt input{min-height:44px;padding:9px 10px;border-radius:12px;
+  border:1px solid var(--cen-input-border);background:var(--cen-input-bg);
+  color:var(--cen-input-color);font-size:13.5px;font-family:inherit;box-sizing:border-box;width:100%}
+.cenWydSzkicPunktAkcje{display:inline-flex;gap:6px;align-items:center;grid-column:5;grid-row:1}
+.cenWydSzkicPunkt input[data-szkic-tytul]{grid-column:2/4;grid-row:1}
+.cenWydSzkicPunkt input[data-szkic-piesn]{grid-column:4;grid-row:1}
+.cenWydSzkicPunkt input[data-szkic-mowca]{grid-column:2;grid-row:2}
+.cenWydSzkicPunkt input[data-szkic-wersety]{grid-column:3/6;grid-row:2}
+.cenWydSzkicDodaj{justify-content:flex-start;margin-top:2px}
+.cenWydSzkicAkcjePrawo{display:inline-flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+@media (max-width:640px){
+  .cenWydSzkicPunkt{grid-template-columns:88px 1fr}
+  .cenWydSzkicPunkt input[data-szkic-tytul]{grid-column:2;grid-row:1}
+  .cenWydSzkicPunkt input[data-szkic-piesn]{grid-column:2;grid-row:2}
+  .cenWydSzkicPunkt input[data-szkic-mowca]{grid-column:1/3;grid-row:3}
+  .cenWydSzkicPunkt input[data-szkic-wersety]{grid-column:1/3;grid-row:4}
+  .cenWydSzkicPunktAkcje{grid-column:1/3;grid-row:5}
+  .cenWydSzkicAkcjePrawo{margin-left:0}
+}

@@ -238,7 +238,7 @@ test('Gotowość offline wymaga pełnego rdzenia i udostępnia zasoby bez sieci'
     importu są opcjonalne i zapisują się przy pierwszym użyciu. */
  for(const plik of ['./index.html','./search-worker.js','./manifest.webmanifest','./onenote.html'])assert(core.includes("'"+plik+"'"),plik+' musi należeć do obowiązkowego cache');
  const opt=tekst.slice(tekst.indexOf('const OPTIONAL'));
- for(const plik of ['./lib/jszip.min.js','./lib/sql-wasm.js','./lib/sql-wasm.wasm','./icon-1024.png','./public/audio/las-ambient.mp3','./modul-plikow.js?v=v889','./export-engine.js?v=v889'])assert(opt.includes("'"+plik+"'"),plik+' ma być zasobem opcjonalnym');
+ for(const plik of ['./lib/jszip.min.js','./lib/sql-wasm.js','./lib/sql-wasm.wasm','./icon-1024.png','./public/audio/las-ambient.mp3','./modul-plikow.js?v=v890','./export-engine.js?v=v890'])assert(opt.includes("'"+plik+"'"),plik+' ma być zasobem opcjonalnym');
  const brakRdzenia=serviceWorker();brakRdzenia.badPath='search-worker.js';await brakRdzenia.event('install');
  const brakOpcjonalny=serviceWorker();brakOpcjonalny.badPath='icon.svg';await brakOpcjonalny.event('install');
  const sw=serviceWorker();await sw.event('install');
@@ -553,7 +553,7 @@ test('v850: aktualizacja PWA dopiero po zgodzie użytkownika',()=>{
  assert(!/self\.skipWaiting\(\)/.test(install),'Install service workera nie może sam przejmować kontroli');
  assert(sw.includes("e.data === 'SKIP_WAITING'"),'Komunikat SKIP_WAITING musi istnieć');
  assert(html.includes('postMessage("SKIP_WAITING")'),'Strona musi wysyłać SKIP_WAITING po kliknięciu Aktualizuj');
- assert(sw.includes("const BUILD = 'v889'"),'BUILD service workera ma być v878');
+ assert(sw.includes("const BUILD = 'v890'"),'BUILD service workera ma być v878');
 });
 test('v850: skróty manifestu, theme_color i ikona maskable',()=>{
  const manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.webmanifest'),'utf8'));
@@ -677,8 +677,8 @@ test('v853: większa ikona JW Study w pasku ikon i wersja podbita wszędzie',()=
  assert(html.includes('.sidebar-logo{width:44px;height:44px;border-radius:11px}'),'Ikona JW ma 44 px');
  assert(html.includes('<img src="icon-192.png" width="44" height="44" class="sidebar-logo"'),'Ikona JW z zasobu 192 px w rozmiarze 44 px');
  assert(html.includes('font-size:9.5px!important'),'Etykieta wersji pod ikoną czytelniejsza');
- assert(html.includes('const APP_BUILD = "v889"'),'APP_BUILD ma być v878');
- assert(html.includes('const APP_FULL_VERSION = "5.0 (v889)"'),'APP_FULL_VERSION ma być 5.0 (v876)');
+ assert(html.includes('const APP_BUILD = "v890"'),'APP_BUILD ma być v878');
+ assert(html.includes('const APP_FULL_VERSION = "5.0 (v890)"'),'APP_FULL_VERSION ma być 5.0 (v876)');
  assert(html.includes('<span class="cl-ver-num">v853</span>'),'Historia zmian w aplikacji ma kartę v853');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
  assert(changelog.includes('## 5.0 — 2026-12-23 (Nagłówek w pionie i większa ikona — v853)'),'CHANGELOG ma wpis v853');
@@ -715,13 +715,13 @@ test('v854: sanityzator zachowuje klasy bloków, także stare bez klasy bazowej'
  assert(html.includes('callout-(goal|gem|important|conclusion|question|example|idea|werset)'),'Sanityzator wklejania rozpoznaje bloki DIV');
 });
 test('v854: wersja podbita wszędzie, karta historii i wpis CHANGELOG',()=>{
- assert(html.includes('const APP_BUILD = "v889"'),'APP_BUILD ma być v878');
- assert(html.includes('const APP_FULL_VERSION = "5.0 (v889)"'),'APP_FULL_VERSION ma być 5.0 (v876)');
+ assert(html.includes('const APP_BUILD = "v890"'),'APP_BUILD ma być v878');
+ assert(html.includes('const APP_FULL_VERSION = "5.0 (v890)"'),'APP_FULL_VERSION ma być 5.0 (v876)');
  assert(html.includes('<span class="cl-ver-num">v854</span>'),'Historia zmian w aplikacji ma kartę v854');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
  assert(changelog.includes('## 5.0 — 2026-12-23 (Dolny pasek w kolorze notatki i bloki wyróżnione — v854)'),'CHANGELOG ma wpis v854');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v889)','WERSJA ma być 5.0 (v876)');
- assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v889';"),'sw.js BUILD ma być v878');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v890)','WERSJA ma być 5.0 (v876)');
+ assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v890';"),'sw.js BUILD ma być v878');
 });
 
 test('v855: wysyłanie dużego pliku synchronizacji kawałkami (resumable)',()=>{
@@ -759,13 +759,13 @@ test('v855: timeout małego żądania ponawiany, komunikaty z podpowiedzią',()=
  assert(sync.includes('finally {'),'Stan pracuje zwalniany w finally');
 });
 test('v855: wersja podbita wszędzie, karta historii i wpis CHANGELOG',()=>{
- assert(html.includes('const APP_BUILD = "v889"'),'APP_BUILD ma być v878');
- assert(html.includes('const APP_FULL_VERSION = "5.0 (v889)"'),'APP_FULL_VERSION ma być 5.0 (v876)');
+ assert(html.includes('const APP_BUILD = "v890"'),'APP_BUILD ma być v878');
+ assert(html.includes('const APP_FULL_VERSION = "5.0 (v890)"'),'APP_FULL_VERSION ma być 5.0 (v876)');
  assert(html.includes('<span class="cl-ver-num">v855</span>'),'Historia zmian w aplikacji ma kartę v855');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
  assert(changelog.includes('## 5.0 — 2026-12-23 (Synchronizacja dużych plików bez limitu 45 s — v855)'),'CHANGELOG ma wpis v855');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v889)','WERSJA ma być 5.0 (v876)');
- assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v889';"),'sw.js BUILD ma być v878');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v890)','WERSJA ma być 5.0 (v876)');
+ assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v890';"),'sw.js BUILD ma być v878');
 });
 
 test('v856: brak mostu klawiatury i programowego fokusu po powrocie',()=>{
@@ -796,13 +796,13 @@ test('v856: brak handlera insertText kradnącego znaki z tytułu',()=>{
  assert(html.includes('proxyKlawiatury:false'),'Diagnostyka [2A] raportuje brak proxy');
 });
 test('v856: wersja podbita wszędzie, karta historii i wpis CHANGELOG',()=>{
- assert(html.includes('const APP_BUILD = "v889"'),'APP_BUILD ma być v878');
- assert(html.includes('const APP_FULL_VERSION = "5.0 (v889)"'),'APP_FULL_VERSION ma być 5.0 (v876)');
+ assert(html.includes('const APP_BUILD = "v890"'),'APP_BUILD ma być v878');
+ assert(html.includes('const APP_FULL_VERSION = "5.0 (v890)"'),'APP_FULL_VERSION ma być 5.0 (v876)');
  assert(html.includes('<span class="cl-ver-num">v856</span>'),'Historia zmian w aplikacji ma kartę v856');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
  assert(changelog.includes('## 5.0 — 2026-12-23 (Klawiatura zewnętrzna na iPadzie po powrocie do aplikacji — v856)'),'CHANGELOG zachowuje wpis v856');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v889)','WERSJA ma być 5.0 (v876)');
- assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v889';"),'sw.js BUILD ma być v878');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v890)','WERSJA ma być 5.0 (v876)');
+ assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v890';"),'sw.js BUILD ma być v878');
 });
 
 test('v857: czyste zamknięcie sesji przy ukryciu tylko na iOS i w edycji',()=>{
@@ -853,13 +853,13 @@ test('v857: brak mutacji atrybutów aktywnego pola przy powrocie',()=>{
  assert(odblokuj.includes('$("nnTitle")')&&odblokuj.includes('$("nnContent")'),'Nowa notatka objęta powrotem');
 });
 test('v857: wersja podbita wszędzie, karta historii i wpis CHANGELOG',()=>{
- assert(html.includes('const APP_BUILD = "v889"'),'APP_BUILD ma być v878');
- assert(html.includes('const APP_FULL_VERSION = "5.0 (v889)"'),'APP_FULL_VERSION ma być 5.0 (v876)');
+ assert(html.includes('const APP_BUILD = "v890"'),'APP_BUILD ma być v878');
+ assert(html.includes('const APP_FULL_VERSION = "5.0 (v890)"'),'APP_FULL_VERSION ma być 5.0 (v876)');
  assert(html.includes('<span class="cl-ver-num">v857</span>'),'Historia zmian w aplikacji ma kartę v857');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
  assert(changelog.includes('## 5.0 — 2026-12-23 (Wznowienie pisania na iPadzie po przełączeniu aplikacji — v857)'),'CHANGELOG zachowuje wpis v857');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v889)','WERSJA ma być 5.0 (v876)');
- assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v889';"),'sw.js BUILD ma być v878');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v890)','WERSJA ma być 5.0 (v876)');
+ assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v890';"),'sw.js BUILD ma być v878');
 });
 
 test('v858: rozrusznik textarea w geście przycisku, bez inputmode',()=>{
@@ -902,13 +902,13 @@ test('v858: przycisk do pierwszego znaku, markery autosave',()=>{
  assert(!html.includes('focusout zapisze treść (commitLiveEdit)'),'Nieścisły komentarz o commitLiveEdit poprawiony');
 });
 test('v858: wersja podbita wszędzie, karta historii i wpis CHANGELOG',()=>{
- assert(html.includes('const APP_BUILD = "v889"'),'APP_BUILD ma być v878');
- assert(html.includes('const APP_FULL_VERSION = "5.0 (v889)"'),'APP_FULL_VERSION ma być 5.0 (v876)');
+ assert(html.includes('const APP_BUILD = "v890"'),'APP_BUILD ma być v878');
+ assert(html.includes('const APP_FULL_VERSION = "5.0 (v890)"'),'APP_FULL_VERSION ma być 5.0 (v876)');
  assert(html.includes('<span class="cl-ver-num">v858</span>'),'Historia zmian w aplikacji ma kartę v858');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
  assert(changelog.includes('## 5.0 — 2026-12-25 (Tekst dzienny — v863)'),'CHANGELOG ma wpis v863 na górze');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v889)','WERSJA ma być 5.0 (v876)');
- assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v889';"),'sw.js BUILD ma być v878');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v890)','WERSJA ma być 5.0 (v876)');
+ assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v890';"),'sw.js BUILD ma być v878');
 });
 
 test('v859: zmiana motywu przelicza nadpisania kolorów i colorScheme',()=>{
@@ -927,9 +927,9 @@ test('v859: motyw czytnika nie zostaje poza czytnikiem, wersja v859',()=>{
  assert(at.includes('delete document.body.dataset.readerTheme'),'applyTheme czyści zaległy motyw czytnika z body');
  assert(at.includes('classList.contains("fs-open")'),'Czyszczenie tylko poza czytnikiem');
  assert(html.includes('<span class="cl-ver-num">v859</span>'),'Historia zmian w aplikacji ma kartę v859');
- assert(html.includes('const APP_BUILD = "v889"'),'APP_BUILD ma być v878');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v889)','WERSJA ma być 5.0 (v876)');
- assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v889';"),'sw.js BUILD ma być v878');
+ assert(html.includes('const APP_BUILD = "v890"'),'APP_BUILD ma być v878');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v890)','WERSJA ma być 5.0 (v876)');
+ assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v890';"),'sw.js BUILD ma być v878');
 });
 
 test('v860: ikona JW przy ≤900 px zamyka drawer, przy >900 zwija pasek',()=>{
@@ -952,17 +952,17 @@ test('v862: wersja podbita wszędzie, karta historii i wpis CHANGELOG',()=>{
  assert(html.includes('<span class="cl-ver-num">v861</span>'),'Historia zmian zachowuje kartę v861');
  assert(html.includes('<span class="cl-ver-num">v860</span>'),'Historia zmian zachowuje kartę v860');
  assert(html.includes('<span class="cl-ver-num">v859</span>'),'Historia zmian zachowuje kartę v859');
- assert(html.includes('const APP_BUILD = "v889"'),'APP_BUILD ma być v878');
+ assert(html.includes('const APP_BUILD = "v890"'),'APP_BUILD ma być v878');
  assert(html.includes('const APP_BUILD_DATE = "2026-12-29"'),'Data buildu 2026-12-28');
- assert(html.includes('id="mobileMenuVerBadge">v889<'),'Etykieta wersji przy menu v878');
- assert(html.includes('id="sidebarMiniVer">v889<'),'Etykieta wersji przy ikonie v878');
+ assert(html.includes('id="mobileMenuVerBadge">v890<'),'Etykieta wersji przy menu v878');
+ assert(html.includes('id="sidebarMiniVer">v890<'),'Etykieta wersji przy ikonie v878');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
  assert(changelog.includes('## 5.0 — 2026-12-25 (Tekst dzienny — v863)'),'CHANGELOG ma wpis v863 na górze');
  assert(changelog.includes('## 5.0 — 2026-12-25 (Wyszukiwanie na wierzchu i rok w nawykach — v861)'),'CHANGELOG zachowuje wpis v861');
  assert(changelog.includes('## 5.0 — 2026-12-24 (Pasek boczny w dzielonym ekranie — v860)'),'CHANGELOG zachowuje wpis v860');
  assert(changelog.includes('## 5.0 — 2026-12-23 (Tryb dzienny po trybie nocnym — v859)'),'CHANGELOG zachowuje wpis v859');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v889)','WERSJA ma być 5.0 (v876)');
- assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v889';"),'sw.js BUILD ma być v878');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v890)','WERSJA ma być 5.0 (v876)');
+ assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("const BUILD = 'v890';"),'sw.js BUILD ma być v878');
 });
 
 test('v861: dropdown wyszukiwania nad paskiem bocznym',()=>{
@@ -1044,8 +1044,8 @@ test('v866: import/eksport/kopia w leniwym module poza startem',()=>{
  const opt=/const OPTIONAL = \[([\s\S]*?)\];/.exec(sw)[1];
  assert(!core.includes('modul-plikow'),'CORE bez modułu plików');
  assert(!core.includes('export-engine'),'CORE bez silnika eksportu (leniwy od v866)');
- assert(opt.includes('./modul-plikow.js?v=v889'),'OPTIONAL: moduł z wersją w adresie');
- assert(opt.includes('./export-engine.js?v=v889'),'OPTIONAL: silnik eksportu z wersją w adresie');
+ assert(opt.includes('./modul-plikow.js?v=v890'),'OPTIONAL: moduł z wersją w adresie');
+ assert(opt.includes('./export-engine.js?v=v890'),'OPTIONAL: silnik eksportu z wersją w adresie');
  assert(!html.includes('<script src="./export-engine.js"></script>'),'export-engine nie ładuje się przy starcie');
  assert(html.includes('wczytajModulPlikow'),'Zaczep leniwego ładowania w rdzeniu');
  assert(html.includes('Ta funkcja potrzebuje internetu przy pierwszym użyciu'),'Czytelny komunikat przy pierwszym otwarciu offline');
@@ -1067,7 +1067,7 @@ test('v867: mapy, wersje i różnice w leniwym module poza startem',()=>{
  const core=/const CORE = \[([\s\S]*?)\];/.exec(sw)[1];
  const opt=/const OPTIONAL = \[([\s\S]*?)\];/.exec(sw)[1];
  assert(!core.includes('modul-map'),'CORE bez modułu map');
- assert(opt.includes('./modul-map.js?v=v889'),'OPTIONAL: moduł map z wersją w adresie');
+ assert(opt.includes('./modul-map.js?v=v890'),'OPTIONAL: moduł map z wersją w adresie');
  assert(html.includes('wczytajModulMap'),'Zaczep leniwego ładowania modułu map w rdzeniu');
  assert(html.includes('async function pokazRoznice(lista){'),'Zaczep rozstrzygania różnic (woła go import z v866)');
  assert(html.includes('async function openHistory(ce){ if(await wczytajModulMap())'),'Zaczep historii wersji');
@@ -1090,8 +1090,8 @@ test('v868: eksport przenosi położenie istniejącej notatki (przypisany werset
  assert(modul.includes('SELECT NoteId, Guid, UserMarkId FROM Note'),'Eksport zna powiązanie z podkreśleniem');
  assert(modul.includes('if(gmark[dbId]!=null)'),'Notatka przy podkreśleniu: położenie nietknięte');
  assert(modul.includes('if(n.ed || n.pw)'),'Ręczne przypisanie wersetu (pw) też wyzwala aktualizację położenia');
- assert(html.includes('const APP_BUILD = "v889"'),'APP_BUILD ma być v878');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v889)','WERSJA ma być 5.0 (v876)');
+ assert(html.includes('const APP_BUILD = "v890"'),'APP_BUILD ma być v878');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v890)','WERSJA ma być 5.0 (v876)');
 });
 
 
@@ -1100,7 +1100,7 @@ test('v869: synchronizacja w leniwym module poza startem',()=>{
  const core=/const CORE = \[([\s\S]*?)\];/.exec(sw)[1];
  const opt=/const OPTIONAL = \[([\s\S]*?)\];/.exec(sw)[1];
  assert(!core.includes('modul-sync'),'CORE bez modułu synchronizacji');
- assert(opt.includes('./modul-sync.js?v=v889'),'OPTIONAL: moduł sync z wersją w adresie');
+ assert(opt.includes('./modul-sync.js?v=v890'),'OPTIONAL: moduł sync z wersją w adresie');
  assert(html.includes('wczytajModulSync'),'Zaczep leniwego ładowania modułu sync w rdzeniu');
  assert(html.includes('async function otworzCentrumSynchronizacji(){ if(await wczytajModulSync())'),'Zaczep Centrum Synchronizacji');
  assert(html.includes('function syncStart(){'),'Mały zaczep auto-sync zostaje w rdzeniu');
@@ -1123,7 +1123,7 @@ test('v870: plany czytania w leniwym module poza startem',()=>{
  const opt=/const OPTIONAL = \[([\s\S]*?)\];/.exec(sw)[1];
  assert(!core.includes('modul-planow'),'CORE bez modułu planów');
  assert(!core.includes('jesus-plan-data'),'CORE bez danych planu Jezusa (poza startem)');
- assert(opt.includes('./modul-planow.js?v=v889'),'OPTIONAL: moduł planów z wersją w adresie');
+ assert(opt.includes('./modul-planow.js?v=v890'),'OPTIONAL: moduł planów z wersją w adresie');
  assert(opt.includes("'./jesus-plan-data.js'"),'OPTIONAL: dane planu Jezusa bez wersji (migracja ze starego cache)');
  const rdzen=fs.readFileSync(path.join(root,'index.html'),'utf8');
  assert(!rdzen.includes('<script src="./jesus-plan-data.js"></script>'),'index.html nie ładuje danych Jezusa przy starcie');
@@ -1140,8 +1140,8 @@ test('v870: plany czytania w leniwym module poza startem',()=>{
  assert(!modul.includes('const JW_PLAN_REM_KEY'),'Klucze przypomnień tylko w rdzeniu (bez redeklaracji const)');
  const rozmiar=fs.statSync(path.join(root,'index.html')).size;
  assert(rozmiar<3180000,'index.html poniżej 3,18 MB po etapie 4, jest '+rozmiar);
- assert(html.includes('const APP_BUILD = "v889"'),'APP_BUILD ma być v878');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v889)','WERSJA ma być 5.0 (v876)');
+ assert(html.includes('const APP_BUILD = "v890"'),'APP_BUILD ma być v878');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v890)','WERSJA ma być 5.0 (v876)');
  assert(html.includes('<span class="cl-ver-num">v870</span>'),'Historia zmian w aplikacji ma kartę v870');
 });
 
@@ -1150,7 +1150,7 @@ test('v871: cele, nawyki i statystyki Centrum w leniwym module poza startem',()=
  const core=/const CORE = \[([\s\S]*?)\];/.exec(sw)[1];
  const opt=/const OPTIONAL = \[([\s\S]*?)\];/.exec(sw)[1];
  assert(!core.includes('modul-centrum'),'CORE bez modułu Centrum');
- assert(opt.includes('./modul-centrum.js?v=v889'),'OPTIONAL: moduł Centrum z wersją w adresie');
+ assert(opt.includes('./modul-centrum.js?v=v890'),'OPTIONAL: moduł Centrum z wersją w adresie');
  const rdzen=fs.readFileSync(path.join(root,'index.html'),'utf8');
  assert(rdzen.includes('wczytajModulCentrum'),'Zaczep leniwego ładowania modułu Centrum w rdzeniu');
  assert(rdzen.includes('_CENTR_WIDOKI_CENTRUM'),'Router Centrum zna widoki modułu Centrum');
@@ -1169,8 +1169,8 @@ test('v871: cele, nawyki i statystyki Centrum w leniwym module poza startem',()=
  assert(!modul.includes('const CEN_IKO'),'Ikony CEN_IKO tylko w rdzeniu (bez redeklaracji const)');
  const rozmiar=fs.statSync(path.join(root,'index.html')).size;
  assert(rozmiar<2980000,'index.html poniżej 2,98 MB po etapie 5, jest '+rozmiar);
- assert(html.includes('const APP_BUILD = "v889"'),'APP_BUILD ma być v878');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v889)','WERSJA ma być 5.0 (v876)');
+ assert(html.includes('const APP_BUILD = "v890"'),'APP_BUILD ma być v878');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v890)','WERSJA ma być 5.0 (v876)');
  assert(html.includes('<span class="cl-ver-num">v871</span>'),'Historia zmian w aplikacji ma kartę v871');
 });
 
@@ -1193,13 +1193,13 @@ test('v872: pelny ekran notatki respektuje motyw aplikacji',()=>{
  assert(html.includes('data-reader-theme="app"'),'Wariant Aplikacja tla czytnika nadal istnieje (osobny wybor w Aa)');
  assert(html.includes('<span class="cl-ver-num">v872</span>'),'Historia zmian w aplikacji ma karte v872');
  assert(html.includes('<span class="cl-ver-num">v871</span>'),'Historia zmian zachowuje karte v871');
- assert(html.includes('const APP_BUILD = "v889"'),'APP_BUILD ma być v878');
+ assert(html.includes('const APP_BUILD = "v890"'),'APP_BUILD ma być v878');
  assert(html.includes('const APP_BUILD_DATE = "2026-12-29"'),'Data buildu 2026-12-28');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v889)','WERSJA ma być 5.0 (v876)');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v890)','WERSJA ma być 5.0 (v876)');
  const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
- assert(sw.includes("const BUILD = 'v889';"),'sw.js BUILD ma być v878');
+ assert(sw.includes("const BUILD = 'v890';"),'sw.js BUILD ma być v878');
  for(const m of ['modul-plikow','export-engine','modul-map','modul-sync','modul-planow','modul-centrum'])
-   assert(sw.includes('./'+m+'.js?v=v889'),'OPTIONAL: '+m+' z wersja v881 w adresie');
+   assert(sw.includes('./'+m+'.js?v=v890'),'OPTIONAL: '+m+' z wersja v881 w adresie');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
  assert(changelog.includes('(Notatka na pełnym ekranie w motywie aplikacji — v872)'),'CHANGELOG ma wpis v872');
 });
@@ -1215,7 +1215,7 @@ test('v873: style sekcji w osobnych plikach CSS poza startem',()=>{
    const css=fs.readFileSync(path.join(root,'style-'+sekcja+'.css'),'utf8');
    assert(css.length>2000,'style-'+sekcja+'.css istnieje i ma tresc: '+css.length);
    assert(!core.includes('style-'+sekcja),'CORE bez style-'+sekcja);
-   assert(opt.includes('./style-'+sekcja+'.css?v=v889'),'OPTIONAL: style-'+sekcja+' z wersja w adresie');
+   assert(opt.includes('./style-'+sekcja+'.css?v=v890'),'OPTIONAL: style-'+sekcja+' z wersja w adresie');
    assert(rdzen.includes('_wczytajStylModulu(\"'+sekcja+'\")'),'Loader modulu laduje style-'+sekcja);
  }
  const centrum=fs.readFileSync(path.join(root,'style-centrum.css'),'utf8');
@@ -1236,8 +1236,8 @@ test('v873: style sekcji w osobnych plikach CSS poza startem',()=>{
  assert(!centrum.includes('.cenWelcomeCard'),'Style powitania nie wyszly z rdzenia');
  const rozmiar=fs.statSync(path.join(root,'index.html')).size;
  assert(rozmiar<2760000,'index.html ponizej 2,76 MB po etapie 6, jest '+rozmiar);
- assert(html.includes('const APP_BUILD = \"v889\"'),'APP_BUILD ma byc v881');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v889)','WERSJA ma byc 5.0 (v877)');
+ assert(html.includes('const APP_BUILD = \"v890\"'),'APP_BUILD ma byc v881');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v890)','WERSJA ma byc 5.0 (v877)');
  assert(html.includes('<span class=\"cl-ver-num\">v873</span>'),'Historia zmian w aplikacji ma karte v873');
  assert(html.includes('<span class=\"cl-ver-num\">v872</span>'),'Historia zmian zachowuje karte v872');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
@@ -1250,8 +1250,8 @@ test('v874: narzedzia obrazow i kolorowanie w leniwym module poza startem',()=>{
  const opt=/const OPTIONAL = \[([\s\S]*?)\];/.exec(sw)[1];
  assert(!core.includes('modul-obrazow'),'CORE bez modulu obrazow');
  assert(!core.includes('style-obrazy'),'CORE bez stylow obrazow');
- assert(opt.includes('./modul-obrazow.js?v=v889'),'OPTIONAL: modul obrazow z wersja w adresie');
- assert(opt.includes('./style-obrazy.css?v=v889'),'OPTIONAL: style obrazow z wersja w adresie');
+ assert(opt.includes('./modul-obrazow.js?v=v890'),'OPTIONAL: modul obrazow z wersja w adresie');
+ assert(opt.includes('./style-obrazy.css?v=v890'),'OPTIONAL: style obrazow z wersja w adresie');
  const rdzen=fs.readFileSync(path.join(root,'index.html'),'utf8');
  assert(rdzen.includes('async function wczytajModulObrazow('),'Zaczep leniwego ladowania modulu obrazow w rdzeniu');
  assert(rdzen.includes('_wczytajStylModulu("obrazy")'),'Loader laduje style-obrazy.css z modulem');
@@ -1280,9 +1280,9 @@ test('v874: narzedzia obrazow i kolorowanie w leniwym module poza startem',()=>{
  assert(css.includes('#hlBar'),'Style palety kolorowania w style-obrazy.css');
  assert(rdzen.includes('#imgBar,#hlBar,#imgHandles,#dropCaret{display:none}'),'Rdzen ukrywa paski narzedzi przed wczytaniem style-obrazy.css (v875)');
  const rozmiar=fs.statSync(path.join(root,'index.html')).size;
- assert(rozmiar<2720000,'index.html ponizej 2,72 MB po etapie 7 i v889, jest '+rozmiar);
- assert(html.includes('const APP_BUILD = "v889"'),'APP_BUILD ma byc v881');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v889)','WERSJA ma byc 5.0 (v877)');
+ assert(rozmiar<2720000,'index.html ponizej 2,72 MB po etapie 7 i v890, jest '+rozmiar);
+ assert(html.includes('const APP_BUILD = "v890"'),'APP_BUILD ma byc v881');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v890)','WERSJA ma byc 5.0 (v877)');
  assert(html.includes('<span class="cl-ver-num">v874</span>'),'Historia zmian w aplikacji ma karte v874');
  assert(html.includes('<span class="cl-ver-num">v873</span>'),'Historia zmian zachowuje karte v873');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
@@ -1304,12 +1304,12 @@ test('v875: pasek narzedzi obrazu ukryty bez wybranego obrazu',()=>{
  assert(modul.includes('bar.style.display = "flex"'),'Pokazywanie paska przez inline display (nadpisuje regule rdzenia)');
  assert(modul.includes('b.style.display = "none"'),'Ukrywanie paska przez inline display');
  const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
- assert(sw.includes("const BUILD = 'v889';"),'sw.js BUILD ma byc v881');
+ assert(sw.includes("const BUILD = 'v890';"),'sw.js BUILD ma byc v881');
  const opt=/const OPTIONAL = \[([\s\S]*?)\];/.exec(sw)[1];
- assert(opt.includes('./modul-obrazow.js?v=v889'),'OPTIONAL: modul obrazow z wersja v881');
- assert(opt.includes('./style-obrazy.css?v=v889'),'OPTIONAL: style obrazow z wersja v881');
- assert(html.includes('const APP_BUILD = "v889"'),'APP_BUILD ma byc v881');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v889)','WERSJA ma byc 5.0 (v877)');
+ assert(opt.includes('./modul-obrazow.js?v=v890'),'OPTIONAL: modul obrazow z wersja v881');
+ assert(opt.includes('./style-obrazy.css?v=v890'),'OPTIONAL: style obrazow z wersja v881');
+ assert(html.includes('const APP_BUILD = "v890"'),'APP_BUILD ma byc v881');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v890)','WERSJA ma byc 5.0 (v877)');
  assert(html.includes('<span class="cl-ver-num">v875</span>'),'Historia zmian w aplikacji ma karte v875');
  assert(html.includes('<span class="cl-ver-num">v874</span>'),'Historia zmian zachowuje karte v874');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
@@ -1329,12 +1329,12 @@ test('v876: pigulka statusu synchronizacji miesci sie w karcie na telefonie',()=
  assert(modul.includes('class="sync-modal-foot"'),'Stopka Centrum z klasa zawijajaca przyciski');
  assert(modul.includes('id="cenSyncGdriveNow"'),'Przycisk statusu synchronizacji bez zmian logiki');
  const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
- assert(sw.includes("const BUILD = 'v889';"),'sw.js BUILD ma byc v881');
+ assert(sw.includes("const BUILD = 'v890';"),'sw.js BUILD ma byc v881');
  const opt=/const OPTIONAL = \[([\s\S]*?)\];/.exec(sw)[1];
- assert(opt.includes('./modul-sync.js?v=v889'),'OPTIONAL: modul sync z wersja v881');
- assert(opt.includes('./style-sync.css?v=v889'),'OPTIONAL: style sync z wersja v881');
- assert(html.includes('const APP_BUILD = "v889"'),'APP_BUILD ma byc v881');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v889)','WERSJA ma byc 5.0 (v877)');
+ assert(opt.includes('./modul-sync.js?v=v890'),'OPTIONAL: modul sync z wersja v881');
+ assert(opt.includes('./style-sync.css?v=v890'),'OPTIONAL: style sync z wersja v881');
+ assert(html.includes('const APP_BUILD = "v890"'),'APP_BUILD ma byc v881');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v890)','WERSJA ma byc 5.0 (v877)');
  assert(html.includes('<span class="cl-ver-num">v876</span>'),'Historia zmian w aplikacji ma karte v876');
  assert(html.includes('<span class="cl-ver-num">v875</span>'),'Historia zmian zachowuje karte v875');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
@@ -1359,12 +1359,12 @@ test('v877: kontrast jasnych motywow i nocy (pakiet 1 audytu czytelnosci)',()=>{
  const sync=fs.readFileSync(path.join(root,'modul-sync.js'),'utf8');
  assert(sync.includes('color:var(--kat-bursztyn)'),'Ostrzezenie synchronizacji w kolorze motywu');
  const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
- assert(sw.includes("const BUILD = 'v889';"),'sw.js BUILD ma byc v881');
+ assert(sw.includes("const BUILD = 'v890';"),'sw.js BUILD ma byc v881');
  const opt=/const OPTIONAL = \[([\s\S]*?)\];/.exec(sw)[1];
- assert(opt.includes('./modul-centrum.js?v=v889'),'OPTIONAL: modul centrum z wersja v881');
- assert(opt.includes('./style-centrum.css?v=v889'),'OPTIONAL: style centrum z wersja v881');
- assert(html.includes('const APP_BUILD = "v889"'),'APP_BUILD ma byc v881');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v889)','WERSJA ma byc 5.0 (v877)');
+ assert(opt.includes('./modul-centrum.js?v=v890'),'OPTIONAL: modul centrum z wersja v881');
+ assert(opt.includes('./style-centrum.css?v=v890'),'OPTIONAL: style centrum z wersja v881');
+ assert(html.includes('const APP_BUILD = "v890"'),'APP_BUILD ma byc v881');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v890)','WERSJA ma byc 5.0 (v877)');
  assert(html.includes('<span class="cl-ver-num">v877</span>'),'Historia zmian w aplikacji ma karte v877');
  assert(html.includes('<span class="cl-ver-num">v876</span>'),'Historia zmian zachowuje karte v876');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
@@ -1387,12 +1387,12 @@ test('v878: cele dotykowe (pakiet 2 audytu czytelnosci)',()=>{
  assert(html.includes('.cenDzienTileBtnCheck{min-width:40px;min-height:40px'),'Ptaszek planu 40x40');
  assert(html.includes('min-height:44px !important}'),'Menu glowne min. 44 px wysokosci');
  const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
- assert(sw.includes("const BUILD = 'v889';"),'sw.js BUILD ma byc v881');
+ assert(sw.includes("const BUILD = 'v890';"),'sw.js BUILD ma byc v881');
  const opt=/const OPTIONAL = \[([\s\S]*?)\];/.exec(sw)[1];
- assert(opt.includes('./modul-centrum.js?v=v889'),'OPTIONAL: modul centrum z wersja v881');
- assert(opt.includes('./style-centrum.css?v=v889'),'OPTIONAL: style centrum z wersja v881');
- assert(html.includes('const APP_BUILD = "v889"'),'APP_BUILD ma byc v881');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v889)','WERSJA ma byc 5.0 (v878)');
+ assert(opt.includes('./modul-centrum.js?v=v890'),'OPTIONAL: modul centrum z wersja v881');
+ assert(opt.includes('./style-centrum.css?v=v890'),'OPTIONAL: style centrum z wersja v881');
+ assert(html.includes('const APP_BUILD = "v890"'),'APP_BUILD ma byc v881');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v890)','WERSJA ma byc 5.0 (v878)');
  assert(html.includes('<span class="cl-ver-num">v878</span>'),'Historia zmian w aplikacji ma karte v878');
  assert(html.includes('<span class="cl-ver-num">v877</span>'),'Historia zmian zachowuje karte v877');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
@@ -1407,11 +1407,11 @@ test('v879: tytul nowej notatki widoczny na telefonie',()=>{
  assert(html.includes('#nnTitle{min-height:48px'),'Pole tytulu min. 48 px');
  assert(html.includes('#nnTitle::placeholder{color:var(--muted);opacity:1}'),'Placeholder tytulu bez przygaszania');
  const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
- assert(sw.includes("const BUILD = 'v889';"),'sw.js BUILD ma byc v881');
+ assert(sw.includes("const BUILD = 'v890';"),'sw.js BUILD ma byc v881');
  const opt=/const OPTIONAL = \[([\s\S]*?)\];/.exec(sw)[1];
- assert(opt.includes('./modul-centrum.js?v=v889'),'OPTIONAL: modul centrum z wersja v881');
- assert(html.includes('const APP_BUILD = "v889"'),'APP_BUILD ma byc v881');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v889)','WERSJA ma byc 5.0 (v881)');
+ assert(opt.includes('./modul-centrum.js?v=v890'),'OPTIONAL: modul centrum z wersja v881');
+ assert(html.includes('const APP_BUILD = "v890"'),'APP_BUILD ma byc v881');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v890)','WERSJA ma byc 5.0 (v881)');
  assert(html.includes('<span class="cl-ver-num">v879</span>'),'Historia zmian w aplikacji ma karte v879');
  assert(html.includes('<span class="cl-ver-num">v878</span>'),'Historia zmian zachowuje karte v878');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
@@ -1454,12 +1454,12 @@ test('v880: plany Biblia chronologicznie 2 i 4 lata',()=>{
  const refCh=c2.parseRef('Rodzaju 1-3');
  assert(c2.finderUrl(refCh).includes('bible=01001000-01003000'),'finderUrl: zakres rozdzialow bez wersetow jak dotad');
  const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
- assert(sw.includes("const BUILD = 'v889';"),'sw.js BUILD ma byc v881');
+ assert(sw.includes("const BUILD = 'v890';"),'sw.js BUILD ma byc v881');
  const opt=/const OPTIONAL = \[([\s\S]*?)\];/.exec(sw)[1];
  assert(opt.includes('./plan-chrono-data.js'),'OPTIONAL: dane planow chronologicznych offline po pierwszym uzyciu');
- assert(opt.includes('./modul-planow.js?v=v889'),'OPTIONAL: modul planow z wersja v881');
- assert(html.includes('const APP_BUILD = "v889"'),'APP_BUILD ma byc v881');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v889)','WERSJA ma byc 5.0 (v881)');
+ assert(opt.includes('./modul-planow.js?v=v890'),'OPTIONAL: modul planow z wersja v881');
+ assert(html.includes('const APP_BUILD = "v890"'),'APP_BUILD ma byc v881');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v890)','WERSJA ma byc 5.0 (v881)');
  assert(html.includes('<span class="cl-ver-num">v880</span>'),'Historia zmian w aplikacji ma karte v880');
  assert(html.includes('<span class="cl-ver-num">v879</span>'),'Historia zmian zachowuje karte v879');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
@@ -1544,14 +1544,14 @@ test('v881: osobne karty wybranych planow czytania',()=>{
  assert.deepEqual([...c._centrWybranePlanyIds()],['nt'],'Zostaje jeden wybrany plan');
  // wersja
  const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
- assert(sw.includes("const BUILD = 'v889';"),'sw.js BUILD ma byc v881');
+ assert(sw.includes("const BUILD = 'v890';"),'sw.js BUILD ma byc v881');
  const opt=/const OPTIONAL = \[([\s\S]*?)\];/.exec(sw)[1];
- assert(opt.includes('./modul-centrum.js?v=v889'),'OPTIONAL: modul centrum z wersja v881');
- assert(opt.includes('./modul-planow.js?v=v889'),'OPTIONAL: modul planow z wersja v881');
- assert(opt.includes('./style-centrum.css?v=v889'),'OPTIONAL: style centrum z wersja v881');
- assert(html.includes('const APP_BUILD = "v889"'),'APP_BUILD ma byc v881');
- assert(html.includes('const APP_FULL_VERSION = "5.0 (v889)"'),'APP_FULL_VERSION ma byc 5.0 (v881)');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v889)','WERSJA ma byc 5.0 (v881)');
+ assert(opt.includes('./modul-centrum.js?v=v890'),'OPTIONAL: modul centrum z wersja v881');
+ assert(opt.includes('./modul-planow.js?v=v890'),'OPTIONAL: modul planow z wersja v881');
+ assert(opt.includes('./style-centrum.css?v=v890'),'OPTIONAL: style centrum z wersja v881');
+ assert(html.includes('const APP_BUILD = "v890"'),'APP_BUILD ma byc v881');
+ assert(html.includes('const APP_FULL_VERSION = "5.0 (v890)"'),'APP_FULL_VERSION ma byc 5.0 (v881)');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v890)','WERSJA ma byc 5.0 (v881)');
  assert(html.includes('<span class="cl-ver-num">v881</span>'),'Historia zmian w aplikacji ma karte v881');
  assert(html.includes('<span class="cl-ver-num">v880</span>'),'Historia zmian zachowuje karte v880');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
@@ -1637,14 +1637,14 @@ test('v882: data startu planu (przyszla, przeszla, zaleglosci, kopia)',()=>{
  assert.equal(c._centrPlanStartISO('biblia-chrono-4lata'),dzisISO,'Nowy plan startuje dzis');
  // wersja
  const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
- assert(sw.includes("const BUILD = 'v889';"),'sw.js BUILD ma byc v889');
+ assert(sw.includes("const BUILD = 'v890';"),'sw.js BUILD ma byc v890');
  const opt=/const OPTIONAL = \[([\s\S]*?)\];/.exec(sw)[1];
- assert(opt.includes('./modul-centrum.js?v=v889'),'OPTIONAL: modul centrum z wersja v889');
- assert(opt.includes('./modul-planow.js?v=v889'),'OPTIONAL: modul planow z wersja v889');
- assert(opt.includes('./style-centrum.css?v=v889'),'OPTIONAL: style centrum z wersja v889');
- assert(html.includes('const APP_BUILD = "v889"'),'APP_BUILD ma byc v889');
- assert(html.includes('const APP_FULL_VERSION = "5.0 (v889)"'),'APP_FULL_VERSION ma byc 5.0 (v886)');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v889)','WERSJA ma byc 5.0 (v886)');
+ assert(opt.includes('./modul-centrum.js?v=v890'),'OPTIONAL: modul centrum z wersja v890');
+ assert(opt.includes('./modul-planow.js?v=v890'),'OPTIONAL: modul planow z wersja v890');
+ assert(opt.includes('./style-centrum.css?v=v890'),'OPTIONAL: style centrum z wersja v890');
+ assert(html.includes('const APP_BUILD = "v890"'),'APP_BUILD ma byc v890');
+ assert(html.includes('const APP_FULL_VERSION = "5.0 (v890)"'),'APP_FULL_VERSION ma byc 5.0 (v886)');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v890)','WERSJA ma byc 5.0 (v886)');
  assert(html.includes('<span class="cl-ver-num">v882</span>'),'Historia zmian w aplikacji ma karte v882');
  assert(html.includes('<span class="cl-ver-num">v881</span>'),'Historia zmian zachowuje karte v881');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
@@ -1674,13 +1674,13 @@ test('v883: miekki gradient celow z koloru przewodniego motywu',()=>{
  assert(css.includes('min-height:44px'),'Przyciski co najmniej 44 px');
  // wersja
  const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
- assert(sw.includes("const BUILD = 'v889';"),'sw.js BUILD ma byc v889');
+ assert(sw.includes("const BUILD = 'v890';"),'sw.js BUILD ma byc v890');
  const opt=/const OPTIONAL = \[([\s\S]*?)\];/.exec(sw)[1];
- assert(opt.includes('./modul-centrum.js?v=v889'),'OPTIONAL: modul centrum z wersja v889');
- assert(opt.includes('./style-centrum.css?v=v889'),'OPTIONAL: style centrum z wersja v889');
- assert(html.includes('const APP_BUILD = "v889"'),'APP_BUILD ma byc v889');
- assert(html.includes('const APP_FULL_VERSION = "5.0 (v889)"'),'APP_FULL_VERSION ma byc 5.0 (v886)');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v889)','WERSJA ma byc 5.0 (v886)');
+ assert(opt.includes('./modul-centrum.js?v=v890'),'OPTIONAL: modul centrum z wersja v890');
+ assert(opt.includes('./style-centrum.css?v=v890'),'OPTIONAL: style centrum z wersja v890');
+ assert(html.includes('const APP_BUILD = "v890"'),'APP_BUILD ma byc v890');
+ assert(html.includes('const APP_FULL_VERSION = "5.0 (v890)"'),'APP_FULL_VERSION ma byc 5.0 (v886)');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v890)','WERSJA ma byc 5.0 (v886)');
  assert(html.includes('<span class="cl-ver-num">v883</span>'),'Historia zmian w aplikacji ma karte v883');
  assert(html.includes('<span class="cl-ver-num">v882</span>'),'Historia zmian zachowuje karte v882');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
@@ -1758,14 +1758,14 @@ test('v885: odstepy w gornej czesci okna celow',()=>{
  // wersja
  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
  const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
- assert(sw.includes("const BUILD = 'v889';"),'sw.js BUILD ma byc v889');
+ assert(sw.includes("const BUILD = 'v890';"),'sw.js BUILD ma byc v890');
  const opt=/const OPTIONAL = \[([\s\S]*?)\];/.exec(sw)[1];
- assert(opt.includes('./modul-centrum.js?v=v889'),'OPTIONAL: modul centrum z wersja v889');
- assert(opt.includes('./style-centrum.css?v=v889'),'OPTIONAL: style centrum z wersja v889');
- assert(html.includes('const APP_BUILD = "v889"'),'APP_BUILD ma byc v889');
+ assert(opt.includes('./modul-centrum.js?v=v890'),'OPTIONAL: modul centrum z wersja v890');
+ assert(opt.includes('./style-centrum.css?v=v890'),'OPTIONAL: style centrum z wersja v890');
+ assert(html.includes('const APP_BUILD = "v890"'),'APP_BUILD ma byc v890');
  assert(html.includes('const APP_BUILD_DATE = "2026-12-29"'),'APP_BUILD_DATE 2026-12-28');
- assert(html.includes('const APP_FULL_VERSION = "5.0 (v889)"'),'APP_FULL_VERSION ma byc 5.0 (v886)');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v889)','WERSJA ma byc 5.0 (v886)');
+ assert(html.includes('const APP_FULL_VERSION = "5.0 (v890)"'),'APP_FULL_VERSION ma byc 5.0 (v886)');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v890)','WERSJA ma byc 5.0 (v886)');
  assert(html.includes('<span class="cl-ver-num">v885</span>'),'Historia zmian w aplikacji ma karte v885');
  assert(html.includes('<span class="cl-ver-num">v884</span>'),'Historia zmian zachowuje karte v884');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
@@ -1809,14 +1809,14 @@ test('v886: karty nawykow rownej wielkosci',()=>{
  // wersja
  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
  const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
- assert(sw.includes("const BUILD = 'v889';"),'sw.js BUILD ma byc v889');
+ assert(sw.includes("const BUILD = 'v890';"),'sw.js BUILD ma byc v890');
  const opt=/const OPTIONAL = \[([\s\S]*?)\];/.exec(sw)[1];
- assert(opt.includes('./modul-centrum.js?v=v889'),'OPTIONAL: modul centrum z wersja v889');
- assert(opt.includes('./style-centrum.css?v=v889'),'OPTIONAL: style centrum z wersja v889');
- assert(html.includes('const APP_BUILD = "v889"'),'APP_BUILD ma byc v889');
+ assert(opt.includes('./modul-centrum.js?v=v890'),'OPTIONAL: modul centrum z wersja v890');
+ assert(opt.includes('./style-centrum.css?v=v890'),'OPTIONAL: style centrum z wersja v890');
+ assert(html.includes('const APP_BUILD = "v890"'),'APP_BUILD ma byc v890');
  assert(html.includes('const APP_BUILD_DATE = "2026-12-29"'),'APP_BUILD_DATE 2026-12-28');
- assert(html.includes('const APP_FULL_VERSION = "5.0 (v889)"'),'APP_FULL_VERSION ma byc 5.0 (v886)');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v889)','WERSJA ma byc 5.0 (v886)');
+ assert(html.includes('const APP_FULL_VERSION = "5.0 (v890)"'),'APP_FULL_VERSION ma byc 5.0 (v886)');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v890)','WERSJA ma byc 5.0 (v886)');
  assert(html.includes('<span class="cl-ver-num">v886</span>'),'Historia zmian w aplikacji ma karte v886');
  assert(html.includes('<span class="cl-ver-num">v885</span>'),'Historia zmian zachowuje karte v885');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
@@ -1862,14 +1862,14 @@ test('v887: kolejnosc kart celow i nawykow',()=>{
  assert(css.includes('minmax(min(100%,250px),1fr)'),'Siatka kart nadal min. 250 px');
  // wersja
  const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
- assert(sw.includes("const BUILD = 'v889';"),'sw.js BUILD ma byc v889');
+ assert(sw.includes("const BUILD = 'v890';"),'sw.js BUILD ma byc v890');
  const opt=/const OPTIONAL = \[([\s\S]*?)\];/.exec(sw)[1];
- assert(opt.includes('./modul-centrum.js?v=v889'),'OPTIONAL: modul centrum z wersja v889');
- assert(opt.includes('./style-centrum.css?v=v889'),'OPTIONAL: style centrum z wersja v889');
- assert(html.includes('const APP_BUILD = "v889"'),'APP_BUILD ma byc v889');
+ assert(opt.includes('./modul-centrum.js?v=v890'),'OPTIONAL: modul centrum z wersja v890');
+ assert(opt.includes('./style-centrum.css?v=v890'),'OPTIONAL: style centrum z wersja v890');
+ assert(html.includes('const APP_BUILD = "v890"'),'APP_BUILD ma byc v890');
  assert(html.includes('const APP_BUILD_DATE = "2026-12-29"'),'APP_BUILD_DATE 2026-12-28');
- assert(html.includes('const APP_FULL_VERSION = "5.0 (v889)"'),'APP_FULL_VERSION ma byc 5.0 (v887)');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v889)','WERSJA ma byc 5.0 (v887)');
+ assert(html.includes('const APP_FULL_VERSION = "5.0 (v890)"'),'APP_FULL_VERSION ma byc 5.0 (v887)');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v890)','WERSJA ma byc 5.0 (v887)');
  assert(html.includes('<span class="cl-ver-num">v887</span>'),'Historia zmian w aplikacji ma karte v887');
  assert(html.includes('<span class="cl-ver-num">v886</span>'),'Historia zmian zachowuje karte v886');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
@@ -1933,24 +1933,24 @@ test('v888: wspolny styl Centrum (pakiet 2) i usterki stylu (pakiet 1)',()=>{
  assert(jsC.includes('function _centrPrzestawCeleWidoczne('),'Kolejnosc kart v887 bez regresji');
  // wersja
  const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
- assert(sw.includes("const BUILD = 'v889';"),'sw.js BUILD ma byc v889');
+ assert(sw.includes("const BUILD = 'v890';"),'sw.js BUILD ma byc v890');
  const opt=/const OPTIONAL = \[([\s\S]*?)\];/.exec(sw)[1];
- assert(opt.includes('./modul-centrum.js?v=v889'),'OPTIONAL: modul centrum z wersja v889');
- assert(opt.includes('./style-centrum.css?v=v889'),'OPTIONAL: style centrum z wersja v889');
- assert(opt.includes('./style-plany.css?v=v889'),'OPTIONAL: style planow z wersja v889');
- assert(html.includes('const APP_BUILD = "v889"'),'APP_BUILD ma byc v889');
+ assert(opt.includes('./modul-centrum.js?v=v890'),'OPTIONAL: modul centrum z wersja v890');
+ assert(opt.includes('./style-centrum.css?v=v890'),'OPTIONAL: style centrum z wersja v890');
+ assert(opt.includes('./style-plany.css?v=v890'),'OPTIONAL: style planow z wersja v890');
+ assert(html.includes('const APP_BUILD = "v890"'),'APP_BUILD ma byc v890');
  assert(html.includes('const APP_BUILD_DATE = "2026-12-29"'),'APP_BUILD_DATE 2026-12-29');
- assert(html.includes('const APP_FULL_VERSION = "5.0 (v889)"'),'APP_FULL_VERSION ma byc 5.0 (v889)');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v889)','WERSJA ma byc 5.0 (v889)');
- assert(html.includes('<span class="cl-ver-num">v889</span>'),'Historia zmian w aplikacji ma karte v889');
- assert(html.includes('<span class="cl-ver-num">v888</span>'),'Historia zmian zachowuje karte v888');
+ assert(html.includes('const APP_FULL_VERSION = "5.0 (v890)"'),'APP_FULL_VERSION ma byc 5.0 (v890)');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v890)','WERSJA ma byc 5.0 (v890)');
+ assert(html.includes('<span class="cl-ver-num">v890</span>'),'Historia zmian w aplikacji ma karte v890');
+ assert(html.includes('<span class="cl-ver-num">v889</span>'),'Historia zmian zachowuje karte v889');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
- assert(changelog.includes('(Spójny styl Centrum i naprawa usterek stylu — v888)'),'CHANGELOG ma wpis v888');
+ assert(changelog.includes('(Import programu z PDF — v890)'),'CHANGELOG ma wpis v888');
  assert(changelog.includes('(Kolejność celów i nawyków — v887)'),'CHANGELOG zachowuje wpis v887');
 });
 
 
-test('v889: program wydarzenia (etap 1)',()=>{
+test('v890: program wydarzenia (etap 1)',()=>{
  const jsC=fs.readFileSync(path.join(root,'modul-centrum.js'),'utf8');
  const cssC=fs.readFileSync(path.join(root,'style-centrum.css'),'utf8');
  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
@@ -1995,19 +1995,105 @@ test('v889: program wydarzenia (etap 1)',()=>{
  assert.equal(ctx._centrNormWydarzenie({nazwa:'X',rodzaj:'cos',dataOd:'zla'}).rodzaj,'inne','Nieznany rodzaj -> inne');
  // wersja
  const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
- assert(sw.includes("const BUILD = 'v889';"),'sw.js BUILD ma byc v889');
+ assert(sw.includes("const BUILD = 'v890';"),'sw.js BUILD ma byc v890');
  const opt=/const OPTIONAL = \[([\s\S]*?)\];/.exec(sw)[1];
- assert(opt.includes('./modul-centrum.js?v=v889'),'OPTIONAL: modul centrum z wersja v889');
- assert(opt.includes('./style-centrum.css?v=v889'),'OPTIONAL: style centrum z wersja v889');
- assert(html.includes('const APP_BUILD = "v889"'),'APP_BUILD ma byc v889');
+ assert(opt.includes('./modul-centrum.js?v=v890'),'OPTIONAL: modul centrum z wersja v890');
+ assert(opt.includes('./style-centrum.css?v=v890'),'OPTIONAL: style centrum z wersja v890');
+ assert(html.includes('const APP_BUILD = "v890"'),'APP_BUILD ma byc v890');
  assert(html.includes('const APP_BUILD_DATE = "2026-12-29"'),'APP_BUILD_DATE 2026-12-29');
- assert(html.includes('const APP_FULL_VERSION = "5.0 (v889)"'),'APP_FULL_VERSION ma byc 5.0 (v889)');
- assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v889)','WERSJA ma byc 5.0 (v889)');
- assert(html.includes('<span class="cl-ver-num">v889</span>'),'Historia zmian w aplikacji ma karte v889');
- assert(html.includes('<span class="cl-ver-num">v888</span>'),'Historia zmian zachowuje karte v888');
+ assert(html.includes('const APP_FULL_VERSION = "5.0 (v890)"'),'APP_FULL_VERSION ma byc 5.0 (v890)');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v890)','WERSJA ma byc 5.0 (v890)');
+ assert(html.includes('<span class="cl-ver-num">v890</span>'),'Historia zmian w aplikacji ma karte v890');
+ assert(html.includes('<span class="cl-ver-num">v889</span>'),'Historia zmian zachowuje karte v889');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
- assert(changelog.includes('(Program wydarzenia — v889)'),'CHANGELOG ma wpis v889');
- assert(changelog.includes('(Spójny styl Centrum i naprawa usterek stylu — v888)'),'CHANGELOG zachowuje wpis v888');
+ assert(changelog.includes('(Program wydarzenia — v889)'),'CHANGELOG ma wpis v890');
+ assert(changelog.includes('(Import programu z PDF — v890)'),'CHANGELOG zachowuje wpis v888');
+});
+
+
+test('v890: import programu wydarzenia z PDF (etap 2)',()=>{
+ const jsC=fs.readFileSync(path.join(root,'modul-centrum.js'),'utf8');
+ const cssC=fs.readFileSync(path.join(root,'style-centrum.css'),'utf8');
+ const html2=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ assert(jsC.includes('Importuj program z PDF'),'Przycisk importu programu z PDF');
+ assert(jsC.includes('id="wydPdfPlik"'),'Ukryty wybor pliku PDF');
+ assert(jsC.includes('accept="application/pdf,.pdf"'),'Wybor tylko PDF');
+ assert(jsC.includes('function _wydParsujProgramPdf('),'Parser programu w module Centrum');
+ assert(jsC.includes('function _wydImportujPdf('),'Czytanie PDF w module Centrum');
+ assert(jsC.includes('./lib/smart-import/pdf.min.js'),'PDF.js inteligentnego importu');
+ assert(jsC.includes('pdf.worker.min.js'),'Worker PDF.js');
+ assert(jsC.includes('nie ma warstwy tekstu'),'Komunikat skanu bez tekstu');
+ assert(jsC.includes('chroniony hasłem'),'Komunikat PDF z haslem');
+ assert(jsC.includes('szkic-utworz')&&jsC.includes('szkic-anuluj'),'Szkic: utworz i anuluj');
+ assert(cssC.includes('.cenWydSzkicPunkt{'),'Style szkicu programu');
+ assert(!/fetch\([^)]*wol\.jw\.org/.test(jsC),'Bez pobierania z wol.jw.org w module');
+ // parser: kongres 3-dniowy
+ const ctx={console};vm.createContext(ctx);
+ vm.runInContext(fn('_wydParsujProgramPdf'),ctx);
+ const k=ctx._wydParsujProgramPdf([
+  'Program kongresu regionalnego','Kongres regionalny 2027','2–4 lipca 2027',
+  'Piątek','Sesja poranna',
+  '9:30 Przemówienie przewodniczącego — Jan Kowalski',
+  '9:50 Sympozjum: przykłady wiary (Hebrajczyków 11:1) — Piotr Nowak',
+  '10:50 Wykład: jak zachować radość','Rzymian 12:12','Mówca: Adam Zieliński',
+  'Sesja południowa','13:30 Dramat biblijny: część pierwsza',
+  'Sobota, 3 lipca 2027','Sesja poranna','9:30 Wykład poranny — Jan Kowalski',
+  'Pytania powtórkowe','Jakie myśli zastosujesz w służbie?'].join('\n'),'program.pdf');
+ assert.equal(k.nazwa,'Kongres regionalny 2027','Nazwa kongresu z naglowka');
+ assert.equal(k.rodzaj,'kongres','Rodzaj kongres');
+ assert.equal(k.dataOd,'2027-07-02','Data od z zakresu');
+ assert.equal(k.dataDo,'2027-07-04','Data do z zakresu');
+ assert.equal(k.sesje.length,3,'Trzy sesje kongresu');
+ assert.equal(k.sesje[0].tytul,'Piątek — Sesja poranna','Sesja piatkowa poranna');
+ assert.equal(k.sesje[0].punkty[0].godzina,'09:30','Godzina punktu');
+ assert.equal(k.sesje[0].punkty[0].mowca,'Jan Kowalski','Mowca po myslniku');
+ assert.equal(k.sesje[0].punkty[1].wersety,'Hebrajczyków 11:1','Werset z tytulu');
+ assert.equal(k.sesje[0].punkty[1].tytul,'Sympozjum: przykłady wiary','Tytul bez wersetu');
+ assert.equal(k.sesje[0].punkty[2].wersety,'Rzymian 12:12','Werset z osobnej linii');
+ assert.equal(k.sesje[0].punkty[2].mowca,'Adam Zieliński','Mowca z linii Mowca:');
+ assert(k.pytania.includes('Jakie myśli'),'Pytania powtorkowe wydarzenia');
+ // zgromadzenie 1-dniowe + linia nierozpoznana nie ginie
+ const z=ctx._wydParsujProgramPdf([
+  'Zgromadzenie obwodowe','5 lipca 2027','Sesja poranna',
+  '9:30 Wykład otwierający — Jan Kowalski',
+  'Dziwna linia bez godziny','10:15 Drugi punkt (Ps 37:5)'].join('\n'),'z.pdf');
+ assert.equal(z.rodzaj,'zgromadzenie','Rodzaj zgromadzenie');
+ assert.equal(z.dataOd,'2027-07-05','Data zgromadzenia');
+ assert.equal(z.sesje[0].punkty.length,3,'Linia nierozpoznana jako punkt do poprawki');
+ assert.equal(z.sesje[0].punkty[2].wersety,'Ps 37:5','Skrot ksiedgi jako werset');
+ // piesni: osobne punkty na poczatku/koncu sesji i odwolanie przy punkcie
+ const ps=ctx._wydParsujProgramPdf([
+  'Kongres regionalny 2027','2–4 lipca 2027','Piątek','Sesja poranna',
+  '9:30 Pieśń 123 i modlitwa','9:40 Wykład (Rzymian 12:12) — Jan Kowalski',
+  'Pieśń nr 45','Sesja południowa','13:30 Pieśń 160','13:40 Drugi wykład',
+  'Pieśń 7'].join('\n'),'x.pdf');
+ assert.equal(ps.sesje[0].punkty.length,3,'Piesn koncowa osobnym punktem sesji');
+ assert.equal(ps.sesje[0].punkty[0].piesn,'123','Piesn z modlitwa rozpoznana');
+ assert.equal(ps.sesje[0].punkty[1].wersety,'Rzymian 12:12','Werset punktu do JW Library');
+ assert.equal(ps.sesje[0].punkty[2].piesn,'45','Piesn nr na koncu sesji');
+ assert.equal(ps.sesje[1].punkty[0].piesn,'160','Piesn na poczatku sesji');
+ assert.equal(ps.sesje[1].punkty[2].piesn,'7','Piesn zamykajaca wydarzenie');
+ assert(jsC.includes('data-wyd-piesn'),'Chip piesni przy punkcie');
+ assert(jsC.includes('1102016800'),'Docid spiewnika w adresie finder piesni');
+ assert(jsC.includes('1102022960'),'Wyjatek docid piesni 160');
+ assert(jsC.includes('data-szkic-piesn'),'Pole piesni w szkicu importu');
+ const htmlP=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ assert(htmlP.includes('piesn: String(p.piesn'),'Pole piesni w normalizacji punktu');
+ // wersja
+ const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
+ assert(sw.includes("const BUILD = 'v890';"),'sw.js BUILD ma byc v890');
+ const opt=/const OPTIONAL = \[([\s\S]*?)\];/.exec(sw)[1];
+ assert(opt.includes('./modul-centrum.js?v=v890'),'OPTIONAL: modul centrum z wersja v890');
+ assert(opt.includes('./style-centrum.css?v=v890'),'OPTIONAL: style centrum z wersja v890');
+ assert(html2.includes('const APP_BUILD = "v890"'),'APP_BUILD ma byc v890');
+ assert(html2.includes('const APP_BUILD_DATE = "2026-12-29"'),'APP_BUILD_DATE 2026-12-29');
+ assert(html2.includes('const APP_FULL_VERSION = "5.0 (v890)"'),'APP_FULL_VERSION ma byc 5.0 (v890)');
+ assert(fs.readFileSync(path.join(root,'WERSJA'),'utf8').trim()==='5.0 (v890)','WERSJA ma byc 5.0 (v890)');
+ assert(html2.includes('<span class="cl-ver-num">v890</span>'),'Historia zmian w aplikacji ma karte v890');
+ assert(html2.includes('<span class="cl-ver-num">v889</span>'),'Historia zmian zachowuje karte v889');
+ const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
+ assert(changelog.includes('(Import programu z PDF — v890)'),'CHANGELOG ma wpis v890');
+ assert(changelog.includes('(Program wydarzenia — v889)'),'CHANGELOG zachowuje wpis v889');
 });
 
 
