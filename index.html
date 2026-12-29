@@ -23975,7 +23975,7 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
 <header id="appHeader">
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v888</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v889</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -24030,13 +24030,13 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
   <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v888)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v889)">
         <img src="icon-192.png" width="44" height="44" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v888</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v889</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v888) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v888</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v889) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v889</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -26494,9 +26494,9 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v888";
+const APP_BUILD = "v889";
 const APP_BUILD_DATE = "2026-12-29";
-const APP_FULL_VERSION = "5.0 (v888)";
+const APP_FULL_VERSION = "5.0 (v889)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -30034,6 +30034,14 @@ function sanitizeNote(n, obce){
   /* Organizacja w Centrum Studium jest częścią notatki, a nie ustawieniem
      urządzenia. Dzięki temu kolejka i skrzynka jadą w kopii oraz podczas
      uzgadniania. Wartością jest data dodania — pozwala zachować kolejność. */
+  /* v889: powiazanie notatki z punktem programu wydarzenia jedzie
+     w kopii i synchronizacji jak kolejka Centrum. */
+  if(n.wyd && typeof n.wyd === "object"
+      && typeof n.wyd.wydarzenieId === "string" && n.wyd.wydarzenieId
+      && typeof n.wyd.punktId === "string" && n.wyd.punktId){
+    n.wyd = { wydarzenieId: n.wyd.wydarzenieId.slice(0,80),
+              punktId: n.wyd.punktId.slice(0,80) };
+  } else delete n.wyd;
   ["cenq","ceni"].forEach(p=>{
     if(n[p]===true) n[p]=n.mo || n.cr || new Date().toISOString();
     else if(typeof n[p]!=="string" || !n[p]) delete n[p];
@@ -35518,6 +35526,21 @@ function renderFs(){
     x.className = "fsCloseInline"; x.type="button"; x.setAttribute("aria-label","Zamknij"); x.textContent = "✕"; x.title = "Zamknij";
     x.onclick = () => closeFs(false);
     const curProj = typeof aktywnyProjektTag === "function" ? aktywnyProjektTag() : null;
+    /* v889: notatka punktu programu wydarzenia ma powrot do programu. */
+    if(n.wyd && n.wyd.wydarzenieId){
+      const wBtn = document.createElement("button");
+      wBtn.className = "fsCentrumWrocInline";
+      wBtn.type = "button";
+      wBtn.title = "Wróć do programu wydarzenia";
+      wBtn.innerHTML = '<span>Program wydarzenia</span>';
+      wBtn.onclick = () => {
+        if(typeof _centrUstawWybraneWydarzenie === "function")
+          _centrUstawWybraneWydarzenie(n.wyd.wydarzenieId);
+        closeFs(false);
+        if(typeof centrumPokaz === "function") centrumPokaz("wydarzenie");
+      };
+      nh.appendChild(wBtn);
+    }
     if(curProj){
       const cBtn = document.createElement("button");
       cBtn.className = "fsCentrumWrocInline";
@@ -51863,7 +51886,7 @@ const CENTR_KLUCZ = KP + "Centrum";        // "auto" albo "lista"
 const CENTR_WLACZONE = KP + "CentrumWl";   // "1" albo "0"
 const CENTR_UKLAD_KLUCZ = KP + "CentrumUklad306";
 const CENTR_WIDOK_KLUCZ = KP + "CentrumWidok308";
-const CENTR_WIDOKI = ["powitanie","centrum","czytanie-chronologiczne","dzien","lista-dni","kalendarz","statystyki","sciezka","moje-plany","studium-osobiste","temat-szczegoly","duchowe-cele","cele","projekty","kolejka","inbox","ostatnie","bezpieczenstwo"];
+const CENTR_WIDOKI = ["powitanie","centrum","czytanie-chronologiczne","dzien","lista-dni","kalendarz","statystyki","sciezka","moje-plany","studium-osobiste","temat-szczegoly","duchowe-cele","cele","wydarzenia","wydarzenie","projekty","kolejka","inbox","ostatnie","bezpieczenstwo"];
 
 const CEN_MODERN_ICO = {
   clock: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:1em;height:1em;max-width:100%;max-height:100%;display:inline-block;vertical-align:middle;flex-shrink:0;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
@@ -53018,6 +53041,119 @@ function _centrZapiszCele(cele, pominDirty){
 }
 
 
+/* =====================================================================
+   v889: PROGRAM WYDARZENIA (etap 1: reczny kreator + notatki punktow).
+   Wydarzenie = kongres / zgromadzenie / kurs / zebranie z programem
+   punkt po punkcie: sesje -> punkty (godzina, tytul, mowca, wersety
+   jako odnosniki wpisywane przez uzytkownika, pytania powtorkowe,
+   stan teraz/ukonczony, powiazana notatka). Dane w localStorage jak
+   cele (klucze CentrumWydarzenia_v1 / jw_centr_wydarzenia_v1),
+   objete kopia zapasowa i synchronizacja Centrum (_centrEksportDanych
+   / _centrImportDanych: laczenie po id, nowsza wersja (modified)
+   wygrywa w calosci, tombstones jak cele). Stare dane bez wydarzen
+   dzialaja jak dotychczas. Widoki i obsluga: modul-centrum.js
+   (leniwe, jak cele), style: style-centrum.css. Import struktury
+   z PDF to etap 2 — swiadomie poza ta wersja.
+   ===================================================================== */
+const _CENTR_RODZAJE_WYDARZEN = ["kongres","zgromadzenie","kurs","zebranie","inne"];
+function _centrNowyIdWydarzenia(pref){
+  return pref + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2,8);
+}
+function _centrNormPunktWydarzenia(p){
+  if(!p || typeof p !== "object") return null;
+  const tytul = String(p.tytul || "").trim().slice(0,300);
+  if(!tytul) return null;
+  return {
+    id: String(p.id || _centrNowyIdWydarzenia("pkt_")).slice(0,80),
+    godzina: String(p.godzina || "").trim().slice(0,20),
+    tytul: tytul,
+    mowca: String(p.mowca || "").trim().slice(0,200),
+    wersety: String(p.wersety || "").trim().slice(0,500),
+    pytania: String(p.pytania || "").slice(0,4000),
+    stan: (p.stan === "teraz" || p.stan === "ukonczony") ? p.stan : "",
+    notatkaGuid: String(p.notatkaGuid || "").slice(0,120)
+  };
+}
+function _centrNormWydarzenie(w){
+  if(!w || typeof w !== "object") return null;
+  const nazwa = String(w.nazwa || "").trim().slice(0,300);
+  if(!nazwa) return null;
+  const dataOk = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d || "")) ? String(d) : "";
+  const sesje = (Array.isArray(w.sesje) ? w.sesje : []).slice(0,60).map(s => {
+    if(!s || typeof s !== "object") return null;
+    const tytul = String(s.tytul || "").trim().slice(0,300);
+    if(!tytul) return null;
+    return {
+      id: String(s.id || _centrNowyIdWydarzenia("ses_")).slice(0,80),
+      tytul: tytul,
+      punkty: (Array.isArray(s.punkty) ? s.punkty : []).slice(0,200)
+        .map(_centrNormPunktWydarzenia).filter(Boolean)
+    };
+  }).filter(Boolean);
+  /* Punkt "teraz" jest jeden w calym wydarzeniu. */
+  let terazWidziany = false;
+  sesje.forEach(s => s.punkty.forEach(p => {
+    if(p.stan === "teraz"){ if(terazWidziany) p.stan = ""; terazWidziany = true; }
+  }));
+  return {
+    id: String(w.id || _centrNowyIdWydarzenia("wyd_")).slice(0,80),
+    nazwa: nazwa,
+    rodzaj: _CENTR_RODZAJE_WYDARZEN.includes(w.rodzaj) ? w.rodzaj : "inne",
+    dataOd: dataOk(w.dataOd),
+    dataDo: dataOk(w.dataDo),
+    miejsce: String(w.miejsce || "").trim().slice(0,300),
+    uwagi: String(w.uwagi || "").slice(0,4000),
+    pytania: String(w.pytania || "").slice(0,8000),
+    sesje: sesje,
+    created: Number(w.created) || Date.now(),
+    modified: Number(w.modified) || Number(w.created) || Date.now()
+  };
+}
+function _centrPobierzUsunieteWydarzenia(){
+  const raw = lsGet(KP + "CentrumWydarzeniaDeleted_v1", null) || lsGet("jw_centr_wydarzenia_deleted_v1", null);
+  if(!raw) return [];
+  try { const a = JSON.parse(raw); return Array.isArray(a) ? a : []; } catch(e){ return []; }
+}
+function _centrZapiszUsunieteWydarzenia(arr){
+  if(!Array.isArray(arr)) return;
+  const json = JSON.stringify(arr.slice(-500));
+  lsSet(KP + "CentrumWydarzeniaDeleted_v1", json);
+  lsSet("jw_centr_wydarzenia_deleted_v1", json);
+}
+function _centrDodajDoUsunietychWydarzen(id){
+  if(!id) return;
+  const del = _centrPobierzUsunieteWydarzenia();
+  if(!del.some(d => (typeof d === "string" ? d : d && d.id) === id)){
+    del.push({ id: id, ts: Date.now() });
+    _centrZapiszUsunieteWydarzenia(del);
+  }
+}
+function _centrPobierzWydarzenia(){
+  const raw = lsGet(KP + "CentrumWydarzenia_v1", null) || lsGet("jw_centr_wydarzenia_v1", null);
+  if(!raw) return [];
+  try {
+    const arr = JSON.parse(raw);
+    if(!Array.isArray(arr)) return [];
+    const del = new Set(_centrPobierzUsunieteWydarzenia()
+      .map(d => typeof d === "string" ? d : d && d.id).filter(Boolean));
+    return arr.map(_centrNormWydarzenie).filter(w => w && !del.has(w.id))
+      .sort((a,b) => String(a.dataOd || "9999").localeCompare(String(b.dataOd || "9999"))
+        || (a.created - b.created));
+  } catch(e){ return []; }
+}
+function _centrZapiszWydarzenia(list, pominDirty){
+  if(!Array.isArray(list)) return;
+  const json = JSON.stringify(list.map(_centrNormWydarzenie).filter(Boolean));
+  lsSet(KP + "CentrumWydarzenia_v1", json);
+  lsSet("jw_centr_wydarzenia_v1", json);
+  if(!pominDirty && typeof bumpDirty === "function") bumpDirty();
+}
+let _centrWybraneWydarzenieId = lsGet(KP + "CentrumWydarzenie", null);
+function _centrUstawWybraneWydarzenie(id){
+  _centrWybraneWydarzenieId = id || null;
+  if(id) lsSet(KP + "CentrumWydarzenie", id);
+}
+
 function _centrUstawDzienNawyku(c, dateStr, willBeDone){
   if(!c || c.type !== "habit" || !dateStr) return;
   if(!c.history || typeof c.history !== "object") c.history = {};
@@ -53107,7 +53243,7 @@ async function wczytajModulCentrum(cicho){
 /* Widoki Centrum poza powitaniem: przed wczytaniem modułu pokazujemy
    spokojny placeholder i doczytujemy moduł; po wczytaniu rysujemy widok.
    Powitanie i widoki planów czytania działają bez tego modułu. */
-const _CENTR_WIDOKI_CENTRUM = ["centrum","duchowe-cele","cele","studium-osobiste","temat-szczegoly","projekty","kolejka","inbox","ostatnie","bezpieczenstwo"];
+const _CENTR_WIDOKI_CENTRUM = ["centrum","duchowe-cele","cele","wydarzenia","wydarzenie","studium-osobiste","temat-szczegoly","projekty","kolejka","inbox","ostatnie","bezpieczenstwo"];
 function _centrPlaceholderCentrum(){
   wczytajModulCentrum().then(ok=>{
     if(ok && typeof rysujCentrum === "function" && _CENTR_WIDOKI_CENTRUM.includes(centrWidok)) rysujCentrum();
@@ -53226,6 +53362,8 @@ function _centrEksportDanych(){
     plany: planyArr,
     cele: celeArr,
     celeDeleted: celeDeletedArr,
+    wydarzenia: (typeof _centrPobierzWydarzenia === "function" ? _centrPobierzWydarzenia() : []),
+    wydarzeniaDeleted: (typeof _centrPobierzUsunieteWydarzenia === "function" ? _centrPobierzUsunieteWydarzenia() : []),
     aktywnyPlan: lsGet(KP + "CentrumAktywnyPlan", null),
     wybranePlany: _centrWybranePlanyIds(),
     datyStartu: (() => {
@@ -53247,8 +53385,8 @@ function _centrEksportDanych(){
 }
 
 function _centrImportDanych(centrumData, tryb){
-  if(!centrumData || typeof centrumData !== "object") return { dniMerged: 0, fragiMerged: 0, tematyMerged: 0, celeMerged: 0, doPliku: false };
-  const st = { dniMerged: 0, fragiMerged: 0, tematyMerged: 0, celeMerged: 0, doPliku: false };
+  if(!centrumData || typeof centrumData !== "object") return { dniMerged: 0, fragiMerged: 0, tematyMerged: 0, celeMerged: 0, wydarzeniaMerged: 0, doPliku: false };
+  const st = { dniMerged: 0, fragiMerged: 0, tematyMerged: 0, celeMerged: 0, wydarzeniaMerged: 0, doPliku: false };
   const isReplace = (tryb === "replace");
 
   // 1. Ukończone dni we wszystkich planach czytania
@@ -53471,6 +53609,57 @@ function _centrImportDanych(centrumData, tryb){
         if(usunietoZlokalnych) st.doPliku = true;
       }
       st.celeMerged = dodanoCele + zaktualizowanoCele;
+    }
+  }
+
+  // 4b. Program wydarzenia (v889): laczenie po id, nowsza wersja
+  // wydarzenia (modified) wygrywa w calosci, tombstones jak cele.
+  // Kopia zastepujaca ustawia liste dokladnie jak w pliku.
+  if(Array.isArray(centrumData.wydarzeniaDeleted) && centrumData.wydarzeniaDeleted.length){
+    const localDelW = _centrPobierzUsunieteWydarzenia();
+    let zmienionoDelW = false;
+    centrumData.wydarzeniaDeleted.forEach(incDel => {
+      const incId = (typeof incDel === "string") ? incDel : (incDel && incDel.id);
+      if(!incId) return;
+      if(!localDelW.some(d => (typeof d === "string" ? d : d && d.id) === incId)){
+        localDelW.push(typeof incDel === "object" ? incDel : { id: incId, ts: Date.now() });
+        zmienionoDelW = true;
+      }
+    });
+    if(zmienionoDelW) _centrZapiszUsunieteWydarzenia(localDelW);
+  }
+  if(Array.isArray(centrumData.wydarzenia)){
+    const delWydSet = new Set(_centrPobierzUsunieteWydarzenia()
+      .map(d => typeof d === "string" ? d : d && d.id).filter(Boolean));
+    const przychodzace = centrumData.wydarzenia.map(_centrNormWydarzenie)
+      .filter(w => w && (isReplace || !delWydSet.has(w.id)));
+    if(!isReplace && centrumData.wydarzenia.some(w => w && delWydSet.has(w.id))) st.doPliku = true;
+    if(isReplace){
+      if(Array.isArray(centrumData.wydarzeniaDeleted))
+        _centrZapiszUsunieteWydarzenia(centrumData.wydarzeniaDeleted);
+      _centrZapiszWydarzenia(przychodzace, true);
+      st.wydarzeniaMerged = przychodzace.length;
+    } else {
+      const curWyd = _centrPobierzWydarzenia();
+      const byIdW = {};
+      curWyd.forEach(w => { byIdW[w.id] = w; });
+      let zmienionoWyd = false;
+      przychodzace.forEach(incW => {
+        const istn = byIdW[incW.id];
+        if(!istn){
+          curWyd.push(incW); byIdW[incW.id] = incW;
+          zmienionoWyd = true; st.wydarzeniaMerged++; st.doPliku = true;
+        } else if(Number(incW.modified || 0) > Number(istn.modified || 0)){
+          curWyd[curWyd.indexOf(istn)] = incW; byIdW[incW.id] = incW;
+          zmienionoWyd = true; st.wydarzeniaMerged++;
+        } else if(Number(istn.modified || 0) > Number(incW.modified || 0)){
+          st.doPliku = true;
+        }
+      });
+      curWyd.forEach(w => {
+        if(!przychodzace.some(x => x.id === w.id)) st.doPliku = true;
+      });
+      if(zmienionoWyd) _centrZapiszWydarzenia(curWyd, true);
     }
   }
 
@@ -54573,6 +54762,15 @@ function pokazChangelogModal(){
   const bodyEl = document.getElementById("changelogModalBody");
   if(bodyEl){
     bodyEl.innerHTML = `
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v889</span>
+          <span class="cl-ver-date">29 grudnia 2026</span>
+        </div>
+        <ul class="cl-list">
+          <li><b>Program wydarzenia:</b> w Centrum jest nowa sekcja „Program wydarzenia”. Utwórz kongres, zgromadzenie, kurs albo zebranie, dodaj sesje i punkty programu z godziną, mówcą i wersetami, oznaczaj punkt bieżący („teraz”) i ukończone, przestawiaj punkty przeciąganiem za uchwyt ⠿ albo przyciskami i wpisuj pytania powtórkowe. Każdy punkt ma własną notatkę z etykietą wydarzenia, otwieraną jednym dotknięciem, z powrotem do programu. Program zapisuje się w kopii zapasowej i synchronizacji Centrum; usunięcie wydarzenia nie kasuje notatek punktów bez Twojego wyboru.</li>
+        </ul>
+      </div>
       <div class="cl-ver-card">
         <div class="cl-ver-head">
           <span class="cl-ver-num">v888</span>
@@ -57146,6 +57344,7 @@ function centrBoczna(){
   const celeList = (typeof _centrPobierzCele === "function") ? _centrPobierzCele() : [];
   const lic={
     cele: celeList.filter(c => !c.completed).length,
+    wydarzenia: (typeof _centrPobierzWydarzenia === "function" ? _centrPobierzWydarzenia().length : 0),
     projekty:tags.filter(t=>t.cproj).length,
     kolejka:zywe.filter(n=>n.cenq).length,
     inbox:zywe.filter(n=>n.ceni).length
@@ -57156,7 +57355,8 @@ function centrBoczna(){
       items: [
         ["powitanie","Ekran powitalny",'<span style="font-size:15px;line-height:1;">☀️</span>',0],
         ["centrum","Pulpit studium",ICO.bars,0],
-        ["duchowe-cele","Cele i nawyki",ICO.target,lic.cele]
+        ["duchowe-cele","Cele i nawyki",ICO.target,lic.cele],
+        ["wydarzenia","Program wydarzenia",ICO.calendar,lic.wydarzenia]
       ]
     },
     {
@@ -57194,6 +57394,8 @@ function centrNaglowekWidoku(){
     centrum:["Pulpit studium",centrPowitanie()],
     "duchowe-cele":["Duchowe cele i nawyki","Wyznaczaj cele, buduj nawyki i śledź swój wzrost duchowy"],
     "cele":["Duchowe cele i nawyki","Wyznaczaj cele, buduj nawyki i śledź swój wzrost duchowy"],
+    wydarzenia:["Program wydarzenia","Kongresy, zgromadzenia i kursy punkt po punkcie"],
+    wydarzenie:["Program wydarzenia","Punkty programu i notatki do każdego z nich"],
     projekty:["Projekty","Łącz notatki z różnych wersetów i publikacji"],
     kolejka:["Do przeczytania","Materiały odłożone do spokojnego przeczytania"],
     inbox:["Do opracowania","Pomysły i szkice czekające na rozwinięcie"],
@@ -57241,6 +57443,8 @@ function rysujCentrumWnetrze306(el){
   else if(centrWidok === "studium-osobiste") tresc = centrWidokStudiumOsobiste(_centrStudiumTab);
   else if(centrWidok === "temat-szczegoly") tresc = centrWidokTematSzczegoly(_centrWybranyTematId);
   else if(centrWidok === "duchowe-cele" || centrWidok === "cele") tresc = centrWidokCele(_centrCeleTab, _centrCeleKategoria, _centrCeleSzukaj);
+  else if(centrWidok === "wydarzenia") tresc = centrWidokWydarzenia();
+  else if(centrWidok === "wydarzenie") tresc = centrWidokWydarzenie(_centrWybraneWydarzenieId);
   else if(centrWidok === "projekty") tresc = centrNaglowekWidoku() + centrPodstronaProjektow();
   else if(centrWidok === "kolejka") tresc = centrNaglowekWidoku() + centrPodstronaKolejki("cenq");
   else if(centrWidok === "inbox") tresc = centrNaglowekWidoku() + centrPodstronaKolejki("ceni");
@@ -57611,6 +57815,9 @@ if($("centrum")){
         lsSet(KP + "CentrumAktywnyPlan", planOtw);
         _centrWybranyDzien = _centrZnajdzBiezacyDzienPlanu(planOtw);
         lsSet(KP + "CentrumCurDay", String(_centrWybranyDzien));
+      }
+      if(v === "wydarzenie" && widokBtn.dataset.cwydId){
+        _centrUstawWybraneWydarzenie(widokBtn.dataset.cwydId);
       }
       if(v === "temat-szczegoly"){
         const _tid = widokBtn.dataset.ctematId;

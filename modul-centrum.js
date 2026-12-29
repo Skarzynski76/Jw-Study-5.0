@@ -4739,11 +4739,643 @@ function centrPodstronaBezpieczenstwa(){
 function centrWidokPulpitGlowny(){ return renderCentrumWidok(); }
 
 
+
+/* =====================================================================
+   v889: PROGRAM WYDARZENIA (etap 1) — widoki i obsluga.
+   Lista wydarzen i program punkt po punkcie: sesje, punkty
+   (godzina, tytul, mowca, wersety jako odnosniki, pytania
+   powtorkowe, stan teraz/ukonczony), przestawianie punktow
+   przeciąganiem za uchwyt albo przyciskami, notatka kazdego punktu
+   w istniejacym systemie notatek (etykieta wydarzenia, powiazanie
+   n.wyd, powrot do programu z pelnego ekranu). Dane i synchronizacja:
+   rdzen (_centrPobierzWydarzenia / _centrZapiszWydarzenia, kopia
+   i laczenie Centrum). Wlasny kod i teksty; import struktury
+   z PDF to etap 2.
+   ===================================================================== */
+const _WYD_RODZAJE = {
+  kongres: "Kongres regionalny",
+  zgromadzenie: "Zgromadzenie obwodowe",
+  kurs: "Kurs",
+  zebranie: "Zebranie",
+  inne: "Inne wydarzenie"
+};
+let _wydFormularz = null;      // {id?} edycja wydarzenia
+let _wydSesjaFormularz = null; // {sesjaId?}
+let _wydPunktFormularz = null; // {sesjaId, punktId?}
+
+function _wydDataStr(iso){
+  if(!iso) return "";
+  const d = new Date(iso + "T12:00:00");
+  if(isNaN(d)) return iso;
+  return d.toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric" });
+}
+function _wydZakresDat(w){
+  if(w.dataOd && w.dataDo && w.dataDo !== w.dataOd)
+    return _wydDataStr(w.dataOd) + " – " + _wydDataStr(w.dataDo);
+  return _wydDataStr(w.dataOd || w.dataDo);
+}
+function _wydPunkty(w){
+  const out = [];
+  (w.sesje || []).forEach(s => (s.punkty || []).forEach(p => out.push({ sesja: s, punkt: p })));
+  return out;
+}
+function _wydZnajdz(id){
+  return _centrPobierzWydarzenia().find(w => w.id === id) || null;
+}
+/* Mutacja jednego wydarzenia: odczyt, zmiana, modified, zapis, rysunek. */
+function _wydMutuj(id, fn){
+  const lista = _centrPobierzWydarzenia();
+  const w = lista.find(x => x.id === id);
+  if(!w) return null;
+  const wynik = fn(w, lista);
+  w.modified = Date.now();
+  _centrZapiszWydarzenia(lista);
+  if(typeof rysujCentrum === "function") rysujCentrum();
+  return wynik === undefined ? w : wynik;
+}
+function _wydNaglowek(tytul, podtytul, wsteczWidok, wsteczEtykieta, akcje){
+  return '<div class="cenSubHeader"><div class="cenSubHeaderLewo">'
+    + '<button type="button" class="cenSubWsteczBtn" data-cwidok="' + wsteczWidok + '">'
+    + CEN_MODERN_ICO.chevronLeft + ' <span>' + esc(wsteczEtykieta) + '</span></button>'
+    + '<div class="cenSubTytulBox"><div class="cenSubTytul">' + esc(tytul) + '</div>'
+    + '<div class="cenSubPodtytul">' + esc(podtytul) + '</div></div></div>'
+    + '<div class="cenNaglAkcje">' + (akcje || "") + '</div></div>';
+}
+function _wydFormularzHtml(w){
+  const v = w || { nazwa: "", rodzaj: "kongres", dataOd: "", dataDo: "", miejsce: "", uwagi: "" };
+  const opcje = Object.keys(_WYD_RODZAJE).map(k =>
+    '<option value="' + k + '"' + (v.rodzaj === k ? " selected" : "") + '>' + _WYD_RODZAJE[k] + '</option>').join("");
+  return '<section class="cenWydForm" aria-label="Formularz wydarzenia">'
+    + '<div class="cenWydFormTyt">' + (w ? "Edytuj wydarzenie" : "Nowe wydarzenie") + '</div>'
+    + '<label class="cenWydPole cenWydPoleSzer"><span>Nazwa</span>'
+    + '<input id="wydInpNazwa" type="text" value="' + esc(v.nazwa) + '" placeholder="np. Kongres regionalny 2027" autocomplete="off"></label>'
+    + '<div class="cenWydFormSiatka">'
+    + '<label class="cenWydPole"><span>Rodzaj</span><select id="wydInpRodzaj">' + opcje + '</select></label>'
+    + '<label class="cenWydPole"><span>Data od</span><input id="wydInpDataOd" type="date" value="' + esc(v.dataOd || "") + '"></label>'
+    + '<label class="cenWydPole"><span>Data do</span><input id="wydInpDataDo" type="date" value="' + esc(v.dataDo || "") + '"></label>'
+    + '<label class="cenWydPole"><span>Miejsce (opcjonalnie)</span>'
+    + '<input id="wydInpMiejsce" type="text" value="' + esc(v.miejsce || "") + '" placeholder="np. Hala kongresowa" autocomplete="off"></label>'
+    + '</div>'
+    + '<label class="cenWydPole cenWydPoleSzer"><span>Uwagi (opcjonalnie)</span>'
+    + '<textarea id="wydInpUwagi" rows="2" placeholder="np. temat przewodni, dojazd, nocleg">' + esc(v.uwagi || "") + '</textarea></label>'
+    + '<div class="cenWydFormAkcje">'
+    + '<button type="button" class="cenWydBtn" data-wyd-akcja="anuluj-formularz">Anuluj</button>'
+    + '<button type="button" class="cenWydBtn primary" data-wyd-akcja="zapisz-formularz">'
+    + (w ? "Zapisz zmiany" : "Utwórz wydarzenie") + '</button>'
+    + '</div></section>';
+}
+function centrWidokWydarzenia(){
+  const lista = _centrPobierzWydarzenia();
+  const akcje = '<button type="button" class="cenWydBtn primary" data-wyd-akcja="nowe">+ Nowe wydarzenie</button>';
+  let tresc = _wydNaglowek("Program wydarzenia",
+    lista.length ? (lista.length + " " + centrOdmiana(lista.length, "wydarzenie", "wydarzenia", "wydarzeń")
+      + " • program punkt po punkcie, notatka do każdego punktu")
+      : "Kongresy, zgromadzenia i kursy punkt po punkcie",
+    "centrum", "Centrum", akcje);
+  if(_wydFormularz) tresc += _wydFormularzHtml(_wydFormularz.id ? _wydZnajdz(_wydFormularz.id) : null);
+  if(!lista.length && !_wydFormularz){
+    tresc += '<div class="cenWydPusto"><div class="cenWydPustoIko">🗓️</div>'
+      + '<div class="cenWydPustoTyt">Nie masz jeszcze wydarzeń</div>'
+      + '<div class="cenWydPustoOpis">Utwórz wydarzenie, dodaj sesje i punkty programu, '
+      + 'a każdy punkt dostanie własną notatkę z etykietą wydarzenia.</div>'
+      + '<button type="button" class="cenWydBtn primary" data-wyd-akcja="nowe">+ Nowe wydarzenie</button></div>';
+    return tresc;
+  }
+  tresc += '<div class="cenWydSiatka">' + lista.map(w => {
+    const punkty = _wydPunkty(w);
+    const ukonczone = punkty.filter(x => x.punkt.stan === "ukonczony").length;
+    const teraz = punkty.find(x => x.punkt.stan === "teraz");
+    const daty = _wydZakresDat(w);
+    return '<article class="cenWydKarta">'
+      + '<div class="cenWydKartaGora"><span class="cenWydRodzaj">' + esc(_WYD_RODZAJE[w.rodzaj] || _WYD_RODZAJE.inne) + '</span>'
+      + (teraz ? '<span class="cenWydTerazKropka" title="Punkt bieżący: ' + esc(teraz.punkt.tytul) + '">● teraz</span>' : '')
+      + '</div>'
+      + '<div class="cenWydKartaTyt">' + esc(w.nazwa) + '</div>'
+      + '<div class="cenWydKartaMeta">'
+      + (daty ? '<span>🗓 ' + esc(daty) + '</span>' : '')
+      + (w.miejsce ? '<span>📍 ' + esc(w.miejsce) + '</span>' : '')
+      + '<span>' + punkty.length + ' ' + centrOdmiana(punkty.length, "punkt", "punkty", "punktów")
+      + (punkty.length ? ' • ukończone ' + ukonczone + '/' + punkty.length : '') + '</span>'
+      + '</div>'
+      + (punkty.length
+        ? '<div class="cenWydPasek"><div class="cenWydPasekWyp" style="width:'
+          + Math.round(ukonczone / punkty.length * 100) + '%"></div></div>' : '')
+      + '<div class="cenWydKartaAkcje">'
+      + '<button type="button" class="cenWydBtn primary" data-cwidok="wydarzenie" data-cwyd-id="' + w.id + '">Otwórz program ›</button>'
+      + '<button type="button" class="cenWydBtn" data-wyd-akcja="edytuj" data-wyd-id="' + w.id + '">Edytuj</button>'
+      + '<button type="button" class="cenWydBtn danger" data-wyd-akcja="usun" data-wyd-id="' + w.id + '">Usuń</button>'
+      + '</div></article>';
+  }).join("") + '</div>';
+  return tresc;
+}
+function _wydSesjaFormularzHtml(sesja){
+  return '<section class="cenWydForm" aria-label="Formularz sesji">'
+    + '<div class="cenWydFormTyt">' + (sesja ? "Edytuj sesję" : "Nowa sesja") + '</div>'
+    + '<label class="cenWydPole cenWydPoleSzer"><span>Tytuł sesji</span>'
+    + '<input id="wydInpSesjaTytul" type="text" value="' + esc(sesja ? sesja.tytul : "")
+    + '" placeholder="np. Piątek — sesja poranna" autocomplete="off"></label>'
+    + '<div class="cenWydFormAkcje">'
+    + '<button type="button" class="cenWydBtn" data-wyd-akcja="anuluj-sesje">Anuluj</button>'
+    + '<button type="button" class="cenWydBtn primary" data-wyd-akcja="zapisz-sesje">'
+    + (sesja ? "Zapisz zmiany" : "Dodaj sesję") + '</button></div></section>';
+}
+function _wydPunktFormularzHtml(punkt){
+  const v = punkt || { godzina: "", tytul: "", mowca: "", wersety: "", pytania: "" };
+  return '<section class="cenWydForm cenWydFormPunkt" aria-label="Formularz punktu programu">'
+    + '<div class="cenWydFormTyt">' + (punkt ? "Edytuj punkt" : "Nowy punkt programu") + '</div>'
+    + '<div class="cenWydFormSiatka">'
+    + '<label class="cenWydPole"><span>Godzina</span>'
+    + '<input id="wydInpPunktGodzina" type="time" value="' + esc(v.godzina || "") + '"></label>'
+    + '<label class="cenWydPole cenWydPoleSzer2"><span>Tytuł punktu</span>'
+    + '<input id="wydInpPunktTytul" type="text" value="' + esc(v.tytul)
+    + '" placeholder="np. Przemówienie przewodniczącego" autocomplete="off"></label>'
+    + '<label class="cenWydPole"><span>Mówca</span>'
+    + '<input id="wydInpPunktMowca" type="text" value="' + esc(v.mowca || "") + '" autocomplete="off"></label>'
+    + '<label class="cenWydPole cenWydPoleSzer2"><span>Wersety (odnośniki, oddziel średnikiem)</span>'
+    + '<input id="wydInpPunktWersety" type="text" value="' + esc(v.wersety || "")
+    + '" placeholder="np. Rzymian 12:12; Psalm 37:5" autocomplete="off"></label>'
+    + '</div>'
+    + '<label class="cenWydPole cenWydPoleSzer"><span>Pytania powtórkowe (opcjonalnie)</span>'
+    + '<textarea id="wydInpPunktPytania" rows="2" placeholder="Pytania z programu do tego punktu">'
+    + esc(v.pytania || "") + '</textarea></label>'
+    + '<div class="cenWydFormAkcje">'
+    + '<button type="button" class="cenWydBtn" data-wyd-akcja="anuluj-punkt">Anuluj</button>'
+    + '<button type="button" class="cenWydBtn primary" data-wyd-akcja="zapisz-punkt">'
+    + (punkt ? "Zapisz zmiany" : "Dodaj punkt") + '</button></div></section>';
+}
+function _wydWersetyChipy(wersety){
+  const refs = String(wersety || "").split(/[;\n]/).map(s => s.trim()).filter(Boolean);
+  if(!refs.length) return "";
+  return '<span class="cenWydWersety">' + refs.map(r =>
+    '<button type="button" class="cenWydWerset" data-copen-jw="' + esc(r)
+    + '" title="Otwórz w JW Library">📖 ' + esc(r) + '</button>').join("") + '</span>';
+}
+function _wydPunktHtml(w, sesja, punkt, idx, ile){
+  const nota = punkt.notatkaGuid && typeof notes !== "undefined"
+    ? notes.find(n => n.g === punkt.notatkaGuid && !n.del) : null;
+  const stanKlasa = punkt.stan === "teraz" ? " teraz" : (punkt.stan === "ukonczony" ? " ukonczony" : "");
+  return '<article class="cenWydPunkt' + stanKlasa + '" data-wyd-punkt="' + punkt.id + '">'
+    + '<button type="button" class="cenWydUchwyt" data-wyd-uchwyt="' + punkt.id
+    + '" data-wyd-sesja="' + sesja.id + '" title="Przeciągnij, aby przestawić punkt (strzałki na klawiaturze też działają)"'
+    + ' aria-label="Przestaw punkt: przeciągnij albo użyj strzałek">⠿</button>'
+    + '<div class="cenWydPunktTresc">'
+    + '<div class="cenWydPunktGora">'
+    + (punkt.godzina ? '<span class="cenWydGodzina">' + esc(punkt.godzina) + '</span>' : '')
+    + '<span class="cenWydPunktTyt">' + esc(punkt.tytul) + '</span>'
+    + (punkt.stan === "teraz" ? '<span class="cenWydTerazKropka">● teraz</span>' : '')
+    + (punkt.stan === "ukonczony" ? '<span class="cenWydUkonczonyZnak">✓ ukończony</span>' : '')
+    + '</div>'
+    + '<div class="cenWydPunktMeta">'
+    + (punkt.mowca ? '<span>🎙 ' + esc(punkt.mowca) + '</span>' : '')
+    + _wydWersetyChipy(punkt.wersety)
+    + '</div>'
+    + (punkt.pytania
+      ? '<div class="cenWydPytania"><b>Pytania powtórkowe:</b> '
+        + esc(punkt.pytania).replace(/\n/g, "<br>") + '</div>' : '')
+    + '<div class="cenWydPunktAkcje">'
+    + '<button type="button" class="cenWydBtn primary" data-wyd-akcja="punkt-notatka" data-wyd-id="' + w.id
+    + '" data-wyd-sesja="' + sesja.id + '" data-wyd-punkt="' + punkt.id + '">'
+    + (nota ? "📝 Otwórz notatkę" : "📝 Utwórz notatkę") + '</button>'
+    + '<button type="button" class="cenWydBtn' + (punkt.stan === "teraz" ? " on" : "")
+    + '" data-wyd-akcja="punkt-teraz" data-wyd-sesja="' + sesja.id + '" data-wyd-punkt="' + punkt.id
+    + '" aria-pressed="' + (punkt.stan === "teraz") + '">● Teraz</button>'
+    + '<button type="button" class="cenWydBtn' + (punkt.stan === "ukonczony" ? " on" : "")
+    + '" data-wyd-akcja="punkt-ukonczony" data-wyd-sesja="' + sesja.id + '" data-wyd-punkt="' + punkt.id
+    + '" aria-pressed="' + (punkt.stan === "ukonczony") + '">✓ Ukończony</button>'
+    + '<span class="cenWydPunktAkcjePrawo">'
+    + '<button type="button" class="cenWydBtn iko" data-wyd-akcja="punkt-gora" data-wyd-sesja="' + sesja.id
+    + '" data-wyd-punkt="' + punkt.id + '" ' + (idx === 0 ? "disabled " : "")
+    + 'title="Przenieś punkt wyżej" aria-label="Przenieś punkt wyżej">↑</button>'
+    + '<button type="button" class="cenWydBtn iko" data-wyd-akcja="punkt-dol" data-wyd-sesja="' + sesja.id
+    + '" data-wyd-punkt="' + punkt.id + '" ' + (idx === ile - 1 ? "disabled " : "")
+    + 'title="Przenieś punkt niżej" aria-label="Przenieś punkt niżej">↓</button>'
+    + '<button type="button" class="cenWydBtn" data-wyd-akcja="edytuj-punkt" data-wyd-sesja="' + sesja.id
+    + '" data-wyd-punkt="' + punkt.id + '">Edytuj</button>'
+    + '<button type="button" class="cenWydBtn danger" data-wyd-akcja="usun-punkt" data-wyd-sesja="' + sesja.id
+    + '" data-wyd-punkt="' + punkt.id + '">Usuń</button>'
+    + '</span></div></div></article>';
+}
+function centrWidokWydarzenie(id){
+  const w = _wydZnajdz(id) || _centrPobierzWydarzenia()[0] || null;
+  if(!w){
+    return _wydNaglowek("Program wydarzenia", "Nie ma jeszcze wydarzeń",
+      "wydarzenia", "Wydarzenia",
+      '<button type="button" class="cenWydBtn primary" data-wyd-akcja="nowe">+ Nowe wydarzenie</button>')
+      + (_wydFormularz ? _wydFormularzHtml(null) : "")
+      + '<div class="cenWydPusto"><div class="cenWydPustoIko">🗓️</div>'
+      + '<div class="cenWydPustoTyt">Brak wydarzenia do pokazania</div>'
+      + '<div class="cenWydPustoOpis">Utwórz wydarzenie na liście programów.</div></div>';
+  }
+  if(_centrWybraneWydarzenieId !== w.id) _centrUstawWybraneWydarzenie(w.id);
+  const punkty = _wydPunkty(w);
+  const ukonczone = punkty.filter(x => x.punkt.stan === "ukonczony").length;
+  const daty = _wydZakresDat(w);
+  const akcje = '<button type="button" class="cenWydBtn" data-wyd-akcja="edytuj" data-wyd-id="' + w.id + '">Edytuj</button>'
+    + '<button type="button" class="cenWydBtn danger" data-wyd-akcja="usun" data-wyd-id="' + w.id + '">Usuń</button>'
+    + '<button type="button" class="cenWydBtn primary" data-wyd-akcja="dodaj-sesje">+ Sesja</button>';
+  let tresc = _wydNaglowek(w.nazwa,
+    (_WYD_RODZAJE[w.rodzaj] || _WYD_RODZAJE.inne)
+      + (daty ? " • " + daty : "") + (w.miejsce ? " • " + w.miejsce : "")
+      + (punkty.length ? " • ukończone " + ukonczone + "/" + punkty.length : ""),
+    "wydarzenia", "Wydarzenia", akcje);
+  if(_wydFormularz && _wydFormularz.id === w.id) tresc += _wydFormularzHtml(w);
+  if(w.uwagi) tresc += '<div class="cenWydUwagi">' + esc(w.uwagi).replace(/\n/g, "<br>") + '</div>';
+  if(_wydSesjaFormularz && !_wydSesjaFormularz.sesjaId) tresc += _wydSesjaFormularzHtml(null);
+  if(!w.sesje.length && !_wydSesjaFormularz){
+    tresc += '<div class="cenWydPusto"><div class="cenWydPustoIko">🗓️</div>'
+      + '<div class="cenWydPustoTyt">Program jest pusty</div>'
+      + '<div class="cenWydPustoOpis">Dodaj pierwszą sesję, np. „Piątek — sesja poranna”, '
+      + 'a potem punkty programu z godziną, mówcą i wersetami.</div>'
+      + '<button type="button" class="cenWydBtn primary" data-wyd-akcja="dodaj-sesje">+ Dodaj sesję</button></div>';
+  }
+  tresc += w.sesje.map((sesja, sIdx) => {
+    const sUkonczone = sesja.punkty.filter(p => p.stan === "ukonczony").length;
+    let html = '<section class="cenWydSesja" data-wyd-sesja-sekcja="' + sesja.id + '">'
+      + '<div class="cenWydSesjaNaglowek">'
+      + '<div class="cenWydSesjaTyt">' + esc(sesja.tytul)
+      + (sesja.punkty.length
+        ? ' <span class="cenWydSesjaPostep">' + sUkonczone + '/' + sesja.punkty.length + '</span>' : '')
+      + '</div><div class="cenWydSesjaAkcje">'
+      + '<button type="button" class="cenWydBtn iko" data-wyd-akcja="sesja-gora" data-wyd-sesja="' + sesja.id + '" '
+      + (sIdx === 0 ? "disabled " : "") + 'title="Przenieś sesję wyżej" aria-label="Przenieś sesję wyżej">↑</button>'
+      + '<button type="button" class="cenWydBtn iko" data-wyd-akcja="sesja-dol" data-wyd-sesja="' + sesja.id + '" '
+      + (sIdx === w.sesje.length - 1 ? "disabled " : "") + 'title="Przenieś sesję niżej" aria-label="Przenieś sesję niżej">↓</button>'
+      + '<button type="button" class="cenWydBtn" data-wyd-akcja="edytuj-sesje" data-wyd-sesja="' + sesja.id + '">Edytuj</button>'
+      + '<button type="button" class="cenWydBtn danger" data-wyd-akcja="usun-sesje" data-wyd-sesja="' + sesja.id + '">Usuń</button>'
+      + '<button type="button" class="cenWydBtn primary" data-wyd-akcja="dodaj-punkt" data-wyd-sesja="' + sesja.id + '">+ Punkt</button>'
+      + '</div></div>';
+    if(_wydSesjaFormularz && _wydSesjaFormularz.sesjaId === sesja.id)
+      html += _wydSesjaFormularzHtml(sesja);
+    if(_wydPunktFormularz && _wydPunktFormularz.sesjaId === sesja.id && !_wydPunktFormularz.punktId)
+      html += _wydPunktFormularzHtml(null);
+    html += '<div class="cenWydPunkty" data-wyd-punkty="' + sesja.id + '">'
+      + sesja.punkty.map((p, i) => {
+          let h = _wydPunktHtml(w, sesja, p, i, sesja.punkty.length);
+          if(_wydPunktFormularz && _wydPunktFormularz.punktId === p.id)
+            h += _wydPunktFormularzHtml(p);
+          return h;
+        }).join("")
+      + '</div>';
+    if(!sesja.punkty.length)
+      html += '<div class="cenWydSesjaPusta">Brak punktów w tej sesji. Dodaj pierwszy punkt programu.</div>';
+    return html + '</section>';
+  }).join("");
+  tresc += '<section class="cenWydPytaniaWydarzenia">'
+    + '<div class="cenWydSesjaTyt">Pytania powtórkowe</div>'
+    + '<div class="cenWydPytaniaOpis">Pytania z programu wydarzenia i miejsce na Twoje odpowiedzi w notatkach punktów.</div>'
+    + '<textarea id="wydInpPytaniaWydarzenia" rows="4" placeholder="Wpisz pytania powtórkowe z programu…">'
+    + esc(w.pytania || "") + '</textarea>'
+    + '<div class="cenWydFormAkcje">'
+    + '<button type="button" class="cenWydBtn primary" data-wyd-akcja="zapisz-pytania">Zapisz pytania</button>'
+    + '</div></section>';
+  return tresc;
+}
+function _wydNotatkaPunktu(w, sesja, punkt){
+  let nota = punkt.notatkaGuid && typeof notes !== "undefined"
+    ? notes.find(n => n.g === punkt.notatkaGuid && !n.del) : null;
+  if(!nota && typeof notes !== "undefined"){
+    nota = notes.find(n => !n.del && n.wyd
+      && n.wyd.wydarzenieId === w.id && n.wyd.punktId === punkt.id) || null;
+  }
+  if(nota){
+    if(punkt.notatkaGuid !== nota.g)
+      _wydMutuj(w.id, ev => {
+        const s = ev.sesje.find(x => x.id === sesja.id);
+        const p = s && s.punkty.find(x => x.id === punkt.id);
+        if(p) p.notatkaGuid = nota.g;
+      });
+    if(typeof selectNote === "function") selectNote(nota.g);
+    return nota;
+  }
+  if(typeof createNote !== "function") return null;
+  const tag = typeof createTag === "function" ? createTag(w.nazwa) : null;
+  const meta = [];
+  meta.push(esc(w.nazwa) + (sesja ? " • " + esc(sesja.tytul) : ""));
+  if(punkt.godzina) meta.push("Godzina: " + esc(punkt.godzina));
+  if(punkt.mowca) meta.push("Mówca: " + esc(punkt.mowca));
+  if(punkt.wersety) meta.push("Wersety: " + esc(punkt.wersety));
+  let h = '<p>' + meta.join("<br>") + '</p>'
+    + '<h3>Najważniejsze punkty</h3><ul><li>&nbsp;</li><li>&nbsp;</li></ul>'
+    + '<div class="callout callout-gem"><b>Klejnot duchowy</b><br><br></div>'
+    + '<h3>Co zastosuję</h3><ul class="tasklist"><li>&nbsp;</li></ul>';
+  if(punkt.pytania)
+    h += '<h3>Pytania powtórkowe</h3><p>' + esc(punkt.pytania).replace(/\n/g, "<br>") + '</p>';
+  nota = createNote({
+    t: punkt.tytul,
+    h: h,
+    tg: tag ? [tag.id] : [],
+    wyd: { wydarzenieId: w.id, punktId: punkt.id }
+  });
+  if(typeof saveNote === "function") saveNote(nota);
+  _wydMutuj(w.id, ev => {
+    const s = ev.sesje.find(x => x.id === sesja.id);
+    const p = s && s.punkty.find(x => x.id === punkt.id);
+    if(p) p.notatkaGuid = nota.g;
+  });
+  toast("Utworzono notatkę punktu „" + punkt.tytul + "”", "ok");
+  if(typeof selectNote === "function") selectNote(nota.g);
+  return nota;
+}
+async function _wydUsunWydarzenie(id){
+  const w = _wydZnajdz(id);
+  if(!w) return;
+  const guidy = _wydPunkty(w).map(x => x.punkt.notatkaGuid).filter(Boolean);
+  const notatki = typeof notes !== "undefined"
+    ? notes.filter(n => !n.del && (guidy.includes(n.g)
+        || (n.wyd && n.wyd.wydarzenieId === w.id))) : [];
+  const zgoda = typeof askConfirm === "function"
+    ? await askConfirm("Usunąć wydarzenie?",
+        "Program „<b>" + esc(w.nazwa) + "</b>” zostanie usunięty. Notatki punktów ("
+        + notatki.length + ") <b>nie zostaną usunięte</b>, chyba że wybierzesz to w następnym kroku.",
+        { okLabel: "Usuń wydarzenie", danger: true })
+    : confirm("Usunąć wydarzenie „" + w.nazwa + "”? Notatki punktów zostaną.");
+  if(!zgoda) return;
+  let usunNotatki = false;
+  if(notatki.length && typeof askConfirm === "function"){
+    usunNotatki = await askConfirm("Usunąć też notatki punktów?",
+      "Wydarzenie ma <b>" + notatki.length + "</b> "
+      + centrOdmiana(notatki.length, "notatkę", "notatki", "notatek")
+      + " punktów. Możesz je usunąć razem z wydarzeniem albo zostawić w notatkach "
+      + "z etykietą „" + esc(w.nazwa) + "”.",
+      { okLabel: "Usuń notatki", cancelLabel: "Zostaw notatki", danger: true });
+  }
+  if(usunNotatki){
+    notatki.forEach(n => {
+      n.del = true;
+      n.delAt = new Date().toISOString();
+      if(typeof saveNote === "function") saveNote(n);
+    });
+    if(typeof renderAll === "function") renderAll();
+  }
+  _centrZapiszWydarzenia(_centrPobierzWydarzenia().filter(x => x.id !== w.id));
+  _centrDodajDoUsunietychWydarzen(w.id);
+  _wydFormularz = null; _wydSesjaFormularz = null; _wydPunktFormularz = null;
+  centrWidok = "wydarzenia";
+  lsSet(CENTR_WIDOK_KLUCZ, centrWidok);
+  toast("Usunięto wydarzenie „" + w.nazwa + "”"
+    + (usunNotatki ? " wraz z notatkami punktów" : " — notatki punktów zostały"), "ok");
+  if(typeof rysujCentrum === "function") rysujCentrum();
+}
+function _wydPrzesunPunkt(sesjaId, punktId, kierunek){
+  const w = _wydZnajdz(_centrWybraneWydarzenieId);
+  if(!w) return;
+  _wydMutuj(w.id, ev => {
+    const s = ev.sesje.find(x => x.id === sesjaId);
+    if(!s) return;
+    const i = s.punkty.findIndex(p => p.id === punktId);
+    const j = i + kierunek;
+    if(i < 0 || j < 0 || j >= s.punkty.length) return;
+    const tmp = s.punkty[i]; s.punkty[i] = s.punkty[j]; s.punkty[j] = tmp;
+  });
+}
+if(typeof document !== "undefined" && !window._wydarzeniaInit){
+  window._wydarzeniaInit = true;
+  document.addEventListener("click", async ev => {
+    const btn = ev.target && ev.target.closest ? ev.target.closest("[data-wyd-akcja]") : null;
+    if(!btn || btn.disabled) return;
+    const akcja = btn.dataset.wydAkcja;
+    const wydId = btn.dataset.wydId || _centrWybraneWydarzenieId;
+    const sesjaId = btn.dataset.wydSesja;
+    const punktId = btn.dataset.wydPunkt;
+    const val = id => { const el = document.getElementById(id); return el ? el.value.trim() : ""; };
+    if(akcja === "nowe"){ _wydFormularz = {}; rysujCentrum(); return; }
+    if(akcja === "edytuj"){ _wydFormularz = { id: wydId }; rysujCentrum(); return; }
+    if(akcja === "anuluj-formularz"){ _wydFormularz = null; rysujCentrum(); return; }
+    if(akcja === "zapisz-formularz"){
+      const nazwa = val("wydInpNazwa");
+      if(!nazwa){ toast("Wpisz nazwę wydarzenia", "err"); return; }
+      const dane = {
+        nazwa: nazwa,
+        rodzaj: val("wydInpRodzaj") || "inne",
+        dataOd: val("wydInpDataOd"),
+        dataDo: val("wydInpDataDo"),
+        miejsce: val("wydInpMiejsce"),
+        uwagi: val("wydInpUwagi")
+      };
+      if(_wydFormularz && _wydFormularz.id){
+        _wydMutuj(_wydFormularz.id, w => { Object.assign(w, dane); });
+        toast("Zapisano wydarzenie „" + nazwa + "”", "ok");
+      } else {
+        const lista = _centrPobierzWydarzenia();
+        const nowe = _centrNormWydarzenie(Object.assign(dane, {
+          id: _centrNowyIdWydarzenia("wyd_"), sesje: [],
+          created: Date.now(), modified: Date.now()
+        }));
+        lista.push(nowe);
+        _centrZapiszWydarzenia(lista);
+        _centrUstawWybraneWydarzenie(nowe.id);
+        centrWidok = "wydarzenie";
+        lsSet(CENTR_WIDOK_KLUCZ, centrWidok);
+        toast("Utworzono wydarzenie „" + nazwa + "” — dodaj sesje i punkty programu", "ok");
+        rysujCentrum();
+      }
+      _wydFormularz = null;
+      rysujCentrum();
+      return;
+    }
+    if(akcja === "usun"){ await _wydUsunWydarzenie(wydId); return; }
+    if(akcja === "dodaj-sesje"){ _wydSesjaFormularz = {}; rysujCentrum(); return; }
+    if(akcja === "edytuj-sesje"){ _wydSesjaFormularz = { sesjaId: sesjaId }; rysujCentrum(); return; }
+    if(akcja === "anuluj-sesje"){ _wydSesjaFormularz = null; rysujCentrum(); return; }
+    if(akcja === "zapisz-sesje"){
+      const tytul = val("wydInpSesjaTytul");
+      if(!tytul){ toast("Wpisz tytuł sesji", "err"); return; }
+      _wydMutuj(wydId, w => {
+        if(_wydSesjaFormularz && _wydSesjaFormularz.sesjaId){
+          const s = w.sesje.find(x => x.id === _wydSesjaFormularz.sesjaId);
+          if(s) s.tytul = tytul;
+        } else {
+          w.sesje.push({ id: _centrNowyIdWydarzenia("ses_"), tytul: tytul, punkty: [] });
+        }
+      });
+      _wydSesjaFormularz = null;
+      rysujCentrum();
+      return;
+    }
+    if(akcja === "usun-sesje"){
+      const w = _wydZnajdz(wydId);
+      const s = w && w.sesje.find(x => x.id === sesjaId);
+      if(!s) return;
+      const zgoda = typeof askConfirm === "function"
+        ? await askConfirm("Usunąć sesję?",
+            "Sesja „<b>" + esc(s.tytul) + "</b>” i jej punkty (" + s.punkty.length
+            + ") znikną z programu. Notatki punktów <b>zostaną</b> w notatkach.",
+            { okLabel: "Usuń sesję", danger: true })
+        : confirm("Usunąć sesję „" + s.tytul + "”? Notatki punktów zostaną.");
+      if(!zgoda) return;
+      _wydMutuj(wydId, ev2 => { ev2.sesje = ev2.sesje.filter(x => x.id !== sesjaId); });
+      return;
+    }
+    if(akcja === "sesja-gora" || akcja === "sesja-dol"){
+      const kier = akcja === "sesja-gora" ? -1 : 1;
+      _wydMutuj(wydId, w => {
+        const i = w.sesje.findIndex(x => x.id === sesjaId);
+        const j = i + kier;
+        if(i < 0 || j < 0 || j >= w.sesje.length) return;
+        const tmp = w.sesje[i]; w.sesje[i] = w.sesje[j]; w.sesje[j] = tmp;
+      });
+      return;
+    }
+    if(akcja === "dodaj-punkt"){ _wydPunktFormularz = { sesjaId: sesjaId }; rysujCentrum(); return; }
+    if(akcja === "edytuj-punkt"){ _wydPunktFormularz = { sesjaId: sesjaId, punktId: punktId }; rysujCentrum(); return; }
+    if(akcja === "anuluj-punkt"){ _wydPunktFormularz = null; rysujCentrum(); return; }
+    if(akcja === "zapisz-punkt"){
+      const tytul = val("wydInpPunktTytul");
+      if(!tytul){ toast("Wpisz tytuł punktu", "err"); return; }
+      const dane = {
+        godzina: val("wydInpPunktGodzina"),
+        tytul: tytul,
+        mowca: val("wydInpPunktMowca"),
+        wersety: val("wydInpPunktWersety"),
+        pytania: val("wydInpPunktPytania")
+      };
+      _wydMutuj(wydId, w => {
+        const s = w.sesje.find(x => x.id === (_wydPunktFormularz && _wydPunktFormularz.sesjaId));
+        if(!s) return;
+        if(_wydPunktFormularz.punktId){
+          const p = s.punkty.find(x => x.id === _wydPunktFormularz.punktId);
+          if(p) Object.assign(p, dane);
+        } else {
+          s.punkty.push(Object.assign(dane, {
+            id: _centrNowyIdWydarzenia("pkt_"), stan: "", notatkaGuid: ""
+          }));
+        }
+      });
+      _wydPunktFormularz = null;
+      rysujCentrum();
+      return;
+    }
+    if(akcja === "usun-punkt"){
+      const w = _wydZnajdz(wydId);
+      const s = w && w.sesje.find(x => x.id === sesjaId);
+      const p = s && s.punkty.find(x => x.id === punktId);
+      if(!p) return;
+      const zgoda = typeof askConfirm === "function"
+        ? await askConfirm("Usunąć punkt?",
+            "Punkt „<b>" + esc(p.tytul) + "</b>” zniknie z programu. "
+            + (p.notatkaGuid ? "Jego notatka <b>zostanie</b> w notatkach." : ""),
+            { okLabel: "Usuń punkt", danger: true })
+        : confirm("Usunąć punkt „" + p.tytul + "”?");
+      if(!zgoda) return;
+      _wydMutuj(wydId, ev2 => {
+        const s2 = ev2.sesje.find(x => x.id === sesjaId);
+        if(s2) s2.punkty = s2.punkty.filter(x => x.id !== punktId);
+      });
+      return;
+    }
+    if(akcja === "punkt-gora"){ _wydPrzesunPunkt(sesjaId, punktId, -1); return; }
+    if(akcja === "punkt-dol"){ _wydPrzesunPunkt(sesjaId, punktId, 1); return; }
+    if(akcja === "punkt-teraz" || akcja === "punkt-ukonczony"){
+      const nowyStan = akcja === "punkt-teraz" ? "teraz" : "ukonczony";
+      _wydMutuj(wydId, w => {
+        w.sesje.forEach(s => s.punkty.forEach(p => {
+          if(s.id === sesjaId && p.id === punktId)
+            p.stan = (p.stan === nowyStan) ? "" : nowyStan;
+          else if(nowyStan === "teraz" && p.stan === "teraz") p.stan = "";
+        }));
+      });
+      return;
+    }
+    if(akcja === "punkt-notatka"){
+      const w = _wydZnajdz(wydId);
+      const s = w && w.sesje.find(x => x.id === sesjaId);
+      const p = s && s.punkty.find(x => x.id === punktId);
+      if(w && s && p) _wydNotatkaPunktu(w, s, p);
+      return;
+    }
+    if(akcja === "zapisz-pytania"){
+      const pytania = val("wydInpPytaniaWydarzenia");
+      _wydMutuj(wydId, w => { w.pytania = pytania; });
+      toast("Zapisano pytania powtórkowe", "ok");
+      return;
+    }
+  });
+  /* Przeciąganie punktu za uchwyt ⠿ w obrębie sesji (Pointer Events:
+     dotyk i mysz; uchwyt ma touch-action:none, więc nie przewija strony). */
+  let _wydPrzeciaganie = null;
+  document.addEventListener("pointerdown", ev => {
+    const uchwyt = ev.target && ev.target.closest ? ev.target.closest("[data-wyd-uchwyt]") : null;
+    if(!uchwyt) return;
+    if(ev.pointerType === "mouse" && ev.button !== 0) return;
+    const karta = uchwyt.closest(".cenWydPunkt");
+    const lista = karta && karta.parentElement;
+    if(!karta || !lista) return;
+    ev.preventDefault();
+    _wydPrzeciaganie = {
+      karta: karta, lista: lista, pointerId: ev.pointerId,
+      sesjaId: uchwyt.dataset.wydSesja,
+      startX: ev.clientX, startY: ev.clientY, ruszyl: false
+    };
+    karta.classList.add("cenWydPrzeciagany");
+    try { uchwyt.setPointerCapture(ev.pointerId); } catch(e){}
+  }, { passive: false });
+  document.addEventListener("pointermove", ev => {
+    const st = _wydPrzeciaganie;
+    if(!st || ev.pointerId !== st.pointerId) return;
+    ev.preventDefault();
+    const dx = ev.clientX - st.startX, dy = ev.clientY - st.startY;
+    if(Math.hypot(dx, dy) > 4) st.ruszyl = true;
+    st.karta.style.transform = "translate(" + dx + "px," + dy + "px)";
+    const pod = document.elementsFromPoint(ev.clientX, ev.clientY);
+    let cel = null;
+    for(let i = 0; i < pod.length; i++){
+      const k = pod[i].closest ? pod[i].closest(".cenWydPunkt[data-wyd-punkt]") : null;
+      if(k && k !== st.karta && k.parentElement === st.lista){ cel = k; break; }
+    }
+    if(cel){
+      const r = cel.getBoundingClientRect();
+      const po = ev.clientY > r.top + r.height / 2;
+      const przed = st.karta.getBoundingClientRect();
+      if(po) st.lista.insertBefore(st.karta, cel.nextSibling);
+      else st.lista.insertBefore(st.karta, cel);
+      const poRect = st.karta.getBoundingClientRect();
+      st.startX += poRect.left - przed.left;
+      st.startY += poRect.top - przed.top;
+      st.karta.style.transform = "translate(" + (ev.clientX - st.startX) + "px,"
+        + (ev.clientY - st.startY) + "px)";
+    }
+  }, { passive: false });
+  const koniecWydPrzeciagania = ev => {
+    const st = _wydPrzeciaganie;
+    if(!st || (ev && ev.pointerId !== undefined && ev.pointerId !== st.pointerId)) return;
+    _wydPrzeciaganie = null;
+    st.karta.classList.remove("cenWydPrzeciagany");
+    st.karta.style.transform = "";
+    if(st.ruszyl){
+      const ids = Array.prototype.map.call(
+        st.lista.querySelectorAll(".cenWydPunkt[data-wyd-punkt]"),
+        el => el.dataset.wydPunkt);
+      const w = _wydZnajdz(_centrWybraneWydarzenieId);
+      if(w) _wydMutuj(w.id, ev2 => {
+        const s = ev2.sesje.find(x => x.id === st.sesjaId);
+        if(!s) return;
+        const byId = {};
+        s.punkty.forEach(p => { byId[p.id] = p; });
+        if(ids.length === s.punkty.length && ids.every(id => byId[id]))
+          s.punkty = ids.map(id => byId[id]);
+      });
+    }
+  };
+  document.addEventListener("pointerup", koniecWydPrzeciagania);
+  document.addEventListener("pointercancel", koniecWydPrzeciagania);
+  document.addEventListener("keydown", ev => {
+    const uchwyt = ev.target && ev.target.closest ? ev.target.closest("[data-wyd-uchwyt]") : null;
+    if(!uchwyt) return;
+    let kier = 0;
+    if(ev.key === "ArrowUp" || ev.key === "ArrowLeft") kier = -1;
+    else if(ev.key === "ArrowDown" || ev.key === "ArrowRight") kier = 1;
+    if(!kier) return;
+    ev.preventDefault();
+    _wydPrzesunPunkt(uchwyt.dataset.wydSesja, uchwyt.dataset.wydUchwyt, kier);
+  });
+}
+
 /* Rejestr wejsc modulu dla zaczepow w rdzeniu (index.html). */
 window.__modulCentrum = {
   centrWidokCele, renderCentrumWidok, centrWidokStudiumOsobiste,
   centrWidokTematSzczegoly, centrPodstronaProjektow, centrPodstronaKolejki,
   centrOstatnieSekcje, centrPodstronaBezpieczenstwa,
+  centrWidokWydarzenia, centrWidokWydarzenie,
   centrumToggleNotatki, centrumMenuProjektow, centrumNowyProjekt,
   centrumEdytujProjekt, centrumKolorProjektu, centrumUsunProjekt,
   _centrOtworzStoper, _centrPokazModalCelu, _centrPokazKalendarzNawyku
