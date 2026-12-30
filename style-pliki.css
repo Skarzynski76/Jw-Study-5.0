@@ -74,12 +74,8 @@ html[data-theme="sepia"] #modalImportu .import-box{background:#faf4e6!important;
 .exp-warn{background:rgba(217,139,43,.1);border:1px solid rgba(217,139,43,.3);border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.55;color:#925d10}
 html[data-theme="dark"] .exp-base.warn{background:rgba(217,139,43,.15);border-color:rgba(217,139,43,.35);color:#f0cb59}
 html[data-theme="dark"] .exp-warn{background:rgba(217,139,43,.15);border-color:rgba(217,139,43,.35);color:#f0cb59}
-mark.hl2 { background: var(--hl2); }
-mark.hl3 { background: var(--hl3); }
-mark.hl4 { background: var(--hl4); }
-mark.hl5 { background: var(--hl5); }
-mark.hl6 { background: var(--hl6); }
-mark.hl7 { background: var(--hl7); }
+/* v897: style mark.hl1-hl7 mieszkaja w rdzeniu (index.html), nie tutaj —
+   leniwy arkusz sekcji plikow nie moze decydowac o kolorach czytnika. */
 .smart-img-badge{display:inline-block;padding:2px 7px;background:rgba(37,107,82,.14);color:var(--accent);border-radius:6px;font-size:11px;font-weight:600;margin-left:4px}
 .expCustomItem{ display:flex; align-items:center; gap:9px; padding:7px 10px; border-radius:8px; background:var(--panel); font-size:12px; cursor:pointer; user-select:none; border:1px solid var(--border); }
 .expCustomItem:hover{ background:var(--sel); }
