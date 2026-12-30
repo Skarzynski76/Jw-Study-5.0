@@ -6338,12 +6338,277 @@ function _wydUtworzZImportu(sz){
 }
 
 
+
+/* =====================================================================
+   v895: KLEJNOTY CALEJ BAZY — zbiorczy widok blokow „Klejnot duchowy”
+   ze wszystkich notatek (pomysl z porownania notink, rekomendacja
+   z porownania czytnika v894). Tylko odczyt istniejacych notatek:
+   format, kopia i synchronizacja bez zmian. Indeks buduje sie
+   leniwie partiami po otwarciu widoku (sito tekstowe callout-gem,
+   parsowanie tylko kandydatow), wiec start aplikacji i rysowanie
+   innych widokow Centrum nie placa za skanowanie calej bazy.
+   ===================================================================== */
+let _klejnotyIndeks = null; /* {klucz, lista, gotowe, przerobione, razem} */
+
+function _klejnotyKluczBazy(){
+  let suma = 0, ostatnia = "";
+  for(const n of notes){
+    if(n.del) continue;
+    suma += (n.h ? n.h.length : 0);
+    const mo = String(n.mo || n.cr || "");
+    if(mo > ostatnia) ostatnia = mo;
+  }
+  return notes.length + "|" + suma + "|" + ostatnia;
+}
+function _klejnotyTekstBloku(el){
+  const kopia = el.cloneNode(true);
+  kopia.querySelectorAll(".calloutIco,script,style").forEach(x=>x.remove());
+  kopia.querySelectorAll("br").forEach(br=>br.replaceWith(document.createTextNode("\n")));
+  kopia.querySelectorAll("p,div,li,h1,h2,h3,h4,blockquote,tr").forEach(x=>{
+    x.appendChild(document.createTextNode("\n"));
+  });
+  let tekst = (kopia.textContent || "")
+    .split("\n").map(l=>l.replace(/\s+/g," ").trim()).filter(Boolean).join("\n");
+  /* Naglowek bloku nie jest trescia klejnotu. */
+  tekst = tekst.replace(/^Klejnot duchowy\s*/i, "").trim();
+  return tekst;
+}
+function _klejnotyWersety(tekst){
+  const wynik = [], widziane = new Set();
+  if(typeof REF_RX === "undefined" || typeof parseRef !== "function") return wynik;
+  REF_RX.lastIndex = 0;
+  let m;
+  while((m = REF_RX.exec(tekst)) && wynik.length < 4){
+    const ref = parseRef(m[0]);
+    if(!ref || !ref.b) continue;
+    const etykieta = (typeof refText === "function") ? refText(ref) : m[0].trim();
+    const url = (typeof finderUrl === "function") ? finderUrl(ref) : null;
+    if(!url || widziane.has(etykieta)) continue;
+    widziane.add(etykieta);
+    wynik.push({ etykieta, url });
+  }
+  REF_RX.lastIndex = 0;
+  return wynik;
+}
+function _klejnotyHasztagi(tekst){
+  const wynik = [], widziane = new Set();
+  const rx = /#([\p{L}\p{N}][\p{L}\p{N}_-]{1,40})/gu;
+  let m;
+  while((m = rx.exec(tekst || ""))){
+    const tag = "#" + m[1];
+    const klucz = tag.toLowerCase();
+    if(widziane.has(klucz)) continue;
+    widziane.add(klucz);
+    wynik.push(tag);
+    if(wynik.length >= 8) break;
+  }
+  return wynik;
+}
+function _klejnotyZNotatki(n){
+  if(!n || n.del || !n.h || n.h.indexOf("callout-gem") < 0) return [];
+  const korzen = (typeof parsujBezwladnie === "function")
+    ? parsujBezwladnie(n.h)
+    : new DOMParser().parseFromString("<body>" + n.h, "text/html").body;
+  const bloki = [...korzen.querySelectorAll(".callout-gem")]
+    .filter(el=>!(el.parentElement && el.parentElement.closest(".callout-gem")));
+  const etykiety = (Array.isArray(n.tg) ? n.tg : [])
+    .map(id=>{ const t = (typeof tags !== "undefined") ? tags.find(x=>x.id === id) : null;
+               return t ? { nazwa: t.name, kolor: t.color || "" } : null; })
+    .filter(Boolean);
+  const hasztagiNotatki = _klejnotyHasztagi((n.t || "") + " " + (n.c || ""));
+  const wynik = [];
+  bloki.forEach((el, idx)=>{
+    const tekst = _klejnotyTekstBloku(el);
+    if(!tekst) return; /* pusty blok z samego szablonu to nie klejnot */
+    const hasztagi = [...new Set([..._klejnotyHasztagi(tekst), ...hasztagiNotatki])].slice(0, 8);
+    wynik.push({
+      guid: n.g, idx, tekst,
+      tytul: centrTytulNotatki(n),
+      data: String(n.mo || n.cr || ""),
+      etykiety, hasztagi,
+      wersety: _klejnotyWersety(tekst),
+      szukaj: (typeof norm === "function" ? norm : (s=>String(s).toLowerCase()))(
+        tekst + " " + centrTytulNotatki(n) + " "
+        + etykiety.map(e=>e.nazwa).join(" ") + " " + hasztagi.join(" "))
+    });
+  });
+  return wynik;
+}
+/* Budowa indeksu partiami: po 400 notatek na turę, z oddechem dla
+   przeglądarki. Po każdej partii odświeżamy tylko listę widoku. */
+function _klejnotyZbudujIndeks(){
+  const klucz = _klejnotyKluczBazy();
+  if(_klejnotyIndeks && _klejnotyIndeks.klucz === klucz) return _klejnotyIndeks;
+  const zywe = centrZywe();
+  const indeks = { klucz, lista: [], gotowe: false, przerobione: 0, razem: zywe.length };
+  _klejnotyIndeks = indeks;
+  let i = 0;
+  const krok = ()=>{
+    if(_klejnotyIndeks !== indeks) return; /* baza zmieniła się w trakcie */
+    const koniec = Math.min(zywe.length, i + 400);
+    for(; i < koniec; i++){
+      const znalezione = _klejnotyZNotatki(zywe[i]);
+      for(const k of znalezione) indeks.lista.push(k);
+    }
+    indeks.przerobione = i;
+    if(i < zywe.length){
+      const wrap = document.getElementById("cenKlejnotyWrap");
+      if(wrap) wrap.innerHTML = _centrKlejnotyListaHtml();
+      setTimeout(krok, 0);
+    } else {
+      indeks.gotowe = true;
+      if(typeof centrWidok !== "undefined" && centrWidok === "klejnoty"
+         && typeof rysujCentrum === "function") rysujCentrum();
+    }
+  };
+  setTimeout(krok, 0);
+  return indeks;
+}
+function _klejnotyPrzefiltrowane(){
+  const indeks = _klejnotyIndeks;
+  if(!indeks) return [];
+  const q = (typeof norm === "function" ? norm : (s=>String(s).toLowerCase()))(
+    (_centrKlejnotySzukaj || "").trim());
+  const filtr = _centrKlejnotyFiltr || "";
+  let lista = indeks.lista.filter(k=>{
+    if(q && !k.szukaj.includes(q)) return false;
+    if(filtr){
+      if(filtr.startsWith("#")){
+        if(!k.hasztagi.some(h=>h.toLowerCase() === filtr.toLowerCase())) return false;
+      } else if(!k.etykiety.some(e=>e.nazwa === filtr)) return false;
+    }
+    return true;
+  });
+  lista = lista.slice().sort((a,b)=> _centrKlejnotySort === "stare"
+    ? String(a.data).localeCompare(String(b.data))
+    : String(b.data).localeCompare(String(a.data)));
+  return lista;
+}
+function _klejnotyDnia(lista){
+  if(!lista.length) return null;
+  /* Ten sam klejnot przez cały dzień, inny następnego. */
+  const dzis = new Date();
+  const ziarno = dzis.getFullYear() * 372 + (dzis.getMonth() + 1) * 31 + dzis.getDate();
+  let h = ziarno;
+  for(let i = 0; i < 5; i++) h = (h * 1103515245 + 12345) % 2147483648;
+  return lista[h % lista.length];
+}
+function _klejnotyDataPl(iso){
+  if(!iso) return "";
+  const d = new Date(iso);
+  if(isNaN(d)) return String(iso).slice(0, 10);
+  return d.toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric" });
+}
+function _klejnotyKartaHtml(k, dnia){
+  const wersety = k.wersety.map(w=>
+    '<a class="cenKlejnotWerset" href="' + esc(w.url) + '" target="_blank" rel="noopener noreferrer"'
+    + ' title="Otwórz w JW Library">' + esc(w.etykieta) + ' · JW Library</a>').join("");
+  const chipy = k.etykiety.map(e=>
+    '<button type="button" class="cenKlejnotChip" data-cklejnot-filtr="' + esc(e.nazwa) + '"'
+    + ' title="Filtruj po etykiecie">' 
+    + (e.kolor ? '<span class="cenKlejnotKropka" style="background:' + esc(e.kolor) + '"></span>' : '')
+    + esc(e.nazwa) + '</button>').join("")
+    + k.hasztagi.map(h=>
+    '<button type="button" class="cenKlejnotChip" data-cklejnot-filtr="' + esc(h) + '"'
+    + ' title="Filtruj po hasztagu">' + esc(h) + '</button>').join("");
+  return '<article class="cenKlejnotKarta' + (dnia ? " cenKlejnotDnia" : "") + '"'
+    + ' data-cklejnot="' + esc(k.guid) + '|' + k.idx + '" tabindex="0" role="button"'
+    + ' aria-label="Otwórz notatkę w miejscu klejnotu: ' + esc(k.tytul) + '">'
+    + '<div class="cenKlejnotNag"><span class="cenKlejnotIko" aria-hidden="true">💎</span>'
+    + '<span>' + (dnia ? "Klejnot dnia" : "Klejnot duchowy") + '</span>'
+    + (k.data ? '<span class="cenKlejnotData">' + esc(_klejnotyDataPl(k.data)) + '</span>' : '')
+    + '</div>'
+    + '<div class="cenKlejnotTekst">' + esc(k.tekst).replace(/\n/g, "<br>") + '</div>'
+    + (wersety ? '<div class="cenKlejnotWersety">' + wersety + '</div>' : '')
+    + '<div class="cenKlejnotStopka"><span class="cenKlejnotZrodlo">📖 ' + esc(k.tytul) + '</span>'
+    + (chipy ? '<span class="cenKlejnotChipy">' + chipy + '</span>' : '')
+    + '</div></article>';
+}
+function _centrKlejnotyListaHtml(){
+  const indeks = _klejnotyIndeks;
+  if(!indeks) return "";
+  const lista = _klejnotyPrzefiltrowane();
+  const widoczne = lista.slice(0, _centrKlejnotyLimit);
+  let html = "";
+  if(!indeks.gotowe){
+    html += '<div class="cenKlejnotyPostep" role="status">Szukam klejnotów w notatkach… '
+      + indeks.przerobione.toLocaleString("pl-PL") + " / "
+      + indeks.razem.toLocaleString("pl-PL")
+      + " — znaleziono dotąd " + indeks.lista.length + "</div>";
+  }
+  if(!lista.length){
+    if(indeks.gotowe && !indeks.lista.length){
+      html += '<div class="cenKlejnotyPusto"><div class="cenKlejnotyPustoIko">💎</div>'
+        + '<div class="cenKlejnotyPustoTyt">Nie masz jeszcze klejnotów</div>'
+        + '<div class="cenKlejnotyPustoOpis">Wstaw w notatce blok „Klejnot duchowy” '
+        + '(menu wstawiania w edytorze) i wpisz w nim cenną myśl. '
+        + 'Wszystkie takie bloki ze wszystkich notatek pojawią się tutaj, '
+        + 'z odnośnikiem do notatki i wersetów.</div></div>';
+    } else if(indeks.gotowe){
+      html += '<div class="cenKlejnotyPusto"><div class="cenKlejnotyPustoIko">🔎</div>'
+        + '<div class="cenKlejnotyPustoTyt">Brak klejnotów dla tego wyszukiwania</div>'
+        + '<div class="cenKlejnotyPustoOpis">Spróbuj innej frazy albo wyczyść filtr '
+        + 'etykiety/hasztagu.</div></div>';
+    }
+    return html;
+  }
+  html += '<div class="cenKlejnotySiatka">'
+    + widoczne.map(k=>_klejnotyKartaHtml(k, false)).join("") + '</div>';
+  if(lista.length > widoczne.length){
+    html += '<div class="cenKlejnotyWiecej"><button type="button" class="cenWydBtn"'
+      + ' data-cklejnot-wiecej="1">Pokaż więcej ('
+      + widoczne.length + " z " + lista.length + ")</button></div>";
+  }
+  return html;
+}
+function centrWidokKlejnoty(){
+  const indeks = _klejnotyZbudujIndeks();
+  const lista = _klejnotyPrzefiltrowane();
+  const dnia = indeks.gotowe ? _klejnotyDnia(indeks.lista) : null;
+  /* Filtry: najczęstsze etykiety i hasztagi z klejnotów. */
+  const liczniki = new Map();
+  for(const k of indeks.lista){
+    for(const e of k.etykiety) liczniki.set(e.nazwa, (liczniki.get(e.nazwa) || 0) + 1);
+    for(const h of k.hasztagi) liczniki.set(h, (liczniki.get(h) || 0) + 1);
+  }
+  const filtry = [...liczniki.entries()].sort((a,b)=>b[1]-a[1]).slice(0, 14);
+  const filtrHtml = filtry.length
+    ? '<div class="cenKlejnotyFiltry" role="group" aria-label="Filtr etykiety lub hasztagu">'
+      + filtry.map(([nazwa, ile])=>
+        '<button type="button" class="cenKlejnotChip cenKlejnotChipFiltr'
+        + (_centrKlejnotyFiltr === nazwa ? " on" : "") + '" data-cklejnot-filtr="'
+        + esc(nazwa) + '" aria-pressed="' + (_centrKlejnotyFiltr === nazwa) + '">'
+        + esc(nazwa) + ' <small>' + ile + '</small></button>').join("")
+      + '</div>' : "";
+  return '<section class="cenKlejnotyWidok" aria-label="Klejnoty duchowe ze wszystkich notatek">'
+    + (dnia ? _klejnotyKartaHtml(dnia, true) : "")
+    + '<div class="cenKlejnotyPasek">'
+    + '<label class="cenKlejnotySzukaj"><span aria-hidden="true">🔎</span>'
+    + '<input id="cenKlejnotySzukajInp" type="search" value="' + esc(_centrKlejnotySzukaj || "") + '"'
+    + ' placeholder="Szukaj w klejnotach…" autocomplete="off" aria-label="Szukaj w klejnotach"></label>'
+    + '<div class="cenKlejnotySort" role="group" aria-label="Sortowanie klejnotów">'
+    + '<button type="button" class="cenKlejnotChip cenKlejnotChipFiltr'
+    + (_centrKlejnotySort !== "stare" ? " on" : "") + '" data-cklejnot-sort="nowe">Najnowsze</button>'
+    + '<button type="button" class="cenKlejnotChip cenKlejnotChipFiltr'
+    + (_centrKlejnotySort === "stare" ? " on" : "") + '" data-cklejnot-sort="stare">Najstarsze</button>'
+    + '</div>'
+    + '<span class="cenKlejnotyLicznik">' + indeks.lista.length + " "
+    + centrOdmiana(indeks.lista.length, "klejnot", "klejnoty", "klejnotów")
+    + (lista.length !== indeks.lista.length ? " • pokazano " + lista.length : "")
+    + '</span></div>'
+    + filtrHtml
+    + '<div id="cenKlejnotyWrap">' + _centrKlejnotyListaHtml() + '</div>'
+    + '</section>';
+}
+
+
 /* Rejestr wejsc modulu dla zaczepow w rdzeniu (index.html). */
 window.__modulCentrum = {
   centrWidokCele, renderCentrumWidok, centrWidokStudiumOsobiste,
   centrWidokTematSzczegoly, centrPodstronaProjektow, centrPodstronaKolejki,
   centrOstatnieSekcje, centrPodstronaBezpieczenstwa,
   centrWidokWydarzenia, centrWidokWydarzenie, _wydParsujProgramPdf,
+  centrWidokKlejnoty, _centrKlejnotyListaHtml, _klejnotyZNotatki,
   centrumToggleNotatki, centrumMenuProjektow, centrumNowyProjekt,
   centrumEdytujProjekt, centrumKolorProjektu, centrumUsunProjekt,
   _centrOtworzStoper, _centrPokazModalCelu, _centrPokazKalendarzNawyku
