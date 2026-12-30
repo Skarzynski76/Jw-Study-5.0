@@ -1,3 +1,9 @@
+## 5.0 — 2026-12-30 (Podświetlenie bez rozjeżdżania tekstu — v894)
+
+- **Przyczyna:** element podświetlenia `mark` miał `padding: 1px 3px`, więc każde pokolorowanie dokładało 6 px szerokości (3 px z każdej strony) i przesuwało dalszy tekst w wierszu; przy zaznaczeniu części wyrazu wyraz robił się szerszy o 6 px, a przy zaznaczeniu przez granicę formatowania (osobne segmenty `mark`) przesunięcie rosło do 9 px. Pomiary w Chromium przed poprawką: następny wyraz +6,00 px, szerokość wyrazu przy częściowym zaznaczeniu 78,94 → 84,95 px.
+- **Poprawka:** `mark` bez paddingu i marginesu (`padding:0; margin:0`, zaokrąglenie 2 px, `box-decoration-break:clone` dla podświetleń łamanych między wierszami) — kolor tła i tekstu jak dotychczas, w motywach dzień/noc/OLED/sepia/szałwia i przy własnym kolorze. Tak samo bez paddingu: trafienia wyszukiwania w czytniku (`mark.fsHit`), puls trafienia (`mark.szukajTrafieniePuls`, halo daje cień) oraz style eksportu i druku w `modul-plikow.js`. Format zapisu bez zmian (`mark.hl1`–`hl7`), eksport do JW Library i kopia bez zmian; usunięcie podświetlenia przywraca tekst bez śladu.
+- **Testy:** regresja z nowym testem v894 (brak paddingu w stylach mark/fsHit/pulsu/eksportu); praktyczny Chromium z pomiarami pozycji wyrazów przed/po w czytniku — cały wyraz, część wyrazu bez jednej litery, kilka wyrazów i zaznaczenie przez granicę pogrubienia, dzień/noc 1180 i telefon 390, bez błędów strony.
+
 ## 5.0 — 2026-12-30 (Linki do pieśni 152–163 — v893)
 
 - **Przyczyna:** chip pieśni w programie wydarzenia budował adres finder formułą docid = 1102016800 + numer, z wyjątkiem tylko dla pieśni 160. Sprawdzenie na oficjalnych stronach jw.org (2026-12-30) pokazało ostrą granicę: formuła działa dla pieśni 1–151, a dla 152–159 i 161–163 link nie otwierał żadnej pieśni, tylko polską stronę główną jw.org. Właściwe docid pieśni 152–163 są z serii 11020229xx i zostały zweryfikowane otwarciem linków finder.
