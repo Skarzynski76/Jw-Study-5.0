@@ -2272,7 +2272,7 @@ html[data-theme="dark"] .pill.par{background:rgba(72,192,141,.12);color:var(--ac
 .fsFindBtn:active{
   transform:scale(.92);
 }
-.ncontent mark.fsHit{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
+.ncontent mark.fsHit{background:#ffe58a;color:inherit;border-radius:2px;padding:0}
 .ncontent mark.fsHit.cur{background:#ffb43d;box-shadow:0 0 0 2px rgba(255,180,61,.5)}
 .fsToc{
   max-width:var(--fsMax,760px);
@@ -3613,7 +3613,7 @@ html[data-theme="sepia"] #msgModal .msgBody{color:#5c4d37!important}
   background: var(--sel);
 }
 mark.hl1 { background: var(--hl1); }
-mark { padding: 1px 3px; border-radius: 4px; }
+mark { padding: 0; margin: 0; border-radius: 2px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .qhl { background: #9fd9ff; border-radius: 4px; box-shadow: 0 0 0 1px #6db9e8; }
 #toast {
   position: fixed;
@@ -13247,7 +13247,7 @@ html[data-theme="dark"] .gran-badge.identyczny{background:var(--sel);color:var(-
 #searchSug .sug-footer{ display:flex; justify-content:center; padding:7px; border-top:1px solid var(--border); }
 #searchSug .sug-clear-all{ border:0; background:transparent; color:var(--muted); font-size:11.5px; cursor:pointer; padding:4px 9px; border-radius:7px; }
 #searchSug .sug-clear-all:hover{ color:var(--text); background:var(--sel); }
-mark.szukajTrafieniePuls{ background:#fde047; color:#1c1917; border-radius:4px; padding:2px 5px; box-shadow:0 0 0 5px rgba(250,204,21,0.55), 0 2px 8px rgba(0,0,0,0.18); animation:szukajPulsBlysk 2.5s ease-out forwards; }
+mark.szukajTrafieniePuls{ background:#fde047; color:#1c1917; border-radius:2px; padding:0; box-shadow:0 0 0 5px rgba(250,204,21,0.55), 0 2px 8px rgba(0,0,0,0.18); animation:szukajPulsBlysk 2.5s ease-out forwards; }
 html[data-theme="dark"] mark.szukajTrafieniePuls{ background:#ca8a04; color:#fef08a; box-shadow:0 0 0 5px rgba(234,179,8,0.45), 0 2px 8px rgba(0,0,0,0.35); }
 html[data-theme="oled"] mark.szukajTrafieniePuls{ background:#ca8a04; color:#fef08a; box-shadow:0 0 0 5px rgba(234,179,8,0.45), 0 2px 8px rgba(0,0,0,0.35); }
 
@@ -23980,7 +23980,7 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
 <header id="appHeader">
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v893</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v894</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -24035,13 +24035,13 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
   <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v893)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v894)">
         <img src="icon-192.png" width="44" height="44" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v893</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v894</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v893) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v893</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v894) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v894</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -26499,9 +26499,9 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v893";
+const APP_BUILD = "v894";
 const APP_BUILD_DATE = "2026-12-30";
-const APP_FULL_VERSION = "5.0 (v893)";
+const APP_FULL_VERSION = "5.0 (v894)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -54836,6 +54836,15 @@ function pokazChangelogModal(){
   const bodyEl = document.getElementById("changelogModalBody");
   if(bodyEl){
     bodyEl.innerHTML = `
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v894</span>
+          <span class="cl-ver-date">30 grudnia 2026</span>
+        </div>
+        <ul class="cl-list">
+          <li><b>Podświetlenie bez rozjeżdżania tekstu:</b> zaznaczenie tekstu kolorem w czytniku nie przesuwa już dalszych wyrazów ani nie poszerza wyrazu, gdy zaznaczysz tylko jego część bez jednej litery. Wcześniej kolor dokładał po 3 px z każdej strony zaznaczenia, więc tekst w wierszu się rozjeżdżał. Kolory podświetlenia działają jak dotychczas, w każdym motywie, a usunięcie koloru przywraca tekst bez śladu.</li>
+        </ul>
+      </div>
       <div class="cl-ver-card">
         <div class="cl-ver-head">
           <span class="cl-ver-num">v893</span>

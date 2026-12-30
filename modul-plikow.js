@@ -1715,7 +1715,7 @@ const EXPORT_CSS_BASE = `
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,Helvetica,sans-serif;font-size:10.5pt;line-height:1.65;margin:0 auto;padding:24px 20px;color:#1e293b;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .meta{color:#64748b;font-size:9pt;margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid #e2e8f0}
 p{margin:0 0 0.75em}
-mark{padding:0 2px;border-radius:3px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+mark{padding:0;border-radius:2px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 mark.hl1{background:#ffe97d}mark.hl2{background:#b7e4a7}mark.hl3{background:#a8d5f2}mark.hl4{background:#d9b8f0}
 mark.hl5{background:#f5b0b0}mark.hl6{background:#ffcf8f}mark.hl7{background:#9fe3d5}
 blockquote{margin:14px 18px;padding:10px 16px;border-left:3px solid #2e7a5f;border-radius:6px;background:#f4f8f6;font-style:italic;font-size:9.8pt;line-height:1.58;color:#334155;break-inside:avoid;page-break-inside:avoid}
@@ -1918,7 +1918,7 @@ function printNote(n){
       #jwPrintOnly h1{font-size:18pt!important;line-height:1.25!important;color:#1e5b46!important;border-bottom:2px solid #2e7a5f!important;padding-bottom:6px!important;margin:0 0 6px!important;break-after:avoid;page-break-after:avoid}
       #jwPrintOnly .meta{color:#64748b!important;font-size:9pt!important;margin-bottom:18px!important;padding-bottom:10px!important;border-bottom:1px solid #e2e8f0!important}
       #jwPrintOnly p{margin:0 0 0.75em!important}
-      #jwPrintOnly mark{padding:0 2px!important;border-radius:3px!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+      #jwPrintOnly mark{padding:0!important;border-radius:2px!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
       #jwPrintOnly mark.hl1{background:#ffe97d!important}#jwPrintOnly mark.hl2{background:#b7e4a7!important}#jwPrintOnly mark.hl3{background:#a8d5f2!important}#jwPrintOnly mark.hl4{background:#d9b8f0!important}
       #jwPrintOnly mark.hl5{background:#f5b0b0!important}#jwPrintOnly mark.hl6{background:#ffcf8f!important}#jwPrintOnly mark.hl7{background:#9fe3d5!important}
       #jwPrintOnly blockquote{margin:14px 18px!important;padding:10px 16px!important;border-left:3px solid #2e7a5f!important;border-radius:6px!important;background:#f4f8f6!important;font-style:italic!important;font-size:9.8pt!important;line-height:1.58!important;color:#334155!important;break-inside:avoid;page-break-inside:avoid}
