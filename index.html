@@ -89,6 +89,8 @@
   --c1bg:#1e293b; --c1item:#f8fafc; --c1hover:#334155; --c1active:#8c6f52;
   --c2bg:#334155; --c2item:#f8fafc; --c2hover:#475569; --c2active:#8c6f52;
   --hl1:#ffe97d; --hl2:#b7e4a7; --hl3:#a8d5f2; --hl4:#d9b8f0; --hl5:#f5b0b0; --hl6:#ffcf8f; --hl7:#9fe3d5;
+  --hl1-text:#1e1e20; --hl2-text:#1e1e20; --hl3-text:#1e1e20; --hl4-text:#1e1e20;
+  --hl5-text:#1e1e20; --hl6-text:#1e1e20; --hl7-text:#1e1e20;
   --card-radius:14px;
   --shadow-sm:0 1px 2px rgba(0,0,0,.04);
   --shadow-md:0 4px 14px rgba(0,0,0,.06);
@@ -149,6 +151,42 @@ html[data-reader-theme="sepia"] {
 html[data-reader-theme="sage"] {
   background-color: #eaf1ec;
   color-scheme: light;
+}
+/* v897: kolory podswietlen w nocy i OLED — ciemniejsze, nasycone tla
+   w tych samych odcieniach co w dzien (zolty zostaje zolty, zielony
+   zielony itd.), z tekstem o kontrascie AA. Wczesniej hl2-hl7 mialy
+   style tylko w leniwym style-pliki.css, wiec przed otwarciem sekcji
+   plikow przegladarka malowala je domyslnym zoltym mark. */
+html[data-theme="dark"], html[data-reader-theme="dark"],
+#modalFs[data-reader-theme="dark"], #readPop[data-reader-theme="dark"],
+#dropdown[data-reader-theme="dark"], body.fs-open[data-reader-theme="dark"]{
+  --hl1:#c99a00; --hl2:#4c9a2a; --hl3:#2563a8; --hl4:#9457d6;
+  --hl5:#b23a48; --hl6:#dd7e1f; --hl7:#0ea5a4;
+  --hl1-text:#171200; --hl2-text:#0a1204; --hl3-text:#ffffff; --hl4-text:#ffffff;
+  --hl5-text:#ffffff; --hl6-text:#1c0f00; --hl7-text:#03201e;
+}
+html[data-theme="oled"], html[data-reader-theme="oled"],
+#modalFs[data-reader-theme="oled"], #readPop[data-reader-theme="oled"],
+#dropdown[data-reader-theme="oled"], body.fs-open[data-reader-theme="oled"]{
+  --hl1:#b98a00; --hl2:#4c9a2a; --hl3:#1d5490; --hl4:#7c4dbd;
+  --hl5:#9c2f3e; --hl6:#c96a12; --hl7:#0ea5a4;
+  --hl1-text:#171200; --hl2-text:#000000; --hl3-text:#ffffff; --hl4-text:#ffffff;
+  --hl5-text:#ffffff; --hl6-text:#140a00; --hl7-text:#000000;
+}
+/* jasny czytnik przy nocnej aplikacji wraca do pastelowej palety dziennej */
+#modalFs[data-reader-theme="light"], #readPop[data-reader-theme="light"],
+#dropdown[data-reader-theme="light"], body.fs-open[data-reader-theme="light"],
+html[data-reader-theme="light"],
+#modalFs[data-reader-theme="sepia"], #readPop[data-reader-theme="sepia"],
+#dropdown[data-reader-theme="sepia"], body.fs-open[data-reader-theme="sepia"],
+html[data-reader-theme="sepia"],
+#modalFs[data-reader-theme="sage"], #readPop[data-reader-theme="sage"],
+#dropdown[data-reader-theme="sage"], body.fs-open[data-reader-theme="sage"],
+html[data-reader-theme="sage"]{
+  --hl1:#ffe97d; --hl2:#b7e4a7; --hl3:#a8d5f2; --hl4:#d9b8f0;
+  --hl5:#f5b0b0; --hl6:#ffcf8f; --hl7:#9fe3d5;
+  --hl1-text:#1e1e20; --hl2-text:#1e1e20; --hl3-text:#1e1e20; --hl4-text:#1e1e20;
+  --hl5-text:#1e1e20; --hl6-text:#1e1e20; --hl7-text:#1e1e20;
 }
 html{height:100%;height:var(--appWysokosc, 100dvh);margin:0;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none !important;-webkit-overscroll-behavior:none !important}
 body{height:100%;height:var(--appWysokosc, 100dvh);margin:0;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none !important;-webkit-overscroll-behavior:none !important}
@@ -3612,7 +3650,14 @@ html[data-theme="sepia"] #msgModal .msgBody{color:#5c4d37!important}
 #ebPop label.dd-file-item:hover {
   background: var(--sel);
 }
-mark.hl1 { background: var(--hl1); }
+/* v897: wszystkie kolory podswietlen w rdzeniu, nie w leniwym module plikow */
+mark.hl1 { background: var(--hl1); color: var(--hl1-text); }
+mark.hl2 { background: var(--hl2); color: var(--hl2-text); }
+mark.hl3 { background: var(--hl3); color: var(--hl3-text); }
+mark.hl4 { background: var(--hl4); color: var(--hl4-text); }
+mark.hl5 { background: var(--hl5); color: var(--hl5-text); }
+mark.hl6 { background: var(--hl6); color: var(--hl6-text); }
+mark.hl7 { background: var(--hl7); color: var(--hl7-text); }
 mark { padding: 0; margin: 0; border-radius: 2px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .qhl { background: #9fd9ff; border-radius: 4px; box-shadow: 0 0 0 1px #6db9e8; }
 #toast {
@@ -5218,8 +5263,7 @@ html[data-theme="dark"] #searchSug {
   background: #161e26;
   border-color: rgba(255, 255, 255, 0.1);
 }
-html[data-theme="dark"] mark{
-  color: #1e1e20;
+html[data-theme="dark"] mark, html[data-theme="oled"] mark{
   box-shadow: none;
 }
 html[data-theme="dark"] .qhl{
@@ -24035,7 +24079,7 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
 <header id="appHeader">
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v896</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v897</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -24090,13 +24134,13 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
   <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v896)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v897)">
         <img src="icon-192.png" width="44" height="44" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v896</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v897</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v896) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v896</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v897) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v897</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -26554,9 +26598,9 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v896";
+const APP_BUILD = "v897";
 const APP_BUILD_DATE = "2026-12-30";
-const APP_FULL_VERSION = "5.0 (v896)";
+const APP_FULL_VERSION = "5.0 (v897)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -54895,6 +54939,15 @@ function pokazChangelogModal(){
   const bodyEl = document.getElementById("changelogModalBody");
   if(bodyEl){
     bodyEl.innerHTML = `
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v897</span>
+          <span class="cl-ver-date">30 grudnia 2026</span>
+        </div>
+        <ul class="cl-list">
+          <li><b>Kolory podświetleń w nocnym czytniku:</b> wszystkie siedem kolorów działa już od razu i rozróżnia się w nocy oraz OLED. Wcześniej style kolorów 2–7 mieszkały w pliku ładowanym dopiero przy otwarciu sekcji plików, więc do tego czasu przeglądarka malowała je domyślnym żółtym — w czytniku widać było tylko żółte podkreślenia. Teraz kolory są w rdzeniu aplikacji, a w nocy mają ciemniejsze, nasycone tła w tych samych odcieniach co w dzień, z czytelnym tekstem. Dzień, sepia i szałwia bez zmian; eksport i druk bez zmian.</li>
+        </ul>
+      </div>
       <div class="cl-ver-card">
         <div class="cl-ver-head">
           <span class="cl-ver-num">v896</span>
