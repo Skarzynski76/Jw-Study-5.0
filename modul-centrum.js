@@ -4954,9 +4954,15 @@ function _wydWersetyChipy(wersety, dopisek){
 }
 /* Odnosnik do piesni w JW Library: finder jw.org z docid dokumentu
    spiewnika (na urzadzeniu z JW Library otwiera aplikacje, bez niej
-   strone jw.org). Docid wiekszosci piesni to 1102016800 + numer;
-   znany wyjatek z realnego odnosnika: piesn 160. */
-const _WYD_PIESN_DOCID_WYJATKI = { 160: 1102022960 };
+   strone jw.org). Docid piesni 1-151 to 1102016800 + numer;
+   piesni 152-163 maja docid z serii 11020229xx (sprawdzone na
+   oficjalnych stronach piesni 2026-12-30; formula dla nich
+   otwierala strone glowna jw.org zamiast piesni). */
+const _WYD_PIESN_DOCID_WYJATKI = {
+  152: 1102022952, 153: 1102022953, 154: 1102022954, 155: 1102022955,
+  156: 1102022956, 157: 1102022957, 158: 1102022958, 159: 1102022959,
+  160: 1102022960, 161: 1102022961, 162: 1102022962, 163: 1102022963
+};
 function _wydPiesnUrl(nr){
   const n = parseInt(nr, 10);
   if(!n || n < 1 || n > 999) return null;

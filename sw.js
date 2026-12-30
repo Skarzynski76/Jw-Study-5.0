@@ -1,6 +1,6 @@
 /* JW Study — Service Worker (Obsługa trybu offline) */
 const CACHE_PREFIX = 'jwstudy-' + encodeURIComponent(self.registration.scope) + '-';
-const BUILD = 'v892';
+const BUILD = 'v893';
 const CACHE = CACHE_PREFIX + BUILD;
 
 /* v865 (ciężki start): w precache zostaje tylko to, co potrzebne do
@@ -31,24 +31,24 @@ const OPTIONAL = [
   /* v866-v886: moduly i style sekcji importu/eksportu/kopii, map i historii wersji,
      synchronizacji, planow czytania, celow/nawykow i statystyk Centrum,
      narzedzi obrazow i kolorowania oraz silnik eksportu dokumentow.
-     Adres z wersja (?v=v892) sprawia, ze po aktualizacji stary modul nie przenosi
+     Adres z wersja (?v=v893) sprawia, ze po aktualizacji stary modul nie przenosi
      sie ze starego cache — pierwsze uzycie pobiera nowy. Dane planu
      „Zycie i sluzba Jezusa” i planow „Biblia chronologicznie” bez wersji:
      po aktualizacji przenosza sie ze starego cache, wiec offline dziala
      od razu; przy pierwszym uzyciu pobieraja sie raz i zostaja w cache. */
-  './modul-plikow.js?v=v892',
-  './export-engine.js?v=v892',
-  './modul-map.js?v=v892',
-  './modul-sync.js?v=v892',
-  './modul-planow.js?v=v892',
-  './modul-centrum.js?v=v892',
-  './modul-obrazow.js?v=v892',
-  './style-centrum.css?v=v892',
-  './style-plany.css?v=v892',
-  './style-sync.css?v=v892',
-  './style-pliki.css?v=v892',
-  './style-mapy.css?v=v892',
-  './style-obrazy.css?v=v892',
+  './modul-plikow.js?v=v893',
+  './export-engine.js?v=v893',
+  './modul-map.js?v=v893',
+  './modul-sync.js?v=v893',
+  './modul-planow.js?v=v893',
+  './modul-centrum.js?v=v893',
+  './modul-obrazow.js?v=v893',
+  './style-centrum.css?v=v893',
+  './style-plany.css?v=v893',
+  './style-sync.css?v=v893',
+  './style-pliki.css?v=v893',
+  './style-mapy.css?v=v893',
+  './style-obrazy.css?v=v893',
   './jesus-plan-data.js',
   './plan-chrono-data.js',
   './public/audio/las-ambient.mp3',
