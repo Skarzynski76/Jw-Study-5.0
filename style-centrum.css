@@ -6106,3 +6106,52 @@ html[data-theme="dark"] .cenKlejnotNag,html[data-theme="oled"] .cenKlejnotNag{co
   .cenKlejnotySiatka{grid-template-columns:1fr}
   .cenKlejnotyLicznik{width:100%}
 }
+
+/* v896: pakiet 1 "telefon 390 px" — cele/nawyki, kalendarz nawyku,
+   Klejnoty, wydarzenie. Tylko uklad przy <=640 px; tablet bez zmian. */
+@media (max-width:640px){
+  /* akcje naglowka celow: zawijane, nic uciete przy krawedzi */
+  .cenCeleWidok .cenNaglAkcje{flex-wrap:wrap;overflow-x:visible;max-width:100%}
+  .cenCeleWidok .cenSubPodtytul{display:block}
+  /* chipy kategorii: zawijane w wierszach */
+  .cenCeleWidok>div:has(>.btn[data-cel-cat]){flex-wrap:wrap !important;
+    overflow-x:visible !important;max-width:100%}
+  /* przeglad tygodnia: nazwa na cala szerokosc (do dwoch linii),
+     kropki PN-ND w rzedzie pod nia, wszystkie widoczne */
+  .cenCeleWidok .cenWeekMatrixTable tr{flex-wrap:wrap;row-gap:2px}
+  .cenCeleWidok .cenWeekMatrixTable td:first-child{flex:1 1 100%;order:1}
+  .cenCeleWidok .cenWeekMatrixTable td:last-child{display:block;order:2;
+    flex:0 0 auto;margin-left:auto}
+  .cenCeleWidok .cenWeekMatrixTable td:not(:first-child):not(:last-child):not([colspan]){
+    order:3;margin-left:0}
+  .cenCeleWidok .cenWeekMatrixTable td[colspan]{order:4;flex:1 1 100%}
+  .cenCeleWidok .cenWeekMatrixName{align-items:flex-start}
+  .cenCeleWidok .cenWeekMatrixNameTxt{white-space:normal;overflow:visible;
+    text-overflow:clip;overflow-wrap:break-word;line-height:1.3}
+  /* kalendarz nawyku: pasek miesiaca zawijany, komorki min. 40 px */
+  #modalCelKalendarz .cenGoalBody{max-width:100%;box-sizing:border-box}
+  #modalCelKalBody{max-width:100%;box-sizing:border-box;overflow-x:hidden}
+  .cenCelKalMiesBar{flex-wrap:wrap;gap:8px}
+  .cenCelKalMiesBar .btn{min-height:40px}
+  .cenCelKalMiesTyt{flex:1 1 auto;text-align:center;min-width:0}
+  .cenCelKalGrid{gap:4px}
+  .cenKalCelCell{min-height:40px;min-width:0}
+  .cenCelKalStatsGrid{grid-template-columns:1fr 1fr}
+  /* Klejnoty: zrodlo zawijane zamiast wielokropka */
+  .cenKlejnotZrodlo{white-space:normal;overflow:visible;text-overflow:clip;
+    overflow-wrap:break-word;line-height:1.35}
+  /* program wydarzenia: naglowek zawijany jak inne widoki */
+  .cenOknoWidok:has(.cenWydUklad) .cenSubTytul,
+  .cenOknoWidok:has(.cenWydUklad) .cenSubPodtytul{white-space:normal;
+    overflow:visible;text-overflow:clip}
+
+  /* v896 runda 2 */
+  .cenCzT{white-space:normal;overflow:visible;text-overflow:clip;
+    overflow-wrap:break-word;line-height:1.3}
+  .cenCelPrimaryBtn.done{white-space:normal;text-overflow:clip;
+    line-height:1.25;padding-top:6px;padding-bottom:6px}
+
+  .cenProjNazwa,.cenProjSnippetItem{white-space:normal;overflow:visible;
+    text-overflow:clip;overflow-wrap:break-word;line-height:1.35}
+  .cenProjHeroCard{max-width:100%;box-sizing:border-box}
+}

@@ -2119,3 +2119,13 @@ html[data-theme="oled"] .plan-rem-active-plan-badge{
   .cenFruitPlanBanner{padding:14px;gap:10px}
   .cenFruitPlanBannerLewo{gap:10px;align-items:flex-start}
 }
+
+/* v896: pakiet 1 "telefon 390 px" — plany czytania. Tylko uklad
+   przy <=640 px; tablet bez zmian. */
+@media (max-width:640px){
+  .cenSciezkaTrack{max-width:100%;box-sizing:border-box}
+  .cenSciezkaTrackItems{grid-template-columns:repeat(4,minmax(0,1fr));max-width:100%;
+    box-sizing:border-box}
+  .cenZadanieLewo{min-width:0;flex:1 1 auto;overflow-wrap:break-word}
+  .cenSubHeaderLewo{min-width:0}
+}
