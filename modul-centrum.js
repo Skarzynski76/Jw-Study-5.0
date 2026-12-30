@@ -882,7 +882,16 @@ function _centrPokazKalendarzNawyku(celId, year, month){
     }
   }
 
+  /* v900: kalendarz nie ma pol tekstowych, wiec pomiar klawiatury z
+     poprzedniego ekranu nie moze zmniejszac okna (na iPadzie zawyzone
+     --kb splaszczalo modal do linii na srodku rozmytego tla). */
+  document.documentElement.style.setProperty("--kb", "0px");
+  document.documentElement.classList.remove("kb-open", "kb-hw-bar");
   openModal("modalCelKalendarz");
+  const pudloKal = modal.querySelector(".cenGoalModal");
+  if(pudloKal && pudloKal.getBoundingClientRect().height < 240){
+    pudloKal.style.setProperty("height", "min(calc(100dvh - 20px), 980px)", "important");
+  }
 }
 
 function _centrPrzelaczDzienWKalendarzu(celId, dateStr, ev){
@@ -1083,7 +1092,7 @@ function _centrKartaCeluHtml(c){
         + '<button type="button" class="cenCelSecBtn" data-cel-kalendarz="' + c.id + '" title="Kalendarz nawyku: widok miesiąca i roku" aria-label="Kalendarz nawyku: widok miesiąca i roku">📅</button>';
     } else {
       footerBtnHtml = '<button type="button" class="cenCelPrimaryBtn' + (isTodayDone ? ' done' : '') + '" data-cel-habit-day="' + c.id + '" data-date="' + todayStr + '" style="--cel-color:' + color + ';" title="' + (isTodayDone ? 'Dzisiaj wykonano — kliknij, by cofnąć' : 'Kliknij, aby zaliczyć dzisiejszy dzień') + '">'
-        + (isTodayDone ? '✓ Dzisiaj wykonano' : 'Wykonaj dziś')
+        + (isTodayDone ? '✓ Wykonano dziś' : 'Wykonaj dziś')
         + '</button>'
         + '<button type="button" class="cenCelSecBtn' + (isTimerActive ? ' cenCelTimerActive' : '') + '" data-cel-timer="' + c.id + '" data-cel-stoper="' + c.id + '" title="Otwórz stoper / minutnik sesji">' + timerLabel + '</button>'
         + '<button type="button" class="cenCelSecBtn" data-cel-kalendarz="' + c.id + '" title="Kalendarz nawyku: widok miesiąca i roku" aria-label="Kalendarz nawyku: widok miesiąca i roku">📅</button>';

@@ -6976,7 +6976,7 @@ html[data-theme="dark"] #modalFs[data-reader-theme="app"] .fsmodal{ background:#
   #modalNew .col-book{ flex:1 1 100%; }
   #modalNew .nn-ref .row > div{ flex:1 1 80px; min-width:80px; }
 }
-.overlay{ padding-bottom:calc(var(--sp-4) + var(--kb, 0px)); }
+.overlay{ padding-bottom:calc(var(--sp-4) + min(var(--kb, 0px), 45dvh)); } /* v900 */
 .modal{ max-height:calc(min(88vh, 900px) - var(--kb, 0px)); }
 #modalFs .fsmodal{ padding-bottom:calc(14px + env(safe-area-inset-bottom,0px) + var(--kb, 0px)) !important; }
 html.kb-open #modalFs .fsmodal{ padding-bottom:calc(320px + var(--kb, 0px)) !important; scroll-padding-bottom:calc(140px + var(--kb, 0px)) !important; }
@@ -20379,7 +20379,7 @@ body.iphone-standalone #modernSidebar{
 .modal:not(.fsmodal):not(.nn-modal) {
   width: min(540px, calc(100vw - 16px)) !important;
   max-width: calc(100vw - 16px) !important;
-  max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 20px - var(--kb, 0px)) !important;
+  max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 20px - min(var(--kb, 0px), 45dvh)) !important; /* v900: --kb z limitem, modal nie moze zniknac */
   box-sizing: border-box !important;
   background: var(--panel) !important;
   -webkit-backdrop-filter: none !important;
@@ -24086,7 +24086,7 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
 <header id="appHeader">
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v899</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v900</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -24141,13 +24141,13 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
   <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v899)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v900)">
         <img src="icon-192.png" width="44" height="44" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v899</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v900</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v899) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v899</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v900) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v900</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -26605,9 +26605,9 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v899";
+const APP_BUILD = "v900";
 const APP_BUILD_DATE = "2026-12-30";
-const APP_FULL_VERSION = "5.0 (v899)";
+const APP_FULL_VERSION = "5.0 (v900)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -44148,8 +44148,8 @@ function openModal(id){
   syncModalScrollLock();
   const cel = okno.querySelector("[autofocus], input:not([type=hidden]):not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled]):not([data-zamknij]):not(.exp-close-btn), button:not([disabled]), [tabindex]:not([tabindex='-1'])");
   if(cel){
-    try{ cel.focus(); }catch(e){}
-    setTimeout(()=>{ try{ cel.focus(); }catch(e){} }, 40);
+    try{ cel.focus({preventScroll:true}); }catch(e){ try{ cel.focus(); }catch(e2){} }
+    setTimeout(()=>{ try{ cel.focus({preventScroll:true}); }catch(e){} }, 40);
   }
 }
 
@@ -46928,6 +46928,12 @@ function kbWysokosc(){
   // Gdy użytkownik pisze w polu, pasek skrótów klawiatury zewnętrznej (~44-70px)
   // zabiera miejsce u dołu ekranu. Bez aktywnego pola ignorujemy zmiany < 80px (pasek Safari).
   const prog = wPolu ? 32 : 80;
+  /* v900: klawiatura nie zajmuje wiekszosci ekranu. Roznica bliska calej
+     wysokosci okna to anomalia visualViewport (powrot ze Split View, zoom,
+     zmiana rozmiaru), a nie klawiatura — zapisana w --kb splaszczala modal
+     kalendarza nawyku do cienkiej linii na srodku ekranu (zgloszenie
+     Grzegorza z iPada, 2026-12-30: rozmyte tlo i nic wiecej). */
+  if(zajete > window.innerHeight * 0.65) return 0;
   return zajete > prog ? Math.round(zajete) : 0;
 }
 let _kbOstatnia = -1;
@@ -55001,6 +55007,16 @@ function pokazChangelogModal(){
   const bodyEl = document.getElementById("changelogModalBody");
   if(bodyEl){
     bodyEl.innerHTML = `
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v900</span>
+          <span class="cl-ver-date">30 grudnia 2026</span>
+        </div>
+        <ul class="cl-list">
+          <li><b>Kalendarz nawyku znów się otwiera:</b> po kliknięciu 📅 pod kartą nawyku ekran robił się rozmyty i nic się nie pokazywało. Przyczyna: zawyżony pomiar klawiatury ekranowej odejmował się od wysokości okna i spłaszczał je do cienkiej linii. Pomiar ma teraz limit, a kalendarz otwiera się z pełną wysokością, w widoku miesiąca i roku.</li>
+          <li><b>Mniejsze karty celów i nawyków:</b> karty są o około 30% niższe, więc więcej celów mieści się na ekranie. Przycisk wykonania jest mniejszy („✓ Wykonano dziś”) i wszystkie przyciski stopki — wykonanie, stoper, kalendarz i menu ••• — stoją w jednym rzędzie na iPadzie i telefonie.</li>
+        </ul>
+      </div>
       <div class="cl-ver-card">
         <div class="cl-ver-head">
           <span class="cl-ver-num">v899</span>
