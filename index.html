@@ -23970,6 +23970,61 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
 /* Placeholder tytulu czytelny w kazdym motywie (bez przygaszania
    opacity, ktore obnizalo kontrast ponizej AA). */
 #nnTitle::placeholder{color:var(--muted);opacity:1}
+
+/* v896: pakiet 1 "telefon 390 px" — tylko uklad przy waskich ekranach.
+   Pomiar v895 przy 390x844: naglowki widokow ucinane do 171-201 px,
+   zakladki/chipy w przewijanych wierszach bez wskazowki, toast-blad
+   jako owal 240x129 px, siatki Projektow/Ostatnich szersze od widoku.
+   Tablet i dzielony ekran bez zmian. */
+@media (max-width:640px){
+  /* naglowek widoku Centrum: akcje pod tytulem, tytul i podtytul
+     zawijane do dwoch linii zamiast wielokropka */
+  .cenSubHeader{flex-wrap:wrap;gap:8px}
+  .cenSubHeaderLewo{flex:1 1 100%;min-width:0}
+  .cenSubTytulBox{flex:1 1 auto;min-width:0}
+  .cenSubTytul,.cenSubPodtytul{white-space:normal;overflow:visible;
+    text-overflow:clip;overflow-wrap:break-word}
+  .cenSubPodtytul{line-height:1.35}
+  .cenNaglAkcje{flex:1 1 100%;flex-wrap:wrap;gap:8px}
+  .cenNaglAkcje .btn{min-height:40px}
+  /* zakladki: zawijane w wierszach, nie chowane poza krawedzia */
+  .cenTabsRow{flex-wrap:wrap;width:auto;max-width:100%;overflow-x:visible}
+  .cenTabBtn{min-height:40px}
+  /* toast: prostokatna karta mieszczaca sie w ekranie */
+  #toast{left:12px;right:12px;max-width:none;min-width:0;
+    border-radius:16px;padding:12px 16px;text-align:left;
+    justify-content:flex-start;transform:translateY(20px) scale(.98)}
+  #toast.show{transform:translateY(0) scale(1)}
+  #toast .t-txt{flex:1 1 auto;min-width:0;line-height:1.45;
+    overflow-wrap:break-word}
+  /* przewijane wiersze: zanikanie prawej krawedzi jako wskazowka */
+  #quickFilters{
+    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);
+    mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+  /* wyszukiwarka naglowka: caly placeholder widoczny */
+  header .searchWrap,header .search-box{flex:1 1 auto;min-width:0}
+  /* siatki Projektow i Ostatnich: jedna kolumna w widoku */
+  .cenProjStatsRow{grid-template-columns:1fr 1fr}
+  .cenProjGrid{grid-template-columns:1fr}
+  #centrum .cenSiatkaTrio{grid-template-columns:1fr}
+  .cenCentrumShell,.cenCentrumMain,.cenOknoWidok{min-width:0;max-width:100%}
+  /* odznaka wersji przy menu mobilnym nie wychodzi poza przycisk */
+  #btnMobileMenu{overflow:hidden}
+  .mobile-menu-ver-badge{max-width:100%;overflow:hidden}
+
+  /* v896 runda 2: karty siatek nie rozciagaja widoku (min-content) */
+  .cenProjGrid>*{min-width:0;max-width:100%}
+  .cenProjCard{min-width:0}
+  #centrum .cenSiatkaTrio>*{min-width:0;max-width:100%}
+  #centrum .cenSiatkaTrio .cenKarta{min-width:0}
+  #centrum .cenSiatkaTrio .cenPoz{width:100%;max-width:100%;
+    box-sizing:border-box;min-width:0}
+  .cenUserHeroLeft{flex:1 1 100%}
+  .cenUserPromptForm{flex-wrap:wrap;max-width:100%}
+
+  #centrum .cenSiatkaTrio .cenKarta{overflow:hidden}
+  .cenPlanGrid>*{min-width:0}
+}
 </style>
 
 </head>
@@ -23980,7 +24035,7 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
 <header id="appHeader">
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v895</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v896</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -24035,13 +24090,13 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
   <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v895)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v896)">
         <img src="icon-192.png" width="44" height="44" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v895</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v896</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v895) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v895</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v896) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v896</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -26499,9 +26554,9 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v895";
+const APP_BUILD = "v896";
 const APP_BUILD_DATE = "2026-12-30";
-const APP_FULL_VERSION = "5.0 (v895)";
+const APP_FULL_VERSION = "5.0 (v896)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -43878,7 +43933,7 @@ function toast(msg, typ){
   t._h = setTimeout(()=>{
     t.classList.remove("show");
     document.body.classList.remove("toast-on-grid");
-  }, typ==="err" ? 5200 : 2600);
+  }, Math.min(9000, Math.max(typ==="err" ? 5200 : 2600, String(msg||"").length * 55)));
 }
 function toastOk(msg){ toast(msg, "ok"); }
 function toastErr(msg){ toast(msg, "err"); }
@@ -54842,6 +54897,15 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
+          <span class="cl-ver-num">v896</span>
+          <span class="cl-ver-date">30 grudnia 2026</span>
+        </div>
+        <ul class="cl-list">
+          <li><b>Telefon 390 px:</b> na telefonie nic nie wychodzi już poza ekran. Przegląd tygodnia nawyków pokazuje nazwę nawyku w dwóch liniach i wszystkie kropki PN–ND pod nią, kalendarz nawyku mieści się w oknie (przyciski Poprzedni/Bieżący/Następny zawijają się, komórki dni mają co najmniej 40 px), zakładki i chipy kategorii zawijają się zamiast chować poza krawędzią, a przewijane wiersze filtrów mają zanikanie krawędzi jako wskazówkę przewijania. Nagłówki widoków i dnia planu zawijają tytuł i podtytuł zamiast ucinać je wielokropkiem, długi komunikat błędu jest prostokątną kartą mieszczącą się w ekranie i pokazuje się dłużej, a karty Projektów i Ostatnich nie rozciągają widoku poza ekran. Tablet i dzielony ekran bez zmian; dane, synchronizacja i funkcje bez zmian.</li>
+        </ul>
+      </div>
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
           <span class="cl-ver-num">v895</span>
           <span class="cl-ver-date">30 grudnia 2026</span>
         </div>
@@ -58742,7 +58806,7 @@ if($("centrum")){
       return;
     }
 
-    // Klejnoty calej bazy (v895): filtr, sortowanie, wiecej, otwarcie bloku
+    // Klejnoty calej bazy (v896): filtr, sortowanie, wiecej, otwarcie bloku
     const klejFiltrBtn = ev.target.closest("[data-cklejnot-filtr]");
     if(klejFiltrBtn){
       const f = klejFiltrBtn.dataset.cklejnotFiltr || "";
