@@ -1,3 +1,9 @@
+## 5.0 — 2026-12-30 (Linki do pieśni 152–163 — v893)
+
+- **Przyczyna:** chip pieśni w programie wydarzenia budował adres finder formułą docid = 1102016800 + numer, z wyjątkiem tylko dla pieśni 160. Sprawdzenie na oficjalnych stronach jw.org (2026-12-30) pokazało ostrą granicę: formuła działa dla pieśni 1–151, a dla 152–159 i 161–163 link nie otwierał żadnej pieśni, tylko polską stronę główną jw.org. Właściwe docid pieśni 152–163 są z serii 11020229xx i zostały zweryfikowane otwarciem linków finder.
+- **Poprawka:** w `_WYD_PIESN_DOCID_WYJATKI` (`modul-centrum.js`) dopisane wyjątki dla pieśni 152–163 (152→1102022952 … 163→1102022963; 160 już była). Formuła dla pieśni 1–151 bez zmian. Nic więcej nie zmieniono: import PDF, widok B, chipy pieśni między punktami, dane i synchronizacja bez zmian.
+- **Testy:** regresja z nowym testem v893 (docid pieśni 1, 151, 152, 160 i 163 oraz chip pieśni w programie); praktyczny Chromium — chipy pieśni 152 i 163 w programie wydarzenia otwierają finder z właściwym docid, bez błędów strony.
+
 ## 5.0 — 2026-12-29 (Import bez okna roboczego i sympozjum — v892)
 
 - **Przyczyna:** po imporcie prawdziwego programu zgromadzenia szkic był ogromnym formularzem pól (nazwa, rodzaj, daty, miejsce i przy każdym punkcie godzina/tytuł/mówca/wersety oraz „Usuń”), przycisk utworzenia był dopiero na dole po przewinięciu, nie było widać, gdzie robić notatki z przemówienia, a części sympozjum (punkty • pod nagłówkiem „Sympozjum: …”) trafiały do pola pytań zamiast być osobnymi punktami. Do tego bloki „Klejnot duchowy” i „Wniosek” w oknie punktu miały to samo miętowe tło.
