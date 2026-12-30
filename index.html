@@ -12606,20 +12606,11 @@ body.fs-open #msgModal{ z-index:100200 !important; }
   flex:0 0 auto;
   border-radius:12px;
 }
+/* v899: przycisk wiecej to same trzy kropki, bez napisu, na koncu paska */
 #fsWrap .ntools .more-btn{
   width:auto;
-  padding-left:12px;
-  padding-right:13px;
-  gap:6px;
-  color:#fff;
-  background:var(--accent);
-  border-color:var(--accent);
-  font-weight:700;
-}
-#fsWrap .ntools .more-btn::after{
-  content:"Więcej";
-  font-size:calc(12px * var(--uiw, 1));
-  line-height:1;
+  padding-left:7px;
+  padding-right:7px;
 }
 #fsWrap .ntools .more-btn .ic{ color:currentColor; }
 body.fs-open #dropdown{
@@ -12841,14 +12832,9 @@ html:not(.kb-open) #fsWrap .ncard.editing .ncontent{ padding-bottom: max(160px, 
   height:18px;
 }
 #fsWrap .ncard:not(.editing) .ntools .more-btn{
-  padding-left:11px;
-  padding-right:12px;
-  color:var(--text);
-  background:var(--panel);
-  border-color:var(--border);
-  box-shadow:0 1px 3px rgba(18,30,24,.06);
+  padding-left:7px;
+  padding-right:7px;
 }
-#fsWrap .ncard:not(.editing) .ntools .more-btn::after{ color:inherit; }
 #fsWrap .ncard.showtags:not(.editing) .ntools{
   left:50%; right:auto; bottom:calc(8px + env(safe-area-inset-bottom,0px));
   transform:translateX(-50%);
@@ -14117,6 +14103,19 @@ blockquote.callout-werset{
 .fsBcItem{color:var(--muted);transition:color .15s ease}
 .fsBcSep{color:color-mix(in srgb,var(--border) 80%,var(--muted));font-size:11px}
 .fsBcCur{color:var(--accent);font-weight:650}
+
+/* v899: wariant A naglowka czytnika — jeden waski zwijany wiersz pod
+   tytulem (40 px, wezszy niz makieta), metadane i przyciski w panelu. */
+.fsSzczegolyBtn{display:flex;align-items:center;gap:10px;width:100%;height:40px;min-height:40px;margin:2px 0 4px;padding:0 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--border) 70%,transparent);background:color-mix(in srgb,var(--panel) 82%,transparent);color:var(--text);font:inherit;font-size:13px;font-weight:650;line-height:1;cursor:pointer;text-align:left}
+.fsSzczegolyBtn:hover{border-color:color-mix(in srgb,var(--accent) 35%,transparent)}
+.fsSzczegolyMeta{color:var(--muted);font-weight:500;font-size:12.5px;white-space:nowrap}
+.fsSzczegolyChevron{margin-left:auto;color:var(--accent);font-size:15px;line-height:1;transition:transform .18s ease}
+.fsSzczegolyBtn[aria-expanded="true"] .fsSzczegolyChevron{transform:rotate(180deg)}
+.fsSzczegolyPanel{margin:6px 0 8px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--border) 70%,transparent);border-radius:16px;background:color-mix(in srgb,var(--panel) 70%,transparent)}
+.fsSzczegolyPanel[hidden]{display:none!important}
+.fsSzczegolyPanel .fsHeroRibbon{margin-top:0}
+#modalFs .fsSzczegolyPanel .fsBar{margin:8px 0 0!important;padding:0!important;max-width:none!important}
+#fsWrap .ncard.editing .fsSzczegolyBtn,#fsWrap .ncard.editing .fsSzczegolyPanel{display:none!important}
 .fsHeroRibbon{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:6px;width:100%;max-width:var(--fsMax,960px)}
 .fs-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:550;letter-spacing:-.01em;text-decoration:none;transition:all .15s ease;line-height:1.3}
 .fs-badge-verse{background:color-mix(in srgb,#f59e0b 14%,var(--panel));color:#b45309;border:1px solid color-mix(in srgb,#f59e0b 35%,transparent);font-weight:650;cursor:pointer}
@@ -24087,7 +24086,7 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
 <header id="appHeader">
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v898</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v899</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -24142,13 +24141,13 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
   <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v898)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v899)">
         <img src="icon-192.png" width="44" height="44" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v898</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v899</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v898) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v898</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v899) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v899</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -26606,9 +26605,9 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v898";
+const APP_BUILD = "v899";
 const APP_BUILD_DATE = "2026-12-30";
-const APP_FULL_VERSION = "5.0 (v898)";
+const APP_FULL_VERSION = "5.0 (v899)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -35800,6 +35799,10 @@ function renderFs(){
   }
   const moreBtn = card.querySelector('.more-btn, [data-act="more"]');
   if(moreBtn){
+    /* v899: trzy kropki na samym koncu dolnego paska, po Aa, bez napisu */
+    moreBtn.setAttribute("aria-label","Więcej");
+    moreBtn.title = "Więcej";
+    if(br) br.appendChild(moreBtn);
     const otworz = e=>{
       e.preventDefault();
       e.stopPropagation();
@@ -35837,7 +35840,31 @@ function renderFs(){
       <button type="button" class="fsBarBtn" data-fsb="print" title="Drukuj notatkę lub zapisz jako PDF">${ICO.printer} Drukuj</button>
       <button type="button" class="fsBarBtn" data-fsb="top" title="Przewiń na początek notatki">↑ Góra</button>
       <button type="button" class="fsBarBtn" data-fsb="bottom" title="Przewiń na koniec notatki">↓ Dół</button>`;
-    card.insertBefore(bar, cont);
+    /* v899: wariant A — jeden waski zwijany wiersz pod tytulem; wstazka
+       metadanych i pasek przyciskow mieszkaja w panelu pod wierszem.
+       Domyslnie zwiniety, stan zapamietany. Panele Spis/Znajdz/Zakladki
+       zostaja poza panelem, wiec otwieraja sie takze przy zwinietym. */
+    const szczegolyOpen = (()=>{ try{ return localStorage.getItem(KP+"FsSzczegoly")==="1"; }catch(e){ return false; } })();
+    const szBtn = document.createElement("button");
+    szBtn.type = "button"; szBtn.className = "fsSzczegolyBtn";
+    szBtn.setAttribute("aria-expanded", szczegolyOpen ? "true" : "false");
+    szBtn.innerHTML = `<span>Szczegóły i narzędzia</span><span class="fsSzczegolyMeta">${st.words} słów · <span class="fsSzczegolyPct">0%</span></span><span class="fsSzczegolyChevron" aria-hidden="true">⌄</span>`;
+    const szPanel = document.createElement("div");
+    szPanel.className = "fsSzczegolyPanel";
+    szPanel.hidden = !szczegolyOpen;
+    const ribbonEl = card.querySelector(".fsHeroRibbon");
+    if(ribbonEl) szPanel.appendChild(ribbonEl);
+    szPanel.appendChild(bar);
+    const nhEl = card.querySelector(".nhead");
+    if(nhEl){ nhEl.appendChild(szBtn); nhEl.appendChild(szPanel); }
+    else { card.insertBefore(szBtn, cont); card.insertBefore(szPanel, cont); }
+    szBtn.addEventListener("click", ()=>{
+      const open = szPanel.hidden;
+      szPanel.hidden = !open;
+      szBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      try{ lsSet(KP+"FsSzczegoly", open ? "1" : "0"); }catch(e){}
+      if(typeof zmierzNhead === "function") zmierzNhead();
+    });
     // panel wyszukiwania w notatce
     const fbox = document.createElement("div"); fbox.className="fsFind"; fbox.style.display="none";
     fbox.innerHTML = `<input type="search" class="fsFindInp" placeholder="Szukaj w tej notatce…" autocomplete="off">
@@ -36573,6 +36600,7 @@ function updateFsProgress(){
     const procent=Math.round(zaokr*100);
     p.setAttribute("aria-valuenow",String(procent));
     const lbl=document.querySelector("#fsWrap .fsPct"); if(lbl) lbl.textContent=procent+"%";
+    const lbl2=document.querySelector("#fsWrap .fsSzczegolyPct"); if(lbl2) lbl2.textContent=procent+"%";
   });
 }
 let wakeLock=null;
@@ -54973,6 +55001,15 @@ function pokazChangelogModal(){
   const bodyEl = document.getElementById("changelogModalBody");
   if(bodyEl){
     bodyEl.innerHTML = `
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v899</span>
+          <span class="cl-ver-date">30 grudnia 2026</span>
+        </div>
+        <ul class="cl-list">
+          <li><b>Węższy nagłówek czytnika:</b> pod tytułem notatki jest teraz jeden wąski wiersz „Szczegóły i narzędzia” z liczbą słów i postępem czytania. Dotknięcie rozwija werset, datę i przyciski (Spis, Znajdź, Zakładki, Mapa myśli, Kopiuj, Drukuj, Góra, Dół), a treść zaczyna się od razu pod tytułem. Czytnik pamięta, czy wiersz był rozwinięty. W dolnym pasku przycisk „Więcej” to same trzy kropki na samym końcu paska, po Aa, bez napisu.</li>
+        </ul>
+      </div>
       <div class="cl-ver-card">
         <div class="cl-ver-head">
           <span class="cl-ver-num">v898</span>
