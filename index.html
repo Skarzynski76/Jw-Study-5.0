@@ -2131,6 +2131,14 @@ html[data-theme="dark"] .pill.par{background:rgba(72,192,141,.12);color:var(--ac
 #fsWrap .nhead{position:static;padding-right:clamp(4px, 2vw, 20px);border-radius:0;background:transparent;border-bottom:0}
 #fsWrap{min-height:0}
 #fsWrap .ncontent{font-size:var(--fsNoteFs, calc(var(--noteFs,14px) + 3px));line-height:1.7;flex:1 0 auto}
+/* v898: wlasna wysokosc karty (pole wys) dotyczy TYLKO listy. Czytnik
+   uzywa tej samej karty (noteCard), wiec inline max-height, wewnetrzne
+   przewijanie i maska przygaszania przechodzily do czytnika i ucinaly
+   tresc notatki z ustawiona wysokoscia (zgloszenie z iPhone'a: widac
+   bylo tylko fragment, powiazane nad reszta tresci, postep 100%).
+   W czytniku tresc jest zawsze w calosci, przewija ja .fsmodal. */
+#fsWrap .ncontent{max-height:none!important;overflow:visible!important;
+  -webkit-mask-image:none!important;mask-image:none!important}
 #fsWrap .ntools{margin-top:auto}
 #fsWrap .ntitle{font-size:calc(var(--fsNoteFs, calc(var(--noteFs,14px) + 3px)) + 3px)}
 #fsWrap .ncontent h1{font-size:calc(var(--fsNoteFs, calc(var(--noteFs,14px) + 3px)) + 8px)}
@@ -24079,7 +24087,7 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
 <header id="appHeader">
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v897</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v898</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -24134,13 +24142,13 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
   <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v897)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v898)">
         <img src="icon-192.png" width="44" height="44" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v897</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v898</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v897) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v897</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v898) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v898</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -26598,9 +26606,9 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v897";
+const APP_BUILD = "v898";
 const APP_BUILD_DATE = "2026-12-30";
-const APP_FULL_VERSION = "5.0 (v897)";
+const APP_FULL_VERSION = "5.0 (v898)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -35623,6 +35631,12 @@ function renderFs(){
   const w = $("fsWrap");
   w.innerHTML = "";
   const card = noteCard(n);
+  /* v898: wysokosc karty z listy (n.wys) nie obowiazuje w czytniku —
+     noteCard naklada ja inline na .ncontent, wiec zdejmujemy ja tutaj.
+     Zapisana wysokosc zostaje przy notatce i dziala dalej na liscie. */
+  card.classList.remove("wlasnaWys","pelnaWys");
+  const _fsCont = card.querySelector(".ncontent");
+  if(_fsCont){ _fsCont.style.maxHeight=""; _fsCont.style.overflowY=""; }
   card.querySelector('[data-act="fs"]')?.remove(); // bez przycisku pełnego ekranu w pełnym ekranie
   // przycisk zamknięcia WEWNĄTRZ zielonej belki (pewne umiejscowienie w prawym rogu)
   const nh = card.querySelector(".nhead");
@@ -36103,16 +36117,22 @@ function saveReadPos(){
   const fm=$("modalFs").querySelector(".fsmodal"); if(!fm) return;
   const max=fm.scrollHeight-fm.clientHeight;
   const all=readPosAll(), fr=readFracAll();
-  if(max>200 && fm.scrollTop>60){
-    all[fsGuid]=Math.round(fm.scrollTop);
-    fr[fsGuid]=Math.max(1, Math.min(100, Math.round(fm.scrollTop / max * 100)));
-  }else{
+  /* v898: warunek „na samym dole" musi isc PRZED zapisaniem pozycji.
+     Wczesniej pozycja konca zapisywala sie jak kazda inna (scrollTop>60),
+     wiec notatka przeczytana do konca otwierala sie potem na samym dole
+     z postepem 100% i widocznym tylko ogonem tresci. */
+  if(max>200 && fm.scrollTop>=max-8){
     delete all[fsGuid];
     /* Notatka przewinięta na sam dół nie ma już „miejsca, gdzie skończyłem",
        ale ma wynik: przeczytana w całości. Kasowanie ułamka razem z pozycją
        zabierałoby pasek postępu dokładnie tym notatkom, które są skończone. */
-    if(max>200 && fm.scrollTop>=max-8) fr[fsGuid]=100;
-    else delete fr[fsGuid];
+    fr[fsGuid]=100;
+  }else if(max>200 && fm.scrollTop>60){
+    all[fsGuid]=Math.round(fm.scrollTop);
+    fr[fsGuid]=Math.max(1, Math.min(99, Math.round(fm.scrollTop / max * 100)));
+  }else{
+    delete all[fsGuid];
+    delete fr[fsGuid];
   }
   const keys=Object.keys(all); if(keys.length>60) delete all[keys[0]];
   const kf=Object.keys(fr); if(kf.length>120) delete fr[kf[0]];
@@ -36124,9 +36144,23 @@ function restoreReadPos(g){
   const fm=$("modalFs").querySelector(".fsmodal"); if(!fm) return;
   setTimeout(()=>{
     const max=fm.scrollHeight-fm.clientHeight;
+    /* v898: notatka przeczytana do konca (100%) otwiera sie od poczatku.
+       Wczesniej zapisana pozycja konca albo sam ulamek 100% przewijal
+       czytnik na sam dol, wiec widac bylo tylko ogon tresci i pusta
+       przestrzen pod powiazanymi notatkami. Stare zapisy pozycji konca
+       (pos >= max-8) traktujemy tak samo i czyscimy. */
+    if((+frac||0)>=100 || (pos && max>200 && pos>=max-8)){
+      fm.scrollTop=0;
+      if(pos){
+        const all=readPosAll(); delete all[g];
+        lsSetSoon(READPOS_KEY, JSON.stringify(all), 400);
+      }
+      updateFsProgress();
+      return;
+    }
     /* Po zmianie rozmiaru pisma, szerokości albo treści stary piksel może już
        nie istnieć. Wtedy wracamy po procencie, zamiast rezygnować z powrotu. */
-    fm.scrollTop=(pos && pos<=max) ? pos : max*Math.max(0,Math.min(100,+frac||0))/100;
+    fm.scrollTop=(pos && pos<=max) ? pos : max*Math.max(0,Math.min(99,+frac||0))/100;
     updateFsProgress();
     toast("Wrócono do miejsca, gdzie skończyłeś");
   }, 80);
@@ -54939,6 +54973,15 @@ function pokazChangelogModal(){
   const bodyEl = document.getElementById("changelogModalBody");
   if(bodyEl){
     bodyEl.innerHTML = `
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v898</span>
+          <span class="cl-ver-date">30 grudnia 2026</span>
+        </div>
+        <ul class="cl-list">
+          <li><b>Cała notatka w czytniku:</b> notatka z własną wysokością karty na liście otwiera się w czytniku w całości. Wcześniej wysokość ustawiona dla listy (przeciągnięciem dolnej krawędzi karty albo z menu) przechodziła do czytnika, więc widać było tylko fragment treści przycięty i przygaszony na dole, powiązane notatki nad resztą tekstu i postęp 100%, choć większość notatki była schowana w wewnętrznym przewijaniu. Teraz w czytniku treść jest zawsze rozwinięta i przewija ją cały czytnik, powiązane notatki są po treści, a notatka przeczytana do końca otwiera się od początku. Wysokość karty na liście działa jak dotychczas.</li>
+        </ul>
+      </div>
       <div class="cl-ver-card">
         <div class="cl-ver-head">
           <span class="cl-ver-num">v897</span>
