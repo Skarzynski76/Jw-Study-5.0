@@ -230,7 +230,6 @@ function _centrPokazLokalnaNotyfikacjePlanu(tytul, options, planId, curDzien){
           _centrObsluzAkcjePowiadomienia(options.data);
         } else if(typeof centrumPokaz === "function"){
           if(planId && planId !== _centrAktywnyPlanId){
-            if(typeof _centrDodajPlanDoWybranych === "function") _centrDodajPlanDoWybranych(planId);
             _centrAktywnyPlanId = planId;
             lsSet(KP + "CentrumAktywnyPlan", planId);
           }
@@ -251,6 +250,16 @@ function _centrPokazLokalnaNotyfikacjePlanu(tytul, options, planId, curDzien){
   }
 }
 
+function _centrPlanPrzypomnieniaId(cfg){
+  /* v903: przypomnienie dotyczy tylko planu aktywnego. "auto" to pierwszy
+     aktywny plan z Centrum, nie ostatnio podgladany; plan dezaktywowany
+     albo niewystartowany przypomnienia nie dostaje. */
+  cfg = cfg || _centrPobierzCfgPrzypomnienia();
+  if(cfg.planId && cfg.planId !== "auto")
+    return _centrStanPlanu(cfg.planId).aktywny ? cfg.planId : null;
+  const aktywne = _centrWybranePlanyIds();
+  return aktywne.length ? aktywne[0] : null;
+}
 async function _centrWyslijPrzypomnienie(opcje){
   opcje = opcje || {};
   const isTest = !!opcje.isTest;
@@ -258,7 +267,8 @@ async function _centrWyslijPrzypomnienie(opcje){
 
   if(!isTest && !cfg.enabled) return;
 
-  const targetPlanId = (cfg.planId && cfg.planId !== "auto") ? cfg.planId : (_centrAktywnyPlanId || "chrono");
+  const targetPlanId = _centrPlanPrzypomnieniaId(cfg) || (isTest ? (_centrAktywnyPlanId || "chrono") : null);
+  if(!targetPlanId) return;
   const planInfo = _centrPobierzPlanData(targetPlanId);
   // v882: plan z przyszla data startu jeszcze sie nie zaczal — bez przypomnienia.
   if(!isTest && typeof _centrPlanStartInfo === "function" && _centrPlanStartInfo(planInfo.id).przyszly) return;
@@ -349,7 +359,8 @@ async function _centrSprawdzPrzypomnienieLoop(){
     const lastRun = lsGet(JW_PLAN_REM_LAST_RUN, "");
     if(lastRun === dzisStr) return; // Już wysłano dzisiaj
 
-    const targetPlanId = (cfg.planId && cfg.planId !== "auto") ? cfg.planId : (_centrAktywnyPlanId || "chrono");
+    const targetPlanId = _centrPlanPrzypomnieniaId(cfg);
+    if(!targetPlanId) return; // brak aktywnego planu — bez przypomnienia
 
     // Jeśli dzisiejsze czytanie jest już ukończone, oznaczamy jako obsłużone bez niepotrzebnego przeszkadzania
     if(cfg.smartSkipIfCompleted && _centrCzyDzisUkonczonoCzytanie(targetPlanId)){
@@ -404,7 +415,8 @@ function _centrPokazModalPrzypomnienia(){
   const cfg = _centrPobierzCfgPrzypomnienia();
   const plany = _centrPobierzPlany();
   const wybranyPlanId = cfg.planId || "auto";
-  const planInfo = _centrPobierzPlanData(wybranyPlanId !== "auto" ? wybranyPlanId : (_centrAktywnyPlanId || "chrono"));
+  const _remPlanId = _centrPlanPrzypomnieniaId(cfg);
+  const planInfo = _centrPobierzPlanData(wybranyPlanId !== "auto" ? wybranyPlanId : (_remPlanId || _centrAktywnyPlanId || "chrono"));
   const curDzien = _centrWybranyDzien || _centrZnajdzBiezacyDzienPlanu(planInfo.id);
 
   const container = $("modalPlanRemBody");
@@ -457,7 +469,7 @@ function _centrPokazModalPrzypomnienia(){
     + '<span style="font-size:11px;font-weight:normal;text-transform:none;color:var(--cen-text-muted);">Który plan przypominać</span>'
     + '</div>'
     + '<select class="plan-rem-time-input" id="planRemPlanInp" style="width:100%;font-size:13px;font-weight:600;padding:8px 10px;text-align:left;">'
-    + '<option value="auto"' + (wybranyPlanId === "auto" ? ' selected' : '') + '>★ Bieżący aktywny plan (' + esc(planInfo.name) + ')</option>'
+    + '<option value="auto"' + (wybranyPlanId === "auto" ? ' selected' : '') + '>★ Bieżący aktywny plan (' + (_remPlanId ? esc(planInfo.name) : 'brak aktywnego planu') + ')</option>'
     + plany.map(p => '<option value="' + p.id + '"' + (wybranyPlanId === p.id ? ' selected' : '') + '>' + esc(p.name) + ' (' + esc(p.duration || (p.days + ' dni')) + ')' + '</option>').join("")
     + '</select>'
     + '<div class="plan-rem-active-plan-badge" style="margin-top:8px;">'
@@ -823,6 +835,23 @@ try {
 
 
 /* 2. CZYTANIE AKTYWNEGO PLANU BIBLIJNEGO */
+/* v903: banner podgladu planu nieaktywnego — jasny przycisk startu
+   i informacja, ze samo przegladanie planu nie uruchamia. */
+function _centrBannerPodgladuPlanu(planInfo){
+  const stan = _centrStanPlanu(planInfo.id);
+  if(stan.aktywny) return '';
+  const przycisk = stan.kod === 'niewystartowany' ? 'Rozpocznij plan'
+    : stan.kod === 'przeczytany' ? 'Aktywuj ponownie' : 'Aktywuj plan';
+  const opis = stan.kod === 'niewystartowany'
+    ? 'Ten plan nie został jeszcze rozpoczęty. Przeglądanie go nie uruchamia i nie liczy zaległości — startuje dopiero przyciskiem obok, wyborem daty startu albo oznaczeniem dnia jako przeczytanego.'
+    : stan.kod === 'przeczytany'
+      ? 'Ten plan został już przeczytany. Możesz aktywować go ponownie — postęp i data startu zostaną zachowane.'
+      : 'Ten plan jest nieaktywny: nie ma karty w Centrum i nie dostaje przypomnień. Postęp i data startu są zachowane.';
+  return '<div class="cenPlanPodgladBanner" role="status">'
+    + '<div class="cenPlanPodgladTekst"><b>👁 Podgląd planu — ' + esc(stan.label.toLowerCase()) + '.</b> ' + opis + '</div>'
+    + '<button type="button" class="cenPlanPodgladBtn" data-cplan-przelacz-wybor="' + planInfo.id + '">' + przycisk + '</button>'
+    + '</div>';
+}
 function centrWidokCzytanieChrono(){
   const planInfo = _centrPobierzPlanData(_centrAktywnyPlanId);
   const dniDone = _centrPobierzUkonczoneDni(planInfo.id);
@@ -831,7 +860,9 @@ function centrWidokCzytanieChrono(){
   const curDzien = Math.min(totalDni, _centrWybranyDzien || _centrZnajdzBiezacyDzienPlanu(planInfo.id));
   const planDzis = planList.find(x=>x.d===curDzien) || planList[0] || { d: 1, t: "Czytanie biblijne", f: [] };
   const doneCount = dniDone.size;
-  const missedDays = planList.filter(x => x.d < curDzien && !dniDone.has(x.d));
+  const _stanPlanu = _centrStanPlanu(planInfo.id);
+  const missedDays = _stanPlanu.aktywny
+    ? planList.filter(x => x.d < curDzien && !dniDone.has(x.d)) : [];
   const pctNum = totalDni > 0 ? (doneCount / totalDni) * 100 : 0;
   const pct = pctNum.toFixed(1).replace(".", ",");
   const nastDni = planList.filter(x=>x.d > curDzien && x.d <= curDzien + 3);
@@ -850,6 +881,7 @@ function centrWidokCzytanieChrono(){
     + '<button type="button" class="cenNaglBtnIko" data-cakcja="ustawienia-planu" title="Wybór i ustawienia planów">' + CEN_MODERN_ICO.gear + '</button>'
     + '</div></div>'
 
+    + _centrBannerPodgladuPlanu(planInfo)
     + _centrGenerujSciezkaSwiatlaHero(planInfo, dniDone, curDzien)
 
     + '<div class="cenChronoAkcjeRow">'
@@ -1128,7 +1160,9 @@ function centrWidokListaDni(filtr, szukaj){
   const planList = planInfo.plan || [];
   const dniDone = _centrPobierzUkonczoneDni(planInfo.id);
   const curDzien = Math.min(planInfo.days, _centrWybranyDzien || _centrZnajdzBiezacyDzienPlanu(planInfo.id));
-  const zalegleDni = planList.filter(x => x.d < curDzien && !dniDone.has(x.d));
+  const _stanLista = _centrStanPlanu(planInfo.id);
+  const zalegleDni = _stanLista.aktywny
+    ? planList.filter(x => x.d < curDzien && !dniDone.has(x.d)) : [];
 
   let filtered = planList.filter(item=>{
     const isDone = dniDone.has(item.d);
@@ -1156,6 +1190,7 @@ function centrWidokListaDni(filtr, szukaj){
     + '<button type="button" class="cenNaglBtnIko" data-cakcja="przypomnienie-planu" title="Przypomnienia o czytaniu Biblii" style="position:relative;">' + (CEN_MODERN_ICO.bell || '🔔') + (_centrCzyPrzypomnienieWlaczone() ? '<span class="plan-rem-active-dot" title="Przypomnienie aktywne"></span>' : '') + '</button>'
     + '</div></div>'
 
+    + _centrBannerPodgladuPlanu(planInfo)
     + '<div class="cenTabsRow">'
     + '<button type="button" class="cenTabBtn' + (filtr==="wszystkie"?' active':'') + '" data-clista-tab="wszystkie">Wszystkie (' + planList.length + ')</button>'
     + '<button type="button" class="cenTabBtn' + (filtr==="ukonczone"?' active':'') + '" data-clista-tab="ukonczone">Ukończone (' + dniDone.size + ')</button>'
@@ -1168,7 +1203,7 @@ function centrWidokListaDni(filtr, szukaj){
     + filtered.map(item=>{
         const isDone = dniDone.has(item.d);
         const isCur = item.d === curDzien;
-        const isMissed = !isDone && (item.d < curDzien);
+        const isMissed = _stanLista.aktywny && !isDone && (item.d < curDzien);
         return '<div class="cenRowItem' + (isMissed ? ' is-missed' : '') + '" style="' + (isCur ? 'border-color:var(--cen-akcent);background:color-mix(in srgb, var(--cen-akcent) 8%, transparent);' : (isMissed ? 'border-left:4px solid #ef4444;background:rgba(239,68,68,0.05);' : '')) + '" data-cwidok="dzien" data-cdzien="' + item.d + '">'
           + '<div class="cenRowLewo">'
           + '<div>'
@@ -1313,7 +1348,9 @@ function centrWidokKalendarz(rok, mies){
   const planList = planInfo.plan || [];
   const dniDoneKal = _centrPobierzUkonczoneDni(planInfo.id);
   const curDzienKal = Math.min(planInfo.days, _centrWybranyDzien || _centrZnajdzBiezacyDzienPlanu(planInfo.id));
-  const zalegleList = planList.filter(x => x.d < curDzienKal && !dniDoneKal.has(x.d));
+  const _stanKal = _centrStanPlanu(planInfo.id);
+  const zalegleList = _stanKal.aktywny
+    ? planList.filter(x => x.d < curDzienKal && !dniDoneKal.has(x.d)) : [];
   const tryb = _centrKalWidokTryb || "siatka";
 
   let zawartoscGlownaHtml = "";
@@ -1323,7 +1360,7 @@ function centrWidokKalendarz(rok, mies){
       const planDay = planList.find(x => x.d === d) || { d, t: "Czytanie biblijne", f: [] };
       const czyDone = dniDoneKal.has(d);
       const isCur = (d === curDzienKal);
-      const isMissed = !czyDone && (d < curDzienKal);
+      const isMissed = _stanKal.aktywny && !czyDone && (d < curDzienKal);
 
       let tileClass = "cenDzienTile";
       let badgeHtml = "";
@@ -1515,7 +1552,7 @@ function centrWidokMojePlany(tab){
     + '<div class="cenFruitPlanBannerIko">💡</div>'
     + '<div>'
     + '<div class="cenFruitPlanBannerTyt">Równoległe czytanie wielu planów</div>'
-    + '<div class="cenFruitPlanBannerSub">Zaznacz kilka planów przyciskiem „Dodaj do widoku” — każdy wybrany plan dostaje własną kartę w Centrum. Każdy plan ma niezależny zapis postępu i własną datę startu (ustawisz ją przy planie, także na przyszłość, np. od 1 stycznia), a usunięcie karty z widoku nie kasuje przeczytanych dni.</div>'
+    + '<div class="cenFruitPlanBannerSub">Każdy plan ma stan: <b>aktywny</b> (karta w Centrum, zaległości i przypomnienia), <b>przeczytany</b>, <b>nieaktywny</b> albo <b>niewystartowany</b>. Sam podgląd planu i lista dni niczego nie uruchamiają — plan startuje dopiero przyciskiem „Rozpocznij plan”, wyborem daty startu albo oznaczeniem dnia jako przeczytanego. Dezaktywacja usuwa kartę z Centrum i wyłącza przypomnienia, ale postęp i data startu zostają.</div>'
     + '</div></div></div>'
 
     + '<div class="cenPlanGrid">'
@@ -1525,10 +1562,12 @@ function centrWidokMojePlany(tab){
         const totalDni = p.days;
         const pctNum = totalDni > 0 ? (doneCount / totalDni) * 100 : 0;
         const pct = pctNum.toFixed(1).replace(".", ",");
-        const isGlowny = (p.id === _centrAktywnyPlanId);
-        const isWybrany = _centrCzyPlanWybrany(p.id);
+        const stan = _centrStanPlanu(p.id);
+        const isGlowny = stan.aktywny;
+        const isOtwarty = (p.id === _centrAktywnyPlanId);
         const curDzien = _centrZnajdzBiezacyDzienPlanu(p.id);
         const isDone = doneCount >= totalDni && totalDni > 0;
+        const startInfo = _centrPlanStartInfo(p.id);
         const catClass = 'card-' + (p.cat || 'chrono');
         const ico = p.cat === 'pokolei' ? CEN_MODERN_ICO.book : p.cat === 'zbalansowany' ? CEN_MODERN_ICO.clipboard : p.cat === 'temat' ? CEN_MODERN_ICO.target : CEN_MODERN_ICO.calendar;
 
@@ -1540,8 +1579,8 @@ function centrWidokMojePlany(tab){
           + '<div class="cenPlanBadgeRow">'
           + '<span class="cenPlanCatBadge">' + esc(p.catName || "Plan") + '</span>'
           + '<span class="cenPlanDurationBadge">' + esc(p.duration || (p.days + ' dni')) + '</span>'
-          + (isWybrany ? '<span class="cenPlanActiveBadge">✓ Wybrany do Centrum</span>' : '')
-          + (isGlowny ? '<span class="cenPlanActiveBadge">★ Aktywny</span>' : '')
+          + '<span class="cenPlanStanBadge stan-' + stan.kod + '">' + stan.ikona + ' ' + stan.label + '</span>'
+          + (isOtwarty && stan.aktywny ? '<span class="cenPlanActiveBadge">★ Otwarty</span>' : '')
           + '</div>'
           + '<div class="cenPlanTyt">' + esc(p.name) + '</div>'
           + '</div></div>'
@@ -1558,20 +1597,27 @@ function centrWidokMojePlany(tab){
           + '<div class="cenPlanProgressWrap">'
           + '<div class="cenPlanProgressMeta">'
           + '<span>Postęp: <b>' + doneCount + ' z ' + totalDni + ' dni</b> (' + pct + '%)</span>'
-          + '<span>' + (isDone ? '🎉 Ukończono 100%' : 'Bieżący: Dzień ' + curDzien) + '</span>'
+          + '<span>' + (isDone ? '🎉 Ukończono 100%'
+              : stan.kod === 'niewystartowany' ? 'Jeszcze nie rozpoczęty'
+              : !stan.aktywny ? 'Nieaktywny • następny: Dzień ' + curDzien
+              : startInfo.przyszly ? 'Start: ' + esc(_centrPlanStartDataStr(startInfo.iso))
+              : 'Bieżący: Dzień ' + curDzien) + '</span>'
           + '</div>'
           + '<div class="cenProgressBar"><div class="cenProgressFill" style="width:' + Math.min(100, Math.max(doneCount>0?3:0, pctNum)) + '%;"></div></div>'
           + '</div>'
 
           + '<label class="cenPlanCardStart"><span>Data startu</span>'
-          + '<input type="date" data-cplan-start="' + p.id + '" value="' + esc(_centrPlanStartInfo(p.id).iso) + '" aria-label="Data startu planu ' + esc(p.name) + '">'
+          + '<input type="date" data-cplan-start="' + p.id + '" value="' + esc(startInfo.iso) + '" aria-label="Data startu planu ' + esc(p.name) + '">'
+          + (stan.kod === 'niewystartowany' ? '<span class="cenPlanCardStartHint">Wybór daty rozpoczyna plan</span>' : '')
           + '</label>'
           + '<div class="cenPlanActionsRow">'
-          + (isGlowny
+          + (stan.aktywny
               ? '<button type="button" class="cenPlanBtnPrimary active" data-cplan-wybierz="' + p.id + '">Czytaj Dzień ' + curDzien + ' →</button>'
-              : '<button type="button" class="cenPlanBtnPrimary" data-cplan-wybierz="' + p.id + '">Otwórz plan</button>')
-          + '<button type="button" class="cenPlanBtnSec" data-cplan-przelacz-wybor="' + p.id + '" title="' + (isWybrany ? 'Usuń kartę tego planu z Centrum — postęp zostaje' : 'Dodaj kartę tego planu do Centrum') + '">' + (isWybrany ? 'Usuń z widoku' : 'Dodaj do widoku') + '</button>'
-          + '<button type="button" class="cenPlanBtnSec" data-cwidok="lista-dni" data-cplan-otworz="' + p.id + '" title="Spis wszystkich dni">Lista dni</button>'
+                + '<button type="button" class="cenPlanBtnSec" data-cplan-przelacz-wybor="' + p.id + '" title="Dezaktywuj plan — karta zniknie z Centrum, przypomnienia ustaną, postęp i data startu zostaną">Dezaktywuj</button>'
+              : '<button type="button" class="cenPlanBtnPrimary" data-cplan-przelacz-wybor="' + p.id + '" title="Rozpocznij plan — dostanie kartę w Centrum i datę startu">'
+                + (stan.kod === 'niewystartowany' ? 'Rozpocznij plan' : stan.kod === 'przeczytany' ? 'Aktywuj ponownie' : 'Aktywuj plan') + '</button>'
+                + '<button type="button" class="cenPlanBtnSec" data-cplan-wybierz="' + p.id + '" title="Zobacz plan bez uruchamiania go">Podgląd planu</button>')
+          + '<button type="button" class="cenPlanBtnSec" data-cwidok="lista-dni" data-cplan-otworz="' + p.id + '" title="Spis wszystkich dni (podgląd bez startu)">Lista dni</button>'
           + (doneCount > 0 ? '<button type="button" class="cenPlanBtnSec" data-cplan-reset="' + p.id + '" title="Zresetuj postęp tego planu">Resetuj</button>' : '')
           + '</div>'
           + '</div>'
