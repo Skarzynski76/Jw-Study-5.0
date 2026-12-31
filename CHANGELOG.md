@@ -1,3 +1,9 @@
+## 5.0 — 2026-12-31 (Optymalizacja górnego menu na telefonie — v904)
+
+- **Zgłoszenie:** na telefonie nie wszystko w górnym menu się mieściło — placeholder wyszukiwarki ucięty („Szukaj w notatkacr”), sortowanie „Własna kolej…”, filtry z uciętym „Ulub…”, odznaka wersji przycinana, a duże przyciski i odstępy zabierały pół ekranu przed treścią.
+- **Pomiar v903 przy 390×844 (lista notatek):** nagłówek 109 px (dwa rzędy po 44 px), zakładki 37 px (przyciski 30 px), pasek listy 120 px (widok 46 px + filtry 45 px + licznik w osobnym rzędzie); pierwsza notatka na 285 px. Pole wyszukiwania 156 px przy napisie 154 px i ikonach; sortowanie 80 px przy napisie 192 px.
+- **Zmiana (tylko ≤560 px):** nagłówek w rzędach po 40 px z mniejszymi odstępami, wyszukiwarka szersza i placeholder w całości (na ≤340 px krótki „Szukaj…”), sortowanie z krótkimi napisami („Własna kolejność”, „Zmienione: nowe” itd., pełne wracają na szerszych ekranach), odznaka wersji w całości wewnątrz przycisku menu. Zakładki mają cel 40 px i napisy bez ucinania; na ≤380 px przewijają się w bok z zanikaniem krawędzi, a A−/A+ chowa się z nagłówka (rozmiar tekstu jest w czytniku Aa i ustawieniach), żeby sortowanie zachowało szerokość. Pasek listy ma dwa rzędy zamiast trzech: widok i licznik w jednym, filtry pod nimi przewijane ze wskazówką i przyciąganiem do początku chipa. Cele dotykowe min. 40 px, kontrast bez zmian (kolory nietknięte). Tablet 820/1180 i dzielony ekran 590 px bez zmian.
+
 ## 5.0 — 2026-12-31 (Stany planów czytania i przegląd bez startu — v903)
 
 - **Zgłoszenie:** „Data startu” na kartach planów była przyklejona do przycisków poniżej; na ekranie wyboru planów nie było widać, który plan jest aktywny, a który już przeczytany (z możliwością ponownego wybrania); brakowało dezaktywacji; wejście w widok planu tylko po to, by porównać, jak wygląda, od razu go uruchamiało.
