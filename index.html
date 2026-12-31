@@ -10611,6 +10611,20 @@ html.rysikZaznacza .ncontent{
   -webkit-touch-callout:none;
 }
 html.rysikZaznacza{ cursor:text; }
+/* v913: kropka hover Apple Pencil Pro w edytorze (prosba Grzegorza
+   2026-12-31: jak zblizasz Pencil, pojawia sie mala czerwona kropka
+   okreslajaca, gdzie zblizasz rysik). Tylko wskaznik: fixed,
+   pointer-events none, aria-hidden, bez wplywu na pisanie,
+   zaznaczanie, przewijanie i fokus (klawiatura v858 nietknieta). */
+#pencilHoverDot{
+  position:fixed; left:0; top:0; width:8px; height:8px;
+  margin:-4px 0 0 -4px; border-radius:50%;
+  background:#e02424; box-shadow:0 0 0 1.5px rgba(255,255,255,.9), 0 1px 4px rgba(0,0,0,.35);
+  pointer-events:none; z-index:99999; opacity:0;
+  transition:opacity .12s ease; will-change:transform,opacity;
+}
+#pencilHoverDot.show{ opacity:1; }
+@media (prefers-reduced-motion: reduce){ #pencilHoverDot{ transition:none; } }
 #askModal .askbox{
   display:flex; flex-direction:column;
   max-height:min(86vh, calc(100vh - 32px));
@@ -24236,7 +24250,7 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
 <header id="appHeader">
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v912</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v913</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -24291,13 +24305,13 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
   <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v912)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v913)">
         <img src="icon-192.png" width="44" height="44" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v912</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v913</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v912) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v912</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v913) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v913</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -26755,9 +26769,9 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v912";
+const APP_BUILD = "v913";
 const APP_BUILD_DATE = "2026-12-31";
-const APP_FULL_VERSION = "5.0 (v912)";
+const APP_FULL_VERSION = "5.0 (v913)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -50925,6 +50939,51 @@ function koniecRysika(){
      się pełna paleta. Kolor nakłada się dopiero po świadomym wyborze. */
   if(bylo && typeof showHlBar === "function") setTimeout(showHlBar, 10);
 }
+/* v913: KROPKA HOVER APPLE PENCIL PRO W EDYTORZE.
+   Grzegorz: "jak zblizasz to juz widac ekran reaguje w niektorych
+   aplikacjach nawet pojawia sie czerwona malutka kropka ktora
+   okresla gdzie zblizasz pencil czy da sie to zrobic w mojej
+   aplikacji?" - "Ok zrobmy". Safari zglasza ruch Pencila nad
+   ekranem jako pointermove z pointerType "pen" bez przyciskow
+   (buttons 0, nacisk 0). Kropka podaza za rysikiem tylko nad
+   edytorem notatki (karta w edycji albo okno nowej notatki),
+   znika przy dotknieciu ekranu (pointerdown / nacisk), przy
+   odsunieciu rysika (pointerout/leave/cancel) i poza edytorem.
+   Palec i mysz bez kropki. Zadnego preventDefault, fokusu ani
+   zaznaczenia: pisanie Scribble, zaznaczanie i przewijanie oraz
+   mechanizm klawiatury v858 dzialaja jak dotad. Hover potwierdzi
+   dopiero iPad Pro z Pencilem Pro Grzegorza; w Chromium zdarzenia
+   sa symulowane. */
+const _PENCIL_HOVER_EDYTOR = '.ncard.editing .ncontent[contenteditable="true"], .ncard.editing .ntitle[contenteditable="true"], #modalNew.show #nnContent';
+let _pencilHoverDot = null;
+function pencilHoverSchowaj(){
+  if(_pencilHoverDot) _pencilHoverDot.classList.remove("show");
+}
+function pencilHoverPokaz(x, y){
+  if(!_pencilHoverDot){
+    _pencilHoverDot = document.createElement("div");
+    _pencilHoverDot.id = "pencilHoverDot";
+    _pencilHoverDot.setAttribute("aria-hidden", "true");
+    document.body.appendChild(_pencilHoverDot);
+  }
+  _pencilHoverDot.style.transform = "translate(" + x + "px," + y + "px)";
+  _pencilHoverDot.classList.add("show");
+}
+document.addEventListener("pointermove", e=>{
+  if(e.pointerType !== "pen"){ pencilHoverSchowaj(); return; }
+  if(e.buttons || (e.pressure && e.pressure > 0)){ pencilHoverSchowaj(); return; }
+  const edytor = e.target && e.target.closest ? e.target.closest(_PENCIL_HOVER_EDYTOR) : null;
+  if(!edytor){ pencilHoverSchowaj(); return; }
+  pencilHoverPokaz(e.clientX, e.clientY);
+}, {passive:true});
+document.addEventListener("pointerdown", e=>{ if(e.pointerType === "pen") pencilHoverSchowaj(); }, {passive:true});
+["pointerout","pointerleave","pointercancel"].forEach(typ=>{
+  document.addEventListener(typ, e=>{ if(e.pointerType === "pen") pencilHoverSchowaj(); }, {passive:true});
+});
+document.addEventListener("scroll", pencilHoverSchowaj, {passive:true, capture:true});
+window.addEventListener("blur", pencilHoverSchowaj);
+document.addEventListener("visibilitychange", ()=>{ if(document.hidden) pencilHoverSchowaj(); });
+
 document.addEventListener("touchend", koniecRysika);
 document.addEventListener("touchcancel", koniecRysika);
 window.addEventListener("blur", koniecRysika);
@@ -55449,6 +55508,15 @@ function pokazChangelogModal(){
   const bodyEl = document.getElementById("changelogModalBody");
   if(bodyEl){
     bodyEl.innerHTML = `
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v913</span>
+          <span class="cl-ver-date">31 grudnia 2026</span>
+        </div>
+        <ul class="cl-list">
+          <li><b>Kropka hover Apple Pencil Pro:</b> w edytorze notatki mała czerwona kropka podąża za Pencilem nad ekranem i pokazuje, gdzie zbliżasz rysik, zanim dotkniesz tekstu. Znika przy dotknięciu ekranu, przy odsunięciu rysika i poza edytorem; palec i mysz działają jak dotąd, bez kropki.</li>
+        </ul>
+      </div>
       <div class="cl-ver-card">
         <div class="cl-ver-head">
           <span class="cl-ver-num">v912</span>

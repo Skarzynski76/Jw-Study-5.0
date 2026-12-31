@@ -1,3 +1,10 @@
+## 5.0 — 2026-12-31 (Kropka hover Apple Pencil Pro w edytorze — v913)
+
+- **Wybór:** Grzegorz zapytał, czy da się zrobić funkcję Apple Pencil Pro, że jak zbliżasz rysik, ekran reaguje i pojawia się mała czerwona kropka określająca, gdzie zbliżasz Pencil; odpowiedział: „Ok zróbmy”.
+- **Zmiana (`index.html`, rdzeń przy obsłudze rysika):** w edytorze notatki (karta w edycji i okno nowej notatki) mała czerwona kropka podąża za Pencilem nad ekranem (`pointermove` z `pointerType: "pen"` bez przycisków i nacisku) i pokazuje miejsce zbliżenia rysika. Znika przy dotknięciu ekranu, przy odsunięciu rysika (`pointerout`/`pointerleave`/`pointercancel`), poza edytorem i przy przewijaniu. Palec i mysz bez kropki. Kropka jest tylko wskaźnikiem (`pointer-events: none`, `aria-hidden`): bez `preventDefault`, fokusu i zaznaczenia, więc pisanie Scribble, zaznaczanie, przewijanie i mechanizm klawiatury v858 działają jak dotąd.
+- **Testy:** regresja z nowym testem v913; praktyczny Chromium 1180 i 390 z symulowanymi zdarzeniami wskaźnika: hover pen pokazuje kropkę we właściwym miejscu, dotknięcie i nacisk ją ukrywają, palec/mysz i ruch poza edytorem bez kropki, brak błędów. Uczciwie: prawdziwy hover Pencila potwierdzi dopiero iPad Pro z Pencilem Pro Grzegorza. Zrzuty poza repo.
+- Bez zmian: dane notatek, format kopii/sync, aktualizacja po zgodzie użytkownika (bez `skipWaiting`).
+
 ## 5.0 — 2026-12-31 (Przegląd tygodnia z pierścieniami postępu, wariant C — v912)
 
 - **Wybór:** Grzegorz zgłosił, że w przeglądzie tygodnia jest dużo wolnej przestrzeni i słabo to wygląda, poprosił o pomysły graficzne, a z trzech makiet wybrał: „Wariant c ale rozumiem że pkazałeś wersje noc a bedzie też dzień”. Dodatkowo: „Możesz dać te ramki z postępem 30 procent mniejsze szcególnie góra - dół. Ale zachowaj by ładnie to sie komponowało”. Wybrana makieta (nocna) jest specyfikacją wdrożenia we wszystkich motywach.
