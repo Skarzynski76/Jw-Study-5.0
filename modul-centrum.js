@@ -3356,7 +3356,10 @@ window._centrUkryjFloatingTimer = _centrUkryjFloatingTimer;
 
 
 function renderCentrumWidok(){
-  const curPlan = _centrPobierzPlanData(_centrAktywnyPlanId);
+  const _podsumWstep = _centrPodsumowanieWybranychPlanow();
+  const curPlan = _centrPobierzPlanData(
+    _podsumWstep.ids.includes(_centrAktywnyPlanId)
+      ? _centrAktywnyPlanId : (_podsumWstep.ids[0] || _centrAktywnyPlanId));
   const dniDone = _centrPobierzUkonczoneDni(curPlan.id);
   const totalDni = curPlan.days;
   const doneCount = dniDone.size;
@@ -3408,14 +3411,18 @@ function renderCentrumWidok(){
     + '</div></div>'
     + '<div class="cenCompactLightPills">'
     + '<div class="cenCompactLightPill" data-cwidok="duchowe-cele">Zadania <strong style="color:#7c3aed;">' + doneHabitsToday + ' z ' + Math.max(activeHabits.length, celeAktywneCount) + ' dziś</strong></div>'
-    + '<div class="cenCompactLightPill" data-cwidok="centrum">Czytanie ' + (wybranePodsum.dzisRazem === 0
+    + '<div class="cenCompactLightPill" data-cwidok="centrum">Czytanie ' + (wybranePodsum.liczba === 0
+        ? '<strong style="color:var(--cen-akcent);">brak aktywnego planu</strong>'
+        : wybranePodsum.dzisRazem === 0
         ? '<strong style="color:var(--cen-akcent);">🗓 Start: ' + esc(_centrPlanStartDataStr(wybranePodsum.najblizszyStart)) + '</strong>'
         : czyDzisCzytano
           ? '<strong style="color:#059669;">✓ Wykonano' + (wybranePodsum.dzisRazem > 1 ? (' (' + wybranePodsum.dzisWykonane + '/' + wybranePodsum.dzisRazem + ')') : '') + '</strong>'
           : '<strong style="color:#d97706;">' + (wybranePodsum.dzisRazem > 1 ? (wybranePodsum.dzisWykonane + ' z ' + wybranePodsum.dzisRazem + ' planów dziś') : 'Oczekuje') + '</strong>') + '</div>'
     + (wybranePodsum.liczba > 1
-        ? '<div class="cenCompactLightPill" data-cwidok="moje-plany">Plany <strong style="color:#059669;">' + wybranePodsum.liczba + ' wybrane</strong></div>'
-        : '<div class="cenCompactLightPill" data-cwidok="czytanie-chronologiczne">Plan <strong style="color:#059669;">' + doneCount + '/' + totalDni + ' (' + pctRound + '%)</strong></div>')
+        ? '<div class="cenCompactLightPill" data-cwidok="moje-plany">Plany <strong style="color:#059669;">' + wybranePodsum.liczba + ' aktywne</strong></div>'
+        : wybranePodsum.liczba === 1
+        ? '<div class="cenCompactLightPill" data-cwidok="czytanie-chronologiczne">Plan <strong style="color:#059669;">' + doneCount + '/' + totalDni + ' (' + pctRound + '%)</strong></div>'
+        : '<div class="cenCompactLightPill" data-cwidok="moje-plany">Plan <strong style="color:var(--cen-akcent);">wybierz plan ›</strong></div>')
     + '</div></div>';
 
   /* v881: osobna karta kazdego wybranego planu czytania. Dotkniecie karty
@@ -3432,7 +3439,7 @@ function renderCentrumWidok(){
     const col = planCardColors[idx % planCardColors.length];
     const pPctRound = Math.round(p.pct);
     const pRing = 'conic-gradient(' + col.ring + ' 0% ' + Math.min(100, p.pct).toFixed(1) + '%, rgba(148,163,184,0.28) ' + Math.min(100, p.pct).toFixed(1) + '% 100%)';
-    const isAktywny = (p.plan.id === _centrAktywnyPlanId);
+    const isAktywny = (p.plan.id === _centrAktywnyPlanId); // ostatnio otwarty
     const nastepnyHtml = p.ukonczony
       ? '<div class="cenPlanCardNext">🎉 <b>Plan ukończony</b> — wszystkie dni przeczytane.</div>'
       : p.przyszly
@@ -3449,7 +3456,7 @@ function renderCentrumWidok(){
       + '<div class="cenExecPed ' + col.ped + '"><div class="cenExecBook3d"></div></div>'
       + '<div class="cenHeroInfo">'
       + '<div class="cenExecKickerRow">'
-      + '<span class="cenExecKicker ' + col.kicker + '">' + esc(p.plan.catName || "Plan") + ' • ' + esc(p.plan.duration || (p.plan.days + ' dni')) + (isAktywny ? ' • ★ Aktywny' : '') + '</span>'
+      + '<span class="cenExecKicker ' + col.kicker + '">' + esc(p.plan.catName || "Plan") + ' • ' + esc(p.plan.duration || (p.plan.days + ' dni')) + ' • ● Aktywny' + (isAktywny ? ' • ★ Otwarty' : '') + '</span>'
       + '</div>'
       + '<div class="cenExecTitle">' + esc(p.plan.name) + '</div>'
       + '<div class="cenExecDesc">' + esc(p.plan.desc || "") + '</div>'
@@ -3468,7 +3475,7 @@ function renderCentrumWidok(){
       + startRowHtml
       + '<div class="cenPlanCardAkcje">'
       + '<button type="button" class="cenPlanCardBtn primary" data-cwidok="czytanie-chronologiczne" data-cplan-otworz="' + p.plan.id + '">Otwórz plan ›</button>'
-      + '<button type="button" class="cenPlanCardBtn" data-cplan-przelacz-wybor="' + p.plan.id + '" title="Usuń kartę z widoku Centrum — postęp planu zostaje zapisany">Usuń z widoku</button>'
+      + '<button type="button" class="cenPlanCardBtn" data-cplan-przelacz-wybor="' + p.plan.id + '" title="Dezaktywuj plan — karta zniknie z Centrum, przypomnienia ustaną, postęp i data startu zostaną">Dezaktywuj</button>'
       + '</div>'
       + '</div>';
   }).join('');
@@ -3477,7 +3484,9 @@ function renderCentrumWidok(){
     + '<div class="cenPlanCardsTyt">Moje plany czytania (' + wybranePodsum.liczba + ')</div>'
     + '<button type="button" class="cenHeroChangePlanBtn" data-cwidok="moje-plany" title="Wybierz plany, które mają mieć własne karty w Centrum">Wybierz plany ▾</button>'
     + '</div>'
-    + '<div class="cenExecGrid cenPlanCardsGrid">' + planCardsHtml + '</div>';
+    + (wybranePodsum.liczba === 0
+        ? '<div class="cenPusto" style="padding:22px;text-align:center;">Brak aktywnego planu czytania. Przeglądanie planów ich nie uruchamia — rozpocznij plan przyciskiem „Rozpocznij plan” na liście planów.</div>'
+        : '<div class="cenExecGrid cenPlanCardsGrid">' + planCardsHtml + '</div>');
 
   const modulesGridHtml = '<div class="cenExecGrid">'
 

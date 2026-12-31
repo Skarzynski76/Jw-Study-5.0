@@ -24108,7 +24108,7 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
 <header id="appHeader">
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v902</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v903</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -24163,13 +24163,13 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
   <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v902)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v903)">
         <img src="icon-192.png" width="44" height="44" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v902</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v903</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v902) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v902</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v903) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v903</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -26627,9 +26627,9 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v902";
+const APP_BUILD = "v903";
 const APP_BUILD_DATE = "2026-12-31";
-const APP_FULL_VERSION = "5.0 (v902)";
+const APP_FULL_VERSION = "5.0 (v903)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -30543,7 +30543,6 @@ function _centrObsluzAkcjePowiadomienia(data){
       }
 
       if(data.planId && typeof _centrAktywnyPlanId !== "undefined"){
-        if(typeof _centrDodajPlanDoWybranych === "function") _centrDodajPlanDoWybranych(data.planId);
         _centrAktywnyPlanId = data.planId;
         lsSet(KP + "CentrumAktywnyPlan", data.planId);
       }
@@ -52696,13 +52695,15 @@ function _centrPobierzPlanStartDate(planId){
       return d;
     }
   }
-  // Jeśli brak zapisu: wyznacz tak, aby bieżący dzień planu przypadał dokładnie na DZISIAJ
+  /* v903: brak zapisu = plan niewystartowany. Data wyliczana tylko
+     wirtualnie (biezacy dzien = dzis) i NIE zapisywana — wczesniej sam
+     odczyt (katalog planow, podglad, powitanie) zapisywal date startu
+     kazdego planu, wiec przegladanie uruchamialo plany. Date zapisuje
+     dopiero wyrazna akcja uzytkownika (_centrAktywujPlan). */
   const curD = _centrZnajdzBiezacyDzienPlanu(planId);
   const now = new Date();
   now.setHours(0,0,0,0);
-  const calculatedStart = new Date(now.getTime() - (curD - 1) * 86400000);
-  lsSet(KP + "CentrumPlanStart_" + planId, _centrFormatujDateISO(calculatedStart));
-  return calculatedStart;
+  return new Date(now.getTime() - (curD - 1) * 86400000);
 }
 
 /* v882: wybor daty startu planu. Data startu kazdego planu zapisuje sie
@@ -52735,24 +52736,135 @@ function _centrPlanStartInfo(planId){
   now.setHours(0,0,0,0);
   const calDay = Math.round((now.getTime() - start.getTime()) / 86400000) + 1;
   const doneSet = _centrPobierzUkonczoneDni(plan.id);
+  /* v903: zaleglosci i przyszly start licza sie tylko dla planu aktywnego.
+     Podglad planu niewystartowanego/nieaktywnego niczego nie uruchamia. */
+  const stan = (typeof _centrStanPlanu === "function") ? _centrStanPlanu(plan.id) : null;
+  const aktywny = stan ? stan.aktywny : true;
   let zalegle = 0;
-  if(calDay > 1){
+  if(aktywny && calDay > 1){
     const doDnia = Math.min(calDay - 1, plan.days || 0);
     for(let d = 1; d <= doDnia; d++) if(!doneSet.has(d)) zalegle++;
   }
+  const zapisaneIso = _centrPlanStartISO(plan.id);
   return {
-    iso: _centrFormatujDateISO(start),
+    iso: zapisaneIso || (aktywny ? _centrFormatujDateISO(start) : ""),
     start: start,
     calDay: calDay,
-    przyszly: calDay < 1,
-    zaDni: calDay < 1 ? (1 - calDay) : 0,
-    zalegle: zalegle
+    przyszly: aktywny && calDay < 1,
+    zaDni: (aktywny && calDay < 1) ? (1 - calDay) : 0,
+    zalegle: zalegle,
+    aktywny: aktywny,
+    stan: stan ? stan.kod : null
   };
 }
 function _centrPlanStartDataStr(iso){
   const d = new Date(String(iso) + "T00:00:00");
   if(isNaN(d.getTime())) return String(iso || "");
   return d.toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+/* v903: stany planow czytania. Wyrazny stan zapisuje sie w
+   CentrumStanyPlanow ({id:"aktywny"|"nieaktywny"}); brak wpisu to dane
+   sprzed v903 — wtedy stan wynika z wyboru do Centrum i postepu, a sama
+   (automatycznie zapisana kiedys) data startu planu NIE uruchamia.
+   - aktywny: wybrany do Centrum i wystartowany (karta, zaleglosci,
+     przypomnienia, licznik dzis);
+   - przeczytany: wszystkie dni odhaczone, mozna aktywowac ponownie;
+   - nieaktywny: dezaktywowany albo rozpoczetny i usuniety z widoku —
+     postep i data startu zostaja, karta i przypomnienia znikaja;
+   - niewystartowany: nigdy nie rozpoczetny; podglad go nie uruchamia. */
+function _centrStanyPlanow(){
+  const znane = new Set(_centrZnaneIdPlanow());
+  const out = {};
+  try {
+    const raw = lsGet(KP + "CentrumStanyPlanow", null);
+    const parsed = raw ? JSON.parse(raw) : null;
+    if(parsed && typeof parsed === "object"){
+      Object.keys(parsed).forEach(id => {
+        if(znane.has(id) && (parsed[id] === "aktywny" || parsed[id] === "nieaktywny"))
+          out[id] = parsed[id];
+      });
+    }
+  } catch(e){}
+  return out;
+}
+function _centrZapiszStanPlanu(planId, stan){
+  if(!_centrZnaneIdPlanow().includes(planId)) return false;
+  const mapa = _centrStanyPlanow();
+  if(stan === "aktywny" || stan === "nieaktywny") mapa[planId] = stan;
+  else delete mapa[planId];
+  lsSet(KP + "CentrumStanyPlanow", JSON.stringify(mapa));
+  if(typeof bumpDirty === "function") bumpDirty();
+  return true;
+}
+function _centrStanPlanu(planId){
+  const plan = _centrPobierzPlanData(planId);
+  const total = plan.days || 0;
+  const done = Math.min(_centrPobierzUkonczoneDni(plan.id).size, total || 0);
+  const ukonczony = total > 0 && done >= total;
+  const wyrazny = _centrStanyPlanow()[plan.id] || null;
+  const wybrany = _centrWybranePlanyIds().includes(plan.id);
+  const aktywny = wybrany && wyrazny !== "nieaktywny";
+  let kod, label, ikona;
+  if(aktywny && ukonczony){ kod = "aktywny-przeczytany"; label = "Aktywny • przeczytany"; ikona = "●"; }
+  else if(aktywny){ kod = "aktywny"; label = "Aktywny"; ikona = "●"; }
+  else if(ukonczony){ kod = "przeczytany"; label = "Przeczytany"; ikona = "✓"; }
+  else if(wyrazny === "nieaktywny" || done > 0){ kod = "nieaktywny"; label = done > 0 ? "Nieaktywny (rozpoczęty)" : "Nieaktywny"; ikona = "◐"; }
+  else { kod = "niewystartowany"; label = "Niewystartowany"; ikona = "○"; }
+  return {
+    kod: kod, label: label, ikona: ikona,
+    aktywny: aktywny, ukonczony: ukonczony, wybrany: wybrany,
+    wystartowany: aktywny || done > 0 || wyrazny !== null,
+    done: done, total: total,
+    startISO: _centrPlanStartISO(plan.id)
+  };
+}
+function _centrAktywujPlan(planId, opcje){
+  opcje = opcje || {};
+  if(!_centrZnaneIdPlanow().includes(planId)) return false;
+  _centrZapiszStanPlanu(planId, "aktywny");
+  const ids = _centrWybranePlanyIds();
+  if(!ids.includes(planId)){
+    ids.push(planId);
+    _centrZapiszWybranePlany(ids);
+  }
+  /* Data startu zapisuje sie dopiero przy wyraznym starcie: wybrana
+     przez uzytkownika albo dzis (z postepem: tak, by biezacy dzien
+     przypadal na dzis, jak dotad). Istniejaca data zostaje. */
+  if(opcje.iso) _centrUstawPlanStart(planId, opcje.iso);
+  else if(!_centrPlanStartISO(planId)){
+    const curD = _centrZnajdzBiezacyDzienPlanu(planId);
+    const now = new Date(); now.setHours(0,0,0,0);
+    _centrUstawPlanStart(planId,
+      _centrFormatujDateISO(new Date(now.getTime() - (curD - 1) * 86400000)));
+  }
+  return true;
+}
+function _centrDezaktywujPlan(planId){
+  if(!_centrZnaneIdPlanow().includes(planId)) return false;
+  _centrZapiszStanPlanu(planId, "nieaktywny");
+  const ids = _centrWybranePlanyIds().filter(id => id !== planId);
+  _centrZapiszWybranePlany(ids);
+  /* Otwarty plan przechodzi na pierwszy pozostaly aktywny; gdy nie ma
+     zadnego, dezaktywowany zostaje tylko jako podglad. Postep i data
+     startu zostaja zapisane. */
+  if(_centrAktywnyPlanId === planId && ids.length){
+    _centrAktywnyPlanId = ids[0];
+    lsSet(KP + "CentrumAktywnyPlan", ids[0]);
+    _centrWybranyDzien = _centrZnajdzBiezacyDzienPlanu(ids[0]);
+    lsSet(KP + "CentrumCurDay", String(_centrWybranyDzien));
+  }
+  return true;
+}
+function _centrZapewnijStartPlanu(planId){
+  /* Oznaczenie dnia/fragmentu jako przeczytanego to wyrazna akcja —
+     plan startuje i aktywuje sie, jesli jeszcze nie byl aktywny. */
+  const stan = _centrStanPlanu(planId);
+  if(stan.aktywny){
+    if(!_centrPlanStartISO(planId)) _centrAktywujPlan(planId);
+    return;
+  }
+  _centrAktywujPlan(planId);
 }
 
 /* 7. Odczyt i zapis postępu użytkownika */
@@ -52881,14 +52993,13 @@ function _centrWybranePlanyIds(){
   let arr = [];
   try { arr = JSON.parse(raw); } catch(e) {}
   const out = [];
+  /* v903: zapisana pusta lista znaczy "brak aktywnych planow" (po
+     dezaktywacji ostatniego) i nie wolno jej samoczynnie uzupelniac.
+     Plany wyraznie nieaktywne nie wracaja do widoku przez synchronizacje. */
+  const stany = (typeof _centrStanyPlanow === "function") ? _centrStanyPlanow() : {};
   if(Array.isArray(arr)) arr.forEach(id => {
-    if(znane.has(id) && !out.includes(id)) out.push(id);
+    if(znane.has(id) && !out.includes(id) && stany[id] !== "nieaktywny") out.push(id);
   });
-  if(!out.length){
-    const start = znane.has(_centrAktywnyPlanId) ? _centrAktywnyPlanId : "chrono";
-    out.push(start);
-    lsSet(CENTR_WYBRANE_PLANY_KLUCZ, JSON.stringify(out));
-  }
   return out;
 }
 function _centrZapiszWybranePlany(ids){
@@ -52897,7 +53008,6 @@ function _centrZapiszWybranePlany(ids){
   (Array.isArray(ids) ? ids : []).forEach(id => {
     if(znane.has(id) && !czyste.includes(id)) czyste.push(id);
   });
-  if(!czyste.length) return _centrWybranePlanyIds();
   lsSet(CENTR_WYBRANE_PLANY_KLUCZ, JSON.stringify(czyste));
   if(typeof bumpDirty === "function") bumpDirty();
   return czyste;
@@ -52906,36 +53016,23 @@ function _centrCzyPlanWybrany(id){
   return _centrWybranePlanyIds().includes(id);
 }
 function _centrDodajPlanDoWybranych(id){
-  const ids = _centrWybranePlanyIds();
-  if(_centrZnaneIdPlanow().includes(id) && !ids.includes(id)){
-    ids.push(id);
-    _centrZapiszWybranePlany(ids);
-    /* v882: dodany plan dostaje date startu od razu — dzis, a gdy ma juz
-       postep, date wyliczona z biezacego dnia (jak dotad). Uzytkownik
-       moze ja potem zmienic na karcie planu. */
-    if(!_centrPlanStartISO(id)) _centrPobierzPlanStartDate(id);
-  }
-  return ids;
+  /* v903: dodanie do widoku to wyrazna aktywacja planu (z data startu).
+     Sam podglad planu tej funkcji juz nie wola. */
+  _centrAktywujPlan(id);
+  return _centrWybranePlanyIds();
 }
 function _centrPrzelaczWybranyPlan(id){
+  /* v903: przelacznik katalogu/karty = aktywuj / dezaktywuj. Dezaktywacja
+     dziala takze dla ostatniego aktywnego planu; postep i data startu
+     zostaja, karta znika z Centrum, przypomnienia ustaja. */
   const ids = _centrWybranePlanyIds();
-  if(ids.includes(id)){
-    if(ids.length <= 1) return { ok: false, wybrany: true, ids: ids, powod: "ostatni" };
-    const nowe = ids.filter(x => x !== id);
-    _centrZapiszWybranePlany(nowe);
-    if(_centrAktywnyPlanId === id){
-      _centrAktywnyPlanId = nowe[0];
-      lsSet(KP + "CentrumAktywnyPlan", nowe[0]);
-      _centrWybranyDzien = _centrZnajdzBiezacyDzienPlanu(nowe[0]);
-      lsSet(KP + "CentrumCurDay", String(_centrWybranyDzien));
-    }
-    return { ok: true, wybrany: false, ids: nowe };
-  }
   if(!_centrZnaneIdPlanow().includes(id)) return { ok: false, wybrany: false, ids: ids, powod: "nieznany" };
-  ids.push(id);
-  _centrZapiszWybranePlany(ids);
-  if(!_centrPlanStartISO(id)) _centrPobierzPlanStartDate(id);
-  return { ok: true, wybrany: true, ids: ids };
+  if(ids.includes(id)){
+    _centrDezaktywujPlan(id);
+    return { ok: true, wybrany: false, ids: _centrWybranePlanyIds() };
+  }
+  _centrAktywujPlan(id);
+  return { ok: true, wybrany: true, ids: _centrWybranePlanyIds() };
 }
 function _centrPostepPlanu(id){
   const plan = _centrPobierzPlanData(id);
@@ -52951,6 +53048,7 @@ function _centrPostepPlanu(id){
       : (dzien.t || "");
   }
   const startInfo = _centrPlanStartInfo(plan.id);
+  const stan = (typeof _centrStanPlanu === "function") ? _centrStanPlanu(plan.id) : null;
   return {
     plan: plan, done: done, total: total,
     pct: total > 0 ? (done / total) * 100 : 0,
@@ -52958,12 +53056,15 @@ function _centrPostepPlanu(id){
     ukonczony: total > 0 && done >= total,
     startISO: startInfo.iso, przyszly: startInfo.przyszly,
     zaDni: startInfo.zaDni, zalegle: startInfo.zalegle,
-    calDay: startInfo.calDay
+    calDay: startInfo.calDay,
+    stan: stan ? stan.kod : null,
+    aktywny: stan ? stan.aktywny : true
   };
 }
 function _centrCzyDzisPlanWykonany(id){
   try {
     const plan = _centrPobierzPlanData(id);
+    if(typeof _centrStanPlanu === "function" && !_centrStanPlanu(plan.id).aktywny) return false;
     const doneSet = _centrPobierzUkonczoneDni(plan.id);
     if(plan.days > 0 && doneSet.size >= plan.days) return true;
     if(!lsGet(KP + "CentrumPlanStart_" + plan.id, null)) return false;
@@ -53690,9 +53791,13 @@ function _centrEksportDanych(){
     wydarzeniaDeleted: (typeof _centrPobierzUsunieteWydarzenia === "function" ? _centrPobierzUsunieteWydarzenia() : []),
     aktywnyPlan: lsGet(KP + "CentrumAktywnyPlan", null),
     wybranePlany: _centrWybranePlanyIds(),
+    stanyPlanow: _centrStanyPlanow(),
     datyStartu: (() => {
       const map = {};
       _centrZnaneIdPlanow().forEach(id => {
+        /* v903: data planu niewystartowanego (automatyczny zapis sprzed
+           v903) nie jedzie do kopii — nie ma udawac startu. */
+        if(_centrStanPlanu(id).kod === "niewystartowany") return;
         const iso = _centrPlanStartISO(id);
         if(iso) map[id] = iso;
       });
@@ -53995,17 +54100,36 @@ function _centrImportDanych(centrumData, tryb){
   }
 
   // 5b. Wybrane plany (karty w Centrum, v881): kopia zastepujaca ustawia
-  // liste dokladnie jak w pliku, laczenie doklada brakujace plany.
-  if(Array.isArray(centrumData.wybranePlany) && centrumData.wybranePlany.length){
+  // liste dokladnie jak w pliku (takze pusta — brak aktywnych planow),
+  // laczenie doklada brakujace plany.
+  if(Array.isArray(centrumData.wybranePlany)){
     if(isReplace){
       _centrZapiszWybranePlany(centrumData.wybranePlany);
-    } else {
+    } else if(centrumData.wybranePlany.length) {
       const curWybrane = _centrWybranePlanyIds();
       const mergedWybrane = curWybrane.slice();
       centrumData.wybranePlany.forEach(id => {
         if(!mergedWybrane.includes(id)) mergedWybrane.push(id);
       });
       if(mergedWybrane.length !== curWybrane.length) _centrZapiszWybranePlany(mergedWybrane);
+    }
+  }
+
+  // 5bb. Stany planow (v903): kopia zastepujaca ustawia je dokladnie jak
+  // w pliku; laczenie uzupelnia brakujace, a wyrazna dezaktywacja
+  // z innego urzadzenia wygrywa z lokalna aktywnoscia.
+  if(centrumData.stanyPlanow && typeof centrumData.stanyPlanow === "object"){
+    if(isReplace){
+      lsSet(KP + "CentrumStanyPlanow", JSON.stringify({}));
+      Object.keys(centrumData.stanyPlanow).forEach(id =>
+        _centrZapiszStanPlanu(id, centrumData.stanyPlanow[id]));
+    } else {
+      const lokalne = _centrStanyPlanow();
+      Object.keys(centrumData.stanyPlanow).forEach(id => {
+        const inc = centrumData.stanyPlanow[id];
+        if(!lokalne[id] || inc === "nieaktywny") _centrZapiszStanPlanu(id, inc);
+        else if(lokalne[id] !== inc) st.doPliku = true;
+      });
     }
   }
 
@@ -54040,8 +54164,9 @@ function _centrImportDanych(centrumData, tryb){
 
   const _aktPoImporcie = lsGet(KP + "CentrumAktywnyPlan", null);
   if(_aktPoImporcie){
+    /* v903: aktywnyPlan to tylko ostatnio otwarty plan (moze byc podgladem
+       planu nieaktywnego) — import go nie aktywuje. */
     _centrAktywnyPlanId = _aktPoImporcie;
-    _centrDodajPlanDoWybranych(_aktPoImporcie);
   }
 
   if(centrumData.layout && (isReplace || tryb === "mergeLayout" || !lsGet(CENTR_UKLAD_KLUCZ, null))){
@@ -55088,6 +55213,15 @@ function pokazChangelogModal(){
     bodyEl.innerHTML = `
       <div class="cl-ver-card">
         <div class="cl-ver-head">
+          <span class="cl-ver-num">v903</span>
+          <span class="cl-ver-date">31 grudnia 2026</span>
+        </div>
+        <ul class="cl-list">
+          <li><b>Stany planów i przegląd bez startu:</b> na liście planów czytania każdy plan ma teraz widoczny stan — aktywny, przeczytany, nieaktywny albo niewystartowany. Wejście w widok planu i listę dni, żeby porównać plany, niczego już nie uruchamia: nie ustawia daty startu, nie dodaje karty do Centrum i nie liczy zaległości. Plan startuje dopiero przyciskiem „Rozpocznij plan”, wyborem daty startu albo oznaczeniem dnia jako przeczytanego, a w podglądzie planu jest banner z przyciskiem startu. Aktywny plan można dezaktywować — karta znika z Centrum i przypomnienia ustają, ale postęp i data startu zostają, więc można go aktywować ponownie. „Data startu” na karcie planu ma teraz odstęp od przycisków poniżej.</li>
+        </ul>
+      </div>
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
           <span class="cl-ver-num">v902</span>
           <span class="cl-ver-date">31 grudnia 2026</span>
         </div>
@@ -55285,7 +55419,7 @@ function pokazChangelogModal(){
         <div class="cl-ver-title">Osobne karty wybranych planów czytania</div>
         <ul class="cl-ver-list">
           <li><b>Nowość:</b> w Centrum każdy wybrany plan czytania ma teraz własną kartę z postępem, następnym fragmentem i przyciskiem otwarcia — np. plan 90 dni oraz plany chronologiczne na 2 i 4 lata obok siebie.</li>
-          <li><b>Wybór:</b> plany zaznaczasz przyciskiem „Wybierz plany” w Centrum albo „Dodaj do widoku” na liście planów. Usunięcie karty z widoku nie kasuje postępu planu.</li>
+          <li><b>Wybór:</b> plany zaznaczasz przyciskiem „Wybierz plany” w Centrum albo „Rozpocznij plan” na liście planów. Sam podgląd planu (widok planu i lista dni) niczego nie uruchamia — plan startuje dopiero przyciskiem „Rozpocznij plan”, wyborem daty startu albo oznaczeniem dnia jako przeczytanego. Na liście planów każdy plan ma stan: aktywny, przeczytany, nieaktywny albo niewystartowany. Dezaktywacja usuwa kartę z Centrum i wyłącza przypomnienia, ale postęp i data startu zostają; plan można aktywować ponownie.</li>
           <li><b>Bez zmian:</b> dotychczasowy aktywny plan i jego postęp zostają jak były; Pulpit Studium i ekran powitalny liczą teraz wszystkie wybrane plany.</li>
         </ul>
       </div>
@@ -56945,7 +57079,10 @@ function _tekstDziennyKartaHtml(){
 
 function renderEkranPowitalny(){
   const _wybranePodsum = _centrPodsumowanieWybranychPlanow();
-  const curPlan = _centrPobierzPlanData(_centrAktywnyPlanId);
+  /* v903: powitanie pokazuje plan aktywny, nie ostatnio podgladany. */
+  const _powPlanId = _wybranePodsum.ids.includes(_centrAktywnyPlanId)
+    ? _centrAktywnyPlanId : (_wybranePodsum.ids[0] || _centrAktywnyPlanId);
+  const curPlan = _centrPobierzPlanData(_powPlanId);
   const dniDone = _centrPobierzUkonczoneDni(curPlan.id);
   const totalDni = curPlan.days;
   const doneCount = dniDone.size;
@@ -57225,7 +57362,14 @@ function renderEkranPowitalny(){
     + '</div>';
 
   const cardBorderHighlight = isDayDone ? ' style="border-color:rgba(16,185,129,0.38);background:linear-gradient(180deg, rgba(16,185,129,0.03) 0%, transparent 100%);"' : '';
-  const zadanieKartaHtml = '<div class="cenWelcomeCard"' + cardBorderHighlight + '>'
+  const zadanieKartaHtml = (_wybranePodsum.liczba === 0)
+    ? '<div class="cenWelcomeCard">'
+      + '<div class="cenWelcomeCardHeader"><span class="cenWelcomeTag tag-blue">📖 Plan czytania</span></div>'
+      + '<div style="font-size:19px;font-weight:800;color:var(--text);letter-spacing:-0.01em;margin-bottom:4px;">Brak aktywnego planu</div>'
+      + '<div style="font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.5;">Żaden plan czytania nie jest teraz aktywny. Przeglądanie planów ich nie uruchamia — plan startuje dopiero przyciskiem „Rozpocznij plan”.</div>'
+      + '<button type="button" class="cenPlanTodayBtn" data-cwidok="moje-plany">Wybierz plan czytania ›</button>'
+      + '</div>'
+    : '<div class="cenWelcomeCard"' + cardBorderHighlight + '>'
     + '<div>'
     + '<div class="cenWelcomeCardHeader">'
     + cardTagHtml
@@ -58186,8 +58330,12 @@ if($("centrum")){
     if(startInp){
       const pidStart = startInp.dataset.cplanStart;
       const pInfoStart = _centrPobierzPlanData(pidStart);
+      const bylAktywny = _centrStanPlanu(pidStart).aktywny;
       if(_centrUstawPlanStart(pidStart, startInp.value)){
-        toast("Data startu planu „" + pInfoStart.name + "”: " + _centrPlanStartDataStr(startInp.value), "ok");
+        /* v903: wybor daty startu planu nieaktywnego to wyrazna akcja
+           uzytkownika — plan startuje z ta data i aktywuje sie. */
+        if(!bylAktywny) _centrAktywujPlan(pidStart, { iso: startInp.value });
+        toast((bylAktywny ? "Data startu planu „" : "Rozpoczęto plan „") + pInfoStart.name + "”" + (bylAktywny ? ": " : " — start: ") + _centrPlanStartDataStr(startInp.value), "ok");
       } else {
         toast("Nie udało się ustawić daty startu.", "info");
       }
@@ -58237,11 +58385,11 @@ if($("centrum")){
       const pInfoWybor = _centrPobierzPlanData(pidWybor);
       const wynikWyboru = _centrPrzelaczWybranyPlan(pidWybor);
       if(!wynikWyboru.ok){
-        toast("Zostaw co najmniej jeden wybrany plan w Centrum.", "info");
+        toast("Nie udało się zmienić stanu planu.", "info");
       } else if(wynikWyboru.wybrany){
-        toast("Dodano kartę planu „" + pInfoWybor.name + "” do Centrum", "ok");
+        toast("Plan „" + pInfoWybor.name + "” jest aktywny — karta w Centrum, start: " + _centrPlanStartDataStr(_centrPlanStartISO(pidWybor)), "ok");
       } else {
-        toast("Usunięto kartę planu „" + pInfoWybor.name + "” z widoku — postęp zachowany", "ok");
+        toast("Plan „" + pInfoWybor.name + "” dezaktywowany — postęp i data startu zachowane", "ok");
       }
       rysujCentrum();
       return;
@@ -58264,7 +58412,8 @@ if($("centrum")){
       }
       const planOtw = widokBtn.dataset.cplanOtworz;
       if(planOtw){
-        _centrDodajPlanDoWybranych(planOtw);
+        /* v903: otwarcie planu/listy dni to podglad — nie dodaje karty,
+           nie ustawia daty startu i nie aktywuje planu. */
         _centrAktywnyPlanId = planOtw;
         lsSet(KP + "CentrumAktywnyPlan", planOtw);
         _centrWybranyDzien = _centrZnajdzBiezacyDzienPlanu(planOtw);
@@ -58292,6 +58441,7 @@ if($("centrum")){
       const key = fragBtn.dataset.cfragToggle;
       const fragi = _centrPobierzUkonczoneFragi();
       const nowChecked = !fragi.has(key);
+      if(nowChecked) _centrZapewnijStartPlanu(_centrAktywnyPlanId);
       if(!nowChecked) fragi.delete(key);
       else fragi.add(key);
       _centrZapiszUkonczoneFragi(fragi);
@@ -58360,6 +58510,7 @@ if($("centrum")){
         }
         toast("Cofnięto oznaczenie Dnia " + d, "info");
       } else {
+        _centrZapewnijStartPlanu(_centrAktywnyPlanId);
         const _etapPrzed = (typeof _centrObliczEtapSciezkiSwiatla === "function") ? _centrObliczEtapSciezkiSwiatla(_planUk, dni.size) : null;
         dni.add(d);
         _centrZapiszUkonczoneDni(dni, _centrAktywnyPlanId);
@@ -58413,6 +58564,7 @@ if($("centrum")){
       // Gdy kliknięto w planie czytania Biblii, od razu oznacz fragment jako przeczytany
       if(jwBtn.dataset.cfragKey){
         const fKey = jwBtn.dataset.cfragKey;
+        _centrZapewnijStartPlanu(_centrAktywnyPlanId);
         const fragi = _centrPobierzUkonczoneFragi();
         if(!fragi.has(fKey)){
           fragi.add(fKey);
@@ -58590,6 +58742,7 @@ if($("centrum")){
           }
           toast("Oznaczono Dzień " + dNr + " jako nieukończony");
         } else {
+          _centrZapewnijStartPlanu(planInfo.id);
           dni.add(dNr);
           if(planDay && planDay.f){
             planDay.f.forEach((_, idx) => fragi.add(planInfo.id + "_" + dNr + "_" + idx));
@@ -58755,7 +58908,7 @@ if($("centrum")){
     const planWybierzBtn = ev.target.closest("[data-cplan-wybierz]");
     if(planWybierzBtn){
       const pid = planWybierzBtn.dataset.cplanWybierz;
-      _centrDodajPlanDoWybranych(pid);
+      /* v903: podglad planu bez startu (aktywacja osobnym przyciskiem). */
       _centrAktywnyPlanId = pid;
       lsSet(KP + "CentrumAktywnyPlan", pid);
       _centrWybranyDzien = _centrZnajdzBiezacyDzienPlanu(pid);
@@ -58770,7 +58923,6 @@ if($("centrum")){
     const planOtworzRow = ev.target.closest("[data-cplan-otworz]");
     if(planOtworzRow && !ev.target.closest("button")){
       const pid = planOtworzRow.dataset.cplanOtworz;
-      _centrDodajPlanDoWybranych(pid);
       _centrAktywnyPlanId = pid;
       lsSet(KP + "CentrumAktywnyPlan", pid);
       _centrWybranyDzien = _centrZnajdzBiezacyDzienPlanu(pid);

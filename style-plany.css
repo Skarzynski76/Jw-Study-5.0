@@ -2267,7 +2267,7 @@ html[data-theme="oled"] #modalPlanPrzypomnienie .cenGoalModal{
   border:1px solid var(--cen-card-border);
 }
 #modalPlanPrzypomnienie .plan-rem-badge-perm.granted{
-  background:rgba(16,185,129,.14);color:#047857;border-color:rgba(16,185,129,.4);
+  background:rgba(16,185,129,.14);color:#03543f;border-color:rgba(16,185,129,.4);
 }
 #modalPlanPrzypomnienie .plan-rem-badge-perm.denied{
   background:rgba(239,68,68,.12);color:#b91c1c;border-color:rgba(239,68,68,.4);
@@ -2302,3 +2302,17 @@ html[data-theme="oled"] #modalPlanPrzypomnienie .plan-rem-badge-perm.denied{colo
   #modalPlanPrzypomnienie .plan-rem-time-input{width:124px}
   #modalPlanPrzypomnienie .plan-rem-presets-grid{flex:1}
 }
+
+/* v903: odznaki stanow planu (nie tylko kolorem — ikona i napis),
+   banner podgladu planu nieaktywnego z przyciskiem startu. */
+.cenPlanStanBadge{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+.cenPlanStanBadge.stan-aktywny,.cenPlanStanBadge.stan-aktywny-przeczytany{background:var(--cen-akcent-ciemny);color:#ffffff}
+.cenPlanStanBadge.stan-przeczytany{background:color-mix(in srgb,#059669 16%,var(--cen-card-bg));color:#03543f;border-color:color-mix(in srgb,#059669 45%,transparent)}
+.cenPlanStanBadge.stan-nieaktywny{background:color-mix(in srgb,#d97706 15%,var(--cen-card-bg));color:#7c2d12;border-color:color-mix(in srgb,#d97706 45%,transparent)}
+.cenPlanStanBadge.stan-niewystartowany{background:color-mix(in srgb,var(--cen-text) 8%,var(--cen-card-bg));color:var(--cen-text);border-color:var(--cen-card-border)}
+html[data-theme="dark"] .cenPlanStanBadge.stan-przeczytany,html[data-theme="oled"] .cenPlanStanBadge.stan-przeczytany{color:#34d399}
+html[data-theme="dark"] .cenPlanStanBadge.stan-nieaktywny,html[data-theme="oled"] .cenPlanStanBadge.stan-nieaktywny{color:#fbbf24}
+.cenPlanPodgladBanner{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 14px;padding:14px 16px;border-radius:18px;background:color-mix(in srgb,var(--cen-akcent) 10%,var(--cen-card-bg));border:1px solid color-mix(in srgb,var(--cen-akcent) 32%,transparent);color:var(--cen-text)}
+.cenPlanPodgladTekst{flex:1;min-width:min(100%,260px);font-size:13.5px;line-height:1.5}
+.cenPlanPodgladBtn{min-height:44px;padding:10px 18px;border-radius:12px;border:none;background:var(--cen-akcent-ciemny);color:#ffffff;font-size:13.5px;font-weight:750;cursor:pointer;box-shadow:0 4px 12px color-mix(in srgb,var(--cen-akcent) 25%,transparent)}
+.cenPlanPodgladBtn:focus-visible{outline:3px solid var(--cen-akcent);outline-offset:2px}

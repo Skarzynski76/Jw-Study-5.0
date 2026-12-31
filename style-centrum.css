@@ -5038,7 +5038,8 @@ html[data-theme="oled"] .cenCelPrimaryBtn.done{color:#34d399}
 .cenPlanCardBtn:focus-visible{outline:3px solid var(--accent,var(--cen-akcent));outline-offset:2px}
 
 /* v882: data startu planu na karcie Centrum i na liscie planow. */
-.cenPlanCardStart{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:13px;font-weight:700;color:var(--cen-text-muted,#475569)}
+.cenPlanCardStart{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 12px;font-size:13px;font-weight:700;color:var(--cen-text-muted,#475569)}
+.cenPlanCardStartHint{font-size:12px;font-weight:600;color:var(--cen-text-muted,#64748b)}
 .cenPlanCardStart input[type="date"]{min-height:44px;padding:6px 10px;border:1px solid var(--cen-border,rgba(100,116,139,.35));border-radius:10px;background:var(--cen-btn-bg,#fff);color:var(--text,#0f172a);font:inherit;font-weight:650;color-scheme:light dark}
 
 
