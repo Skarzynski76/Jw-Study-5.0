@@ -6374,3 +6374,23 @@ html[data-theme="dark"] .cenKlejnotNag,html[data-theme="oled"] .cenKlejnotNag{co
   .cenOknoWidok .cenTabBtn{min-height:40px;padding:4px 9px;font-size:12px}
   .cenOknoWidok .cenSzukajInp{min-height:40px;height:40px;font-size:12.5px}
 }
+
+/* v909: mniejsze marginesy boczne Centrum na telefonie
+   (zgloszenie Grzegorza 2026-12-31 z iPhone'a po v908: "Po tyle
+   marginesow po bokach" - okno celow v908, szerokie marginesy
+   kontenera i kart, tresc scisnieta w srodku). Pomiar 390 px
+   przed: krawedz karty celu 35 px od kazdej krawedzi ekranu,
+   tresc karty 44 px (rama aplikacji 6 + powloka Centrum 12 +
+   tresc Centrum 10 + okno 8 + karta 8). Tylko <=560 px:
+   powloka Centrum 2 px po bokach, tresc Centrum 0, okno
+   celow i analogiczne okna Centrum bez marginesu bocznego
+   i z paddingiem 6 px; karta celu bez zmian (8 px). Cele
+   dotykowe min. 40 px, kolory, gradient z koloru motywu
+   i kontrast bez zmian. Tablet 1180/820 i dzielony ekran
+   590 px bez zmian. */
+@media (max-width:560px){
+  #centrum .cenCentrumShell{padding-left:2px;padding-right:2px}
+  #centrum .cenCentrumMain{padding-left:0;padding-right:0}
+  .cenCeleWidok{margin-left:0;margin-right:0;padding-left:6px;padding-right:6px}
+  .cenOknoWidok{margin-left:0;margin-right:0;padding-left:6px;padding-right:6px}
+}

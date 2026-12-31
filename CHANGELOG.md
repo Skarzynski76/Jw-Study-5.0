@@ -1,3 +1,11 @@
+## 5.0 — 2026-12-31 (Mniejsze marginesy boczne na iPhonie — v909)
+
+- **Zgłoszenie:** Grzegorz po v908 napisał „Po tyle marginesów po bokach” i pokazał okno „Duchowe cele i nawyki” na iPhonie: szerokie marginesy po bokach kontenera i kart, treść ściśnięta w środku.
+- **Pomiar v908 przy 390×844:** krawędź karty celu 35 px od każdej krawędzi ekranu, treść karty 44 px (rama aplikacji 6 px + powłoka Centrum 12 px + treść Centrum 10 px + okno 8 px + karta 8 px). Po zmianie: krawędź karty 15 px, treść karty 24 px; przy 320 px tak samo 35 → 15 px i 44 → 24 px.
+- **Zmiana (tylko ≤560 px, `style-centrum.css`):** powłoka Centrum 2 px po bokach zamiast 12 px, treść Centrum 0 zamiast 10 px, okno celów i analogiczne okna Centrum bez marginesu bocznego i z paddingiem bocznym 6 px zamiast 8 px; padding karty celu bez zmian. Bezpieczny odstęp od krawędzi ekranu zachowany (rama aplikacji i powłoka). Cele dotykowe min. 40 px, kolory, gradient z koloru motywu i kontrast bez zmian; kompaktowe menu z v908 i zaznaczanie dnia z v907 bez regresji. Tablet 1180/820 i dzielony ekran 590 px bez zmian.
+- **Testy:** regresja z nowym testem v909; praktyczny Chromium 390 dzień/noc i 320: pomiary marginesów, brak przelewu i błędów, cele ≥40 px, zaznaczanie dnia działa; 1180/820/590 bez regresji. Zrzuty poza repo.
+- Bez zmian: dane celów i nawyków, funkcje okien, format kopii/sync, aktualizacja po zgodzie użytkownika (bez `skipWaiting`).
+
 ## 5.0 — 2026-12-31 (Kompaktowe okna menu na iPhonie — v908)
 
 - **Zgłoszenie:** Grzegorz napisał „Dużo miejsce na iPhonie zajmują okna menu” i pokazał okno „Duchowe cele i nawyki” na iPhonie: tytuł ucięty na górze, wielkie koła akcji, cztery karty statystyk, zakładki, wyszukiwarka celów, trzy rzędy chipów kategorii i przegląd tygodnia — pierwsza karta celu zaczynała się dopiero przy dole ekranu.
