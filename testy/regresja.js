@@ -3050,6 +3050,11 @@ test('v908: kompaktowe okna menu Centrum na telefonie',()=>{
  assert(seg.includes('mask-image:linear-gradient(90deg'),'zanikanie prawej krawedzi chipow');
  assert(seg.includes('.cenCeleWidok .btn[data-cel-cat]{flex:0 0 auto;min-height:40px'),'chipy min. 40 px');
  assert(seg.includes('.cenOknoWidok .cenSubTytul{font-size:16px'),'analogiczne okna Centrum z tym samym naglowkiem');
+ assert(seg.includes('v908 runda 2'),'runda 2: menu o polowe');
+ assert(seg.includes('.cenCeleWidok .cenCeleStatsRow{display:flex;flex-wrap:nowrap;overflow-x:auto;'),'statystyki w jednym przewijanym rzedzie');
+ assert(seg.includes('flex:0 0 40px !important;min-width:40px !important'),'wyszukiwarka zwinieta do lupy 40 px');
+ assert(seg.includes(':has(.cenSzukajInp:not(:placeholder-shown))'),'wyszukiwarka rozwinieta przy wpisanej frazie');
+ assert(seg.includes('.cenCeleWidok .cenWeekMatrixBox{padding:0 10px'),'przeglad tygodnia 40 px');
  const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
  assert(sw.includes("const BUILD = 'v908';"),'sw.js BUILD ma byc v908');
  assert(html.includes('const APP_BUILD = "v908"'),'APP_BUILD ma byc v908');
