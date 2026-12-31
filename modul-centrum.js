@@ -1394,10 +1394,10 @@ function _centrPrzegladTygodniaHtml(cele){
     + '<div class="cenWeekMatrixHead">'
     + '<div class="cenWeekMatrixTitle">'
     + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px;color:var(--accent);"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>'
-    + '<span>Przegląd tygodnia</span>'
-    + '<span style="font-size:11px;font-weight:500;color:var(--cen-text-muted);">(' + rangeStr + ' · ' + aktywne.length + ')</span>'
+    + '<span><span class="cenTelUkryj">Przegląd </span>tygodnia</span>'
+    + '<span class="cenTelUkryj" style="font-size:11px;font-weight:500;color:var(--cen-text-muted);">(' + rangeStr + ' · ' + aktywne.length + ')</span>'
     + '</div>'
-    + '<button type="button" class="cenWeekMatrixToggle" id="cenWeekMatrixToggle">' + (collapsed ? 'Rozwiń ▾' : 'Zwiń ▴') + '</button>'
+    + '<button type="button" class="cenWeekMatrixToggle" id="cenWeekMatrixToggle" aria-label="' + (collapsed ? 'Rozwiń przegląd tygodnia' : 'Zwiń przegląd tygodnia') + '">' + (collapsed ? '<span class="cenTelUkryj">Rozwiń </span>▾' : '<span class="cenTelUkryj">Zwiń </span>▴') + '</button>'
     + '</div>'
     + (collapsed ? '' : (
       '<div class="cenWeekMatrixScroll"><table class="cenWeekMatrixTable">'
@@ -1462,7 +1462,7 @@ function centrWidokCele(tab, cat, q){
   return '<div class="cenCeleWidok">'
     + '<div class="cenSubHeader">'
     + '<div class="cenSubHeaderLewo">'
-    + '<button type="button" class="cenSubWsteczBtn" data-cwidok="centrum">' + CEN_MODERN_ICO.chevronLeft + ' <span>Centrum</span></button>'
+    + '<button type="button" class="cenSubWsteczBtn" data-cwidok="centrum" aria-label="Centrum" title="Centrum">' + CEN_MODERN_ICO.chevronLeft + ' <span class="cenTelUkryj">Centrum</span></button>'
     + '<div class="cenSubTytulBox">'
     + '<div class="cenSubTytul">Duchowe cele i nawyki</div>'
     + '<div class="cenSubPodtytul">Wyznaczaj cele, buduj nawyki i śledź swój wzrost duchowy</div>'
@@ -1471,7 +1471,7 @@ function centrWidokCele(tab, cat, q){
     + '<button type="button" class="cenNaglBtnIko' + (isAudioMuted ? ' cenMuted' : '') + '" id="cenBtnPrzelaczDzwiek" title="' + (isAudioMuted ? 'Dźwięki wyciszone — kliknij, aby włączyć' : 'Dźwięki włączone — kliknij, aby wyciszyć') + '">' + (isAudioMuted ? (CEN_MODERN_ICO.bellOff || '🔇') : (CEN_MODERN_ICO.bell || '🔔')) + '</button>'
     + '<button type="button" class="cenNaglBtnIko" data-cakcja="eksport-cele" title="Eksportuj kopię zapasową celów i nawyków (JSON)" style="font-size:14px;">' + CEN_MODERN_ICO.download + '</button>'
     + '<button type="button" class="cenNaglBtnIko" data-cakcja="import-cele" title="Importuj cele i nawyki z pliku JSON" style="font-size:14px;">' + CEN_MODERN_ICO.upload + '</button>'
-    + '<button type="button" class="cenFragBtnJW" data-cakcja="szablony-celow" title="Wybierz z katalogu gotowych celów">✨ Szablony celów</button>'
+    + '<button type="button" class="cenFragBtnJW" data-cakcja="szablony-celow" title="Wybierz z katalogu gotowych celów">✨ Szablony<span class="cenTelUkryj"> celów</span></button>'
     + '<button type="button" class="cenNaglBtnIko" data-cakcja="nowy-cel" title="Dodaj nowy cel">' + CEN_MODERN_ICO.plus + '</button>'
     + '</div></div>'
 
@@ -1482,7 +1482,7 @@ function centrWidokCele(tab, cat, q){
     + '</div>'
     + '<div>'
     + '<div class="cenCeleStatLbl">Dzisiejszy rytm</div>'
-    + '<div class="cenCeleStatVal" style="font-size:16px;">' + doneTodayCount + ' z ' + habitsCount + ' dziś</div>'
+    + '<div class="cenCeleStatVal" style="font-size:16px;">' + doneTodayCount + '<span class="cenTelUkryj"> z ' + habitsCount + ' dziś</span><span class="cenTelKrotkie">dziś</span></div>'
     + '</div>'
     + '</div>'
 
@@ -1505,7 +1505,7 @@ function centrWidokCele(tab, cat, q){
     + '<div class="cenCeleStatTile">'
     + '<div class="cenCeleStatTop">'
     + '<div class="cenCeleStatIko" style="background:rgba(167,85,22,0.12);color:#a75516;">' + CEN_MODERN_ICO.flame + '</div>'
-    + '<div class="cenCeleStatVal">' + maxStreak + ' <small style="font-size:12px;font-weight:600;opacity:0.8;">' + _centrOdmianaDni(maxStreak) + '</small></div>'
+    + '<div class="cenCeleStatVal">' + maxStreak + ' <small class="cenTelUkryj" style="font-size:12px;font-weight:600;opacity:0.8;">' + _centrOdmianaDni(maxStreak) + '</small></div>'
     + '</div>'
     + '<div class="cenCeleStatLbl">Najdłuższa seria</div>'
     + '</div>'
@@ -1513,10 +1513,10 @@ function centrWidokCele(tab, cat, q){
 
     + '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;">'
     + '<div class="cenTabsRow" style="overflow-x:auto;margin-bottom:0;">'
-    + '<button type="button" class="cenTabBtn' + (tab==="aktywne"?' active':'') + '" data-cel-tab="aktywne">Aktywne (' + activeCount + ')</button>'
-    + '<button type="button" class="cenTabBtn' + (tab==="nawyki"?' active':'') + '" data-cel-tab="nawyki">🔥 Nawyki (' + habitsCount + ')</button>'
-    + '<button type="button" class="cenTabBtn' + (tab==="ukonczone"?' active':'') + '" data-cel-tab="ukonczone">Ukończone (' + doneCount + ')</button>'
-    + '<button type="button" class="cenTabBtn' + (tab==="wszystkie"?' active':'') + '" data-cel-tab="wszystkie">Wszystkie (' + totalCount + ')</button>'
+    + '<button type="button" class="cenTabBtn' + (tab==="aktywne"?' active':'') + '" data-cel-tab="aktywne"><span class="cenTabNazwa">Aktywne</span><span class="cenTabLiczba">(' + activeCount + ')</span></button>'
+    + '<button type="button" class="cenTabBtn' + (tab==="nawyki"?' active':'') + '" data-cel-tab="nawyki"><span class="cenTabNazwa"><span class="cenTelUkryj">🔥 </span>Nawyki</span><span class="cenTabLiczba">(' + habitsCount + ')</span></button>'
+    + '<button type="button" class="cenTabBtn' + (tab==="ukonczone"?' active':'') + '" data-cel-tab="ukonczone"><span class="cenTabNazwa">Ukończone</span><span class="cenTabLiczba">(' + doneCount + ')</span></button>'
+    + '<button type="button" class="cenTabBtn' + (tab==="wszystkie"?' active':'') + '" data-cel-tab="wszystkie"><span class="cenTabNazwa">Wszystkie</span><span class="cenTabLiczba">(' + totalCount + ')</button>'
     + '</div>'
 
     + '<div style="position:relative;min-width:200px;flex:1;max-width:320px;">'
@@ -1529,8 +1529,8 @@ function centrWidokCele(tab, cat, q){
     + '<div style="display:flex;align-items:center;gap:6px;overflow-x:auto;padding-bottom:10px;margin-bottom:14px;">'
     + katsList.map(k => {
         const isSel = (cat === k.id);
-        return '<button type="button" class="btn' + (isSel ? ' primary' : '') + '" data-cel-cat="' + k.id + '" style="font-size:12px;padding:5px 11px;border-radius:20px;white-space:nowrap;gap:4px;">'
-          + k.icon + ' ' + esc(k.name)
+        return '<button type="button" class="btn' + (isSel ? ' primary' : '') + '" data-cel-cat="' + k.id + '" aria-label="' + esc(k.name) + '" title="' + esc(k.name) + '" style="font-size:12px;padding:5px 11px;border-radius:20px;white-space:nowrap;gap:4px;">'
+          + '<span class="cenChipIko">' + k.icon + '</span><span class="cenChipNazwa">' + esc(k.name) + '</span>'
           + '</button>';
       }).join('')
     + '</div>'
