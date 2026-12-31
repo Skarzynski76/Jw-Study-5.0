@@ -1459,10 +1459,11 @@ function centrWidokCele(tab, cat, q){
 
   const isAudioMuted = _centrCzyDzwiekWyciszony();
 
-  return '<div class="cenCeleWidok">'
+  const panelOtwarty = !!(_centrCeleSzukaj || (cat && cat !== "wszystkie"));
+  return '<div class="cenCeleWidok' + (panelOtwarty ? ' cenPanelOtwarty' : '') + '">'
     + '<div class="cenSubHeader">'
     + '<div class="cenSubHeaderLewo">'
-    + '<button type="button" class="cenSubWsteczBtn" data-cwidok="centrum">' + CEN_MODERN_ICO.chevronLeft + ' <span>Centrum</span></button>'
+    + '<button type="button" class="cenSubWsteczBtn" data-cwidok="centrum" aria-label="Centrum">' + CEN_MODERN_ICO.chevronLeft + ' <span>Centrum</span></button>'
     + '<div class="cenSubTytulBox">'
     + '<div class="cenSubTytul">Duchowe cele i nawyki</div>'
     + '<div class="cenSubPodtytul">Wyznaczaj cele, buduj nawyki i śledź swój wzrost duchowy</div>'
@@ -1472,8 +1473,10 @@ function centrWidokCele(tab, cat, q){
     + '<button type="button" class="cenNaglBtnIko" data-cakcja="eksport-cele" title="Eksportuj kopię zapasową celów i nawyków (JSON)" style="font-size:14px;">' + CEN_MODERN_ICO.download + '</button>'
     + '<button type="button" class="cenNaglBtnIko" data-cakcja="import-cele" title="Importuj cele i nawyki z pliku JSON" style="font-size:14px;">' + CEN_MODERN_ICO.upload + '</button>'
     + '<button type="button" class="cenFragBtnJW" data-cakcja="szablony-celow" title="Wybierz z katalogu gotowych celów">✨ Szablony celów</button>'
-    + '<button type="button" class="cenNaglBtnIko" data-cakcja="nowy-cel" title="Dodaj nowy cel">' + CEN_MODERN_ICO.plus + '</button>'
+    + '<button type="button" class="cenNaglBtnIko cenCelePlusBtn" data-cakcja="nowy-cel" title="Dodaj nowy cel" aria-label="Dodaj nowy cel">' + CEN_MODERN_ICO.plus + '</button>'
+    + '<button type="button" class="cenNaglBtnIko cenCeleMenuBtn" aria-label="Filtry, kategorie i akcje" aria-expanded="' + (panelOtwarty ? 'true' : 'false') + '" onclick="var w=this.closest(\'.cenCeleWidok\');var o=w.classList.toggle(\'cenPanelOtwarty\');w.querySelectorAll(\'.cenCeleMenuBtn,.cenCelePanelBar\').forEach(function(b){b.setAttribute(\'aria-expanded\',o?\'true\':\'false\')})">•••</button>'
     + '</div></div>'
+    + '<div class="cenCeleStatsLine">Dziś <b>' + doneTodayCount + ' z ' + habitsCount + '</b> &nbsp;·&nbsp; aktywne <b>' + activeCount + '</b> &nbsp;·&nbsp; seria <b>' + maxStreak + ' ' + _centrOdmianaDni(maxStreak) + '</b></div>'
 
     + '<div class="cenCeleStatsRow">'
     + '<div class="cenCeleStatTile" style="display:flex;flex-direction:row;align-items:center;gap:12px;">'
@@ -1511,7 +1514,7 @@ function centrWidokCele(tab, cat, q){
     + '</div>'
     + '</div>'
 
-    + '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;">'
+    + '<div class="cenCeleTabsWrap" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;">'
     + '<div class="cenTabsRow" style="overflow-x:auto;margin-bottom:0;">'
     + '<button type="button" class="cenTabBtn' + (tab==="aktywne"?' active':'') + '" data-cel-tab="aktywne">Aktywne (' + activeCount + ')</button>'
     + '<button type="button" class="cenTabBtn' + (tab==="nawyki"?' active':'') + '" data-cel-tab="nawyki">🔥 Nawyki (' + habitsCount + ')</button>'
@@ -1526,7 +1529,8 @@ function centrWidokCele(tab, cat, q){
     + '</div>'
     + '</div>'
 
-    + '<div style="display:flex;align-items:center;gap:6px;overflow-x:auto;padding-bottom:10px;margin-bottom:14px;">'
+    + '<button type="button" class="cenCelePanelBar" aria-expanded="' + (panelOtwarty ? 'true' : 'false') + '" onclick="var w=this.closest(\'.cenCeleWidok\');var o=w.classList.toggle(\'cenPanelOtwarty\');w.querySelectorAll(\'.cenCeleMenuBtn,.cenCelePanelBar\').forEach(function(b){b.setAttribute(\'aria-expanded\',o?\'true\':\'false\')})"><span>Filtry, kategorie i akcje</span><span class="cenCelePanelBarStrz">▾</span></button>'
+    + '<div class="cenCeleChipyRow" style="display:flex;align-items:center;gap:6px;overflow-x:auto;padding-bottom:10px;margin-bottom:14px;">'
     + katsList.map(k => {
         const isSel = (cat === k.id);
         return '<button type="button" class="btn' + (isSel ? ' primary' : '') + '" data-cel-cat="' + k.id + '" style="font-size:12px;padding:5px 11px;border-radius:20px;white-space:nowrap;gap:4px;">'
