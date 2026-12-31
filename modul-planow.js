@@ -176,10 +176,16 @@ function _centrZagrajDzwiekPrzypomnienia(){
   } catch(e){}
 }
 
-function _centrWyslijNotyfikacjePrzegladarki(tytul, tresc, planId, curDzien){
+/* v902: wysylka powiadomienia systemowego zwraca Promise<boolean>.
+   Wczesniej obietnica reg.showNotification() nie byla obslugiwana — gdy
+   system ja odrzucil (np. opcje nieobslugiwane na iOS), powiadomienie
+   po cichu nie przychodzilo, a petla i tak oznaczala dzien jako wyslany.
+   Teraz: service worker, przy odrzuceniu prostsze opcje, potem lokalny
+   konstruktor Notification; wynik wraca do wywolujacego (status w oknie). */
+async function _centrWyslijNotyfikacjePrzegladarki(tytul, tresc, planId, curDzien){
   try {
-    if(!("Notification" in window)) return;
-    if(Notification.permission !== "granted") return;
+    if(!("Notification" in window)) return false;
+    if(Notification.permission !== "granted") return false;
     const notifData = {
       widok: "czytanie-chronologiczne",
       planId: planId || _centrAktywnyPlanId || "chrono",
@@ -191,23 +197,27 @@ function _centrWyslijNotyfikacjePrzegladarki(tytul, tresc, planId, curDzien){
       badge: "favicon-32.png",
       tag: "jw-study-plan-reminder",
       renotify: true,
-      requireInteraction: true,
       data: notifData
     };
     if("serviceWorker" in navigator && navigator.serviceWorker.ready){
-      navigator.serviceWorker.ready.then(reg => {
+      try {
+        const reg = await navigator.serviceWorker.ready;
         if(reg && typeof reg.showNotification === "function"){
-          reg.showNotification(tytul, options);
-        } else {
-          _centrPokazLokalnaNotyfikacjePlanu(tytul, options, planId, curDzien);
+          try {
+            await reg.showNotification(tytul, options);
+            return true;
+          } catch(e1){
+            // Prostsze opcje: bez badge/renotify (starsze WebKit).
+            await reg.showNotification(tytul, { body: tresc, icon: "icon-192.png", tag: "jw-study-plan-reminder", data: notifData });
+            return true;
+          }
         }
-      }).catch(() => {
-        _centrPokazLokalnaNotyfikacjePlanu(tytul, options, planId, curDzien);
-      });
-    } else {
-      _centrPokazLokalnaNotyfikacjePlanu(tytul, options, planId, curDzien);
+      } catch(e2){ /* ponizej lokalny konstruktor */ }
     }
-  } catch(e){}
+    return _centrPokazLokalnaNotyfikacjePlanu(tytul, options, planId, curDzien);
+  } catch(e){
+    return false;
+  }
 }
 
 function _centrPokazLokalnaNotyfikacjePlanu(tytul, options, planId, curDzien){
@@ -235,10 +245,13 @@ function _centrPokazLokalnaNotyfikacjePlanu(tytul, options, planId, curDzien){
       } catch(e){}
       notif.close();
     };
-  } catch(e){}
+    return true;
+  } catch(e){
+    return false;
+  }
 }
 
-function _centrWyslijPrzypomnienie(opcje){
+async function _centrWyslijPrzypomnienie(opcje){
   opcje = opcje || {};
   const isTest = !!opcje.isTest;
   const cfg = _centrPobierzCfgPrzypomnienia();
@@ -273,15 +286,48 @@ function _centrWyslijPrzypomnienie(opcje){
     toast(tytul + ": " + szczegoly, "ok");
   }
 
-  // 3. Web Notification
-  if(cfg.browserNotify){
-    _centrWyslijNotyfikacjePrzegladarki(tytul, pelnaTresc, targetPlanId, curDzien);
+  // 3. Powiadomienie systemowe. Test probuje zawsze (nawet przy wylaczonym
+  // kanale), zeby od razu bylo widac, czy uprawnienia dzialaja.
+  let systemowe = false;
+  if(cfg.browserNotify || isTest){
+    systemowe = await _centrWyslijNotyfikacjePrzegladarki(tytul, pelnaTresc, targetPlanId, curDzien);
   }
+  return { systemowe: systemowe, test: isTest };
 }
 
 let _centrPlanRemInterval = null;
+let _centrPlanRemTimer = null;
 
-function _centrSprawdzPrzypomnienieLoop(){
+/* v902: najblizsze zaplanowane przypomnienie wg konfiguracji (dzis, jesli
+   godzina jeszcze nie minela i dzien jest wybrany, inaczej kolejny wybrany
+   dzien). null, gdy przypomnienie wylaczone albo brak dni. */
+function _centrNastepnePrzypomnienie(cfg){
+  cfg = cfg || _centrPobierzCfgPrzypomnienia();
+  if(!cfg.enabled || !Array.isArray(cfg.days) || !cfg.days.length) return null;
+  const parts = (cfg.time || "20:00").split(":");
+  const tH = parseInt(parts[0], 10), tM = parseInt(parts[1], 10);
+  const now = new Date();
+  for(let add = 0; add < 8; add++){
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + add,
+      isNaN(tH) ? 20 : tH, isNaN(tM) ? 0 : tM, 0, 0);
+    if(!cfg.days.includes(d.getDay())) continue;
+    if(d.getTime() > now.getTime()) return d;
+  }
+  return null;
+}
+function _centrOpisNastepnegoPrzypomnienia(cfg){
+  const d = _centrNastepnePrzypomnienie(cfg);
+  if(!d) return "";
+  const dni = ["niedzielę","poniedziałek","wtorek","środę","czwartek","piątek","sobotę"];
+  const dzis = new Date(); dzis.setHours(0,0,0,0);
+  const dzien = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const roznica = Math.round((dzien - dzis) / 86400000);
+  const kiedy = roznica === 0 ? "dziś" : (roznica === 1 ? "jutro" : "w " + dni[d.getDay()]);
+  const hh = String(d.getHours()).padStart(2,"0"), mm = String(d.getMinutes()).padStart(2,"0");
+  return "Następne przypomnienie: " + kiedy + " o " + hh + ":" + mm + ".";
+}
+
+async function _centrSprawdzPrzypomnienieLoop(){
   try {
     const cfg = _centrPobierzCfgPrzypomnienia();
     if(!cfg.enabled) return;
@@ -311,23 +357,43 @@ function _centrSprawdzPrzypomnienieLoop(){
       return;
     }
 
+    /* v902: dzien oznaczamy dopiero po wysylce. Wczesniej oznaczenie bylo
+       przed wysylka, wiec blad wysylki (np. odrzucone showNotification)
+       kasowal przypomnienie na caly dzien bez ponownej proby. */
+    await _centrWyslijPrzypomnienie({ isTest: false });
     lsSet(JW_PLAN_REM_LAST_RUN, dzisStr);
-    _centrWyslijPrzypomnienie({ isTest: false });
   } catch(e){
     console.error("[JW-Study Reminder Loop Error]", e);
   }
+}
+
+/* v902: dokladny timer na godzine przypomnienia (petla co 30 s zostaje jako
+   zabezpieczenie i nadrabianie po powrocie do aplikacji). Timer dziala,
+   gdy aplikacja jest otwarta albo w tle; po jej zamknieciu system nie
+   obudzi aplikacji bez serwera push (decyzja o pushu odłożona). */
+function _centrZaplanujTimerPrzypomnienia(){
+  if(_centrPlanRemTimer){ clearTimeout(_centrPlanRemTimer); _centrPlanRemTimer = null; }
+  const nastepne = _centrNastepnePrzypomnienie();
+  if(!nastepne) return;
+  const zaMs = Math.min(nastepne.getTime() - Date.now(), 24 * 3600 * 1000);
+  _centrPlanRemTimer = setTimeout(() => {
+    _centrSprawdzPrzypomnienieLoop();
+    _centrZaplanujTimerPrzypomnienia();
+  }, Math.max(zaMs, 250));
 }
 
 function _centrZainicjujPetlePrzypomnien(){
   if(_centrPlanRemInterval) clearInterval(_centrPlanRemInterval);
   _centrPlanRemInterval = setInterval(_centrSprawdzPrzypomnienieLoop, 30000); // co 30 sekund
   _centrSprawdzPrzypomnienieLoop();
+  _centrZaplanujTimerPrzypomnienia();
 }
 
 if(typeof document !== "undefined"){
   document.addEventListener("visibilitychange", () => {
     if(document.visibilityState === "visible"){
       _centrSprawdzPrzypomnienieLoop();
+      _centrZaplanujTimerPrzypomnienia();
     }
   });
   window.addEventListener("pageshow", _centrSprawdzPrzypomnienieLoop);
@@ -379,7 +445,7 @@ function _centrPokazModalPrzypomnienia(){
     + '<span class="plan-rem-toggle-sub">Aktywuj system powiadomień dla planów czytania Biblii</span>'
     + '</div>'
     + '<label class="plan-rem-switch">'
-    + '<input type="checkbox" id="planRemToggleInp"' + (cfg.enabled ? ' checked' : '') + '>'
+    + '<input type="checkbox" id="planRemToggleInp" aria-label="Włącz codzienne przypomnienie"' + (cfg.enabled ? ' checked' : '') + '>'
     + '<span class="plan-rem-slider"></span>'
     + '</label>'
     + '</div>'
@@ -428,7 +494,7 @@ function _centrPokazModalPrzypomnienia(){
     + '<div class="plan-rem-days-wrap" id="planRemDaysWrap">'
     + dniTyg.map(dt => {
         const sel = Array.isArray(cfg.days) && cfg.days.includes(dt.d);
-        return '<button type="button" class="plan-rem-day-btn' + (sel ? ' active' : '') + '" data-rem-day="' + dt.d + '" title="' + dt.title + '">' + dt.label + '</button>';
+        return '<button type="button" class="plan-rem-day-btn' + (sel ? ' active' : '') + '" data-rem-day="' + dt.d + '" title="' + dt.title + '" aria-pressed="' + (sel ? 'true' : 'false') + '">' + dt.label + '</button>';
       }).join("")
     + '</div>'
     + '</div>'
@@ -439,16 +505,17 @@ function _centrPokazModalPrzypomnienia(){
     + '<div class="plan-rem-channel-info" onclick="const i=$(\'planRemBrowserInp\');if(i)i.click();">'
     + '<span class="icon">🌐</span>'
     + '<div>'
-    + '<div>Powiadomienia przeglądarki (lokalne)</div>'
-    + '<div style="font-size:11.5px;color:var(--cen-text-muted);margin-top:2px;">Działają tylko, gdy aplikacja jest otwarta lub działa w tle — po jej zamknięciu przypomnienie nie przyjdzie. To nie jest prawdziwy Web Push z serwera.</div>'
+    + '<div>Powiadomienia systemowe</div>'
+    + '<div class="plan-rem-channel-sub">Przychodzą o ustawionej godzinie, gdy aplikacja jest otwarta albo działa w tle. Po jej zamknięciu system nie obudzi aplikacji — do tego potrzebny byłby serwer wysyłający (push), którego świadomie nie włączaliśmy.</div>'
     + '<div style="margin-top:2px;">' + permBadge + '</div>'
     + '</div>'
     + '</div>'
     + '<label class="plan-rem-switch">'
-    + '<input type="checkbox" id="planRemBrowserInp"' + (cfg.browserNotify ? ' checked' : '') + '>'
+    + '<input type="checkbox" id="planRemBrowserInp" aria-label="Powiadomienia systemowe"' + (cfg.browserNotify ? ' checked' : '') + '>'
     + '<span class="plan-rem-slider"></span>'
     + '</label>'
     + '</div>'
+    + '<div class="plan-rem-status" id="planRemStatus" role="status"></div>'
 
     + '<div class="plan-rem-channel-item">'
     + '<label class="plan-rem-channel-info" for="planRemSoundInp">'
@@ -459,7 +526,7 @@ function _centrPokazModalPrzypomnienia(){
     + '</div>'
     + '</label>'
     + '<label class="plan-rem-switch">'
-    + '<input type="checkbox" id="planRemSoundInp"' + (cfg.sound ? ' checked' : '') + '>'
+    + '<input type="checkbox" id="planRemSoundInp" aria-label="Dźwięk powiadomienia"' + (cfg.sound ? ' checked' : '') + '>'
     + '<span class="plan-rem-slider"></span>'
     + '</label>'
     + '</div>'
@@ -473,7 +540,7 @@ function _centrPokazModalPrzypomnienia(){
     + '</div>'
     + '</label>'
     + '<label class="plan-rem-switch">'
-    + '<input type="checkbox" id="planRemToastInp"' + (cfg.toastNotify ? ' checked' : '') + '>'
+    + '<input type="checkbox" id="planRemToastInp" aria-label="Baner w aplikacji"' + (cfg.toastNotify ? ' checked' : '') + '>'
     + '<span class="plan-rem-slider"></span>'
     + '</label>'
     + '</div>'
@@ -487,7 +554,7 @@ function _centrPokazModalPrzypomnienia(){
     + '</div>'
     + '</label>'
     + '<label class="plan-rem-switch">'
-    + '<input type="checkbox" id="planRemSmartSkipInp"' + (cfg.smartSkipIfCompleted ? ' checked' : '') + '>'
+    + '<input type="checkbox" id="planRemSmartSkipInp" aria-label="Inteligentne wyciszanie"' + (cfg.smartSkipIfCompleted ? ' checked' : '') + '>'
     + '<span class="plan-rem-slider"></span>'
     + '</label>'
     + '</div>'
@@ -505,6 +572,16 @@ function _centrPokazModalPrzypomnienia(){
   container.innerHTML = html;
   _centrInicjujZdarzeniaModalaPrzypomnienia();
   openModal("modalPlanPrzypomnienie");
+  _centrOdswiezStatusPrzypomnienia();
+  /* v902: tresc okna zawsze od gory. Wczesniej zachowana pozycja
+     przewijania (i fokus na pierwszym przelaczniku w iOS) ucinala
+     gorna czesc okna — godzina byla widoczna tylko w polowie. */
+  const cialo = document.querySelector("#modalPlanPrzypomnienie .cenGoalBody");
+  if(cialo){
+    cialo.scrollTop = 0;
+    requestAnimationFrame(() => { cialo.scrollTop = 0; });
+    setTimeout(() => { cialo.scrollTop = 0; }, 60);
+  }
 }
 
 function _centrInicjujZdarzeniaModalaPrzypomnienia(){
@@ -540,7 +617,9 @@ function _centrInicjujZdarzeniaModalaPrzypomnienia(){
         if(mode === "all") b.classList.add("active");
         else if(mode === "weekdays") b.classList.toggle("active", d >= 1 && d <= 5);
         else if(mode === "weekend") b.classList.toggle("active", d === 0 || d === 6);
+        b.setAttribute("aria-pressed", b.classList.contains("active") ? "true" : "false");
       });
+      _centrOdswiezStatusPrzypomnienia();
       return;
     }
     // Przełączanie poszczególnych dni tygodnia
@@ -551,6 +630,8 @@ function _centrInicjujZdarzeniaModalaPrzypomnienia(){
       if(activeBtns.length === 0){
         dayBtn.classList.add("active"); // zapobiegaj odznaczeniu wszystkich
       }
+      dayBtn.setAttribute("aria-pressed", dayBtn.classList.contains("active") ? "true" : "false");
+      _centrOdswiezStatusPrzypomnienia();
       return;
     }
     // Wstawianie cytatu motywacyjnego do pola tekstowego
@@ -566,16 +647,20 @@ function _centrInicjujZdarzeniaModalaPrzypomnienia(){
     // Prośba o uprawnienia do powiadomień lokalnych
     const permBtn = ev.target.closest("#planRemReqPermBtn, .plan-rem-perm-btn");
     if(permBtn){
-      if("Notification" in window){
-        Notification.requestPermission().then(() => {
-          if(typeof _centrPokazModalPrzypomnienia === "function") _centrPokazModalPrzypomnienia();
-        });
-      }
+      _centrPoprosOUprawnieniaPowiadomien();
       return;
     }
   });
 
   modal.addEventListener("change", function(ev){
+    /* v902: wlaczenie przypomnienia albo kanalu systemowego od razu prosi
+       o uprawnienia (gest uzytkownika), zamiast czekac na osobny przycisk. */
+    if(ev.target && (ev.target.id === "planRemToggleInp" || ev.target.id === "planRemBrowserInp") && ev.target.checked){
+      _centrPoprosOUprawnieniaPowiadomien();
+    }
+    if(ev.target && ["planRemToggleInp","planRemBrowserInp","planRemTimeInp"].includes(ev.target.id)){
+      _centrOdswiezStatusPrzypomnienia();
+    }
     if(ev.target && ev.target.id === "planRemPlanInp"){
       const targetPlanId = (ev.target.value && ev.target.value !== "auto") ? ev.target.value : (_centrAktywnyPlanId || "chrono");
       const pInfo = _centrPobierzPlanData(targetPlanId);
@@ -586,6 +671,47 @@ function _centrInicjujZdarzeniaModalaPrzypomnienia(){
       }
     }
   });
+}
+
+/* v902: czytelny status w oknie: uprawnienia systemowe i najblizsze
+   przypomnienie wg biezacych (takze niezapisanych) ustawien okna. */
+function _centrOdswiezStatusPrzypomnienia(komunikat){
+  const el = $("planRemStatus");
+  if(!el) return;
+  const czesci = [];
+  if(komunikat) czesci.push(komunikat);
+  if("Notification" in window){
+    if(Notification.permission === "granted") czesci.push("Uprawnienia do powiadomień systemowych: udzielone ✓");
+    else if(Notification.permission === "denied") czesci.push("Uprawnienia do powiadomień systemowych: zablokowane w ustawieniach urządzenia ✕");
+    else czesci.push("Uprawnienia do powiadomień systemowych: jeszcze nieudzielone — włącz kanał albo wyślij testowe.");
+  } else {
+    czesci.push("Ta przeglądarka nie obsługuje powiadomień systemowych; na iPhonie/iPadzie dodaj aplikację do ekranu początkowego.");
+  }
+  try {
+    const opis = _centrOpisNastepnegoPrzypomnienia(_centrPobierzWartosciZModalaPrzypomnienia());
+    if(opis) czesci.push(opis);
+  } catch(e){}
+  el.textContent = czesci.join(" ");
+}
+async function _centrPoprosOUprawnieniaPowiadomien(){
+  try {
+    if("Notification" in window && Notification.permission === "default"){
+      await Notification.requestPermission();
+    }
+  } catch(e){}
+  _centrOdswiezStatusPrzypomnienia();
+  const badge = document.querySelector("#modalPlanPrzypomnienie .plan-rem-badge-perm");
+  if(badge && "Notification" in window){
+    if(Notification.permission === "granted"){
+      badge.className = "plan-rem-badge-perm granted";
+      badge.textContent = "Udzielono uprawnień ✓";
+      const btn = $("planRemReqPermBtn"); if(btn) btn.remove();
+    } else if(Notification.permission === "denied"){
+      badge.className = "plan-rem-badge-perm denied";
+      badge.textContent = "Zablokowane w ustawieniach ✕";
+      const btn = $("planRemReqPermBtn"); if(btn) btn.remove();
+    }
+  }
 }
 
 function _centrPobierzWartosciZModalaPrzypomnienia(){
@@ -622,7 +748,7 @@ function _centrZapiszModalPrzypomnienia(){
   }
   _centrZapiszCfgPrzypomnienia(cfg);
   if(typeof _centrZainicjujPetlePrzypomnien === "function"){
-    _centrZainicjujPetlePrzypomnien();
+    _centrZainicjujPetlePrzypomnien(); // petla + dokladny timer na godzine
   }
   closeModal("modalPlanPrzypomnienie");
   toast(cfg.enabled ? ("✓ Zapisano przypomnienia o czytaniu (" + cfg.time + ")") : "Zapisano ustawienia (przypomnienie wyłączone)", "ok");
@@ -637,16 +763,27 @@ function _centrZamknijModalPrzypomnienia(){
   closeModal("modalPlanPrzypomnienie");
 }
 
-function _centrPrzetestujPrzypomnienie(){
+async function _centrPrzetestujPrzypomnienie(){
   const cfg = _centrPobierzWartosciZModalaPrzypomnienia();
   _centrZapiszCfgPrzypomnienia(cfg);
-  if(cfg.browserNotify && "Notification" in window && Notification.permission === "default"){
-    Notification.requestPermission().then(() => {
-      _centrWyslijPrzypomnienie({ isTest: true });
-      if(typeof _centrPokazModalPrzypomnienia === "function") _centrPokazModalPrzypomnienia();
-    });
+  _centrZainicjujPetlePrzypomnien();
+  /* v902: test dziala od razu i mowi, co sie stalo. Wczesniej przy
+     nieudzielonych uprawnieniach okno przebudowywalo sie z zapisanej
+     konfiguracji (niezapisane zmiany znikaly), a porazka wysylki byla cicha. */
+  if("Notification" in window && Notification.permission === "default"){
+    await _centrPoprosOUprawnieniaPowiadomien();
+  }
+  const wynik = await _centrWyslijPrzypomnienie({ isTest: true });
+  if(wynik && wynik.systemowe){
+    _centrOdswiezStatusPrzypomnienia("Wysłano powiadomienie testowe ✓");
+  } else if(!("Notification" in window)){
+    _centrOdswiezStatusPrzypomnienia("Nie wysłano: ta przeglądarka nie obsługuje powiadomień systemowych.");
+  } else if(Notification.permission === "denied"){
+    _centrOdswiezStatusPrzypomnienia("Nie wysłano: powiadomienia są zablokowane w ustawieniach urządzenia.");
+  } else if(Notification.permission !== "granted"){
+    _centrOdswiezStatusPrzypomnienia("Nie wysłano: najpierw udziel uprawnień do powiadomień.");
   } else {
-    _centrWyslijPrzypomnienie({ isTest: true });
+    _centrOdswiezStatusPrzypomnienia("System nie pokazał powiadomienia testowego — spróbuj ponownie przy otwartej aplikacji.");
   }
 }
 

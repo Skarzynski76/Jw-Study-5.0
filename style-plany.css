@@ -2129,3 +2129,176 @@ html[data-theme="oled"] .plan-rem-active-plan-badge{
   .cenZadanieLewo{min-width:0;flex:1 1 auto;overflow-wrap:break-word}
   .cenSubHeaderLewo{min-width:0}
 }
+
+/* v902: okno przypomnienia planu czytania na poziomie reszty aplikacji.
+   Miekki gradient z koloru motywu jak Centrum, kompaktowe karty, nic
+   ucietego, przyciski i przelaczniki w stylu aplikacji, cele >= 40 px.
+   Przyczyna wielkich przelacznikow-kol: regula rdzenia
+   label:has(>input[type=checkbox]) wymuszala min-height:40px i
+   display:inline-flex na etykiecie przelacznika, rozciagajac tor 44x24
+   do wysokosci 40 px. Tutaj etykieta ma staly rozmiar 52x44 (cel dotyku),
+   a tor 48x28 jest wysrodkowany. */
+#modalPlanPrzypomnienie .cenGoalModal{
+  background:linear-gradient(180deg,
+    color-mix(in srgb, var(--cen-akcent) 16%, var(--cen-bg)) 0,
+    color-mix(in srgb, var(--cen-akcent) 7%, var(--cen-bg)) 220px,
+    var(--cen-bg) 420px) !important;
+  border-radius:26px !important;
+}
+html[data-theme="dark"] #modalPlanPrzypomnienie .cenGoalModal{
+  background:linear-gradient(180deg,
+    color-mix(in srgb, var(--cen-akcent) 14%, var(--cen-bg)) 0,
+    color-mix(in srgb, var(--cen-akcent) 6%, var(--cen-bg)) 220px,
+    var(--cen-bg) 420px) !important;
+}
+html[data-theme="oled"] #modalPlanPrzypomnienie .cenGoalModal{
+  background:linear-gradient(180deg,
+    color-mix(in srgb, var(--cen-akcent) 12%, #000) 0,
+    color-mix(in srgb, var(--cen-akcent) 5%, #000) 220px,
+    #000 420px) !important;
+}
+#modalPlanPrzypomnienie .cenGoalHeader{
+  background:transparent;border-bottom:1px solid color-mix(in srgb, var(--cen-akcent) 18%, transparent);
+  padding:16px 20px 12px;
+}
+#modalPlanPrzypomnienie .cenGoalBody{padding:14px 18px 16px;gap:10px;min-height:0}
+#modalPlanPrzypomnienie .cenGoalFooter{
+  background:color-mix(in srgb, var(--cen-card-bg) 72%, transparent);
+  border-top:1px solid color-mix(in srgb, var(--cen-akcent) 16%, transparent);
+  padding:12px 18px calc(12px + env(safe-area-inset-bottom, 0px));
+}
+#modalPlanPrzypomnienie .exp-close-btn{
+  width:44px;height:44px;min-width:44px;min-height:44px;border-radius:999px;
+  display:grid;place-items:center;font-size:15px;
+}
+#modalPlanRemBody{display:flex;flex-direction:column;gap:10px}
+#modalPlanPrzypomnienie .plan-rem-card{
+  margin:0;padding:12px 14px;border-radius:18px;
+  background:color-mix(in srgb, var(--cen-card-bg) 92%, transparent);
+  border:1px solid color-mix(in srgb, var(--cen-akcent) 14%, var(--cen-card-border));
+  box-shadow:0 8px 22px color-mix(in srgb, var(--cen-akcent) 9%, transparent);
+}
+#modalPlanPrzypomnienie .plan-rem-sec-title{
+  color:var(--cen-text-sub);margin-bottom:8px;gap:8px;flex-wrap:wrap;
+}
+#modalPlanPrzypomnienie .plan-rem-toggle-label{font-size:14.5px;color:var(--cen-text)}
+#modalPlanPrzypomnienie .plan-rem-toggle-sub{font-size:12px;color:var(--cen-text-muted)}
+/* przelacznik: cel 52x44, tor 48x28 wysrodkowany */
+#modalPlanPrzypomnienie label.plan-rem-switch{
+  position:relative;display:inline-block;width:52px;height:44px;min-height:44px;
+  flex:0 0 52px;cursor:pointer;
+}
+#modalPlanPrzypomnienie .plan-rem-switch input{
+  position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;
+}
+#modalPlanPrzypomnienie .plan-rem-slider{
+  position:absolute;top:8px;left:2px;right:2px;bottom:8px;border-radius:999px;
+  background:color-mix(in srgb, var(--cen-text-muted) 38%, var(--cen-card-bg));
+  transition:background .2s ease;pointer-events:none;
+}
+#modalPlanPrzypomnienie .plan-rem-slider:before{
+  content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;
+  border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.28);
+  transition:transform .2s ease;
+}
+#modalPlanPrzypomnienie .plan-rem-switch input:checked + .plan-rem-slider{
+  background:var(--cen-akcent-ciemny);
+}
+#modalPlanPrzypomnienie .plan-rem-switch input:checked + .plan-rem-slider:before{
+  transform:translateX(20px);
+}
+#modalPlanPrzypomnienie .plan-rem-switch input:focus-visible + .plan-rem-slider{
+  outline:2px solid var(--cen-akcent);outline-offset:2px;
+}
+#modalPlanPrzypomnienie .plan-rem-time-row{gap:10px}
+#modalPlanPrzypomnienie .plan-rem-time-input{
+  height:48px;min-height:48px;width:132px;border-radius:14px;font-size:20px;
+  background:var(--cen-input-bg);border:1.5px solid var(--cen-input-border);
+  color:var(--cen-input-color);box-sizing:border-box;
+}
+#modalPlanPrzypomnienie select.plan-rem-time-input{
+  width:100%;height:44px;min-height:44px;font-size:13.5px;text-align:left;
+}
+#modalPlanPrzypomnienie .plan-rem-preset-btn,
+#modalPlanPrzypomnienie .plan-rem-quote-chip{
+  min-height:40px;padding:8px 12px;border-radius:999px;font-size:12.5px;font-weight:600;
+  background:color-mix(in srgb, var(--cen-akcent) 7%, var(--cen-card-bg));
+  border:1px solid color-mix(in srgb, var(--cen-akcent) 22%, transparent);
+  color:var(--cen-text);display:inline-flex;align-items:center;gap:5px;cursor:pointer;
+}
+#modalPlanPrzypomnienie .plan-rem-preset-btn:hover,
+#modalPlanPrzypomnienie .plan-rem-quote-chip:hover{
+  background:color-mix(in srgb, var(--cen-akcent) 14%, var(--cen-card-bg));
+}
+#modalPlanPrzypomnienie .plan-rem-days-wrap{gap:6px;margin-bottom:0}
+#modalPlanPrzypomnienie .plan-rem-day-btn{
+  height:44px;min-height:44px;border-radius:13px;font-size:13px;
+  background:color-mix(in srgb, var(--cen-akcent) 6%, var(--cen-card-bg));
+  border:1px solid color-mix(in srgb, var(--cen-akcent) 18%, transparent);
+  color:var(--cen-text);
+}
+#modalPlanPrzypomnienie .plan-rem-day-btn.active{
+  background:var(--cen-akcent-ciemny);border-color:var(--cen-akcent-ciemny);color:#fff;
+  box-shadow:0 6px 16px color-mix(in srgb, var(--cen-akcent) 32%, transparent);
+}
+#modalPlanPrzypomnienie .plan-rem-channel-item{
+  padding:6px 0;gap:12px;
+  border-bottom:1px solid color-mix(in srgb, var(--cen-akcent) 10%, transparent);
+}
+#modalPlanPrzypomnienie .plan-rem-channel-info{
+  flex:1;min-width:0;min-height:44px;color:var(--cen-text);font-size:13.5px;font-weight:600;
+}
+#modalPlanPrzypomnienie .plan-rem-channel-info span.icon{
+  flex:0 0 34px;width:34px;height:34px;border-radius:999px;display:grid;place-items:center;
+  font-size:16px;background:color-mix(in srgb, var(--cen-akcent) 12%, var(--cen-card-bg));
+}
+#modalPlanPrzypomnienie .plan-rem-channel-sub{
+  font-size:12px;font-weight:400;line-height:1.45;color:var(--cen-text-muted);margin-top:2px;
+}
+#modalPlanPrzypomnienie .plan-rem-status{
+  margin-top:8px;padding:9px 12px;border-radius:13px;font-size:12px;line-height:1.5;
+  color:var(--cen-text-sub);
+  background:color-mix(in srgb, var(--cen-akcent) 8%, var(--cen-card-bg));
+  border:1px solid color-mix(in srgb, var(--cen-akcent) 18%, transparent);
+}
+#modalPlanPrzypomnienie .plan-rem-badge-perm{
+  display:inline-flex;align-items:center;min-height:26px;padding:3px 9px;border-radius:999px;
+  font-size:11.5px;background:var(--cen-card-bg);color:var(--cen-text-muted);
+  border:1px solid var(--cen-card-border);
+}
+#modalPlanPrzypomnienie .plan-rem-badge-perm.granted{
+  background:rgba(16,185,129,.14);color:#047857;border-color:rgba(16,185,129,.4);
+}
+#modalPlanPrzypomnienie .plan-rem-badge-perm.denied{
+  background:rgba(239,68,68,.12);color:#b91c1c;border-color:rgba(239,68,68,.4);
+}
+html[data-theme="dark"] #modalPlanPrzypomnienie .plan-rem-badge-perm.granted,
+html[data-theme="oled"] #modalPlanPrzypomnienie .plan-rem-badge-perm.granted{color:#6ee7b7}
+html[data-theme="dark"] #modalPlanPrzypomnienie .plan-rem-badge-perm.denied,
+html[data-theme="oled"] #modalPlanPrzypomnienie .plan-rem-badge-perm.denied{color:#fca5a5}
+#modalPlanPrzypomnienie .plan-rem-perm-btn{
+  min-height:40px;padding:8px 14px;border-radius:999px;font-size:12.5px;font-weight:700;
+  background:var(--cen-akcent-ciemny);color:#fff;border:none;cursor:pointer;
+}
+#modalPlanPrzypomnienie .plan-rem-msg-input{
+  border-radius:14px;padding:10px 12px;font-size:13.5px;line-height:1.45;
+  background:var(--cen-input-bg);border:1.5px solid var(--cen-input-border);
+  color:var(--cen-input-color);
+}
+#modalPlanPrzypomnienie .plan-rem-active-plan-badge{
+  border-radius:13px;color:var(--cen-text-sub);font-size:12.5px;
+}
+#modalPlanPrzypomnienie .cenGoalFooter .btn{
+  min-height:44px;border-radius:13px;padding:10px 16px;font-weight:650;
+}
+#modalPlanPrzypomnienie .cenGoalFooter .btn.primary{
+  background:var(--cen-akcent-ciemny);border-color:var(--cen-akcent-ciemny);color:#fff !important;
+  box-shadow:0 8px 20px color-mix(in srgb, var(--cen-akcent) 30%, transparent);
+}
+@media (max-width:640px){
+  #modalPlanPrzypomnienie .cenGoalHeader{padding:calc(12px + env(safe-area-inset-top,0px)) 16px 10px}
+  #modalPlanPrzypomnienie .cenGoalBody{padding:12px 14px 14px}
+  #modalPlanPrzypomnienie .cenGoalFooter{padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));flex-wrap:wrap}
+  #modalPlanPrzypomnienie .plan-rem-time-input{width:124px}
+  #modalPlanPrzypomnienie .plan-rem-presets-grid{flex:1}
+}
