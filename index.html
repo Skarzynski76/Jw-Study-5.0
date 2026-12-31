@@ -24236,7 +24236,7 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
 <header id="appHeader">
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v904</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v905</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -24291,13 +24291,13 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
   <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v904)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v905)">
         <img src="icon-192.png" width="44" height="44" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v904</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v905</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v904) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v904</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v905) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v905</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -26755,9 +26755,9 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v904";
+const APP_BUILD = "v905";
 const APP_BUILD_DATE = "2026-12-31";
-const APP_FULL_VERSION = "5.0 (v904)";
+const APP_FULL_VERSION = "5.0 (v905)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -29580,6 +29580,8 @@ async function szkicOdzyskaj(card,n){
   if(!tak){ await szkicUsun(n.g); ustawStanZapisu(card.querySelector(".ncontent"),"saved"); return false; }
   const titleEl=card.querySelector(".ntitle"), contEl=card.querySelector(".ncontent");
   titleEl.textContent=s.t||""; contEl.innerHTML=zapisanyH;
+  if(typeof normalizujBlokiEdytora==="function") normalizujBlokiEdytora(contEl);
+  if(typeof uzupelnijZwijanieNaglowkow==="function") uzupelnijZwijanieNaglowkow(contEl);
   if(typeof histStart==="function") histStart(contEl);
   ustawStanZapisu(contEl,"draft");
   toastOk("Odzyskano niezapisany szkic");
@@ -39277,6 +39279,7 @@ function przelaczFormatWklejania(nowyTryb){
   const tpl = document.createElement("template");
   tpl.innerHTML = htmlDoWstawienia;
   const nowyFrag = tpl.content;
+  if(typeof normalizujBlokiEdytora==="function") normalizujBlokiEdytora(nowyFrag);
   parent.insertBefore(nowyFrag, markerEnd);
 
   _biezacyWklejonyFragment.aktywny = nowyTryb;
@@ -39307,6 +39310,73 @@ function przelaczFormatWklejania(nowyTryb){
 }
 
 /** Wstawia sformatowany, oczyszczony fragment HTML na pozycji kursora w edytowanej notatce. */
+/** v905: akapity wklejonej notatki jako prawdziwe bloki <div>.
+   oczyscWklejanyHtml splaszcza <p>/<div> do golego tekstu oddzielonego
+   <br><br>, wiec po wklejeniu akapity byly anonimowymi blokami miedzy
+   <ul>/<h2>/calloutem. WebKit na iPadzie w takiej strukturze stawia
+   kursor nie tam, gdzie dotknieto (zgloszenie Grzegorza 2026-12-31:
+   kursor pojawial sie w innych miejscach niz klikniecie), a normalna
+   notatka pisana w aplikacji ma akapity jako <div>. Funkcja owija
+   ciagi golego tekstu i elementow liniowych na najwyzszym poziomie
+   w <div>, dzieli je na podwojnych <br>, usuwa znaczniki komentarzy
+   i przyciski zwijania naglowkow (doklada je uzupelnijZwijanieNaglowkow)
+   oraz literalny trojkat na poczatku naglowka (przycisk go zastapi).
+   Tresc i kolejnosc bez zmian; bloki, listy, naglowki, cytaty,
+   callouty i obrazki nietkniete. */
+function normalizujBlokiEdytora(kontener){
+  if(!kontener || !kontener.childNodes) return 0;
+  let zmiany = 0;
+  kontener.querySelectorAll?.("button.secFoldBtn").forEach(b=>{ b.remove(); zmiany++; });
+  /* :scope nie dziala na DocumentFragment (fragment wklejania), wiec
+     naglowki bierzemy wprost z dzieci kontenera. Zdejmujemy wszystkie
+     literalne trojkaty z poczatku — stare notatki maja je podwojne. */
+  [...kontener.childNodes].filter(nd=>nd.nodeType===1 && ["H1","H2","H3"].includes(nd.tagName)).forEach(h=>{
+    const pierwszy = [...h.childNodes].find(nd=>nd.nodeType===3 && nd.textContent.trim());
+    if(pierwszy && /^\s*[▾▸]/.test(pierwszy.textContent)){
+      pierwszy.textContent = pierwszy.textContent.replace(/^(\s*[▾▸])+\s*/,"");
+      zmiany++;
+    }
+  });
+  const BLOKI = new Set(["DIV","P","H1","H2","H3","H4","UL","OL","BLOCKQUOTE","TABLE","FIGURE","HR","PRE","SECTION","ARTICLE"]);
+  const wezly = [...kontener.childNodes];
+  let ciag = [];
+  const zamknijCiag = (przed)=>{
+    if(!ciag.length) return;
+    const grupy = [[]];
+    let brZRzedu = 0;
+    ciag.forEach(nd=>{
+      if(nd.nodeType===1 && nd.tagName==="BR"){
+        brZRzedu++;
+        if(brZRzedu===1) grupy[grupy.length-1].push(nd);
+        else if(brZRzedu===2) grupy.push([]);
+        else nd.remove();
+      } else {
+        brZRzedu = 0;
+        grupy[grupy.length-1].push(nd);
+      }
+    });
+    grupy.forEach(grupa=>{
+      while(grupa.length && grupa[0].nodeType===1 && grupa[0].tagName==="BR") grupa.shift().remove();
+      while(grupa.length && grupa[grupa.length-1].nodeType===1 && grupa[grupa.length-1].tagName==="BR") grupa.pop().remove();
+      const maTresc = grupa.some(nd=> nd.nodeType===1 || (nd.nodeType===3 && nd.textContent.trim()));
+      if(!maTresc){ grupa.forEach(nd=>nd.remove()); return; }
+      const maObraz = grupa.some(nd=> nd.nodeType===1 && (nd.tagName==="IMG" || nd.querySelector?.("img")));
+      if(maObraz) return; /* obrazki zostaja jak byly — plywanie i kursor przy nich maja wlasne zasady */
+      const div = document.createElement("div");
+      kontener.insertBefore(div, przed || null);
+      grupa.forEach(nd=>div.appendChild(nd));
+      zmiany++;
+    });
+    ciag = [];
+  };
+  wezly.forEach(nd=>{
+    if(nd.nodeType===8){ nd.remove(); zmiany++; return; } /* znaczniki komentarzy wklejania */
+    if(nd.nodeType===1 && BLOKI.has(nd.tagName)){ zamknijCiag(nd); return; }
+    ciag.push(nd);
+  });
+  zamknijCiag(null);
+  return zmiany;
+}
 function wstawSformatowanyHtml(ce, html, opcjeWariantow){
   if(!ce || !html) return false;
   ce.focus();
@@ -39329,6 +39399,7 @@ function wstawSformatowanyHtml(ce, html, opcjeWariantow){
   const tpl = document.createElement("template");
   tpl.innerHTML = html;
   const frag = tpl.content;
+  if(typeof normalizujBlokiEdytora==="function") normalizujBlokiEdytora(frag);
   if(!frag || !frag.childNodes.length) return false;
 
   if(opcjeWariantow){
@@ -42634,6 +42705,13 @@ function toggleEdit(card,n){
     $("modalFs")?.classList.remove("dok-schowany");
     contEl.querySelectorAll(".qhl").forEach(s=>{ s.replaceWith(...s.childNodes); });
     contEl.querySelectorAll("a.jwl-ref.auto").forEach(a=>{ a.replaceWith(document.createTextNode(a.textContent)); });
+    /* v905: notatka wklejona przed ta wersja ma akapity jako goly tekst
+       z <br><br> miedzy blokami — WebKit stawial w niej kursor nie tam,
+       gdzie dotknieto. Porzadkujemy strukture przed wlaczeniem edycji
+       (kursor jeszcze nie stoi, wiec nic sie nie przesuwa), a przyciski
+       zwijania naglowkow dokladamy od nowa. */
+    if(typeof normalizujBlokiEdytora==="function") normalizujBlokiEdytora(contEl);
+    if(typeof uzupelnijZwijanieNaglowkow==="function") uzupelnijZwijanieNaglowkow(contEl);
     titleEl.querySelectorAll(".qhl").forEach(s=>{ s.replaceWith(...s.childNodes); });
     if(contEl && (contEl.textContent.trim() === "Brak dodatkowej treści" || contEl.innerHTML.includes("Brak dodatkowej treści"))){
       contEl.innerHTML = "";
@@ -42968,6 +43046,11 @@ function sanitize(html){
         /* Znaczniki, których zawartość ma zniknąć RAZEM z nimi. Dla nieznanych
            znaczników przepisujemy dzieci (żeby nie gubić tekstu), ale treść skryptu,
            arkusza stylów czy ramki nie jest tekstem notatki i nie ma czego ratować. */
+        /* v905: przycisk zwijania naglowka to element interfejsu, nie tresc.
+           Bez tego sanitize rozpakowywal go do samego znaku trojkata
+           w zapisanym naglowku, a przy kolejnym otwarciu dokladal sie
+           nastepny przycisk — stad podwojne trojkaty w naglowkach. */
+        else if(tag==="BUTTON" && /(^|\s)secFoldBtn(\s|$)/.test(node.className||"")){ /* nic */ }
         else if(WYTNIJ_Z_ZAWARTOSCIA.indexOf(tag)>=0){ /* nic — całość odpada */ }
         else walk(node,dst);
       }
@@ -55366,6 +55449,15 @@ function pokazChangelogModal(){
   const bodyEl = document.getElementById("changelogModalBody");
   if(bodyEl){
     bodyEl.innerHTML = `
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v905</span>
+          <span class="cl-ver-date">31 grudnia 2026</span>
+        </div>
+        <ul class="cl-list">
+          <li><b>Kursor we wklejonej notatce:</b> po wklejeniu gotowej notatki (blok Cel, nagłówki, linki wersetów, listy) kursor na iPadzie pojawiał się nie tam, gdzie dotknięto, tylko w innych miejscach, a nagłówki miały podwójne trójkąty zwijania. Przyczyna: wklejanie spłaszczało akapity do gołego tekstu oddzielonego pustymi wierszami między blokami i listami — w takiej strukturze Safari źle trafia kursorem — a przycisk zwijania nagłówka zapisywał się do treści jako sam znak trójkąta. Teraz akapity po wklejeniu są prawdziwymi blokami jak w notatce pisanej ręcznie, także w notatce wklejonej wcześniej (porządkowana przy wejściu w edycję), a trójkąt zwijania nie zapisuje się do treści. Kliknięcie lub dotknięcie stawia kursor dokładnie w klikniętym miejscu, pisanie wstawia tekst tam, a zapis automatyczny kursora nie przesuwa.</li>
+        </ul>
+      </div>
       <div class="cl-ver-card">
         <div class="cl-ver-head">
           <span class="cl-ver-num">v904</span>
