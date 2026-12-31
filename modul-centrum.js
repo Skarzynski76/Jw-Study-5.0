@@ -1353,19 +1353,37 @@ function _centrPrzegladTygodniaHtml(cele){
   const habits = aktywne.filter(c => c.type === "habit");
   const otherGoals = aktywne.filter(c => c.type !== "habit");
 
-  const rowsHtml = habits.map(c => {
+  /* v912: wariant C z makiety Grzegorza (noc) - kafelki nawykow
+     z pierscieniem postepu i mini-dniami; ramki o 30% nizsze niz
+     na makiecie (pierscien 52 px zamiast ok. 86 px), mini-dni
+     cel dotykowy 40 px wysokosci. */
+  const pierscienHtml = (pct, ulam) => {
+    const obwod = 169.6;
+    const luk = (obwod * Math.max(0, Math.min(100, pct)) / 100).toFixed(1);
+    return '<div class="cenWeekRingWrap">'
+      + '<svg class="cenWeekRingSvg" viewBox="0 0 64 64" aria-hidden="true">'
+      + '<circle class="cenWeekRingTor" cx="32" cy="32" r="27"></circle>'
+      + '<circle class="cenWeekRingLuk" cx="32" cy="32" r="27" stroke-dasharray="' + luk + ' ' + obwod + '"></circle>'
+      + '</svg>'
+      + '<span class="cenWeekRingUlam">' + ulam + '</span>'
+      + '</div>';
+  };
+
+  const tilesHtml = habits.map(c => {
     const cat = _centrKategorieMap[c.category] || { color: "#2946a4" };
     const color = _centrStonujKolor(c.color || cat.color);
     const wp = _centrObliczPostepTygodniowyNawyku(c);
-    const cells = weekDates.map(wd => {
+    const pct = wp.target > 0 ? Math.min(100, Math.round((wp.doneThisWeek / wp.target) * 100)) : 0;
+    const mini = weekDates.map(wd => {
       const done = !!(c.history && c.history[wd.iso]);
-      return '<td><button type="button" class="cenWeekMatrixDot' + (done ? ' on' : '') + (wd.isToday ? ' today' : '') + '" data-day="' + wd.lbl + '" data-cel-habit-day="' + c.id + '" data-date="' + wd.iso + '" title="' + esc(c.title) + ' — ' + wd.lbl + ' (' + wd.iso + ')" aria-label="' + esc(c.title) + ' — ' + wd.lbl + ' (' + wd.iso + ')">✓</button></td>';
+      return '<button type="button" class="cenWeekMatrixDot cenWeekMiniDay' + (done ? ' on' : '') + (wd.isToday ? ' today' : '') + '" data-day="' + wd.lbl + '" data-cel-habit-day="' + c.id + '" data-date="' + wd.iso + '" aria-pressed="' + (done ? 'true' : 'false') + '" title="' + esc(c.title) + ' — ' + wd.lbl + ' (' + wd.iso + ')" aria-label="' + esc(c.title) + ' — ' + wd.lbl + ' (' + wd.iso + ')">' + wd.lbl + '</button>';
     }).join('');
-    return '<tr style="--cel-color:' + color + ';">'
-      + '<td><span class="cenWeekMatrixName" data-cel-edytuj="' + c.id + '" title="' + esc(c.title) + '"><span class="cenWeekMatrixColorDot"></span><span class="cenWeekMatrixNameTxt">' + esc(c.title) + '</span></span></td>'
-      + cells
-      + '<td style="color:' + (wp.isTargetMet ? '#0d6f53' : 'var(--cen-text-muted)') + ';">' + (wp.isTargetMet ? ('✓ ' + wp.doneThisWeek + '/' + wp.target) : (wp.doneThisWeek + '/' + wp.target)) + '</td>'
-      + '</tr>';
+    return '<article class="cenWeekRingTile" style="--cel-color:' + color + ';">'
+      + pierscienHtml(pct, wp.doneThisWeek + '/' + wp.target)
+      + '<div class="cenWeekRingTyt" data-cel-edytuj="' + c.id + '" title="' + esc(c.title) + '">' + esc(c.title) + '</div>'
+      + '<div class="cenWeekRingSub">' + (wp.isTargetMet ? '✓ Cel osiągnięty' : ('Tydzień: ' + pct + '%')) + '</div>'
+      + '<div class="cenWeekMini">' + mini + '</div>'
+      + '</article>';
   }).join('')
   + otherGoals.map(c => {
     const cat = _centrKategorieMap[c.category] || { color: "#2946a4" };
@@ -1374,18 +1392,21 @@ function _centrPrzegladTygodniaHtml(cele){
     if(c.type === "numeric"){
       const cur = Number(c.current) || 0, tgt = Number(c.target) || 10;
       pct = tgt > 0 ? Math.min(100, Math.round((cur / tgt) * 100)) : 0;
-      statTxt = cur + "/" + tgt + " " + esc(c.unit || "");
+      statTxt = cur + "/" + tgt;
     } else if(c.type === "steps"){
       const steps = Array.isArray(c.steps) ? c.steps : [];
       const done = steps.filter(s => s.done).length;
       pct = steps.length ? Math.round((done / steps.length) * 100) : 0;
-      statTxt = done + "/" + steps.length + " et.";
+      statTxt = done + "/" + steps.length;
     }
-    return '<tr style="--cel-color:' + color + ';">'
-      + '<td><span class="cenWeekMatrixName" data-cel-edytuj="' + c.id + '" title="' + esc(c.title) + '"><span class="cenWeekMatrixColorDot"></span><span class="cenWeekMatrixNameTxt">' + esc(c.title) + '</span></span></td>'
-      + '<td colspan="7"><div class="cenWeekMatrixGoalBar"><div class="cenProgressBar"><div class="cenProgressFill" style="width:' + pct + '%;background:' + color + ';"></div></div>' + (c.type === "numeric" ? '<button type="button" class="cenCelNumBtn" style="padding:2px 7px;font-size:11px;" data-cel-num-delta="' + c.id + '" data-delta="1">+1</button>' : '') + '</div></td>'
-      + '<td>' + statTxt + '</td>'
-      + '</tr>';
+    return '<article class="cenWeekRingTile" style="--cel-color:' + color + ';">'
+      + pierscienHtml(pct, statTxt)
+      + '<div class="cenWeekRingTyt" data-cel-edytuj="' + c.id + '" title="' + esc(c.title) + '">' + esc(c.title) + '</div>'
+      + '<div class="cenWeekRingSub">' + (pct >= 100 ? '✓ Cel osiągnięty' : ('Postęp: ' + pct + '%')) + '</div>'
+      + '<div class="cenWeekMini cenWeekGoalRow"><div class="cenProgressBar"><div class="cenProgressFill" style="width:' + pct + '%;background:' + color + ';"></div></div>'
+      + (c.type === "numeric" ? '<button type="button" class="cenCelNumBtn cenWeekPlusBtn" data-cel-num-delta="' + c.id + '" data-delta="1" aria-label="Dodaj 1 do celu ' + esc(c.title) + '">+1</button>' : '')
+      + '</div>'
+      + '</article>';
   }).join('');
 
   const rangeStr = mon.getDate() + '–' + sun.getDate() + '.' + String(sun.getMonth() + 1).padStart(2, '0');
@@ -1400,10 +1421,7 @@ function _centrPrzegladTygodniaHtml(cele){
     + '<button type="button" class="cenWeekMatrixToggle" id="cenWeekMatrixToggle">' + (collapsed ? 'Rozwiń ▾' : 'Zwiń ▴') + '</button>'
     + '</div>'
     + (collapsed ? '' : (
-      '<div class="cenWeekMatrixScroll"><table class="cenWeekMatrixTable">'
-      + '<thead><tr><th>Cel / Nawyk</th>' + weekDates.map(wd => '<th class="' + (wd.isToday ? 'today' : '') + '">' + wd.lbl + '</th>').join('') + '<th>Postęp</th></tr></thead>'
-      + '<tbody>' + rowsHtml + '</tbody>'
-      + '</table></div>'
+      '<div class="cenWeekRings">' + tilesHtml + '</div>'
     ))
     + '</div>';
 }

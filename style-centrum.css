@@ -6478,3 +6478,91 @@ html[data-theme="dark"] .cenKlejnotNag,html[data-theme="oled"] .cenKlejnotNag{co
   .cenCeleWidok .cenWeekMatrixToggle{min-height:40px}
   .cenCeleWidok #cenCeleGridWrap{order:15;flex:1 1 100%;min-width:0}
 }
+
+/* v912: przeglad tygodnia w wariancie C (wybor Grzegorza
+   2026-12-31 z trzech makiet graficznych: "Wariant c ale
+   rozumiem ze pokazales wersje noc a bedzie tez dzien";
+   makieta nocna jest specyfikacja, wdrozenie dziala we
+   wszystkich motywach). Kafelki nawykow w jednym rzedzie,
+   kazdy z pierscieniem postepu (ulamek w srodku), tytulem,
+   podpisem "Cel osiagniety"/"Tydzien: N%" i rzedem mini-dni
+   PN-ND pod spodem; przy wiekszej liczbie nawykow kafelki
+   zawijaja sie w kolejne rzedy, na telefonie 2 kolumny.
+   Dodatkowa uwaga Grzegorza: "Mozesz dac te ramki z postepem
+   30 procent mniejsze szczegolnie gora-dol. Ale zachowaj by
+   ladnie to sie komponowalo" - pierscien 56 px zamiast ok.
+   86 px z makiety, zwarte odstepy, kafelek o ok. 30% nizszy.
+   Mini-dni: przycisk o wysokosci 40 px i szerokosci
+   kolumny dnia (wizualna pigulka jak na makiecie; siedem dni
+   w kafelku nie miesci siedmiu celow 40 px szerokosci), zaznaczanie dnia v907 bez zmian.
+   Gradient z koloru motywu, kontrast AA, menu wariant A
+   v911 i marginesy v909 bez regresji. */
+.cenCeleWidok .cenWeekMatrixBox{padding:12px 14px 14px;border-radius:24px}
+.cenCeleWidok .cenWeekMatrixHead{margin-bottom:10px}
+.cenCeleWidok .cenWeekMatrixBox.collapsed .cenWeekMatrixHead{margin-bottom:0}
+.cenCeleWidok .cenWeekMatrixTitle{font-size:16px;font-weight:700}
+.cenCeleWidok .cenWeekMatrixToggle{min-height:40px;border-radius:999px;padding:6px 14px}
+.cenWeekRings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px}
+.cenWeekRingTile{
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+  min-width:0;padding:10px 10px 8px;border-radius:20px;
+  background:color-mix(in srgb,var(--cele-akcent) 6%,var(--cen-card-bg));
+}
+.cenWeekRingWrap{position:relative;width:52px;height:52px;flex:none}
+.cenWeekRingSvg{width:52px;height:52px;display:block;transform:rotate(-90deg)}
+.cenWeekRingTor{fill:none;stroke-width:7;
+  stroke:color-mix(in srgb,var(--cel-color,var(--cele-akcent)) 18%,transparent)}
+.cenWeekRingLuk{fill:none;stroke-width:7;stroke-linecap:round;
+  stroke:var(--cel-color,var(--cele-akcent))}
+.cenWeekRingUlam{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:800;color:var(--cen-text);
+  font-variant-numeric:tabular-nums;
+}
+.cenWeekRingTyt{
+  margin-top:6px;font-size:15px;font-weight:700;line-height:1.2;
+  color:var(--cen-text);cursor:pointer;overflow-wrap:anywhere;
+}
+.cenWeekRingSub{margin-top:2px;font-size:12.5px;color:var(--cen-text-sub)}
+.cenWeekMini{
+  display:flex;justify-content:center;align-items:center;width:100%;
+  margin-top:auto;padding-top:8px;
+}
+.cenCeleWidok .cenWeekMiniDay{
+  position:relative;z-index:0;flex:1 1 0;width:auto;height:40px;
+  min-width:0;min-height:40px;margin:0;padding:0;
+  border:none;border-radius:10px;background:transparent;box-shadow:none;
+  color:var(--cen-text-sub);font-size:10px;font-weight:800;letter-spacing:.02em;
+}
+.cenCeleWidok .cenWeekMiniDay::before{content:none}
+.cenCeleWidok .cenWeekMiniDay::after{
+  content:"";position:absolute;inset:5px 2px;border-radius:9px;z-index:-1;
+  background:color-mix(in srgb,var(--cel-color,var(--cele-akcent)) 13%,var(--cen-card-bg));
+}
+.cenCeleWidok .cenWeekMiniDay:hover{transform:none}
+.cenCeleWidok .cenWeekMiniDay.on{background:transparent;color:#fff}
+.cenCeleWidok .cenWeekMiniDay.on::after{background:var(--cel-color,var(--cele-akcent))}
+.cenCeleWidok .cenWeekMiniDay.today:not(.on){
+  background:transparent;border:none;box-shadow:none;
+  color:var(--cel-color,var(--cele-akcent));
+}
+.cenCeleWidok .cenWeekMiniDay.today:not(.on)::after{
+  background:transparent;
+  border:2px solid var(--cel-color,var(--cele-akcent));
+}
+.cenCeleWidok .cenWeekMiniDay:focus-visible{
+  outline:2px solid var(--cel-color,var(--cele-akcent));outline-offset:-2px;
+}
+.cenWeekGoalRow{gap:8px;min-height:50px}
+.cenWeekGoalRow .cenProgressBar{flex:1 1 auto}
+.cenCeleWidok .cenWeekPlusBtn{min-height:40px;min-width:44px;border-radius:999px;padding:6px 12px}
+@media (max-width:560px){
+  .cenWeekRings{grid-template-columns:repeat(2,1fr);gap:10px}
+  .cenCeleWidok .cenWeekMatrixBox{padding:10px 10px 12px}
+  .cenWeekRingTile{padding:10px 6px 8px;border-radius:18px}
+  .cenWeekRingTyt{font-size:14px}
+  .cenCeleWidok .cenWeekMiniDay::after{inset:5px 1px}
+}
+@media (max-width:380px){
+  .cenCeleWidok .cenWeekMiniDay{font-size:9.5px}
+}
