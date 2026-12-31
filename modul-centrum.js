@@ -5285,8 +5285,7 @@ function _wydZapiszOkno(){
   n.t = tytul; n.h = clean; n.c = plain;
   if(typeof markDirty === "function") markDirty(n); else if(typeof saveNote === "function") saveNote(n);
   if(typeof szkicUsun === "function") szkicUsun(n.g);
-  const stan = card.querySelector(".editbar .editSaveState");
-  if(stan){ stan.dataset.state = "saved"; stan.textContent = "Zapisano"; }
+  if(typeof ustawStanZapisu === "function") ustawStanZapisu(contEl, "saved");
   const stopka = document.getElementById("wydOknoZapis");
   if(stopka) stopka.textContent = "zapisano automatycznie";
 }

@@ -1782,7 +1782,6 @@ html[data-theme="oled"] .cenTrackLantern.is-next{
   #fsWrap .ncard.editing .editbar .eb-save-label{display:none;}
   #fsWrap .ncard.editing .editbar .eb-more-label{display:none;}
   #fsWrap .ncard.editing .editbar .eb-note-sep{margin-left:4px;}
-  #fsWrap .ncard.editing .editbar .editSaveState{max-width:74px;font-size:11px;}
 }
 </style>
 <style>
@@ -12934,32 +12933,59 @@ body.centrum-open #centrum{ padding-top:10px; }
   #ebPop [data-mobile-act]{ display:flex; }
   #ebPop .ebMobileMenu[data-cmd]{ display:flex; }
 }
+/* v901: sama kropka zapisu, bez napisu obok (wczesniej stala szerokosc
+   104 px z napisem „Zapisano”). W trakcie zapisu automatycznego
+   pomaranczowa i pulsuje, po zapisaniu zielona. Klikniecie pokazuje
+   mala etykiete nad kropka. Cel dotykowy 40 px, kropka wizualna 10 px. */
 .editSaveState{
-  display:inline-flex; align-items:center; gap:5px; padding:0 5px;
-  color:var(--muted); font-size:12px; white-space:nowrap;
-  
-  inline-size:104px; min-inline-size:104px; max-inline-size:104px;
-  flex:0 0 104px; overflow:hidden; text-overflow:ellipsis;
+  position:relative; display:inline-flex; align-items:center; justify-content:center;
+  inline-size:40px; min-inline-size:40px; max-inline-size:40px;
+  flex:0 0 40px; height:40px; min-height:40px; padding:0; margin:0;
+  background:transparent; border:0; border-radius:10px; cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
 }
-.editSaveState::before{ content:""; width:7px; height:7px; border-radius:50%; background:#8e8e93; }
-.editSaveState[data-state="dirty"]{ color:#9a6700; }
-.editSaveState[data-state="dirty"]::before{ background:#d99b22; }
-.editSaveState[data-state="saving"]::before{ background:var(--accent); animation:savePulse .8s infinite alternate; }
-.editSaveState[data-state="draft"]{ color:var(--accent); }
-.editSaveState[data-state="draft"]::before{ background:var(--accent); }
-.editSaveState[data-state="saved"]{ color:var(--accent); }
-.editSaveState[data-state="saved"]::before{ background:var(--accent); }
-.editSaveState[data-state="error"]{ color:#b42318; font-weight:650; }
-.editSaveState[data-state="error"]::before{ background:#d92d20; }
+.editSaveState:hover{ background:var(--sel); }
+.editSaveState:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
+.editSaveDot{ width:10px; height:10px; border-radius:50%; background:#8e8e93; flex:0 0 10px; }
+.editSaveState[data-state="dirty"] .editSaveDot,
+.editSaveState[data-state="saving"] .editSaveDot{ background:#e8890c; animation:savePulse .8s infinite alternate; }
+.editSaveState[data-state="draft"] .editSaveDot,
+.editSaveState[data-state="saved"] .editSaveDot{ background:#1f9d55; }
+.editSaveState[data-state="error"] .editSaveDot{ background:#d92d20; }
+html[data-theme="dark"] .editSaveState[data-state="draft"] .editSaveDot,
+html[data-theme="dark"] .editSaveState[data-state="saved"] .editSaveDot,
+html[data-theme="oled"] .editSaveState[data-state="draft"] .editSaveDot,
+html[data-theme="oled"] .editSaveState[data-state="saved"] .editSaveDot{ background:#2fbf71; }
+html[data-theme="dark"] .editSaveState[data-state="dirty"] .editSaveDot,
+html[data-theme="dark"] .editSaveState[data-state="saving"] .editSaveDot,
+html[data-theme="oled"] .editSaveState[data-state="dirty"] .editSaveDot,
+html[data-theme="oled"] .editSaveState[data-state="saving"] .editSaveDot{ background:#f59e0b; }
+/* Etykieta nad kropka: fixed, bo pasek edytora ma overflow i ucialby ja.
+   Pozycje ustawia JS przy pokazaniu; domyslnie ukryta. */
+.editSaveTip{
+  position:fixed; z-index:100200; transform:translate(-50%,-100%);
+  padding:4px 10px; border-radius:999px; white-space:nowrap; pointer-events:none;
+  background:var(--panel); color:var(--text); border:1px solid var(--border);
+  box-shadow:0 6px 20px rgba(20,40,28,.18); font-size:12px; font-weight:600; line-height:1.35;
+  opacity:0; visibility:hidden; transition:opacity .16s ease, visibility .16s;
+}
+.editSaveTip.pokaz{ opacity:1; visibility:visible; }
+/* cel dotykowy kropki 40 px takze tam, gdzie pasek wymusza przyciski 32 px */
+#fsWrap .ncard.editing .editbar .editSaveState{
+  inline-size:40px!important; min-inline-size:40px!important; max-inline-size:40px!important;
+  flex:0 0 40px!important; width:40px!important; height:40px!important; min-height:40px!important;
+}
+.editSaveLive{
+  position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden;
+  clip:rect(0 0 0 0); white-space:nowrap; border:0;
+}
+@media (prefers-reduced-motion: reduce){
+  .editSaveState[data-state="dirty"] .editSaveDot,
+  .editSaveState[data-state="saving"] .editSaveDot{ animation:none; }
+}
 
 
 @keyframes savePulse{ to{ opacity:.25; } }
-@media (max-width:420px){
-  .editSaveState{
-        inline-size:78px; min-inline-size:78px; max-inline-size:78px;
-        flex-basis:78px; overflow:hidden; text-overflow:ellipsis;
-      }
-}
 #fsWrap .ncard.editing .editbar button[data-st]{
   box-sizing:border-box!important;
   flex:0 0 36px!important;
@@ -12996,10 +13022,10 @@ body.centrum-open #centrum{ padding-top:10px; }
 }
 #fsWrap .ncard.editing .editbar .eb-note-save{
   box-sizing:border-box!important;
-  flex:0 0 76px!important;
-  width:76px!important;
-  min-width:76px!important;
-  max-width:76px!important;
+  flex:0 0 40px!important;
+  width:40px!important;
+  min-width:40px!important;
+  max-width:40px!important;
   white-space:nowrap!important;
 }
 @media (max-width:620px){
@@ -13016,11 +13042,7 @@ body.centrum-open #centrum{ padding-top:10px; }
         flex-basis:32px!important; width:32px!important; min-width:32px!important; max-width:32px!important;
       }
   #fsWrap .ncard.editing .editbar .eb-note-save{
-        flex-basis:36px!important; width:36px!important; min-width:36px!important; max-width:36px!important;
-      }
-  #fsWrap .ncard.editing .editbar .editSaveState{
-        inline-size:78px!important; min-inline-size:78px!important; max-inline-size:78px!important;
-        flex-basis:78px!important;
+        flex-basis:40px!important; width:40px!important; min-width:40px!important; max-width:40px!important;
       }
 }
 #fsWrap .ncard:not(.editing){ padding-bottom:calc(var(--readerDockH, 58px) + 40px + env(safe-area-inset-bottom,0px))!important; }
@@ -23250,7 +23272,7 @@ html[data-theme="oled"] header{background:#17231d !important}
 }
 #modalFs:has(#fsWrap .ncard.editing) #fsWrap .ncard.editing .editbar .eb-more-label,
 #modalFs:has(#fsWrap .ncard.editing) #fsWrap .ncard.editing .editbar .eb-save-label{display:none!important;}
-#modalFs:has(#fsWrap .ncard.editing) #fsWrap .ncard.editing .editbar .editSaveState{font-size:11px!important;white-space:nowrap!important;}
+/* v901: kropka zapisu 40 px takze w czytniku pelnoekranowym */
 @media (max-width:620px){
   #modalFs:has(#fsWrap .ncard.editing) #fsWrap .ncard.editing .editbar{width:calc(100% - 12px)!important;max-width:calc(100% - 12px)!important;margin:5px auto!important;gap:1px!important;}
   #modalFs:has(#fsWrap .ncard.editing) #fsWrap .ncard.editing .editbar .eb-more{min-width:38px!important;width:38px!important;padding:0!important;}
@@ -24086,7 +24108,7 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
 <header id="appHeader">
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v900</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v901</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -24141,13 +24163,13 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
   <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v900)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v901)">
         <img src="icon-192.png" width="44" height="44" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v900</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v901</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v900) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v900</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v901) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v901</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -26605,9 +26627,9 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v900";
-const APP_BUILD_DATE = "2026-12-30";
-const APP_FULL_VERSION = "5.0 (v900)";
+const APP_BUILD = "v901";
+const APP_BUILD_DATE = "2026-12-31";
+const APP_FULL_VERSION = "5.0 (v901)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -29293,15 +29315,62 @@ async function checkSpaceForImage(bytes){
   return true;
 }
 /* natychmiastowy zapis treści edytowanej notatki (np. po operacji na zdjęciu) */
+const ETYKIETY_ZAPISU={dirty:"Zapisuje…",saving:"Zapisuje…",draft:"Zapisano",saved:"Zapisano",error:"Błąd zapisu"};
 function ustawStanZapisu(ce, stan){
   const card=ce && ce.closest ? ce.closest(".ncard") : null;
   const el=card && card.querySelector(".editSaveState");
   if(!el) return;
-  const etykiety={dirty:"Niezapisane",saving:"Zapisywanie…",draft:"Szkic zapisany",saved:"Zapisano",error:"Błąd zapisu"};
+  const etykieta=ETYKIETY_ZAPISU[stan]||ETYKIETY_ZAPISU.dirty;
   el.dataset.state=stan;
-  el.textContent=etykiety[stan]||etykiety.dirty;
-  el.title=stan==="draft" ? "Szkic awaryjny zapisano na tym urządzeniu" : el.textContent;
+  el.setAttribute("aria-label","Stan zapisu: "+etykieta);
+  el.title=stan==="draft" ? "Szkic awaryjny zapisano na tym urządzeniu" : etykieta;
+  const tip=el._etykietaEl||el.querySelector(".editSaveTip");
+  if(tip) tip.textContent=etykieta;
+  const live=el.querySelector(".editSaveLive");
+  if(live) live.textContent=etykieta;
+  if(el.classList.contains("pokaz-etykiete")) pozycjonujEtykieteZapisu(el);
 }
+/* v901: etykieta nad kropka zapisu. Fixed, bo pasek edytora przewija sie
+   w poziomie i ucialby etykiete; pozycja liczona z prostokata kropki. */
+function etykietaZapisuEl(el){
+  if(!el) return null;
+  if(!el._etykietaEl){
+    el._etykietaEl=el.querySelector(".editSaveTip");
+    /* Pasek edytora ma overflow i przodka z transformacja, ktory przycina
+       pozycje fixed — etykieta musi mieszkac wprost w body. */
+    if(el._etykietaEl) document.body.appendChild(el._etykietaEl);
+  }
+  return el._etykietaEl;
+}
+function pozycjonujEtykieteZapisu(el){
+  const tip=etykietaZapisuEl(el);
+  if(!tip) return;
+  const r=el.getBoundingClientRect();
+  const polowa=Math.max(44,(tip.offsetWidth||88)/2);
+  const x=Math.min(Math.max(r.left+r.width/2,polowa+4),window.innerWidth-polowa-4);
+  tip.style.left=x+"px";
+  tip.style.top=Math.max(r.top-6,34)+"px";
+}
+function przelaczEtykieteZapisu(el){
+  if(!el) return;
+  const tip=etykietaZapisuEl(el);
+  if(!tip) return;
+  if(tip.classList.contains("pokaz")){ ukryjEtykieteZapisu(el); return; }
+  el.classList.add("pokaz-etykiete");
+  tip.classList.add("pokaz");
+  pozycjonujEtykieteZapisu(el);
+  clearTimeout(el._etykietaTimer);
+  el._etykietaTimer=setTimeout(()=>ukryjEtykieteZapisu(el),2400);
+}
+function ukryjEtykieteZapisu(el){
+  if(!el) return;
+  el.classList.remove("pokaz-etykiete");
+  if(el._etykietaEl) el._etykietaEl.classList.remove("pokaz");
+  clearTimeout(el._etykietaTimer);
+}
+document.addEventListener("scroll",()=>{
+  document.querySelectorAll(".editSaveState.pokaz-etykiete").forEach(ukryjEtykieteZapisu);
+},true);
 
 /* ===== SZKICE AWARYJNE EDYTORA =====
    Szkic leży w magazynie meta, a nie w notes: jest więc fizycznie oddzielony
@@ -29515,8 +29584,8 @@ function odblokujWiszaceAkcjePoPowrocie(){
 
   // 2. Jeśli wskaźnik stanu zapisu utknął na 'saving', przywróć normalny stan
   document.querySelectorAll('.editSaveState[data-state="saving"]').forEach(el=>{
-    el.dataset.state = "saved";
-    el.textContent = "Zapisano";
+    const card=el.closest(".ncard");
+    ustawStanZapisu(card && card.querySelector(".ncontent"), "saved");
   });
 
   // 3. Posprzątaj wiszące operacje gestów i chwytu
@@ -38272,7 +38341,7 @@ function buildEditbar(n){
     <button type="button" class="eb-media-toggle" data-pop="media" aria-label="Multimedia" title="Multimedia: audio, nagrania, filmy, zdjęcia i dokumenty">${IE_PAPERCLIP}</button>
     <span class="eb-sep eb-note-sep"></span>
     <button type="button" class="eb-note-save" data-unified-act="save" title="Zapisz zmiany">${ICO.save}<span class="eb-save-label">Zapisz</span></button>
-    <span class="editSaveState" data-state="saved" role="status" aria-live="polite">Zapisano</span>
+    <button type="button" class="editSaveState" data-state="saved" aria-label="Stan zapisu: Zapisano" title="Zapisano"><span class="editSaveDot" aria-hidden="true"></span><span class="editSaveTip" aria-hidden="true">Zapisano</span><span class="editSaveLive" role="status" aria-live="polite">Zapisano</span></button>
     <button type="button" class="eb-more" data-pop="more" aria-label="Więcej funkcji" title="Więcej funkcji">${IC_DOTS}</button>`;
   bar.addEventListener("pointerdown", ev=>{
     if(ev.target.closest("select, label.eb-img")){
@@ -38295,6 +38364,13 @@ function buildEditbar(n){
     if(malarz){ev.preventDefault();edSavedRange=captureRange();malarzFormatKlik(bar);return;}
     const outline=ev.target.closest("[data-outline]");
     if(outline){ev.preventDefault();const ce=bar.parentElement.querySelector(".ncontent");otworzSpisNotatki(ce);return;}
+    const kropkaZapisu = ev.target.closest(".editSaveState");
+    if(kropkaZapisu){
+      ev.preventDefault();
+      kropkaZapisu._klikTs=Date.now();
+      przelaczEtykieteZapisu(kropkaZapisu);
+      return;
+    }
     const unified = ev.target.closest("[data-unified-act]");
     if(unified){
       ev.preventDefault();
@@ -38311,6 +38387,10 @@ function buildEditbar(n){
     ev.preventDefault();                          // nie gub zaznaczenia
     const b = ev.target.closest("[data-cmd]");
     if(b) wykonajWTresci(b.dataset.cmd, bar);
+  });
+  bar.addEventListener("click", ev=>{
+    const kropkaZapisu = ev.target.closest(".editSaveState");
+    if(kropkaZapisu && Date.now()-(kropkaZapisu._klikTs||0)>450) przelaczEtykieteZapisu(kropkaZapisu);
   });
   bar.querySelector(".eb-font").addEventListener("change", ev=>{
     const card = bar.parentElement; const nn = card && notes.find(x=>x.g===card.dataset.g);
@@ -42449,8 +42529,7 @@ function toggleEdit(card,n){
     btn.classList.add("saveon"); btn.title="Zapisz zmiany";
     /* Status zapisu znajduje się teraz w jednej, górnej belce edytora. Nie
        dokładamy drugiego wskaźnika do dawnej dolnej belki. */
-    const stan = card.querySelector(".editbar .editSaveState");
-    if(stan){ stan.dataset.state="saved"; stan.textContent="Zapisano"; }
+    ustawStanZapisu(contEl,"saved");
     contEl.style.display="block";
     /* Nie przewijaj całego czytnika do miejsca fokusu — pozycję edycji
        przywraca mechanizm minimalizacji, a zwykły focus() w iPadOS potrafił
@@ -55007,6 +55086,15 @@ function pokazChangelogModal(){
   const bodyEl = document.getElementById("changelogModalBody");
   if(bodyEl){
     bodyEl.innerHTML = `
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v901</span>
+          <span class="cl-ver-date">31 grudnia 2026</span>
+        </div>
+        <ul class="cl-list">
+          <li><b>Kompaktowa kropka zapisu:</b> w pasku edytora po prawej stronie została sama kropka zapisu, bez napisu „Zapisano” obok. W trakcie zapisu automatycznego kropka jest pomarańczowa i pulsuje, po zapisaniu robi się zielona, a przy błędzie czerwona. Dotknięcie kropki pokazuje nad nią małą etykietę „Zapisuje…” albo „Zapisano”, która znika sama po chwili. Prawa część paska (ikona zapisu, kropka i trzy kropki) jest o około 100 px węższa na iPadzie, więc pasek formatowania mieści się bez przewijania także w pionie.</li>
+        </ul>
+      </div>
       <div class="cl-ver-card">
         <div class="cl-ver-head">
           <span class="cl-ver-num">v900</span>
