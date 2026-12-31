@@ -1,3 +1,10 @@
+## 5.0 — 2026-12-31 (Kompaktowe menu celów na iPhonie, wariant A — v911)
+
+- **Wybór:** Grzegorz odrzucił wygląd v910 (górne okna o połowę węższe, chipy po ikonach; PR #61 zostaje otwarty i niescalony) i poprosił o pomysły graficzne przed kolejną zmianą, a z trzech makiet wybrał: „Wybieram wariant A: jeden pasek, reszta zwinięta”. Wybrana makieta jest specyfikacją wdrożenia.
+- **Zmiana (tylko ≤560 px, `modul-centrum.js` + warstwa v911 w `style-centrum.css`):** okno „Duchowe cele i nawyki” na telefonie jak makieta A element po elemencie: nagłówek (wstecz jako koło ze strzałką, tytuł w dwóch liniach, + i •••), statystyki jako jeden wiersz tekstu („Dziś 3 z 4 · aktywne 4 · seria 9 dni”) zamiast kart statystyk, zakładki w pigułce, jeden zwijany pasek „Filtry, kategorie i akcje ▾”, wąski przegląd tygodnia i pierwsza karta celu wysoko. W zwijanym panelu: szukanie, kategorie z pełnymi nazwami, szablony celów, dzwonek oraz import/eksport; panel otwiera pasek albo przycisk •••, a przy wpisanej frazie albo wybranej kategorii startuje otwarty. Cele dotykowe min. 40 px, gradient z koloru motywu i kontrast bez zmian; marginesy v909 i zaznaczanie dnia v907 bez regresji. Tablet 1180/820 i dzielony ekran 590 px bez zmian.
+- **Testy:** regresja z nowym testem v911; praktyczny Chromium 390 dzień/noc i 320: zgodność z makietą element po elemencie, zwijanie/rozwijanie panelu, brak ucięć i przelewu, cele ≥40 px, zaznaczanie dnia działa; 1180/820/590 bez regresji. Zrzuty poza repo.
+- Bez zmian: dane celów i nawyków, funkcje okna, format kopii/sync, aktualizacja po zgodzie użytkownika (bez `skipWaiting`).
+
 ## 5.0 — 2026-12-31 (Mniejsze marginesy boczne na iPhonie — v909)
 
 - **Zgłoszenie:** Grzegorz po v908 napisał „Po tyle marginesów po bokach” i pokazał okno „Duchowe cele i nawyki” na iPhonie: szerokie marginesy po bokach kontenera i kart, treść ściśnięta w środku.
