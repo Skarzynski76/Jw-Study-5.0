@@ -24236,7 +24236,7 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
 <header id="appHeader">
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v907</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v908</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -24291,13 +24291,13 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
   <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v907)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v908)">
         <img src="icon-192.png" width="44" height="44" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v907</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v908</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v907) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v907</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v908) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v908</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -26755,9 +26755,9 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v907";
+const APP_BUILD = "v908";
 const APP_BUILD_DATE = "2026-12-31";
-const APP_FULL_VERSION = "5.0 (v907)";
+const APP_FULL_VERSION = "5.0 (v908)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -55449,6 +55449,16 @@ function pokazChangelogModal(){
   const bodyEl = document.getElementById("changelogModalBody");
   if(bodyEl){
     bodyEl.innerHTML = `
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v908</span>
+          <span class="cl-ver-date">31 grudnia 2026</span>
+        </div>
+        <ul class="cl-list">
+          <li><b>Kompaktowe okna menu na iPhonie:</b> w oknie „Duchowe cele i nawyki” menu zajmowało niemal cały ekran przed pierwszą kartą celu — tytuł był ucięty na górze, akcje wielkie, a chipy kategorii układały się w trzy rzędy. Teraz na telefonie nagłówek ma dwa zwarte rzędy (wstecz i tytuł w całości oraz akcje w jednym rzędzie), a chipy kategorii mieszczą się w jednym rzędzie przewijanym w bok. Pierwsza karta celu zaczyna się wyraźnie wyżej; przyciski nadal mają co najmniej 40 px. Na iPadzie bez zmian.</li>
+          <li><b>Menu o połowę mniejsze:</b> statystyki mieszczą się w jednym rzędzie przewijanym w bok, zakładki i wyszukiwarka dzielą jeden rząd (wyszukiwarka jako lupa rozwija się po dotknięciu), a przegląd tygodnia i odstępy są niższe — menu przed pierwszą kartą celu zajmuje około połowy tego co wcześniej.</li>
+        </ul>
+      </div>
       <div class="cl-ver-card">
         <div class="cl-ver-head">
           <span class="cl-ver-num">v907</span>
