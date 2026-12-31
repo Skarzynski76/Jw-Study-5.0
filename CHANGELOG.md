@@ -1,3 +1,10 @@
+## 5.0 — 2026-12-31 (Kropka hover Apple Pencil Pro także w czytniku — v914)
+
+- **Zgłoszenie:** Grzegorz po teście v913 na iPadzie: „funkcja działa ale tylko przy edycji tektu czemu nie działa przy czytniku by pokreślać kolorami”. Kropka hover działała w edycji, w czytniku jej nie było, bo obszar kropki obejmował tylko edytor.
+- **Zmiana (`index.html`, rdzeń przy obsłudze rysika):** obszar kropki hover rozszerzony o tekst czytnika na pełnym ekranie (`#modalFs.show #fsWrap .ncard .ncontent` i tytuł). Ta sama mała czerwona kropka podąża za Pencilem nad tekstem, znika przy dotknięciu ekranu, przy odsunięciu rysika (`pointerout`/`pointerleave`/`pointercancel`), poza czytnikiem i przy przewijaniu. Palec i mysz bez kropki. Kropka nadal tylko wskaźnikiem (`pointer-events: none`, `aria-hidden`): bez wpływu na zaznaczanie tekstu, podkreślanie kolorami, przewijanie i edycję.
+- **Testy:** regresja z nowym testem v914; praktyczny Chromium 1180 i 390 z symulowanymi zdarzeniami wskaźnika: hover pen w czytniku pokazuje kropkę we właściwym miejscu, dotknięcie ją ukrywa, podkreślenie kolorem działa, brak błędów. Uczciwie: hover w czytniku potwierdzi iPad Grzegorza. Zrzuty poza repo.
+- Bez zmian: dane notatek, format kopii/sync, aktualizacja po zgodzie użytkownika (bez `skipWaiting`).
+
 ## 5.0 — 2026-12-31 (Kropka hover Apple Pencil Pro w edytorze — v913)
 
 - **Wybór:** Grzegorz zapytał, czy da się zrobić funkcję Apple Pencil Pro, że jak zbliżasz rysik, ekran reaguje i pojawia się mała czerwona kropka określająca, gdzie zbliżasz Pencil; odpowiedział: „Ok zróbmy”.
