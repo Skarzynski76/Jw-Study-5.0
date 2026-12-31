@@ -1,3 +1,11 @@
+## 5.0 — 2026-12-31 (Zaznaczanie dnia nawyku znów działa — v907)
+
+- **Zgłoszenie:** po publikacji v906 Grzegorz napisał „Teraz nie mogę znaczyć dnia” — na iPhonie dnia nawyku nie da się zaznaczyć.
+- **Diagnoza:** w Chromium v906 zaznacza i odznacza dzień poprawnie na wszystkich czterech powierzchniach (mini-karta powitania, kropka karty celu, przycisk wykonania, przegląd tygodnia), dotykiem i kliknięciem, handler raz na dotknięcie — objawu nie udało się odtworzyć w symulacji, więc jest to zachowanie Safari/WebKita po mechanizmach v906: podmianie całego DOM widoku w obsłudze kliknięcia i programowym ustawianiu `scrollTop` jeszcze w następnej klatce (`requestAnimationFrame`). Drugie, syntetyczne kliknięcie (ghost click) w nowy przycisk w tym samym miejscu przełącza dzień z powrotem, a ustawianie przewijania po podmianie DOM wchodzi w drogę kolejnemu dotknięciu. Potwierdzi to dopiero test Grzegorza na iPhonie.
+- **Poprawka:** jedno dotknięcie = jedno przełączenie — drugie przełączenie tego samego dnia w ciągu 500 ms jest ignorowane (świadome cofnięcie po chwili działa); przywracanie pozycji widoku tylko synchronicznie w obsłudze kliknięcia, bez `requestAnimationFrame`, a błąd przywracania nie może zablokować zaznaczenia. Widok nadal zostaje w tym samym miejscu jak w v906.
+- **Testy:** regresja z nowym testem v907; praktyczny Chromium 390/1180 dzień i noc: zaznaczanie i odznaczanie każdej z czterech powierzchni dotykiem i kliknięciem po przewinięciu w dół, stan historii przełączony dokładnie raz, pozycja przewijania bez zmiany, brak błędów strony. Zrzuty poza repo.
+- Bez zmian: dane nawyków i historia, dźwięki i celebracja, kalendarz nawyku, format kopii/sync, aktualizacja po zgodzie użytkownika (bez `skipWaiting`).
+
 ## 5.0 — 2026-12-31 (Zaznaczanie dnia nawyku bez przewijania do góry — v906)
 
 - **Zgłoszenie:** na iPhonie w Centrum po zaznaczeniu dnia osiągniętego na mini-karcie nawyku „wszystko się przewija do góry” (zrzut: mini-karty z kropkami tygodnia, „Cel osiągnięty”, dzień 31 zaznaczony).
