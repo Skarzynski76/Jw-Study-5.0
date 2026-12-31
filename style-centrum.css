@@ -6279,3 +6279,65 @@ html[data-theme="dark"] .cenKlejnotNag,html[data-theme="oled"] .cenKlejnotNag{co
   .cenCeleWidok .cenCelWeekRow{margin-bottom:3px}
   .cenCeleWidok .cenCelSeria{margin-bottom:3px !important}
 }
+
+/* v908: kompaktowe okna menu Centrum na telefonie (zgloszenie
+   Grzegorza 2026-12-31 z iPhone'a: "Duzo miejsce na iPhonie
+   zajmuja okna menu" - okno celow: tytul uciety na gorze, wielkie
+   kola akcji, cztery karty statystyk, zakladki, wyszukiwarka,
+   trzy rzedy chipow kategorii, pierwsza karta celu dopiero przy
+   dole ekranu; pomiar 390 px: menu do pierwszej karty 805 px).
+   Tylko <=560 px: naglowek w dwoch zwartych rzedach po 40 px
+   (wstecz + tytul w calosci, akcje w jednym rzedzie), podtytul
+   ukryty, statystyki 2x2 po 40 px, zakladki i wyszukiwarka po
+   40 px, chipy kategorii w jednym przewijanym rzedzie z
+   zanikaniem prawej krawedzi zamiast zawijania w trzy rzedy,
+   przeglad tygodnia nizszy. Cele dotykowe min. 40 px, kolory,
+   gradient z koloru motywu i kontrast bez zmian. Tablet
+   1180/820 i dzielony ekran 590 px bez zmian. */
+@media (max-width:560px){
+  .cenCeleWidok{padding:8px 8px 10px;border-radius:20px}
+  .cenCeleWidok .cenSubHeader{flex-direction:column;align-items:stretch;
+    flex-wrap:nowrap;gap:6px;margin-bottom:6px}
+  .cenCeleWidok .cenSubHeaderLewo{gap:8px;min-height:40px}
+  .cenCeleWidok .cenSubWsteczBtn{min-height:40px;padding:4px 10px;font-size:12.5px}
+  .cenCeleWidok .cenSubTytul{font-size:16px;line-height:1.15;white-space:normal;
+    overflow:visible;text-overflow:clip}
+  .cenCeleWidok .cenSubPodtytul{display:none}
+  .cenCeleWidok .cenNaglAkcje{flex-wrap:nowrap;overflow-x:auto;max-width:100%;
+    gap:6px;padding-bottom:0;scrollbar-width:none}
+  .cenCeleWidok .cenNaglAkcje::-webkit-scrollbar{display:none}
+  .cenCeleWidok .cenNaglBtnIko{flex:0 0 40px;width:40px !important;height:40px !important;
+    min-width:40px !important;min-height:40px !important}
+  .cenCeleWidok .cenFragBtnJW{flex:1 1 auto;min-height:40px;height:40px;
+    padding:4px 10px;font-size:12.5px;white-space:nowrap;justify-content:center}
+  .cenCeleWidok .cenCeleStatsRow{gap:6px;margin-bottom:6px}
+  .cenCeleWidok .cenCeleStatTile{padding:4px 8px;min-height:40px;border-radius:14px}
+  .cenCeleWidok>div:has(>.cenTabsRow){margin-bottom:6px !important;gap:6px !important}
+  .cenCeleWidok .cenTabsRow{height:40px;padding:0;max-width:100%}
+  .cenCeleWidok .cenTabBtn{min-height:40px;padding:4px 9px;font-size:12px}
+  .cenCeleWidok .cenSzukajInp{min-height:40px;height:40px;font-size:12.5px}
+  .cenCeleWidok>div:has(>.btn[data-cel-cat]){
+    flex-wrap:nowrap !important;overflow-x:auto !important;max-width:100%;
+    padding-bottom:2px !important;margin-bottom:6px !important;gap:6px !important;
+    scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);
+    mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+  .cenCeleWidok>div:has(>.btn[data-cel-cat])::-webkit-scrollbar{display:none}
+  .cenCeleWidok .btn[data-cel-cat]{flex:0 0 auto;min-height:40px;
+    padding:4px 10px !important;font-size:12px}
+  .cenCeleWidok .cenWeekMatrixBox{padding:6px 10px;border-radius:16px;margin-bottom:6px}
+  .cenCeleWidok .cenWeekMatrixHead{min-height:40px}
+  .cenCeleWidok .cenWeekMatrixToggle{min-height:40px;padding:4px 12px}
+  /* analogiczne okna Centrum: ten sam zwarty naglowek */
+  .cenOknoWidok{padding:8px 8px 10px;border-radius:20px}
+  .cenOknoWidok .cenSubHeader{gap:6px;margin-bottom:8px}
+  .cenOknoWidok .cenSubHeaderLewo{gap:8px;min-height:40px}
+  .cenOknoWidok .cenSubWsteczBtn{min-height:40px;padding:4px 10px;font-size:12.5px}
+  .cenOknoWidok .cenSubTytul{font-size:16px;line-height:1.15;white-space:normal;
+    overflow:visible;text-overflow:clip}
+  .cenOknoWidok .cenSubPodtytul{white-space:normal;overflow:visible;
+    text-overflow:clip;font-size:11.5px;line-height:1.25}
+  .cenOknoWidok .cenNaglAkcje{gap:6px}
+  .cenOknoWidok .cenTabsRow{max-width:100%}
+  .cenOknoWidok .cenTabBtn{min-height:40px;padding:4px 9px;font-size:12px}
+}
