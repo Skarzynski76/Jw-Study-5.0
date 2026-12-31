@@ -24100,6 +24100,134 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
 }
 </style>
 
+
+<style id="v904-poprawki">
+/* v904: optymalizacja gornego menu na telefonie.
+   Pomiar v903 przy 390x844 (lista notatek): naglowek 109 px (2 rzedy
+   po 44 px), zakladki 37 px (przyciski 30 px), pasek listy 120 px
+   (widok 46 + filtry 45 + licznik w osobnym rzedzie) — pierwsza
+   notatka dopiero na 285 px. Placeholder wyszukiwarki ucinany
+   (pole 156 px, napis 154 px + ikony), sortowanie 80 px przy
+   napisie 192 px, badge wersji przycinany krawedzia przycisku.
+   Tylko waskie ekrany (<=560 px); tablet 820/1180 i dzielony
+   ekran 590 px bez zmian. Cele dotykowe min. 40 px. */
+@media (max-width:560px){
+  /* --- naglowek: rzedy 40 px, mniejsze odstepy --- */
+  header#appHeader{
+    grid-template-columns:40px 40px minmax(0,1fr) auto auto!important;
+    gap:4px!important;row-gap:4px!important;
+    padding-top:calc(6px + env(safe-area-inset-top,0px))!important;
+    padding-bottom:6px!important;
+    padding-left:max(6px,env(safe-area-inset-left,0px))!important;
+    padding-right:max(6px,env(safe-area-inset-right,0px))!important;
+  }
+  header#appHeader .mobile-menu-btn,
+  header#appHeader #btnNew,
+  header#appHeader #btnWszystkie:not([hidden]),
+  header#appHeader #btnHeaderCentrum:not([hidden]),
+  header#appHeader #btnHeaderWrocDoNotatek:not([hidden]){
+    width:40px!important;min-width:40px!important;max-width:40px!important;
+    height:40px!important;min-height:40px!important;
+  }
+  /* badge wersji w calosci wewnatrz przycisku menu, nie przycinany */
+  header#appHeader .mobile-menu-btn{overflow:visible!important}
+  .mobile-menu-ver-badge{
+    bottom:1px!important;right:1px!important;
+    font-size:8px!important;padding:1px 3px!important;max-width:none!important;
+  }
+  /* wyszukiwarka: wiecej miejsca na napis, placeholder w calosci */
+  header#appHeader .searchwrap{
+    min-height:40px!important;height:40px!important;
+    padding:0 40px 0 8px!important;gap:6px!important;
+  }
+  header#appHeader #search{font-size:16px!important;padding:0 2px!important}
+  header#appHeader #search::placeholder{font-size:13.5px!important}
+  header#appHeader .search-ic{width:16px!important;height:16px!important;flex:0 0 auto!important}
+  header#appHeader #btnSearchTools{
+    min-width:40px!important;width:40px!important;
+    min-height:40px!important;height:40px!important;padding:0!important;
+  }
+  /* rzad 2: sortowanie dostaje cala wolna szerokosc; przycisk
+     Centrum/Notatki dubluje zakladki pod naglowkiem, wiec znika */
+  header#appHeader #btnHeaderCentrum:not([hidden]),
+  header#appHeader #btnHeaderWrocDoNotatek:not([hidden]){display:none!important}
+  header#appHeader{grid-template-areas:
+      "menu search search search new"
+      "all sort sort hist font"!important}
+  header#appHeader #sortSel{
+    min-height:40px!important;height:40px!important;
+    font-size:11px!important;padding:0 14px 0 6px!important;
+  }
+  header#appHeader .ikony-grupa{min-height:40px!important;height:40px!important;gap:4px!important}
+  header#appHeader #btnUndo,header#appHeader #btnRedo{
+    width:40px!important;min-width:40px!important;
+    height:40px!important;min-height:40px!important;
+  }
+  header#appHeader .fontctl{min-height:40px!important;height:40px!important}
+  header#appHeader .fontctl button{
+    min-width:40px!important;width:40px!important;
+    min-height:40px!important;height:40px!important;padding:0!important;
+  }
+  /* --- zakladki: cel 40 px, napisy w calosci --- */
+  #mobileTabs{gap:4px!important;padding:3px 6px!important}
+  #mobileTabs button{
+    min-height:40px!important;height:40px!important;
+    padding:0 2px!important;font-size:12.5px!important;
+    overflow:visible!important;text-overflow:clip!important;
+  }
+  /* --- pasek listy: 2 rzedy zamiast 3 ---
+     rzad 1: widok + licznik, rzad 2: filtry przewijane ze wskazowka */
+  #pasekListy{
+    display:flex!important;flex-wrap:wrap!important;align-items:center!important;
+    gap:4px 8px!important;padding:4px 8px!important;
+  }
+  #pasekListy > #viewBar{order:1;flex:0 0 auto}
+  #pasekListy > #counts{
+    order:2;margin-left:auto!important;font-size:11px!important;
+    white-space:nowrap!important;
+  }
+  #pasekListy > #ukryteKolumny{order:0}
+  #pasekListy > #quickFilters{
+    order:3;flex:1 1 100%!important;min-width:0!important;
+    padding:0 24px 0 0!important;gap:5px!important;
+    scroll-snap-type:x proximity;
+    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent)!important;
+    mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent)!important;
+  }
+  #pasekListy > #searchStatus{order:4;flex:1 1 100%}
+  #pasekListy .vb-group{padding:0!important;gap:0!important;border:0!important}
+  #pasekListy .vb{width:40px!important;height:40px!important;min-height:40px!important;padding:0!important}
+  #pasekListy #rozmiarTablicy,#pasekListy #kolTablicy{
+    height:40px!important;min-height:40px!important;font-size:12px!important;
+  }
+  #quickFilters .qf{
+    height:40px!important;min-height:40px!important;
+    padding:0 11px!important;font-size:12.5px!important;
+    scroll-snap-align:start;
+  }
+  /* tresc zaczyna sie wyzej: mniejszy odstep glownej kolumny */
+  main#glowna{padding:6px!important;gap:6px!important}
+}
+/* bardzo waskie telefony: zakladki przewijane ze wskazowka zamiast
+   ucinanych napisow; A-/A+ chowa sie (rozmiar tekstu jest tez
+   w czytniku Aa i ustawieniach), sortowanie zachowuje szerokosc */
+@media (max-width:380px){
+  #mobileTabs{
+    overflow-x:auto!important;scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);
+    mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);
+  }
+  #mobileTabs::-webkit-scrollbar{display:none}
+  #mobileTabs button{flex:0 0 auto!important;padding:0 12px!important}
+  header#appHeader .fontctl{display:none!important}
+  header#appHeader{
+    grid-template-columns:40px 40px minmax(0,1fr) auto!important;
+    grid-template-areas:
+      "menu search search new"
+      "all sort sort hist"!important;
+  }
+}
+</style>
 </head>
 <body>
 <div id="loading" role="status" aria-live="polite"><div class="spinner" aria-hidden="true"></div><div id="loadMsg">Wczytywanie notatek…</div></div>
@@ -24108,7 +24236,7 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
 <header id="appHeader">
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v903</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v904</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -24163,13 +24291,13 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
   <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v903)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v904)">
         <img src="icon-192.png" width="44" height="44" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v903</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v904</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v903) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v903</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v904) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v904</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -26627,9 +26755,9 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v903";
+const APP_BUILD = "v904";
 const APP_BUILD_DATE = "2026-12-31";
-const APP_FULL_VERSION = "5.0 (v903)";
+const APP_FULL_VERSION = "5.0 (v904)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -45531,6 +45659,33 @@ $("sortSel").addEventListener("change",e=>{
   lsSet(KP+"Sort", sortMode);
   renderNotes();
 });
+/* v904: na telefonie sortowanie i placeholder dostaja krotkie napisy,
+   zeby nic nie bylo ucinane („Własna kolej…” / „Szukaj w notatkacr”).
+   Pelne napisy wracaja na szerszych ekranach; wartosci bez zmian. */
+(function(){
+  const sel=$("sortSel"), inp=$("search");
+  if(!sel || !inp) return;
+  const pelne={};
+  [...sel.options].forEach(o=>{ pelne[o.value]=o.textContent; });
+  const krotkie={new:"Zmienione: nowe",old:"Zmienione: stare",
+    edited:"Edytowane najpierw",createdNew:"Utworzone: nowe",
+    createdOld:"Utworzone: stare",relevance:"Najtrafniejsze",
+    pub:"W publikacji",bible:"Biblijnie",alpha:"Alfabetycznie",
+    recent:"Ostatnio otwierane",custom:"Własna kolejność"};
+  const mq560=window.matchMedia("(max-width:560px)");
+  const mq340=window.matchMedia("(max-width:340px)");
+  function dopasuj(){
+    [...sel.options].forEach(o=>{
+      o.textContent = mq560.matches ? (krotkie[o.value]||pelne[o.value]) : pelne[o.value];
+    });
+    inp.placeholder = mq340.matches ? "Szukaj…" : "Szukaj w notatkach…";
+  }
+  dopasuj();
+  [mq560,mq340].forEach(mq=>{
+    if(mq.addEventListener) mq.addEventListener("change",dopasuj);
+    else if(mq.addListener) mq.addListener(dopasuj);
+  });
+})();
 // przywróć ostatnio wybraną kolejność
 (function(){
   try{
@@ -55211,6 +55366,15 @@ function pokazChangelogModal(){
   const bodyEl = document.getElementById("changelogModalBody");
   if(bodyEl){
     bodyEl.innerHTML = `
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v904</span>
+          <span class="cl-ver-date">31 grudnia 2026</span>
+        </div>
+        <ul class="cl-list">
+          <li><b>Górne menu na telefonie:</b> na wąskich ekranach nagłówek jest niższy (rzędy po 40 px zamiast 44 px), zakładki mają pełny cel dotyku i napisy bez ucinania, a pasek nad listą notatek ma dwa rzędy zamiast trzech — widok i licznik w jednym, filtry pod nimi, przewijane z zanikaniem prawej krawędzi jako wskazówką. Treść notatek zaczyna się wyraźnie wyżej. Napis „Szukaj w notatkach…” mieści się w całości, sortowanie pokazuje krótkie napisy („Własna kolejność” zamiast „Własna kolej…”), a odznaka wersji przy menu nie jest już przycinana. Na bardzo wąskich telefonach zakładki przewijają się w bok, a A−/A+ chowa się z nagłówka (rozmiar tekstu nadal jest w czytniku Aa i ustawieniach). Tablet i dzielony ekran bez zmian.</li>
+        </ul>
+      </div>
       <div class="cl-ver-card">
         <div class="cl-ver-head">
           <span class="cl-ver-num">v903</span>
