@@ -13496,6 +13496,17 @@ html[data-theme="oled"] .cenBoczPoz.on{
 .cenBoczPoz.on>small{ background:rgba(16,185,129,0.16); color:#047857; }
 html[data-theme="dark"] .cenBoczPoz.on>small{ color:#6ee7b7; }
 html[data-theme="oled"] .cenBoczPoz.on>small{ color:#6ee7b7; }
+/* v917: samodzielne ukladanie kolejnosci menu Studium (tryb „Uloz”) */
+.cenBoczNaglowek{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin:2px 2px 8px 10px; }
+.cenBoczNaglowek .cenBoczTyt{ margin:0; }
+.cenBoczUloz{ border:0; background:transparent; color:var(--accent); font-size:11px; font-weight:750; padding:6px 8px; border-radius:9px; cursor:pointer; min-height:32px; }
+.cenBoczUloz:hover{ background:var(--sel); }
+.cenBoczUchwyt{ display:none; color:var(--muted); font-size:15px; line-height:1; padding:8px 3px; touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none; }
+.cenBoczna.ukladanie .cenBoczPoz{ grid-template-columns:auto minmax(0,1fr) auto auto; cursor:default; }
+.cenBoczna.ukladanie .cenBoczUchwyt{ display:block; }
+.cenBoczPoz.przeciagana{ background:var(--panel); box-shadow:0 10px 24px rgba(15,23,42,0.16); position:relative; z-index:2; }
+.cenBoczStopka{ margin:10px 6px 2px; padding-top:9px; border-top:1px solid var(--border); color:var(--muted); font-size:11px; line-height:1.45; }
+.cenBoczReset{ display:block; margin-top:6px; border:0; background:transparent; color:var(--accent); font-size:11.5px; font-weight:750; padding:6px 0; cursor:pointer; }
 .cenMenuMobilne{
   display:none; align-items:center; justify-content:space-between; gap:10px;
   width:100%; min-height:44px; margin:0 0 10px; padding:9px 12px;
@@ -24311,7 +24322,7 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
 <header id="appHeader">
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v916</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v917</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -24366,13 +24377,13 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
   <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v916)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v917)">
         <img src="icon-192.png" width="44" height="44" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v916</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v917</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v916) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v916</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v917) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v917</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -26830,9 +26841,9 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v916";
+const APP_BUILD = "v917";
 const APP_BUILD_DATE = "2026-12-31";
-const APP_FULL_VERSION = "5.0 (v916)";
+const APP_FULL_VERSION = "5.0 (v917)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -54643,6 +54654,7 @@ function _centrEksportDanych(){
     aktywnyPlan: lsGet(KP + "CentrumAktywnyPlan", null),
     wybranePlany: _centrWybranePlanyIds(),
     stanyPlanow: _centrStanyPlanow(),
+    menuKolejnosc: (() => { try { const r = lsGet(KP + "CentrumMenuKolejnosc", null); return r ? JSON.parse(r) : null; } catch(e){ return null; } })(), /* v917 */
     datyStartu: (() => {
       const map = {};
       _centrZnaneIdPlanow().forEach(id => {
@@ -54981,6 +54993,28 @@ function _centrImportDanych(centrumData, tryb){
         if(!lokalne[id] || inc === "nieaktywny") _centrZapiszStanPlanu(id, inc);
         else if(lokalne[id] !== inc) st.doPliku = true;
       });
+    }
+  }
+
+  // 5bb2. Kolejnosc menu Studium (v917): kopia zastepujaca ustawia ja
+  // dokladnie jak w pliku; laczenie bierze nowsza (ts), starsza lokalna
+  // kolejnosci nie nadpisuje.
+  if(centrumData.menuKolejnosc && typeof centrumData.menuKolejnosc === "object"){
+    const incNorm = (typeof _centrMenuNormKolejnosc === "function")
+      ? _centrMenuNormKolejnosc(centrumData.menuKolejnosc) : null;
+    if(incNorm){
+      const incTs = Number(centrumData.menuKolejnosc.ts) || 0;
+      if(isReplace){
+        lsSet(KP + "CentrumMenuKolejnosc", JSON.stringify(Object.assign({ ts: incTs || Date.now() }, incNorm)));
+      } else {
+        let lokalna = null;
+        try { const r = lsGet(KP + "CentrumMenuKolejnosc", null); lokalna = r ? JSON.parse(r) : null; } catch(e){}
+        if(!lokalna || incTs > (Number(lokalna.ts) || 0)){
+          lsSet(KP + "CentrumMenuKolejnosc", JSON.stringify(Object.assign({ ts: incTs || Date.now() }, incNorm)));
+        } else if(JSON.stringify(_centrMenuNormKolejnosc(lokalna)) !== JSON.stringify(incNorm)){
+          st.doPliku = true;
+        }
+      }
     }
   }
 
@@ -56062,6 +56096,15 @@ function pokazChangelogModal(){
   const bodyEl = document.getElementById("changelogModalBody");
   if(bodyEl){
     bodyEl.innerHTML = `
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v917</span>
+          <span class="cl-ver-date">1 stycznia 2027</span>
+        </div>
+        <ul class="cl-list">
+          <li><b>Plany czytania w menu Studium:</b> w grupie „Dzień i cele”, po „Pulpit studium”, jest teraz pozycja „Plany czytania Biblii” z licznikiem aktywnych planów — otwiera wybór planów, a samo otwarcie niczego nie uruchamia. Kolejność pozycji menu możesz układać sam: przycisk „Ułóż” przy nagłówku „Studium” pokazuje uchwyty ⠿, pozycje przeciągasz palcem także między grupami, a „Gotowe” kończy układanie. Kolejność zapisuje się na stałe i jedzie w kopii zapasowej oraz synchronizacji; w trybie układania jest też „Przywróć domyślną kolejność”.</li>
+        </ul>
+      </div>
       <div class="cl-ver-card">
         <div class="cl-ver-head">
           <span class="cl-ver-num">v916</span>
@@ -58492,6 +58535,7 @@ let centrDostosujOtwarte = false;
 let centrWidok = CENTR_WIDOKI.includes(lsGet(CENTR_WIDOK_KLUCZ,"centrum"))
   ? lsGet(CENTR_WIDOK_KLUCZ,"centrum") : "centrum";
 let centrMenuOtwarte = false;
+let centrMenuUkladanie = false; /* v917: tryb ukladania kolejnosci menu Studium */
 
 function centrUklad(){
   let zapis={};
@@ -58934,6 +58978,132 @@ function rysujCentrumWnetrze(el){
 }
 
 /* ══════════════ BOCZNA NAWIGACJA CENTRUM (v3.08) ══════════════ */
+/* v917: pozycja „Plany czytania Biblii” w menu Studium (wariant A makiety
+   Grzegorza: po „Pulpit studium”, z licznikiem aktywnych planow) oraz
+   samodzielne ukladanie kolejnosci pozycji menu. Kolejnosc zapisuje sie
+   w CentrumMenuKolejnosc ({ts, dzien:[], baza:[], system:[]}), jedzie
+   w kopii/synchronizacji Centrum, a brak zapisu = uklad domyslny. */
+const CENTR_MENU_DOMYSLNE = [
+  ["dzien", "Dzień i Cele", ["powitanie","centrum","moje-plany","duchowe-cele","wydarzenia"]],
+  ["baza", "Baza Wiedzy", ["klejnoty","projekty","kolejka","inbox"]],
+  ["system", "System", ["ostatnie","bezpieczenstwo"]]
+];
+function _centrMenuNormKolejnosc(raw){
+  if(!raw || typeof raw !== "object") return null;
+  const znane = new Set(CENTR_MENU_DOMYSLNE.flatMap(g => g[2]));
+  const out = {}; const widziane = new Set(); let cokolwiek = false;
+  CENTR_MENU_DOMYSLNE.forEach(([gid]) => {
+    out[gid] = [];
+    const arr = Array.isArray(raw[gid]) ? raw[gid] : [];
+    arr.forEach(id => {
+      if(znane.has(id) && !widziane.has(id)){ out[gid].push(id); widziane.add(id); cokolwiek = true; }
+    });
+  });
+  if(!cokolwiek) return null;
+  /* Brakujace pozycje (np. nowe w przyszlej wersji) wracaja do swojej
+     domyslnej grupy na koncu — menu nigdy nie gubi pozycji. */
+  CENTR_MENU_DOMYSLNE.forEach(([gid, , ids]) => {
+    ids.forEach(id => { if(!widziane.has(id)){ out[gid].push(id); widziane.add(id); } });
+  });
+  return out;
+}
+function _centrMenuKolejnosc(){
+  let raw = null;
+  try { const r = lsGet(KP + "CentrumMenuKolejnosc", null); raw = r ? JSON.parse(r) : null; } catch(e){}
+  return _centrMenuNormKolejnosc(raw)
+    || Object.fromEntries(CENTR_MENU_DOMYSLNE.map(([gid, , ids]) => [gid, ids.slice()]));
+}
+function _centrMenuZapiszKolejnosc(grupy){
+  const norm = _centrMenuNormKolejnosc(grupy);
+  if(!norm) return false;
+  lsSet(KP + "CentrumMenuKolejnosc", JSON.stringify(Object.assign({ ts: Date.now() }, norm)));
+  if(typeof bumpDirty === "function") bumpDirty();
+  return true;
+}
+function _centrMenuResetKolejnosci(){
+  lsRem(KP + "CentrumMenuKolejnosc");
+  if(typeof bumpDirty === "function") bumpDirty();
+}
+function _centrLiczbaAktywnychPlanow(){
+  /* Tylko odczyt: samo pokazanie menu niczego nie startuje ani nie zapisuje. */
+  try {
+    const znane = new Set(_centrZnaneIdPlanow());
+    const stany = _centrStanyPlanow();
+    const raw = lsGet(CENTR_WYBRANE_PLANY_KLUCZ, null);
+    let ids;
+    if(raw == null) ids = [_centrAktywnyPlanId];
+    else { try { ids = JSON.parse(raw); } catch(e){ ids = []; } }
+    if(!Array.isArray(ids)) ids = [];
+    return ids.filter((id, i) => znane.has(id) && ids.indexOf(id) === i && stany[id] !== "nieaktywny").length;
+  } catch(e){ return 0; }
+}
+function _centrMenuZapiszZDom(nav){
+  const grupy = { dzien: [], baza: [], system: [] };
+  let biezaca = "dzien";
+  [...nav.children].forEach(el => {
+    if(el.classList && el.classList.contains("cenBoczGroupLbl") && el.dataset.cgrupa) biezaca = el.dataset.cgrupa;
+    else if(el.classList && el.classList.contains("cenBoczPoz") && el.dataset.cwidok) grupy[biezaca].push(el.dataset.cwidok);
+  });
+  _centrMenuZapiszKolejnosc(grupy);
+}
+function _centrMenuMontuj(){
+  if(!centrMenuUkladanie) return;
+  const nav = document.querySelector(".cenBoczNav");
+  if(!nav) return;
+  nav.querySelectorAll("[data-cmenu-uchwyt]").forEach(uchwyt => {
+    uchwyt.addEventListener("pointerdown", ev => {
+      const poz = uchwyt.closest(".cenBoczPoz");
+      if(!poz) return;
+      ev.preventDefault(); ev.stopPropagation();
+      const startY = ev.clientY;
+      poz.classList.add("przeciagana");
+      poz.style.pointerEvents = "none";
+      const ruch = e => {
+        poz.style.transform = "translateY(" + (e.clientY - startY) + "px)";
+        const pod = document.elementFromPoint(e.clientX, e.clientY);
+        const cel = (pod && pod.closest) ? pod.closest(".cenBoczPoz") : null;
+        if(cel && cel !== poz && nav.contains(cel)){
+          const r = cel.getBoundingClientRect();
+          nav.insertBefore(poz, e.clientY > r.top + r.height / 2 ? cel.nextSibling : cel);
+        } else {
+          const lab = (pod && pod.closest) ? pod.closest(".cenBoczGroupLbl") : null;
+          if(lab && nav.contains(lab) && lab.nextSibling !== poz) nav.insertBefore(poz, lab.nextSibling);
+        }
+      };
+      const koniec = () => {
+        document.removeEventListener("pointermove", ruch);
+        document.removeEventListener("pointerup", koniec);
+        document.removeEventListener("pointercancel", koniec);
+        poz.classList.remove("przeciagana");
+        poz.style.transform = ""; poz.style.pointerEvents = "";
+        _centrMenuZapiszZDom(nav);
+        rysujCentrum();
+      };
+      document.addEventListener("pointermove", ruch);
+      document.addEventListener("pointerup", koniec);
+      document.addEventListener("pointercancel", koniec);
+    });
+  });
+  /* Klawiatura: strzalki gora/dol przestawiaja zaznaczona pozycje. */
+  nav.querySelectorAll(".cenBoczPoz").forEach(poz => {
+    poz.addEventListener("keydown", ev => {
+      if(ev.key !== "ArrowUp" && ev.key !== "ArrowDown") return;
+      ev.preventDefault();
+      const id = poz.dataset.cwidok;
+      if(ev.key === "ArrowUp"){
+        const pop = poz.previousElementSibling;
+        if(pop) nav.insertBefore(poz, pop);
+      } else {
+        const nast = poz.nextElementSibling;
+        if(nast) nav.insertBefore(poz, nast.nextSibling);
+      }
+      _centrMenuZapiszZDom(nav);
+      rysujCentrum();
+      const nowa = document.querySelector('.cenBoczPoz[data-cwidok="' + id + '"]');
+      if(nowa) nowa.focus();
+    });
+  });
+}
 function centrBoczna(){
   const zywe=centrZywe();
   const celeList = (typeof _centrPobierzCele === "function") ? _centrPobierzCele() : [];
@@ -58942,46 +59112,46 @@ function centrBoczna(){
     wydarzenia: (typeof _centrPobierzWydarzenia === "function" ? _centrPobierzWydarzenia().length : 0),
     projekty:tags.filter(t=>t.cproj).length,
     kolejka:zywe.filter(n=>n.cenq).length,
-    inbox:zywe.filter(n=>n.ceni).length
+    inbox:zywe.filter(n=>n.ceni).length,
+    plany:_centrLiczbaAktywnychPlanow()
   };
-  const grupy = [
-    {
-      tyt: "Dzień i Cele",
-      items: [
-        ["powitanie","Ekran powitalny",'<span style="font-size:15px;line-height:1;">☀️</span>',0],
-        ["centrum","Pulpit studium",ICO.bars,0],
-        ["duchowe-cele","Cele i nawyki",ICO.target,lic.cele],
-        ["wydarzenia","Program wydarzenia",ICO.calendar,lic.wydarzenia]
-      ]
-    },
-    {
-      tyt: "Baza Wiedzy",
-      items: [
-        ["klejnoty","Klejnoty",'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;max-width:100%;max-height:100%;display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M7 3h10l4 6-9 12L3 9z"/><path d="M3 9h18"/><path d="M12 21L8.5 9 12 3l3.5 6z"/></svg>',0],
-        ["projekty","Projekty",ICO.tag,lic.projekty],
-        ["kolejka","Do przeczytania",ICO.bookOpen,lic.kolejka],
-        ["inbox","Do opracowania",ICO.notePen,lic.inbox]
-      ]
-    },
-    {
-      tyt: "System",
-      items: [
-        ["ostatnie","Ostatnie",ICO.clock,0],
-        ["bezpieczenstwo","Bezpieczeństwo",ICO.save,0]
-      ]
-    }
-  ];
+  const katalog = {
+    "powitanie": ["Ekran powitalny",'<span style="font-size:15px;line-height:1;">☀️</span>',0],
+    "centrum": ["Pulpit studium",ICO.bars,0],
+    "moje-plany": ["Plany czytania Biblii",ICO.bookOpen,lic.plany],
+    "duchowe-cele": ["Cele i nawyki",ICO.target,lic.cele],
+    "wydarzenia": ["Program wydarzenia",ICO.calendar,lic.wydarzenia],
+    "klejnoty": ["Klejnoty",'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;max-width:100%;max-height:100%;display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M7 3h10l4 6-9 12L3 9z"/><path d="M3 9h18"/><path d="M12 21L8.5 9 12 3l3.5 6z"/></svg>',0],
+    "projekty": ["Projekty",ICO.tag,lic.projekty],
+    "kolejka": ["Do przeczytania",ICO.bookOpen,lic.kolejka],
+    "inbox": ["Do opracowania",ICO.notePen,lic.inbox],
+    "ostatnie": ["Ostatnie",ICO.clock,0],
+    "bezpieczenstwo": ["Bezpieczeństwo",ICO.save,0]
+  };
+  const kolejnosc = _centrMenuKolejnosc();
+  const grupy = CENTR_MENU_DOMYSLNE.map(([gid, tyt]) => ({
+    gid: gid, tyt: tyt,
+    items: kolejnosc[gid].filter(id => katalog[id]).map(id => [id].concat(katalog[id]))
+  }));
   const pozycje = grupy.flatMap(g => g.items);
   const nazwa=(pozycje.find(x=>x[0]===centrWidok)||pozycje[0])[1];
-  const nav = grupy.map(g => '<span class="cenBoczGroupLbl">' + esc(g.tyt) + '</span>'
+  const nav = grupy.map(g => '<span class="cenBoczGroupLbl" data-cgrupa="' + g.gid + '">' + esc(g.tyt) + '</span>'
     + g.items.map(x=>'<button type="button" class="cenBoczPoz'+(centrWidok===x[0]?' on':'')+'" data-cwidok="'+x[0]+'"'
       +(centrWidok===x[0]?' aria-current="page"':'')+'>'+x[2]+'<span>'+esc(x[1])+'</span>'
-      +(x[3]?'<small>'+x[3]+'</small>':'')+'</button>').join('')
+      +(x[3]?'<small>'+x[3]+'</small>':'')
+      +'<span class="cenBoczUchwyt" data-cmenu-uchwyt="1" title="Przeciągnij, aby zmienić kolejność" aria-hidden="true">⠿</span></button>').join('')
   ).join('');
+  const stopka = centrMenuUkladanie
+    ? '<div class="cenBoczStopka">Przeciągnij pozycje za uchwyt ⠿ — także między grupami. Kolejność zapisuje się sama.'
+      + '<button type="button" class="cenBoczReset" data-cakcja="menu-reset">Przywróć domyślną kolejność</button></div>'
+    : '';
   return '<button type="button" class="cenMenuMobilne" data-cakcja="menu-centrum" aria-expanded="'+centrMenuOtwarte+'">'
     +'<span>'+ICO.bars+esc(nazwa)+'</span>'+CEN_IKO.strz+'</button>'
-    +'<aside class="cenBoczna'+(centrMenuOtwarte?' otwarte':'')+'"><span class="cenBoczTyt">Studium</span>'
-    +'<nav class="cenBoczNav" aria-label="Widoki Centrum Studium">'+nav+'</nav></aside>';
+    +'<aside class="cenBoczna'+(centrMenuOtwarte?' otwarte':'')+(centrMenuUkladanie?' ukladanie':'')+'">'
+    +'<div class="cenBoczNaglowek"><span class="cenBoczTyt">Studium</span>'
+    +'<button type="button" class="cenBoczUloz" data-cakcja="menu-uloz" aria-pressed="'+centrMenuUkladanie+'">'
+    +(centrMenuUkladanie ? 'Gotowe' : 'Ułóż')+'</button></div>'
+    +'<nav class="cenBoczNav" aria-label="Widoki Centrum Studium">'+nav+'</nav>'+stopka+'</aside>';
 }
 
 function centrNaglowekWidoku(){
@@ -58990,6 +59160,7 @@ function centrNaglowekWidoku(){
     centrum:["Pulpit studium",centrPowitanie()],
     "duchowe-cele":["Duchowe cele i nawyki","Wyznaczaj cele, buduj nawyki i śledź swój wzrost duchowy"],
     "cele":["Duchowe cele i nawyki","Wyznaczaj cele, buduj nawyki i śledź swój wzrost duchowy"],
+    "moje-plany":["Plany czytania Biblii","Wybierz plan i śledź postęp czytania"],
     wydarzenia:["Program wydarzenia","Kongresy, zgromadzenia i kursy punkt po punkcie"],
     wydarzenie:["Program wydarzenia","Punkty programu i notatki do każdego z nich"],
     klejnoty:["Klejnoty","Bloki „Klejnot duchowy” ze wszystkich notatek w jednym miejscu"],
@@ -59059,6 +59230,7 @@ function rysujCentrumWnetrze306(el){
   setHtml(el, html);
   if(typeof _centrInicjalizujAnimacjeSciezki === "function") _centrInicjalizujAnimacjeSciezki();
   if(typeof _wydMontujOkno === "function") _wydMontujOkno();
+  if(typeof _centrMenuMontuj === "function") _centrMenuMontuj(); /* v917 */
 }
 
 /** Nagłówek mówi, jaki dziś dzień — Centrum ma być „na dziś", nie „ogólnie". */
@@ -59407,6 +59579,8 @@ if($("centrum")){
     // 1. Zmiana widoku
     const widokBtn = ev.target.closest("[data-cwidok]");
     if(widokBtn){
+      /* v917: w trybie ukladania menu dotkniecie pozycji jej nie otwiera. */
+      if(centrMenuUkladanie && widokBtn.classList.contains("cenBoczPoz")) return;
       const v = widokBtn.dataset.cwidok;
       const dNr = widokBtn.dataset.cdzien;
       if(dNr) {
@@ -60005,6 +60179,13 @@ if($("centrum")){
       }
       if(akcja.dataset.cakcja === "menu-centrum"){
         centrMenuOtwarte=!centrMenuOtwarte; rysujCentrum();
+      }
+      if(akcja.dataset.cakcja === "menu-uloz"){
+        centrMenuUkladanie=!centrMenuUkladanie; rysujCentrum();
+      }
+      if(akcja.dataset.cakcja === "menu-reset"){
+        _centrMenuResetKolejnosci(); rysujCentrum();
+        toast("Przywrócono domyślną kolejność menu", "ok");
       }
       if(akcja.dataset.cakcja === "dostosuj"){
         centrDostosujOtwarte=!centrDostosujOtwarte; rysujCentrum();
