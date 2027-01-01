@@ -5226,12 +5226,11 @@ function _wydOknoHtml(w){
     + '<div class="cenWydPustoOpis">Kliknij tytuł punktu po lewej, a jego notatka '
     + 'otworzy się tutaj, obok programu.</div></div>';
   const { sesja, punkt } = sel;
-  const idx = sesja.punkty.indexOf(punkt);
-  const nastepna = sesja.punkty.slice(idx+1).find(p => _wydCzyInfo(p) && p.piesn);
-  const poprzednia = sesja.punkty.slice(0, idx).reverse().find(p => _wydCzyInfo(p) && p.piesn);
-  const sasiednie = [nastepna || poprzednia].filter(Boolean);
-  const chipy = _wydWersetyChipy(punkt.wersety, true)
-    + sasiednie.map(p => _wydPiesniChipy(p.piesn, true)).join("");
+  /* v916: okno punktu NIE dokleja najblizszej piesni do kazdego punktu
+     (Grzegorz: „po co piesni przy kazdym punkcie skoro sa one co jakis
+     czas jako osobny punkt”). Piesn istnieje wylacznie jako chip miedzy
+     punktami na liscie programu, tam gdzie wystepuje w programie. */
+  const chipy = _wydWersetyChipy(punkt.wersety, true);
   return '<div class="cenWydOknoNaglowek">'
     + '<div class="cenWydOknoMeta">'
     + (punkt.godzina ? esc(punkt.godzina) + ' · ' : '') + esc(sesja.tytul) + '</div>'
@@ -5287,14 +5286,7 @@ function _wydOknoPoleZapisz(el){
   }
   const chipyEl = document.getElementById("wydOknoChipy");
   if(chipyEl){
-    const idx = sel.sesja.punkty.indexOf(punkt);
-    const nastepna = sel.sesja.punkty.slice(idx + 1)
-      .find(p => _wydCzyInfo(p) && p.piesn);
-    const poprzednia = sel.sesja.punkty.slice(0, idx).reverse()
-      .find(p => _wydCzyInfo(p) && p.piesn);
-    const sasiednie = [nastepna || poprzednia].filter(Boolean);
-    const html = _wydWersetyChipy(punkt.wersety, true)
-      + sasiednie.map(p => _wydPiesniChipy(p.piesn, true)).join("");
+    const html = _wydWersetyChipy(punkt.wersety, true); /* v916: bez piesni w oknie punktu */
     chipyEl.innerHTML = html;
     chipyEl.hidden = !html;
   }
