@@ -6588,7 +6588,10 @@ html[data-theme="dark"] .cenKlejnotNag,html[data-theme="oled"] .cenKlejnotNag{co
 .cenPrzegRingSvg{width:100%;height:100%;display:block;transform:rotate(-90deg)}
 .cenPrzegRingTor{fill:none;stroke-width:5;
   stroke:color-mix(in srgb,var(--cel-color,var(--cele-akcent)) 16%,transparent)}
-.cenPrzegRingLuk{fill:none;stroke-width:5;stroke-linecap:round}
+/* v919: luk z segmentow gradientu postepu; zaokraglaja go kropki
+   startu i koncowki, segmenty stykaja sie bez przerw */
+.cenPrzegRingLuk{fill:none;stroke-width:5.5;stroke-linecap:butt}
+.cenPrzegRingStart,.cenPrzegRingKoniec{stroke:none}
 .cenPrzegRingSrodek{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   font-size:19px;font-weight:800;color:var(--cen-text);font-variant-numeric:tabular-nums}
 .cenPrzegTyt{margin-top:10px;font-size:15.5px;font-weight:750;line-height:1.2;

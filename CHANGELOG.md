@@ -1,3 +1,11 @@
+## 5.0 — 2027-01-01 (Pierścienie zmieniają kolor z postępem — v919)
+
+- **Zgłoszenie:** Grzegorz, ze zdjęciem FitRest „Osiągnięcia i rekordy” o żywych kolorach kółek i pasków: „A coś podbobnego - chodzi o kolory kółek niech bezie kolor gradient niech zmienia kolor im dalej postępy w danym nawyku”. Nie kopiujemy wyglądu FitRest, tylko zasadę koloru.
+- **Gradient postępu (`modul-centrum.js`, `style-centrum.css`):** łuk pierścienia składa się z segmentów, a kolor segmentu zależy od jego miejsca na drodze do 100%: start w kolorze nawyku (nadal rozpoznawalny), potem błękit (#0ea5e9), magenta (#d946ef), róż (#f43f5e), pomarańcz (#f97316) i żółć (#facc15), a przy 100% końcówka złoto-zielona. Końcówka łuku pokazuje więc poziom postępu kolorem: 1/7, 2/7, 4/7, 6/7 i 7/7 wyglądają wyraźnie inaczej, nie tylko dłuższym łukiem. Kropki startu i końcówki zaokrąglają łuk, kropki dni i statusy bez zmian.
+- **Ta sama zasada** w mini-pierścieniach miesięcy w widoku roku (procent miesiąca; miesiąc bez danych nadal pusty, z „—”) i na pasku celu liczbowego/etapowego. Dzień, noc i pozostałe motywy, telefon 390 i tablet 1180, zaznaczanie dni i przełącznik Tydzień/Miesiąc/Rok bez regresji.
+- **Testy:** regresja z nowym testem v919; praktyczny Chromium 1180 dzień i noc oraz 390: kafelki o różnym postępie (w tym 100%), rok z różnymi procentami, brak przelewu i błędów strony; zrzuty obejrzane pod kątem zmiany koloru z postępem. Zrzuty poza repo.
+- Bez zmian: dane nawyków i celów, format kopii/sync, aktualizacja po zgodzie użytkownika (bez `skipWaiting`).
+
 ## 5.0 — 2027-01-01 (Nowoczesny przegląd nawyków: Tydzień / Miesiąc / Rok — v918)
 
 - **Zgłoszenie:** Grzegorz (ze zdjęciem okna „Duchowe cele i nawyki” z v917): „Czy możesz jeszcze łądniejzą grfikę tygodnia zrobić by to wyglądało nowocześnie i dodaj możliowśc zobaczenia miesiąc ani roku zaczerpnij pomysły z innych aplikacji - pokaż najpierw grafikę”, a po trzech makietach: „Wariant A”.
