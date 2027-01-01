@@ -1,3 +1,11 @@
+## 5.0 — 2027-01-01 (Plany czytania w menu Studium i układanie kolejności — v917)
+
+- **Zgłoszenie:** Grzegorz (ze zdjęciem menu Centrum): „Dodaj do tej sekcji zakładkę wyboru planu czytania Biblii”, potem „Pokaż Grafikę najpierw”, a po trzech makietach: „Daj wariant A ale chce sam układać kolejność”.
+- **Pozycja planów (wariant A):** w menu Studium, w grupie „Dzień i cele” po „Pulpit studium” i przed „Cele i nawyki”, jest „Plany czytania Biblii” z ikoną otwartej księgi i licznikiem aktywnych planów (przy zerze licznik ukryty, jak przy sąsiadach). Dotknięcie otwiera katalog/wybór planów ze stanami; samo otwarcie nie startuje żadnego planu (v903/v916 bez zmian), a licznik liczony jest tylko odczytem z wybranych planów i ich stanów.
+- **Samodzielne układanie kolejności:** mały przycisk „Ułóż” przy nagłówku „Studium” włącza tryb układania — przy pozycjach pojawiają się uchwyty ⠿, pozycje przeciąga się palcem/myszą także między grupami (klawiatura: strzałki góra/dół na zaznaczonej pozycji), „Gotowe” kończy tryb, a dotknięcie pozycji w trybie układania jej nie otwiera. Kolejność zapisuje się w `CentrumMenuKolejnosc` (`{ts, dzien, baza, system}`), przeżywa zamknięcie aplikacji i jedzie w kopii/synchronizacji Centrum (`menuKolejnosc`; kopia zastępująca ustawia ją dokładnie, łączenie bierze nowszą wg `ts`). Stare dane bez kolejności pokazują układ domyślny z wariantem A, brakujące pozycje wracają do swojej domyślnej grupy, a w trybie układania jest „Przywróć domyślną kolejność”.
+- **Testy:** regresja z nowym testem v917; praktyczny Chromium 390 (noc, jak zdjęcie Grzegorza) i 1180 (dzień i noc): pozycja jak makieta A, otwarcie katalogu bez startu planu, tryb układania (przestawienie w grupie i między grupami, kolejność po ponownym otwarciu, powrót do domyślnej), brak przelewu i błędów strony. Zrzuty poza repo.
+- Bez zmian: dane planów i notatek, format kopii poza nowym opcjonalnym polem `menuKolejnosc`, aktualizacja po zgodzie użytkownika (bez `skipWaiting`).
+
 ## 5.0 — 2027-01-01 (Plan „Nieaktywny” i pieśni tylko między punktami — v916)
 
 - **Zgłoszenie:** Grzegorz: „Zmień nazwę w planach w moje apliakcji z "Niewystartowany" na "NIeaktywny". Popracuj też nad programem zgroamdzenia - po co pieśni przy każdym punkcie skoro są one co jakiś czas jako osobny punkt”.
