@@ -10624,6 +10624,67 @@ html.rysikZaznacza{ cursor:text; }
   transition:opacity .12s ease; will-change:transform,opacity;
 }
 #pencilHoverDot.show{ opacity:1; }
+/* v915: RYSOWANIE PENCILEM PO TEKSCIE, styl D1 "Plynace szklo"
+   tylko dla nowych elementow rysunku; reszta okna bez zmian.
+   Grzegorz wybral D1 po makiecie D1-w-aplikacji.png. */
+.rysNaglowek{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:2px 16px 8px;flex-wrap:wrap}
+#fsWrap .rysNaglowek{max-width:var(--fsMax,960px);margin-left:auto;margin-right:auto;padding:0 clamp(16px,3.5vw,32px);box-sizing:border-box;width:100%}
+.rysPrzelacznik{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:999px;
+  background:color-mix(in srgb,var(--panel) 72%,transparent);
+  -webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);
+  border:1px solid color-mix(in srgb,var(--border) 70%,transparent);
+  box-shadow:0 6px 22px rgba(20,40,30,.10),inset 0 1px 0 rgba(255,255,255,.55)}
+.rysPrzelacznik button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:14px;font-weight:600;
+  padding:7px 16px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:36px}
+.rysPrzelacznik button .ic{width:15px;height:15px}
+.rysPrzelacznik button.aktywny{background:var(--accent);color:#fff;box-shadow:0 3px 10px color-mix(in srgb,var(--accent) 45%,transparent)}
+.rysEksportPdf{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:9px 18px;min-height:42px;
+  border:1px solid color-mix(in srgb,var(--border) 70%,transparent);cursor:pointer;font:inherit;font-size:14px;font-weight:650;color:var(--text);
+  background:color-mix(in srgb,var(--panel) 72%,transparent);
+  -webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);
+  box-shadow:0 6px 22px rgba(20,40,30,.10),inset 0 1px 0 rgba(255,255,255,.55)}
+.rysEksportPdf .ic{width:15px;height:15px}
+.ncard.rys-tryb .rysNaglowek,#fsWrap .ncard.rys-tryb .rysNaglowek{padding-right:78px}
+.rysWarstwa{position:absolute;z-index:6;pointer-events:none;overflow:visible}
+.rysWarstwa svg{display:block;overflow:visible}
+.ncard.rys-tryb .rysWarstwa{pointer-events:auto;touch-action:none;cursor:crosshair}
+.ncard.rys-tryb .ncontent{user-select:none!important;-webkit-user-select:none!important}
+.rysPasek{position:fixed;right:max(10px,env(safe-area-inset-right,0px));top:46%;transform:translateY(-50%);
+  width:54px;z-index:10050;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0;
+  border-radius:999px;background:color-mix(in srgb,var(--panel) 74%,transparent);
+  -webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);
+  border:1px solid color-mix(in srgb,var(--border) 70%,transparent);
+  box-shadow:0 14px 36px rgba(20,40,30,.16),inset 0 1px 0 rgba(255,255,255,.55)}
+.rysPasek button{width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:var(--text);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.rysPasek button .ic{width:20px;height:20px}
+.rysPasek button.aktywny{background:var(--accent);color:#fff;box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 45%,transparent)}
+.rysPasek button:disabled{opacity:.32}
+.rysPasek .rysKolor{width:24px;height:24px;margin:3px 0;border:2px solid rgba(255,255,255,.85);
+  box-shadow:0 1px 5px rgba(0,0,0,.25)}
+.rysPasek .rysKolor.aktywny{outline:2px solid var(--accent);outline-offset:2px;background:inherit}
+.rysPasek .rysSep{width:26px;height:1px;background:var(--border);margin:5px 0}
+.rysPasek .rysGotowe{background:var(--accent);color:#fff;margin-top:4px}
+.rysPaleta{position:fixed;z-index:10060;width:216px;height:112px;pointer-events:none;
+  filter:drop-shadow(0 16px 30px rgba(20,40,30,.22))}
+.rysPaleta .rysPaletaTlo{position:absolute;inset:0;border-radius:216px 216px 28px 28px/112px 112px 28px 28px;
+  background:color-mix(in srgb,var(--panel) 90%,transparent);
+  -webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);
+  border:1px solid color-mix(in srgb,var(--border) 70%,transparent)}
+.rysPaleta button{position:absolute;width:40px;height:40px;border:0;border-radius:50%;pointer-events:auto;
+  background:color-mix(in srgb,var(--panel) 88%,transparent);color:var(--text);cursor:pointer;padding:0;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(20,40,30,.14)}
+.rysPaleta button .ic{width:19px;height:19px}
+.rysPaleta button.aktywny{background:var(--accent);color:#fff}
+.rysPaleta .rysPaletaKolor{background:conic-gradient(#e02424,#f5b301,#1e9e57,#2563eb,#7c3aed,#e02424)}
+.rysPaleta .rysPaletaKolor span{width:18px;height:18px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+@media (max-width:520px){
+  .rysNaglowek{margin:2px 10px 6px;gap:7px}
+  .rysPrzelacznik button{padding:6px 12px;font-size:13px}
+  .rysEksportPdf{padding:8px 13px;font-size:13px}
+  .rysPasek{right:6px}
+}
+
 @media (prefers-reduced-motion: reduce){ #pencilHoverDot{ transition:none; } }
 #askModal .askbox{
   display:flex; flex-direction:column;
@@ -24250,7 +24311,7 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
 <header id="appHeader">
   <button type="button" class="btn ico-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Menu główne i ustawienia" title="Menu główne i ustawienia">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v914</span>
+    <span class="mobile-menu-ver-badge" id="mobileMenuVerBadge">v915</span>
     <span class="sync-status-dot header-sync-dot" id="headerSyncDot" title="Status synchronizacji"></span>
   </button>
   <div class="searchwrap">
@@ -24305,13 +24366,13 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
   <div id="appBody">
   <aside id="modernSidebar">
     <div class="sidebar-brand" id="sidebarBrand" title="Zwiń / rozwiń pasek boczny (Ctrl+B)">
-    <div class="sidebar-logo-box" title="JW-Study 5.0 (v914)">
+    <div class="sidebar-logo-box" title="JW-Study 5.0 (v915)">
         <img src="icon-192.png" width="44" height="44" class="sidebar-logo" alt="JW">
-        <span class="sidebar-mini-ver" id="sidebarMiniVer">v914</span>
+        <span class="sidebar-mini-ver" id="sidebarMiniVer">v915</span>
       </div>
       <div class="sidebar-brand-text">
         <span class="sidebar-brand-title">JW-Study</span>
-    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v914) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v914</small></span>
+    <span class="sidebar-brand-ver" id="sidebarBrandVer" role="button" tabindex="0" title="Wersja 5.0 (kompilacja v915) • Kliknij, aby zobaczyć historię zmian">v5.0 <small class="sidebar-ver-tag">v915</small></span>
       </div>
       <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Zamknij menu" title="Zamknij menu">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -26769,9 +26830,9 @@ label:has(>input[type="checkbox"]){min-height:40px;display:inline-flex;
    ========================================================================== */
 "use strict";
 const APP_VERSION = "5.0";
-const APP_BUILD = "v914";
+const APP_BUILD = "v915";
 const APP_BUILD_DATE = "2026-12-31";
-const APP_FULL_VERSION = "5.0 (v914)";
+const APP_FULL_VERSION = "5.0 (v915)";
 window.APP_VERSION = APP_VERSION;
 window.APP_BUILD = APP_BUILD;
 window.APP_BUILD_DATE = APP_BUILD_DATE;
@@ -30383,6 +30444,38 @@ function sanitizeNote(n, obce){
         ts:typeof m.ts==="string"?m.ts:""};
     }).filter(Boolean);
   }else delete n.rb;
+  /* v915: rysunek Pencila (opcjonalne pole rys). Walidujemy zawsze, takze
+     z wlasnej kopii: kreski trafiaja do SVG, wiec kolor musi byc hex,
+     a liczby skonczone i ograniczone. Stare notatki bez rys dzialaja
+     bez zmian; eksport do JW Library tego pola nie uzywa. */
+  if(n.rys!=null){
+    const r=n.rys; let okRys = r && typeof r==="object" && Array.isArray(r.kreski);
+    if(okRys){
+      const szer=Math.max(50,Math.min(10000,Number(r.w)||0));
+      const wys=Math.max(50,Math.min(20000,Number(r.h)||0));
+      let punktow=0; const kreski=[];
+      for(const k of r.kreski.slice(0,2000)){
+        if(!k || typeof k!=="object" || !Array.isArray(k.p)) continue;
+        if(k.n!=="p" && k.n!=="z") continue;
+        if(!/^#[0-9a-f]{6}$/i.test(String(k.k||""))) continue;
+        const g=Math.max(0.5,Math.min(40,Number(k.g)||2.6));
+        const pkt=[];
+        for(const q of k.p.slice(0,5000)){
+          if(!Array.isArray(q)) continue;
+          const x=Number(q[0]), y=Number(q[1]), pr=Number(q[2]);
+          if(!isFinite(x)||!isFinite(y)) continue;
+          pkt.push([Math.max(-200,Math.min(10200,Math.round(x*10)/10)),
+                    Math.max(-200,Math.min(20200,Math.round(y*10)/10)),
+                    isFinite(pr)?Math.max(0,Math.min(1,Math.round(pr*100)/100)):0.5]);
+          if(++punktow>200000) break;
+        }
+        if(pkt.length) kreski.push({n:k.n,k:String(k.k).toLowerCase(),g,p:pkt});
+        if(punktow>200000) break;
+      }
+      if(kreski.length) n.rys={v:1,w:szer,h:wys,kreski};
+      else delete n.rys;
+    } else delete n.rys;
+  }
   if(typeof n.ord!=="number" || !isFinite(n.ord)) delete n.ord;
   if(n.ptb!=null){ const p=Number(n.ptb); if(isFinite(p) && p>0) n.ptb=p; else delete n.ptb; }
   if(n.delAt!=null && (typeof n.delAt!=="string" || !/^\d{4}-\d{2}-\d{2}/.test(n.delAt))) delete n.delAt;
@@ -36139,6 +36232,7 @@ function renderFs(){
     });
   }
   w.appendChild(card);
+  if(typeof rysPokazWCzytniku==="function") rysPokazWCzytniku(card,n); /* v915 */
   $("modalFs")?.classList.toggle("pow-open",!!card.querySelector("details.powiazane[open]"));
   _progLast=-1;
   updateFsProgress(); updateFsNav();
@@ -42744,6 +42838,7 @@ function toggleEdit(card,n){
   });
     try{ document.execCommand("styleWithCSS", false, false); }catch(e){}
     card.insertBefore(buildEditbar(n), contEl);
+    if(typeof rysStartEdytora==="function") rysStartEdytora(card,n); /* v915 */
     btn.innerHTML=ICO.save+'<span class="sbtnTxt">Zapisz</span>';
     btn.classList.add("saveon"); btn.title="Zapisz zmiany";
     /* Status zapisu znajduje się teraz w jednej, górnej belce edytora. Nie
@@ -42777,6 +42872,7 @@ function toggleEdit(card,n){
     $("modalFs")?.classList.remove("is-editing");
     if(typeof closeFsRailPops === "function") closeFsRailPops();
     hideImgBar();
+    if(typeof rysKoniecEdytora==="function") rysKoniecEdytora(card,n); /* v915 */
     card.querySelector(".editbar")?.remove();
     if(typeof zmierzNhead==="function") zmierzNhead();   // belka wraca na swoje miejsce
     if(typeof updateFsNav==="function") updateFsNav();
@@ -42827,6 +42923,7 @@ function toggleEdit(card,n){
       titleEl.contentEditable="true"; contEl.contentEditable="true";
       titleEl.setAttribute("contenteditable","true"); contEl.setAttribute("contenteditable","true");
       if(!card.querySelector(".editbar")) card.insertBefore(buildEditbar(n),contEl);
+      if(typeof rysStartEdytora==="function") rysStartEdytora(card,n); /* v915 */
       btn.innerHTML=ICO.save+'<span class="sbtnTxt">Zapisz</span>';
       btn.classList.add("saveon"); btn.title="Ponów zapis";
       ustawStanZapisu(contEl,"error"); contEl.focus();
@@ -50961,7 +51058,457 @@ function koniecRysika(){
    dotknieciu ekranu, odsunieciu rysika, poza czytnikiem
    i przy przewijaniu; palec i mysz bez kropki; bez wplywu na
    zaznaczanie tekstu, podkreslanie kolorami i przewijanie. */
-const _PENCIL_HOVER_EDYTOR = '.ncard.editing .ncontent[contenteditable="true"], .ncard.editing .ntitle[contenteditable="true"], #modalNew.show #nnContent, #modalFs.show #fsWrap .ncard .ncontent, #modalFs.show #fsWrap .ncard .ntitle';
+
+/* ==========================================================================
+   v915: RYSOWANIE APPLE PENCIL PO TEKSCIE NOTATKI (styl D1 tylko dla
+   rysunku). Grzegorz: "Zbuduj D1 tylko dla rysunku" po makiecie
+   D1-w-aplikacji.png. Przezroczysta warstwa SVG na tresci notatki;
+   kreski zapisuja sie w opcjonalnym polu n.rys notatki, wiec jada
+   w kopii zapasowej i synchronizacji jak reszta notatki (caly obiekt
+   notatki), a eksport do JW Library ich nie rusza. Scisniecie Pencila
+   nie dociera do PWA, wiec mala zakrzywiona paleta otwiera sie
+   przytrzymaniem rysika w miejscu (ok. 400 ms bez ruchu). Rysunek
+   zostaje w miejscu po zmianie tekstu (znane ograniczenie).
+   ========================================================================== */
+const RYS_KOLORY = ["#1c1c1e","#2563eb","#e02424","#1e9e57","#f5b301"];
+const RYS_IKONY = {
+  pioro:'<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M14.5 7.5l2 2"/>',
+  zak:'<path d="M9 11l-4.5 4.5V20h4.5L18 11l-4.5-4.5L9 11z"/><path d="M13.5 6.5l4.5 4.5"/><path d="M3 21h18"/>',
+  gumka:'<path d="M7 21h13"/><path d="M5.5 15.5L15 6a2.1 2.1 0 0 1 3 0l1.5 1.5a2.1 2.1 0 0 1 0 3L12 18H8l-2.5-2.5z"/>',
+  cofnij:'<path d="M9 7L4 12l5 5"/><path d="M4 12h11a5 5 0 0 1 0 10h-3"/>',
+  ponow:'<path d="M15 7l5 5-5 5"/><path d="M20 12H9a5 5 0 0 0 0 10h3"/>',
+  czysc:'<path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/>',
+  gotowe:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  pdf:'<path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>'
+};
+const rysIkona = n => '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+RYS_IKONY[n]+'</svg>';
+function rysDane(n){
+  return (n && n.rys && Array.isArray(n.rys.kreski) && n.rys.kreski.length) ? n.rys : null;
+}
+function rysSciezki(dane){
+  if(!dane) return "";
+  let out = "";
+  for(const k of dane.kreski){
+    const krycie = k.n==="z" ? 0.35 : 1;
+    if(k.p.length===1){
+      const q=k.p[0], r=(k.g*(k.n==="z"?1:0.55+0.9*(q[2]||0.5)))/2;
+      out += '<circle cx="'+q[0]+'" cy="'+q[1]+'" r="'+r.toFixed(2)+'" fill="'+k.k+'" opacity="'+krycie+'"/>';
+      continue;
+    }
+    if(k.n==="z"){
+      /* Zakreslacz jedna sciezka: segmenty z kryciem dawaly koraliki
+         na laczeniach. */
+      out += '<path d="M'+k.p.map(q=>q[0]+' '+q[1]).join(' L')+'" stroke="'+k.k+
+             '" stroke-width="'+k.g+'" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.35"/>';
+      continue;
+    }
+    for(let i=1;i<k.p.length;i++){
+      const a=k.p[i-1], b=k.p[i];
+      const szer = k.g*(0.55+0.9*((b[2]||0.5)));
+      out += '<path d="M'+a[0]+' '+a[1]+' L'+b[0]+' '+b[1]+'" stroke="'+k.k+
+             '" stroke-width="'+szer.toFixed(2)+'" stroke-linecap="round" fill="none" opacity="'+krycie+'"/>';
+    }
+  }
+  return out;
+}
+/* SVG rysunku do druku/PDF: skaluje sie do szerokosci strony. */
+function rysSvgDoDruku(n){
+  const dane = rysDane(n); if(!dane) return "";
+  return '<svg class="rysDrukSvg" viewBox="0 0 '+dane.w+' '+dane.h+'" preserveAspectRatio="none" '+
+         'style="position:absolute;left:0;top:0;width:100%;aspect-ratio:'+dane.w+'/'+dane.h+
+         ';overflow:visible;pointer-events:none" aria-hidden="true">'+rysSciezki(dane)+'</svg>';
+}
+window.rysSvgDoDruku = rysSvgDoDruku;
+function rysGeometria(card){
+  const cont = card.querySelector(".ncontent"); if(!cont) return null;
+  const r = cont.getBoundingClientRect(), kr = card.getBoundingClientRect();
+  return {cont, left:r.left-kr.left, top:r.top-kr.top, szer:r.width, wys:r.height};
+}
+function rysOdswiezWarstwe(card, n){
+  const g = rysGeometria(card); if(!g) return null;
+  let warstwa = card.querySelector(":scope > .rysWarstwa");
+  const dane = (card._rys && card._rys.dane && card._rys.dane.kreski.length) ? card._rys.dane : rysDane(n);
+  if(!dane && !(card._rys && card.classList.contains("editing"))){
+    if(warstwa) warstwa.remove();
+    return null;
+  }
+  if(!warstwa){
+    warstwa = document.createElement("div");
+    warstwa.className = "rysWarstwa";
+    warstwa.setAttribute("aria-hidden","true");
+    card.appendChild(warstwa);
+    rysPodepnijWarstwe(card, n, warstwa);
+  }
+  const refW = dane ? dane.w : Math.max(50, Math.round(g.szer));
+  const refH = dane ? dane.h : Math.max(50, Math.round(g.wys));
+  const skala = g.szer / refW;
+  warstwa.style.left = g.left+"px";
+  warstwa.style.top = g.top+"px";
+  warstwa.style.width = g.szer+"px";
+  warstwa.style.height = Math.max(g.wys, refH*skala)+"px";
+  warstwa.innerHTML = '<svg viewBox="0 0 '+refW+' '+refH+'" width="'+g.szer+'" height="'+(refH*skala)+
+                      '" preserveAspectRatio="none" aria-hidden="true">'+rysSciezki(dane)+'</svg>';
+  const svg = warstwa.querySelector("svg");
+  if(svg && g.cont.scrollTop) svg.style.transform = "translateY("+(-g.cont.scrollTop)+"px)";
+  return warstwa;
+}
+function rysZapisz(card, n){
+  const st = card._rys;
+  if(st && st.dane && st.dane.kreski.length) n.rys = st.dane;
+  else delete n.rys;
+  if(typeof markDirty === "function") markDirty(n);
+  else { n.mo = new Date().toISOString(); if(typeof saveNote==="function") saveNote(n); }
+  const ce = card.querySelector(".ncontent");
+  if(ce && typeof ustawStanZapisu==="function") ustawStanZapisu(ce,"saved");
+}
+function rysMigawka(card){
+  const st = card._rys; if(!st) return;
+  st.cofnij.push(JSON.stringify(st.dane ? st.dane.kreski : []));
+  if(st.cofnij.length>50) st.cofnij.shift();
+  st.ponow.length = 0;
+}
+function rysPrzywroc(card, n, kreskiJson){
+  const st = card._rys; if(!st) return;
+  const kreski = JSON.parse(kreskiJson);
+  if(kreski.length){
+    if(!st.dane){
+      const g = rysGeometria(card);
+      st.dane = {v:1, w:Math.max(50,Math.round(g?g.szer:800)), h:Math.max(50,Math.round(g?g.wys:600)), kreski};
+    } else st.dane.kreski = kreski;
+  } else if(st.dane) st.dane.kreski = [];
+  rysOdswiezWarstwe(card, n);
+  rysZapisz(card, n);
+  rysOdswiezPasek(card);
+}
+function rysOdswiezPasek(card){
+  const st = card._rys; if(!st) return;
+  const pasek = st.pasek; if(!pasek) return;
+  pasek.querySelectorAll("[data-rys-narz]").forEach(b=>{
+    b.classList.toggle("aktywny", b.dataset.rysNarz===st.narz);
+  });
+  pasek.querySelectorAll("[data-rys-kolor]").forEach(b=>{
+    b.classList.toggle("aktywny", b.dataset.rysKolor===st.kolor);
+  });
+  const cofnij = pasek.querySelector('[data-rys-akcja="cofnij"]');
+  const ponow = pasek.querySelector('[data-rys-akcja="ponow"]');
+  if(cofnij) cofnij.disabled = !st.cofnij.length;
+  if(ponow) ponow.disabled = !st.ponow.length;
+  const nag = card.querySelector(":scope > .rysNaglowek");
+  if(nag){
+    nag.querySelectorAll("[data-rys-tryb]").forEach(b=>{
+      b.classList.toggle("aktywny", b.dataset.rysTryb===st.tryb);
+      b.setAttribute("aria-pressed", b.dataset.rysTryb===st.tryb ? "true" : "false");
+    });
+  }
+}
+function rysUstawTryb(card, n, tryb){
+  const st = card._rys; if(!st) return;
+  st.tryb = tryb;
+  card.classList.toggle("rys-tryb", tryb==="rysuj");
+  if(tryb==="rysuj"){
+    if(!st.pasek) st.pasek = rysZbudujPasek(card, n);
+    document.body.appendChild(st.pasek);
+    rysOdswiezWarstwe(card, n);
+  } else {
+    if(st.pasek) st.pasek.remove();
+    rysZamknijPalete(card);
+  }
+  rysOdswiezPasek(card);
+}
+function rysZbudujPasek(card, n){
+  const pasek = document.createElement("div");
+  pasek.className = "rysPasek";
+  pasek.setAttribute("role","toolbar");
+  pasek.setAttribute("aria-label","Narzędzia rysowania");
+  pasek.innerHTML =
+    '<button type="button" data-rys-narz="pioro" title="Pióro" aria-label="Pióro">'+rysIkona("pioro")+'</button>'+
+    '<button type="button" data-rys-narz="zakreslacz" title="Zakreślacz" aria-label="Zakreślacz">'+rysIkona("zak")+'</button>'+
+    '<button type="button" data-rys-narz="gumka" title="Gumka" aria-label="Gumka">'+rysIkona("gumka")+'</button>'+
+    '<span class="rysSep"></span>'+
+    RYS_KOLORY.map(k=>'<button type="button" class="rysKolor" data-rys-kolor="'+k+'" title="Kolor" aria-label="Kolor '+k+'" style="background:'+k+'"></button>').join("")+
+    '<span class="rysSep"></span>'+
+    '<button type="button" data-rys-akcja="cofnij" title="Cofnij kreskę" aria-label="Cofnij kreskę">'+rysIkona("cofnij")+'</button>'+
+    '<button type="button" data-rys-akcja="ponow" title="Ponów kreskę" aria-label="Ponów kreskę">'+rysIkona("ponow")+'</button>'+
+    '<button type="button" data-rys-akcja="czysc" title="Wyczyść rysunek" aria-label="Wyczyść rysunek">'+rysIkona("czysc")+'</button>'+
+    '<button type="button" class="rysGotowe" data-rys-akcja="gotowe" title="Gotowe — wróć do tekstu" aria-label="Gotowe">'+rysIkona("gotowe")+'</button>';
+  pasek.addEventListener("pointerdown", e=>e.preventDefault());
+  pasek.addEventListener("click", async e=>{
+    const st = card._rys; if(!st) return;
+    const narz = e.target.closest("[data-rys-narz]");
+    const kolor = e.target.closest("[data-rys-kolor]");
+    const akcja = e.target.closest("[data-rys-akcja]");
+    if(narz){ st.narz = narz.dataset.rysNarz; }
+    else if(kolor){ st.kolor = kolor.dataset.rysKolor; if(st.narz==="gumka") st.narz="pioro"; }
+    else if(akcja){
+      const a = akcja.dataset.rysAkcja;
+      if(a==="gotowe"){ rysUstawTryb(card, n, "tekst"); return; }
+      if(a==="cofnij" && st.cofnij.length){
+        st.ponow.push(JSON.stringify(st.dane ? st.dane.kreski : []));
+        rysPrzywroc(card, n, st.cofnij.pop()); return;
+      }
+      if(a==="ponow" && st.ponow.length){
+        st.cofnij.push(JSON.stringify(st.dane ? st.dane.kreski : []));
+        rysPrzywroc(card, n, st.ponow.pop()); return;
+      }
+      if(a==="czysc"){
+        if(!st.dane || !st.dane.kreski.length) return;
+        const tak = typeof askConfirm==="function"
+          ? await askConfirm("Wyczyścić rysunek?","Wszystkie kreski Pencila na tej notatce znikną. Tekst notatki zostaje.",{okLabel:"Wyczyść",danger:true})
+          : true;
+        if(!tak) return;
+        rysMigawka(card);
+        if(st.dane) st.dane.kreski = [];
+        rysOdswiezWarstwe(card, n); rysZapisz(card, n);
+      }
+    }
+    rysOdswiezPasek(card);
+  });
+  return pasek;
+}
+function rysZamknijPalete(card){
+  const st = card && card._rys;
+  if(st && st.paleta){ st.paleta.remove(); st.paleta = null; }
+}
+function rysOtworzPalete(card, n, x, y){
+  const st = card._rys; if(!st) return;
+  rysZamknijPalete(card);
+  const paleta = document.createElement("div");
+  paleta.className = "rysPaleta";
+  paleta.setAttribute("role","toolbar");
+  paleta.setAttribute("aria-label","Paleta narzędzi rysowania");
+  /* Przyciski wzdluz luku jak w Notatkach Apple. */
+  const pozycje = [
+    ["cofnij",18,64],["ponow",48,34],["gumka",86,16],
+    ["zakreslacz",126,16],["pioro",160,34],["kolor",182,64]
+  ];
+  paleta.innerHTML = '<div class="rysPaletaTlo"></div>' + pozycje.map(([id,px,py])=>{
+    if(id==="kolor") return '<button type="button" class="rysPaletaKolor" data-rys-paleta="kolor" title="Kolor" aria-label="Kolor" style="left:'+(px-20)+'px;top:'+(py-20)+'px"><span style="background:'+st.kolor+'"></span></button>';
+    const narz = id==="gumka"||id==="zakreslacz"||id==="pioro";
+    return '<button type="button" data-rys-paleta="'+id+'" title="'+id+'" aria-label="'+id+'"'+
+      (narz && st.narz===id ? ' class="aktywny"' : '')+
+      ' style="left:'+(px-20)+'px;top:'+(py-20)+'px">'+rysIkona(id==="zakreslacz"?"zak":id)+'</button>';
+  }).join("");
+  paleta.style.left = Math.max(6, Math.min(window.innerWidth-222, x-108))+"px";
+  paleta.style.top = Math.max(6, Math.min(window.innerHeight-124, y-118))+"px";
+  paleta.addEventListener("pointerdown", e=>e.preventDefault());
+  paleta.addEventListener("click", e=>{
+    const b = e.target.closest("[data-rys-paleta]"); if(!b) return;
+    const id = b.dataset.rysPaleta;
+    if(id==="kolor"){
+      const i = RYS_KOLORY.indexOf(st.kolor);
+      st.kolor = RYS_KOLORY[(i+1)%RYS_KOLORY.length];
+      if(st.narz==="gumka") st.narz="pioro";
+      const s = b.querySelector("span"); if(s) s.style.background = st.kolor;
+      rysOdswiezPasek(card);
+      return; /* wybor koloru nie zamyka palety */
+    }
+    if(id==="cofnij" || id==="ponow"){
+      const btn = st.pasek && st.pasek.querySelector('[data-rys-akcja="'+id+'"]');
+      if(btn && !btn.disabled) btn.click();
+    } else st.narz = id;
+    rysOdswiezPasek(card);
+    rysZamknijPalete(card);
+  });
+  document.body.appendChild(paleta);
+  st.paleta = paleta;
+}
+function rysPunkt(card, e){
+  const st = card._rys;
+  const warstwa = card.querySelector(":scope > .rysWarstwa");
+  const r = warstwa.getBoundingClientRect();
+  const refW = st.dane ? st.dane.w : Math.max(50, Math.round(r.width));
+  const skala = refW / Math.max(1, r.width);
+  const cont = card.querySelector(".ncontent");
+  const przew = cont ? cont.scrollTop : 0;
+  return [Math.round(((e.clientX-r.left)*skala)*10)/10,
+          Math.round(((e.clientY-r.top+przew)*skala)*10)/10,
+          e.pressure && e.pressure>0 ? Math.round(e.pressure*100)/100 : 0.5];
+}
+function rysGumkuj(card, pkt){
+  const st = card._rys;
+  if(!st.dane) return false;
+  const promien = 16;
+  let zmieniono = false;
+  const nowe = [];
+  for(const k of st.dane.kreski){
+    let biezaca = [];
+    const zamknij = ()=>{ if(biezaca.length) nowe.push({n:k.n,k:k.k,g:k.g,p:biezaca}); biezaca=[]; };
+    for(const q of k.p){
+      const dx=q[0]-pkt[0], dy=q[1]-pkt[1];
+      if(dx*dx+dy*dy <= promien*promien){ zmieniono=true; zamknij(); }
+      else biezaca.push(q);
+    }
+    zamknij();
+  }
+  if(zmieniono) st.dane.kreski = nowe;
+  return zmieniono;
+}
+function rysPodepnijWarstwe(card, n, warstwa){
+  if(warstwa._rysPodpieta) return;
+  warstwa._rysPodpieta = true;
+  let biezaca = null, timerPalety = null, startXY = null, gumkuje = false, migawkaZrobiona = false;
+  const anulujTimer = ()=>{ if(timerPalety){ clearTimeout(timerPalety); timerPalety=null; } };
+  warstwa.addEventListener("pointerdown", e=>{
+    const st = card._rys;
+    if(!st || st.tryb!=="rysuj") return;
+    e.preventDefault();
+    try{ warstwa.setPointerCapture(e.pointerId); }catch(_){}
+    if(!st.dane){
+      const g = rysGeometria(card);
+      st.dane = {v:1, w:Math.max(50,Math.round(g?g.szer:800)),
+                 h:Math.max(50,Math.round(Math.max(g?g.wys:600, g&&g.cont?g.cont.scrollHeight:0))), kreski:[]};
+    }
+    migawkaZrobiona = false;
+    startXY = [e.clientX, e.clientY];
+    const pkt = rysPunkt(card, e);
+    if(st.narz==="gumka"){
+      gumkuje = true;
+      const cosBlisko = st.dane && st.dane.kreski.some(k=>k.p.some(q=>Math.hypot(q[0]-pkt[0],q[1]-pkt[1])<=16));
+      if(cosBlisko && !migawkaZrobiona){ rysMigawka(card); migawkaZrobiona=true; }
+      if(rysGumkuj(card, pkt)) rysOdswiezWarstwe(card,n);
+      return;
+    }
+    biezaca = {n: st.narz==="zakreslacz" ? "z" : "p",
+               k: st.kolor,
+               g: st.narz==="zakreslacz" ? 15 : 2.6,
+               p:[pkt]};
+    st.dane.kreski.push(biezaca);
+    rysOdswiezWarstwe(card, n);
+    /* Przytrzymanie Pencila w miejscu otwiera mala palete (scisniecie
+       nie dociera do PWA). Ruch kasuje timer i kreska rysuje sie dalej. */
+    if(e.pointerType==="pen"){
+      anulujTimer();
+      timerPalety = setTimeout(()=>{
+        timerPalety = null;
+        if(biezaca && biezaca.p.length<=2){
+          const i = st.dane.kreski.indexOf(biezaca);
+          if(i>=0) st.dane.kreski.splice(i,1);
+          biezaca = null;
+          rysOdswiezWarstwe(card, n);
+        }
+        rysOtworzPalete(card, n, startXY[0], startXY[1]);
+      }, 400);
+    }
+  });
+  warstwa.addEventListener("pointermove", e=>{
+    const st = card._rys;
+    if(!st || st.tryb!=="rysuj") return;
+    if(startXY && Math.hypot(e.clientX-startXY[0], e.clientY-startXY[1])>6) anulujTimer();
+    const pkt = rysPunkt(card, e);
+    if(gumkuje){
+      const cosBlisko = st.dane && st.dane.kreski.some(k=>k.p.some(q=>Math.hypot(q[0]-pkt[0],q[1]-pkt[1])<=16));
+      if(cosBlisko && !migawkaZrobiona){ rysMigawka(card); migawkaZrobiona=true; }
+      if(rysGumkuj(card, pkt)) rysOdswiezWarstwe(card, n);
+      return;
+    }
+    if(!biezaca) return;
+    e.preventDefault();
+    const zdarzenia = (typeof e.getCoalescedEvents==="function" && e.getCoalescedEvents().length)
+      ? e.getCoalescedEvents() : [e];
+    for(const ze of zdarzenia){
+      const q = rysPunkt(card, ze);
+      const ost = biezaca.p[biezaca.p.length-1];
+      if(!ost || Math.hypot(q[0]-ost[0], q[1]-ost[1])>=1.2) biezaca.p.push(q);
+    }
+    rysOdswiezWarstwe(card, n);
+  });
+  const koniec = e=>{
+    const st = card._rys;
+    anulujTimer();
+    if(!st) return;
+    if(gumkuje){
+      gumkuje = false;
+      rysZapisz(card, n); rysOdswiezPasek(card);
+      return;
+    }
+    if(biezaca){
+      /* Migawka cofania: stan sprzed tej kreski odtwarzamy zdejmujac ja. */
+      const kreska = biezaca; biezaca = null;
+      const i = st.dane.kreski.indexOf(kreska);
+      if(i>=0){
+        st.dane.kreski.splice(i,1);
+        rysMigawka(card);
+        st.dane.kreski.splice(i,0,kreska);
+      }
+      rysZapisz(card, n); rysOdswiezPasek(card);
+    }
+  };
+  warstwa.addEventListener("pointerup", koniec);
+  warstwa.addEventListener("pointercancel", koniec);
+}
+function rysStartEdytora(card, n){
+  if(!card || !n) return;
+  if(!card._rys){
+    card._rys = {tryb:"tekst", narz:"pioro", kolor:RYS_KOLORY[0],
+                 dane: rysDane(n) ? JSON.parse(JSON.stringify(n.rys)) : null,
+                 cofnij:[], ponow:[], pasek:null, paleta:null};
+  }
+  if(!card.querySelector(":scope > .rysNaglowek")){
+    const nag = document.createElement("div");
+    nag.className = "rysNaglowek";
+    nag.innerHTML =
+      '<span class="rysPrzelacznik" role="group" aria-label="Tryb edycji">'+
+        '<button type="button" data-rys-tryb="tekst" class="aktywny" aria-pressed="true">Tekst</button>'+
+        '<button type="button" data-rys-tryb="rysuj" aria-pressed="false">'+rysIkona("pioro")+'Rysuj</button>'+
+      '</span>'+
+      '<button type="button" class="rysEksportPdf" data-rys-pdf="1">'+rysIkona("pdf")+'Eksport PDF</button>';
+    nag.addEventListener("pointerdown", e=>{ if(e.target.closest("button")) e.preventDefault(); });
+    nag.addEventListener("click", e=>{
+      const trybBtn = e.target.closest("[data-rys-tryb]");
+      if(trybBtn){ rysUstawTryb(card, n, trybBtn.dataset.rysTryb); return; }
+      if(e.target.closest("[data-rys-pdf]")){
+        /* PDF z rysunkiem wtapianym na wierzchu tekstu: droga druku HTML
+           (printNote) niesie warstwe SVG; w Safari wybiera sie
+           "Zapisz jako PDF". */
+        if(typeof printNote==="function") printNote(n);
+        else if(typeof uruchomEksportPojedynczejNotatki==="function") uruchomEksportPojedynczejNotatki("pdf", n);
+      }
+    });
+    const editbar = card.querySelector(":scope > .editbar");
+    const cont = card.querySelector(".ncontent");
+    if(editbar) card.insertBefore(nag, editbar);
+    else if(cont) card.insertBefore(nag, cont);
+    else card.appendChild(nag);
+  }
+  rysOdswiezWarstwe(card, n);
+  if(typeof ResizeObserver!=="undefined" && !card._rysObs){
+    const cont = card.querySelector(".ncontent");
+    if(cont){
+      let raf = 0;
+      card._rysObs = new ResizeObserver(()=>{
+        if(raf) return;
+        raf = requestAnimationFrame(()=>{ raf=0; if(card.isConnected) rysOdswiezWarstwe(card, n); });
+      });
+      card._rysObs.observe(cont);
+      cont.addEventListener("scroll", ()=>rysOdswiezWarstwe(card, n), {passive:true});
+    }
+  }
+  rysOdswiezPasek(card);
+}
+function rysKoniecEdytora(card, n){
+  if(!card) return;
+  rysUstawTryb(card, n, "tekst");
+  const nag = card.querySelector(":scope > .rysNaglowek");
+  if(nag) nag.remove();
+  rysOdswiezWarstwe(card, n);
+}
+function rysPokazWCzytniku(card, n){
+  if(!card || !n || !rysDane(n)) return;
+  requestAnimationFrame(()=>{ if(card.isConnected) rysOdswiezWarstwe(card, n); });
+  if(typeof ResizeObserver!=="undefined" && !card._rysObs){
+    const cont = card.querySelector(".ncontent");
+    if(cont){
+      let raf = 0;
+      card._rysObs = new ResizeObserver(()=>{
+        if(raf) return;
+        raf = requestAnimationFrame(()=>{ raf=0; if(card.isConnected) rysOdswiezWarstwe(card, n); });
+      });
+      card._rysObs.observe(cont);
+    }
+  }
+}
+
+const _PENCIL_HOVER_EDYTOR = '.ncard.editing .ncontent[contenteditable="true"], .ncard.editing .ntitle[contenteditable="true"], #modalNew.show #nnContent, #modalFs.show #fsWrap .ncard .ncontent, #modalFs.show #fsWrap .ncard .ntitle, .ncard.editing.rys-tryb .rysWarstwa';
 let _pencilHoverDot = null;
 function pencilHoverSchowaj(){
   if(_pencilHoverDot) _pencilHoverDot.classList.remove("show");
@@ -55515,6 +56062,15 @@ function pokazChangelogModal(){
   const bodyEl = document.getElementById("changelogModalBody");
   if(bodyEl){
     bodyEl.innerHTML = `
+      <div class="cl-ver-card">
+        <div class="cl-ver-head">
+          <span class="cl-ver-num">v915</span>
+          <span class="cl-ver-date">1 stycznia 2027</span>
+        </div>
+        <ul class="cl-list">
+          <li><b>Rysowanie Pencilem po tekście notatki:</b> w edytorze jest przełącznik Tekst/Rysuj i przycisk „Eksport PDF”. W trybie Rysuj piszesz i podkreślasz Pencilem prosto na tekście — wąski szklany pasek narzędzi po prawej (pióro, zakreślacz, gumka, kolory, cofnij/ponów), a przytrzymanie Pencila w miejscu otwiera małą zakrzywioną paletę przy końcówce. Rysunek zapisuje się przy notatce, widać go też w czytniku, a eksport PDF ma go na wierzchu tekstu.</li>
+        </ul>
+      </div>
       <div class="cl-ver-card">
         <div class="cl-ver-head">
           <span class="cl-ver-num">v914</span>
