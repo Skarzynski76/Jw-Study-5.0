@@ -1387,8 +1387,13 @@ function _centrPrzegladKolorPostepu(kolor, t){
   return przystanki[przystanki.length - 1][1];
 }
 
-function _centrPrzegladPierscien(pct, srodek, rozmiar, gradId, kolor){
-  const r = 27, obwod = 169.6;
+/* v919 poprawka: kolko z grafik dzien/noc wybranych przez Grzegorza
+   2027-01-01 („Buduj takie kolko w v919”): grubszy luk z zaokraglonymi
+   koncami, duzy procent w srodku z ulamkiem pod spodem, troche szkla
+   (dysk z jasna krawedzia i refleksem w CSS), dzien czysty z jasnoszarym
+   torem, noc kolory swieca z lekka poswiata (CSS dark/oled). */
+function _centrPrzegladPierscien(pct, srodek, rozmiar, gradId, kolor, ulamek){
+  const r = 26, obwod = 163.4;
   let luk = '';
   if(pct !== null && pct > 0){
     const czesc = Math.max(0, Math.min(100, pct)) / 100;
@@ -1404,15 +1409,18 @@ function _centrPrzegladPierscien(pct, srodek, rozmiar, gradId, kolor){
     }
     const kat = czesc * 2 * Math.PI;
     const kx = (32 + r * Math.cos(kat)).toFixed(2), ky = (32 + r * Math.sin(kat)).toFixed(2);
-    luk += '<circle class="cenPrzegRingStart" cx="' + (32 + r) + '" cy="32" r="2.6" fill="' + _centrPrzegladKolorPostepu(kolor, 0) + '"></circle>'
-      + '<circle class="cenPrzegRingKoniec" cx="' + kx + '" cy="' + ky + '" r="2.6" fill="' + _centrPrzegladKolorPostepu(kolor, czesc) + '"></circle>';
+    luk += '<circle class="cenPrzegRingStart" cx="' + (32 + r) + '" cy="32" r="3.9" fill="' + _centrPrzegladKolorPostepu(kolor, 0) + '"></circle>'
+      + '<circle class="cenPrzegRingKoniec" cx="' + kx + '" cy="' + ky + '" r="3.9" fill="' + _centrPrzegladKolorPostepu(kolor, czesc) + '"></circle>';
   }
   return '<div class="cenPrzegRingWrap" style="width:' + rozmiar + 'px;height:' + rozmiar + 'px">'
     + '<svg class="cenPrzegRingSvg" viewBox="0 0 64 64" aria-hidden="true">'
+    + '<circle class="cenPrzegRingDysk" cx="32" cy="32" r="30.6"></circle>'
     + '<circle class="cenPrzegRingTor" cx="32" cy="32" r="' + r + '"></circle>'
     + luk
     + '</svg>'
-    + '<span class="cenPrzegRingSrodek">' + srodek + '</span>'
+    + '<span class="cenPrzegRingSrodek"><span class="cenPrzegRingPct">' + srodek + '</span>'
+    + (ulamek ? '<span class="cenPrzegRingUla">' + ulamek + '</span>' : '')
+    + '</span>'
     + '</div>';
 }
 
@@ -1427,7 +1435,7 @@ function _centrPrzegladTydzienHtml(habits, otherGoals, weekDates){
       return '<button type="button" class="cenPrzegKropka' + (done ? ' on' : '') + (wd.isToday ? ' today' : '') + '" data-day="' + wd.lbl + '" data-cel-habit-day="' + c.id + '" data-date="' + wd.iso + '" aria-pressed="' + (done ? 'true' : 'false') + '" title="' + esc(c.title) + ' — ' + wd.lbl + ' (' + wd.iso + ')" aria-label="' + esc(c.title) + ' — ' + wd.lbl + ' (' + wd.iso + ')"><span class="cenPrzegKropkaDot"></span><span class="cenPrzegKropkaLbl">' + wd.lbl + '</span></button>';
     }).join('');
     return '<article class="cenPrzegTile" style="--cel-color:' + color + ';">'
-      + _centrPrzegladPierscien(pct, wp.doneThisWeek + '/' + wp.target, 92, 'cenGradT' + i, color)
+      + _centrPrzegladPierscien(pct, pct + '%', 92, 'cenGradT' + i, color, wp.doneThisWeek + ' / ' + wp.target)
       + '<div class="cenPrzegTyt" data-cel-edytuj="' + c.id + '" title="' + esc(c.title) + '">' + esc(c.title) + '</div>'
       + '<div class="cenPrzegSub">' + (wp.isTargetMet ? '✓ Cel osiągnięty' : ('Tydzień: ' + pct + '%')) + '</div>'
       + '<div class="cenPrzegKropki">' + kropki + '</div>'
@@ -1448,7 +1456,7 @@ function _centrPrzegladTydzienHtml(habits, otherGoals, weekDates){
       statTxt = done + "/" + steps.length;
     }
     return '<article class="cenPrzegTile" style="--cel-color:' + color + ';">'
-      + _centrPrzegladPierscien(pct, statTxt, 92, 'cenGradG' + i, color)
+      + _centrPrzegladPierscien(pct, pct + '%', 92, 'cenGradG' + i, color, statTxt.replace('/', ' / '))
       + '<div class="cenPrzegTyt" data-cel-edytuj="' + c.id + '" title="' + esc(c.title) + '">' + esc(c.title) + '</div>'
       + '<div class="cenPrzegSub">' + (pct >= 100 ? '✓ Cel osiągnięty' : ('Postęp: ' + pct + '%')) + '</div>'
       + '<div class="cenPrzegKropki cenPrzegGoalRow"><div class="cenProgressBar"><div class="cenProgressFill" style="width:' + pct + '%;background:linear-gradient(90deg,' + color + ',#0ea5e9 18%,#d946ef 38%,#f43f5e 58%,#f97316 76%,#facc15 90%,color-mix(in srgb,#facc15 42%,#22c55e));background-size:' + (pct > 0 ? Math.round(10000 / pct) : 100) + '% 100%;"></div></div>'

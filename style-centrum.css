@@ -6584,16 +6584,38 @@ html[data-theme="dark"] .cenKlejnotNag,html[data-theme="oled"] .cenKlejnotNag{co
   min-width:0;padding:16px 12px 12px;border-radius:22px;
   background:color-mix(in srgb,var(--cel-color,var(--cele-akcent)) 5%,var(--cen-card-bg));
   box-shadow:0 4px 16px rgba(15,23,42,.05)}
-.cenPrzegRingWrap{position:relative;flex:none}
+.cenPrzegRingWrap{position:relative;flex:none;border-radius:50%}
+/* v919 kolko dzien/noc: troche szkla — refleks na gorze dysku
+   i jasna krawedz; w nocy kolory luku swieca z lekka poswiata */
+.cenPrzegRingWrap::before{content:"";position:absolute;inset:3% 8% auto 8%;height:42%;
+  border-radius:50%;pointer-events:none;z-index:2;
+  background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.5),rgba(255,255,255,0) 70%)}
+.cenPrzegRingWrap::after{content:"";position:absolute;inset:0;border-radius:50%;
+  pointer-events:none;z-index:2;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.65),inset 0 -8px 14px rgba(15,23,42,.07)}
 .cenPrzegRingSvg{width:100%;height:100%;display:block;transform:rotate(-90deg)}
-.cenPrzegRingTor{fill:none;stroke-width:5;
-  stroke:color-mix(in srgb,var(--cel-color,var(--cele-akcent)) 16%,transparent)}
+.cenPrzegRingDysk{fill:color-mix(in srgb,var(--cen-card-bg) 55%,transparent);
+  stroke:color-mix(in srgb,var(--cen-text) 9%,transparent);stroke-width:.8}
+.cenPrzegRingTor{fill:none;stroke-width:7.8;
+  stroke:color-mix(in srgb,var(--cen-text) 13%,transparent)}
 /* v919: luk z segmentow gradientu postepu; zaokraglaja go kropki
    startu i koncowki, segmenty stykaja sie bez przerw */
-.cenPrzegRingLuk{fill:none;stroke-width:5.5;stroke-linecap:butt}
+.cenPrzegRingLuk{fill:none;stroke-width:7.8;stroke-linecap:butt}
 .cenPrzegRingStart,.cenPrzegRingKoniec{stroke:none}
-.cenPrzegRingSrodek{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  font-size:19px;font-weight:800;color:var(--cen-text);font-variant-numeric:tabular-nums}
+.cenPrzegRingSrodek{position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:1px;z-index:1;
+  color:var(--cen-text);font-variant-numeric:tabular-nums}
+.cenPrzegRingPct{font-size:23px;font-weight:850;line-height:1.05;letter-spacing:-.01em}
+.cenPrzegRingUla{font-size:11px;font-weight:650;color:var(--cen-text-sub)}
+html[data-theme="dark"] .cenPrzegRingSvg,
+html[data-theme="oled"] .cenPrzegRingSvg{
+  filter:drop-shadow(0 0 7px color-mix(in srgb,var(--cel-color,var(--cele-akcent)) 42%,transparent))}
+html[data-theme="dark"] .cenPrzegRingTor,
+html[data-theme="oled"] .cenPrzegRingTor{
+  stroke:color-mix(in srgb,var(--cen-text) 17%,transparent)}
+html[data-theme="dark"] .cenPrzegRingWrap::before,
+html[data-theme="oled"] .cenPrzegRingWrap::before{
+  background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.28),rgba(255,255,255,0) 70%)}
 .cenPrzegTyt{margin-top:10px;font-size:15.5px;font-weight:750;line-height:1.2;
   color:var(--cen-text);cursor:pointer;overflow-wrap:anywhere}
 .cenPrzegSub{margin-top:3px;font-size:12.5px;color:var(--cen-text-sub)}
@@ -6635,13 +6657,14 @@ html[data-theme="dark"] .cenKlejnotNag,html[data-theme="oled"] .cenKlejnotNag{co
 .cenPrzegDzienChip.on{background:var(--cel-color,var(--cele-akcent));border-color:transparent;color:#fff}
 .cenPrzegRokSiatka{display:grid;grid-template-columns:repeat(6,1fr);gap:14px 8px;max-width:640px;margin:0 auto}
 .cenPrzegRokTile{display:flex;flex-direction:column;align-items:center;gap:5px;--cel-color:var(--cele-akcent)}
-.cenPrzegRokTile .cenPrzegRingSrodek{font-size:14px}
+.cenPrzegRokTile .cenPrzegRingPct{font-size:15px}
 .cenPrzegRokLbl{font-size:10.5px;font-weight:800;letter-spacing:.05em;color:var(--cen-text-sub)}
 @media (max-width:560px){
   .cenPrzegTiles{grid-template-columns:repeat(2,1fr);gap:10px}
   .cenPrzegTile{padding:12px 6px 10px;border-radius:18px}
   .cenPrzegRingWrap{width:76px !important;height:76px !important}
-  .cenPrzegRingSrodek{font-size:16px}
+  .cenPrzegRingPct{font-size:19px}
+  .cenPrzegRingUla{font-size:10px}
   .cenPrzegTyt{font-size:14px}
   .cenPrzegSeg{order:3;margin-left:0;width:100%}
   .cenPrzegSegBtn{flex:1;padding:7px 8px}

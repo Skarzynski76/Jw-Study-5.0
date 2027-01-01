@@ -3286,7 +3286,10 @@ test('v919: pierscienie zmieniaja kolor gradientu z postepem',()=>{
    assert(centrum.includes(hex),'przystanek gradientu '+hex);
  assert(centrum.includes('cenPrzegRingKoniec'),'koncowka luku pokazuje poziom postepu');
  assert(centrum.includes('stroke-dashoffset'),'luk z segmentow gradientu');
- assert(style.includes('.cenPrzegRingLuk{fill:none;stroke-width:5.5'),'segmenty luku w stylu');
+ assert(style.includes('.cenPrzegRingLuk{fill:none;stroke-width:7.8'),'grubszy luk kolka dzien/noc w stylu');
+ assert(centrum.includes('cenPrzegRingPct')&&centrum.includes('cenPrzegRingUla'),'duzy procent z ulamkiem w srodku kolka');
+ assert(style.includes('.cenPrzegRingDysk')&&style.includes('cenPrzegRingWrap::before'),'dysk szkla i refleks kolka');
+ assert(style.includes('html[data-theme="dark"] .cenPrzegRingSvg'),'nocna poswiata kolka');
  const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
  assert(sw.includes("const BUILD = 'v919';"),'sw.js BUILD ma byc v919');
  assert(html.includes('const APP_BUILD = "v919"'),'APP_BUILD ma byc v919');
