@@ -6566,3 +6566,83 @@ html[data-theme="dark"] .cenKlejnotNag,html[data-theme="oled"] .cenKlejnotNag{co
 @media (max-width:380px){
   .cenCeleWidok .cenWeekMiniDay{font-size:9.5px}
 }
+
+/* v918: przeglad nawykow wariant A „Pierscienie” (makieta Grzegorza):
+   wieksze, ciensze pierscienie z gradientem, kropki dni, przelacznik
+   Tydzien/Miesiac/Rok, kalendarz kropek miesiaca, mini-pierscienie roku.
+   Kolory z motywu przewodniego (--cele-akcent) i kolorow nawykow. */
+.cenCeleWidok .cenPrzegHead{flex-wrap:wrap;gap:8px 12px}
+.cenPrzegSeg{display:flex;gap:2px;margin-left:auto;padding:3px;border-radius:999px;
+  background:color-mix(in srgb,var(--cele-akcent) 9%,var(--cen-card-bg))}
+.cenPrzegSegBtn{border:0;background:transparent;color:var(--cen-text-sub);
+  font-size:13px;font-weight:650;padding:7px 16px;border-radius:999px;cursor:pointer;min-height:36px}
+.cenPrzegSegBtn.on{background:var(--cen-card-bg);color:var(--cele-akcent);
+  box-shadow:0 2px 8px rgba(15,23,42,.12)}
+.cenPrzegSegBtn:focus-visible{outline:2px solid var(--cele-akcent);outline-offset:1px}
+.cenPrzegTiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
+.cenPrzegTile{display:flex;flex-direction:column;align-items:center;text-align:center;
+  min-width:0;padding:16px 12px 12px;border-radius:22px;
+  background:color-mix(in srgb,var(--cel-color,var(--cele-akcent)) 5%,var(--cen-card-bg));
+  box-shadow:0 4px 16px rgba(15,23,42,.05)}
+.cenPrzegRingWrap{position:relative;flex:none}
+.cenPrzegRingSvg{width:100%;height:100%;display:block;transform:rotate(-90deg)}
+.cenPrzegRingTor{fill:none;stroke-width:5;
+  stroke:color-mix(in srgb,var(--cel-color,var(--cele-akcent)) 16%,transparent)}
+.cenPrzegRingLuk{fill:none;stroke-width:5;stroke-linecap:round}
+.cenPrzegRingSrodek{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:19px;font-weight:800;color:var(--cen-text);font-variant-numeric:tabular-nums}
+.cenPrzegTyt{margin-top:10px;font-size:15.5px;font-weight:750;line-height:1.2;
+  color:var(--cen-text);cursor:pointer;overflow-wrap:anywhere}
+.cenPrzegSub{margin-top:3px;font-size:12.5px;color:var(--cen-text-sub)}
+.cenPrzegKropki{display:flex;justify-content:center;align-items:flex-end;width:100%;
+  margin-top:auto;padding-top:12px}
+.cenCeleWidok .cenPrzegKropka{flex:1 1 0;min-width:0;height:44px;margin:0;padding:2px 0 0;
+  border:none;background:transparent;box-shadow:none;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px}
+.cenPrzegKropkaDot{width:15px;height:15px;border-radius:50%;flex:none;
+  background:color-mix(in srgb,var(--cel-color,var(--cele-akcent)) 14%,var(--cen-card-bg))}
+.cenPrzegKropka.on .cenPrzegKropkaDot{background:var(--cel-color,var(--cele-akcent))}
+.cenPrzegKropka.today:not(.on) .cenPrzegKropkaDot{background:transparent;
+  border:2.5px solid var(--cel-color,var(--cele-akcent));width:11px;height:11px}
+.cenPrzegKropkaLbl{font-size:9.5px;font-weight:800;letter-spacing:.03em;color:var(--cen-text-sub)}
+.cenPrzegKropka.today .cenPrzegKropkaLbl{color:var(--cel-color,var(--cele-akcent))}
+.cenPrzegKropka:focus-visible{outline:2px solid var(--cel-color,var(--cele-akcent));outline-offset:-2px;border-radius:10px}
+.cenPrzegGoalRow{gap:8px;min-height:44px;align-items:center}
+.cenPrzegGoalRow .cenProgressBar{flex:1 1 auto}
+.cenPrzegNav{display:flex;align-items:center;justify-content:center;gap:14px;margin:2px 0 12px}
+.cenPrzegNavTyt{font-size:15px;font-weight:750;color:var(--cen-text);min-width:170px;text-align:center}
+.cenPrzegNavBtn{width:40px;height:40px;border-radius:50%;border:0;cursor:pointer;
+  background:color-mix(in srgb,var(--cele-akcent) 10%,var(--cen-card-bg));
+  color:var(--cele-akcent);font-size:20px;font-weight:700;line-height:1}
+.cenPrzegMiesSiatka{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:470px;margin:0 auto}
+.cenPrzegMiesNag{text-align:center;font-size:10px;font-weight:800;letter-spacing:.04em;color:var(--cen-text-sub);padding-bottom:2px}
+.cenPrzegMiesDzien{aspect-ratio:1;border-radius:50%;border:0;cursor:pointer;min-height:40px;width:min(100%,54px);margin:0 auto;
+  background:color-mix(in srgb,var(--cele-akcent) 7%,var(--cen-card-bg));
+  color:var(--cen-text-sub);font-size:13.5px;font-weight:650;font-variant-numeric:tabular-nums}
+.cenPrzegMiesDzien.przyszly{opacity:.45}
+.cenPrzegMiesDzien.today{box-shadow:inset 0 0 0 2.5px var(--cele-akcent)}
+.cenPrzegMiesDzien.wybrany{outline:2.5px solid var(--cele-akcent);outline-offset:2px}
+.cenPrzegMiesDzien:focus-visible{outline:2px solid var(--cele-akcent);outline-offset:2px}
+.cenPrzegDzienPanel{max-width:560px;margin:14px auto 2px;text-align:center}
+.cenPrzegDzienData{font-size:12px;font-weight:750;color:var(--cen-text-sub);margin-bottom:8px;font-variant-numeric:tabular-nums}
+.cenPrzegDzienChipy{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.cenPrzegDzienChip{border:1.5px solid color-mix(in srgb,var(--cel-color,var(--cele-akcent)) 45%,transparent);
+  background:transparent;color:var(--cen-text);font-size:13px;font-weight:650;
+  padding:9px 14px;border-radius:999px;cursor:pointer;min-height:40px}
+.cenPrzegDzienChip.on{background:var(--cel-color,var(--cele-akcent));border-color:transparent;color:#fff}
+.cenPrzegRokSiatka{display:grid;grid-template-columns:repeat(6,1fr);gap:14px 8px;max-width:640px;margin:0 auto}
+.cenPrzegRokTile{display:flex;flex-direction:column;align-items:center;gap:5px;--cel-color:var(--cele-akcent)}
+.cenPrzegRokTile .cenPrzegRingSrodek{font-size:14px}
+.cenPrzegRokLbl{font-size:10.5px;font-weight:800;letter-spacing:.05em;color:var(--cen-text-sub)}
+@media (max-width:560px){
+  .cenPrzegTiles{grid-template-columns:repeat(2,1fr);gap:10px}
+  .cenPrzegTile{padding:12px 6px 10px;border-radius:18px}
+  .cenPrzegRingWrap{width:76px !important;height:76px !important}
+  .cenPrzegRingSrodek{font-size:16px}
+  .cenPrzegTyt{font-size:14px}
+  .cenPrzegSeg{order:3;margin-left:0;width:100%}
+  .cenPrzegSegBtn{flex:1;padding:7px 8px}
+  .cenPrzegRokSiatka{grid-template-columns:repeat(4,1fr)}
+  .cenPrzegMiesSiatka{gap:4px}
+  .cenPrzegMiesDzien{min-height:38px;font-size:12.5px}
+}

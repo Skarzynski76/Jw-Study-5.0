@@ -1333,59 +1333,61 @@ if(typeof document !== "undefined" && !window._centrKolejnoscInit){
   });
 }
 
-function _centrPrzegladTygodniaHtml(cele){
-  const aktywne = (cele || []).filter(c => !c.completed);
-  if(!aktywne.length) return '';
+/* v918: nowoczesny przeglad nawykow w wariancie A „Pierscienie”
+   (wybor Grzegorza 2027-01-01 z trzech makiet; makieta A jest
+   specyfikacja). Przelacznik Tydzien/Miesiac/Rok w naglowku sekcji,
+   jeden widok naraz, wybrany widok zapamietany. Tydzien: kafelki
+   z wiekszym, cienszym pierscieniem w gradiencie koloru nawyku,
+   ulamkiem w srodku i kropkami dni PN-ND (dzis z obwodka), kropki
+   zaznaczaja dzien jak dotad (v906/v907). Miesiac: kalendarz
+   kropek, natezenie koloru = ile nawykow wykonano tego dnia;
+   dotkniecie dnia wybiera go i pod kalendarzem mozna zaznaczyc
+   nawyki tego dnia. Rok: 12 mini-pierscieni miesiecy z procentem
+   z prawdziwych danych; miesiac bez danych ma pusty pierscien
+   i kreske zamiast wymyslonego procentu. */
+let _centrPrzegladMiesOffset = 0;
+let _centrPrzegladRokOffset = 0;
+let _centrPrzegladWybranyDzien = null;
 
-  const collapsed = lsGet(KP + "CentrWeekMatrixCollapsed", "0") === "1";
-  const now = new Date();
-  const mon = _centrPobierzPoniedzialekTygodnia(now);
-  const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
-  const todayStr = _centrFormatujDateISO(now);
-  const dayNames = ["PN", "WT", "ŚR", "CZ", "PT", "SB", "ND"];
-  const weekDates = [];
-  for(let i=0; i<7; i++){
-    const d = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i);
-    const iso = _centrFormatujDateISO(d);
-    weekDates.push({ lbl: dayNames[i], iso, isToday: iso === todayStr });
-  }
+function _centrPrzegladWidok(){
+  const w = lsGet(KP + "CentrPrzegladWidok", "tydzien");
+  return (w === "miesiac" || w === "rok") ? w : "tydzien";
+}
 
-  const habits = aktywne.filter(c => c.type === "habit");
-  const otherGoals = aktywne.filter(c => c.type !== "habit");
+function _centrPrzegladPierscien(pct, srodek, rozmiar, gradId, kolor){
+  const r = 27, obwod = 169.6;
+  const luk = pct === null ? 0 : (obwod * Math.max(0, Math.min(100, pct)) / 100).toFixed(1);
+  return '<div class="cenPrzegRingWrap" style="width:' + rozmiar + 'px;height:' + rozmiar + 'px">'
+    + '<svg class="cenPrzegRingSvg" viewBox="0 0 64 64" aria-hidden="true">'
+    + '<defs><linearGradient id="' + gradId + '" x1="0" y1="1" x2="1" y2="0">'
+    + '<stop offset="0%" style="stop-color:' + kolor + '"></stop>'
+    + '<stop offset="100%" style="stop-color:color-mix(in srgb,' + kolor + ' 62%,#ffffff)"></stop>'
+    + '</linearGradient></defs>'
+    + '<circle class="cenPrzegRingTor" cx="32" cy="32" r="' + r + '"></circle>'
+    + (pct === null ? '' : '<circle class="cenPrzegRingLuk" cx="32" cy="32" r="' + r + '" stroke="url(#' + gradId + ')" stroke-dasharray="' + luk + ' ' + obwod + '"></circle>')
+    + '</svg>'
+    + '<span class="cenPrzegRingSrodek">' + srodek + '</span>'
+    + '</div>';
+}
 
-  /* v912: wariant C z makiety Grzegorza (noc) - kafelki nawykow
-     z pierscieniem postepu i mini-dniami; ramki o 30% nizsze niz
-     na makiecie (pierscien 52 px zamiast ok. 86 px), mini-dni
-     cel dotykowy 40 px wysokosci. */
-  const pierscienHtml = (pct, ulam) => {
-    const obwod = 169.6;
-    const luk = (obwod * Math.max(0, Math.min(100, pct)) / 100).toFixed(1);
-    return '<div class="cenWeekRingWrap">'
-      + '<svg class="cenWeekRingSvg" viewBox="0 0 64 64" aria-hidden="true">'
-      + '<circle class="cenWeekRingTor" cx="32" cy="32" r="27"></circle>'
-      + '<circle class="cenWeekRingLuk" cx="32" cy="32" r="27" stroke-dasharray="' + luk + ' ' + obwod + '"></circle>'
-      + '</svg>'
-      + '<span class="cenWeekRingUlam">' + ulam + '</span>'
-      + '</div>';
-  };
-
-  const tilesHtml = habits.map(c => {
+function _centrPrzegladTydzienHtml(habits, otherGoals, weekDates){
+  const tiles = habits.map((c, i) => {
     const cat = _centrKategorieMap[c.category] || { color: "#2946a4" };
     const color = _centrStonujKolor(c.color || cat.color);
     const wp = _centrObliczPostepTygodniowyNawyku(c);
     const pct = wp.target > 0 ? Math.min(100, Math.round((wp.doneThisWeek / wp.target) * 100)) : 0;
-    const mini = weekDates.map(wd => {
+    const kropki = weekDates.map(wd => {
       const done = !!(c.history && c.history[wd.iso]);
-      return '<button type="button" class="cenWeekMatrixDot cenWeekMiniDay' + (done ? ' on' : '') + (wd.isToday ? ' today' : '') + '" data-day="' + wd.lbl + '" data-cel-habit-day="' + c.id + '" data-date="' + wd.iso + '" aria-pressed="' + (done ? 'true' : 'false') + '" title="' + esc(c.title) + ' — ' + wd.lbl + ' (' + wd.iso + ')" aria-label="' + esc(c.title) + ' — ' + wd.lbl + ' (' + wd.iso + ')">' + wd.lbl + '</button>';
+      return '<button type="button" class="cenPrzegKropka' + (done ? ' on' : '') + (wd.isToday ? ' today' : '') + '" data-day="' + wd.lbl + '" data-cel-habit-day="' + c.id + '" data-date="' + wd.iso + '" aria-pressed="' + (done ? 'true' : 'false') + '" title="' + esc(c.title) + ' — ' + wd.lbl + ' (' + wd.iso + ')" aria-label="' + esc(c.title) + ' — ' + wd.lbl + ' (' + wd.iso + ')"><span class="cenPrzegKropkaDot"></span><span class="cenPrzegKropkaLbl">' + wd.lbl + '</span></button>';
     }).join('');
-    return '<article class="cenWeekRingTile" style="--cel-color:' + color + ';">'
-      + pierscienHtml(pct, wp.doneThisWeek + '/' + wp.target)
-      + '<div class="cenWeekRingTyt" data-cel-edytuj="' + c.id + '" title="' + esc(c.title) + '">' + esc(c.title) + '</div>'
-      + '<div class="cenWeekRingSub">' + (wp.isTargetMet ? '✓ Cel osiągnięty' : ('Tydzień: ' + pct + '%')) + '</div>'
-      + '<div class="cenWeekMini">' + mini + '</div>'
+    return '<article class="cenPrzegTile" style="--cel-color:' + color + ';">'
+      + _centrPrzegladPierscien(pct, wp.doneThisWeek + '/' + wp.target, 92, 'cenGradT' + i, color)
+      + '<div class="cenPrzegTyt" data-cel-edytuj="' + c.id + '" title="' + esc(c.title) + '">' + esc(c.title) + '</div>'
+      + '<div class="cenPrzegSub">' + (wp.isTargetMet ? '✓ Cel osiągnięty' : ('Tydzień: ' + pct + '%')) + '</div>'
+      + '<div class="cenPrzegKropki">' + kropki + '</div>'
       + '</article>';
   }).join('')
-  + otherGoals.map(c => {
+  + otherGoals.map((c, i) => {
     const cat = _centrKategorieMap[c.category] || { color: "#2946a4" };
     const color = _centrStonujKolor(c.color || cat.color);
     let pct = 0, statTxt = "W toku";
@@ -1399,30 +1401,138 @@ function _centrPrzegladTygodniaHtml(cele){
       pct = steps.length ? Math.round((done / steps.length) * 100) : 0;
       statTxt = done + "/" + steps.length;
     }
-    return '<article class="cenWeekRingTile" style="--cel-color:' + color + ';">'
-      + pierscienHtml(pct, statTxt)
-      + '<div class="cenWeekRingTyt" data-cel-edytuj="' + c.id + '" title="' + esc(c.title) + '">' + esc(c.title) + '</div>'
-      + '<div class="cenWeekRingSub">' + (pct >= 100 ? '✓ Cel osiągnięty' : ('Postęp: ' + pct + '%')) + '</div>'
-      + '<div class="cenWeekMini cenWeekGoalRow"><div class="cenProgressBar"><div class="cenProgressFill" style="width:' + pct + '%;background:' + color + ';"></div></div>'
+    return '<article class="cenPrzegTile" style="--cel-color:' + color + ';">'
+      + _centrPrzegladPierscien(pct, statTxt, 92, 'cenGradG' + i, color)
+      + '<div class="cenPrzegTyt" data-cel-edytuj="' + c.id + '" title="' + esc(c.title) + '">' + esc(c.title) + '</div>'
+      + '<div class="cenPrzegSub">' + (pct >= 100 ? '✓ Cel osiągnięty' : ('Postęp: ' + pct + '%')) + '</div>'
+      + '<div class="cenPrzegKropki cenPrzegGoalRow"><div class="cenProgressBar"><div class="cenProgressFill" style="width:' + pct + '%;background:' + color + ';"></div></div>'
       + (c.type === "numeric" ? '<button type="button" class="cenCelNumBtn cenWeekPlusBtn" data-cel-num-delta="' + c.id + '" data-delta="1" aria-label="Dodaj 1 do celu ' + esc(c.title) + '">+1</button>' : '')
       + '</div>'
       + '</article>';
   }).join('');
+  return '<div class="cenPrzegTiles">' + tiles + '</div>';
+}
 
+function _centrPrzegladMiesiacHtml(habits){
+  const now = new Date();
+  const baza = new Date(now.getFullYear(), now.getMonth() + _centrPrzegladMiesOffset, 1);
+  const rok = baza.getFullYear(), mies = baza.getMonth();
+  const dniWMies = new Date(rok, mies + 1, 0).getDate();
+  const pierwszyDzienTyg = (baza.getDay() + 6) % 7;
+  const todayStr = _centrFormatujDateISO(now);
+  const nazwyMies = ["styczeń","luty","marzec","kwiecień","maj","czerwiec","lipiec","sierpień","wrzesień","październik","listopad","grudzień"];
+  let wybrany = _centrPrzegladWybranyDzien;
+  const prefiks = rok + '-' + String(mies + 1).padStart(2, '0') + '-';
+  if(!wybrany || !wybrany.startsWith(prefiks)){
+    wybrany = todayStr.startsWith(prefiks) ? todayStr : prefiks + '01';
+  }
+  let komorki = '';
+  for(let i = 0; i < pierwszyDzienTyg; i++) komorki += '<span class="cenPrzegMiesPusta"></span>';
+  for(let d = 1; d <= dniWMies; d++){
+    const iso = prefiks + String(d).padStart(2, '0');
+    const done = habits.filter(c => c.history && c.history[iso]).length;
+    const frac = habits.length ? done / habits.length : 0;
+    const przyszly = iso > todayStr;
+    const tlo = frac > 0
+      ? 'background:color-mix(in srgb,var(--cele-akcent) ' + Math.round(25 + frac * 75) + '%,var(--cen-card-bg));color:#fff;'
+      : '';
+    komorki += '<button type="button" class="cenPrzegMiesDzien' + (iso === todayStr ? ' today' : '') + (iso === wybrany ? ' wybrany' : '') + (przyszly ? ' przyszly' : '') + '" data-cen-przeglad-dzien="' + iso + '" style="' + tlo + '" aria-pressed="' + (iso === wybrany ? 'true' : 'false') + '" title="' + iso + ' — wykonano ' + done + ' z ' + habits.length + '" aria-label="' + iso + ', wykonano ' + done + ' z ' + habits.length + ' nawyków">' + d + '</button>';
+  }
+  const naglowki = ["PN","WT","ŚR","CZ","PT","SB","ND"].map(x => '<span class="cenPrzegMiesNag">' + x + '</span>').join('');
+  const chipy = habits.map(c => {
+    const cat = _centrKategorieMap[c.category] || { color: "#2946a4" };
+    const color = _centrStonujKolor(c.color || cat.color);
+    const done = !!(c.history && c.history[wybrany]);
+    return '<button type="button" class="cenPrzegDzienChip' + (done ? ' on' : '') + '" style="--cel-color:' + color + '" data-cel-habit-day="' + c.id + '" data-date="' + wybrany + '" aria-pressed="' + (done ? 'true' : 'false') + '">' + (done ? '✓ ' : '') + esc(c.title) + '</button>';
+  }).join('');
+  return '<div class="cenPrzegMies">'
+    + '<div class="cenPrzegNav"><button type="button" class="cenPrzegNavBtn" data-cen-przeglad-nav="mies-1" aria-label="Poprzedni miesiąc">‹</button>'
+    + '<span class="cenPrzegNavTyt">Miesiąc — ' + nazwyMies[mies] + ' ' + rok + '</span>'
+    + '<button type="button" class="cenPrzegNavBtn" data-cen-przeglad-nav="mies+1" aria-label="Następny miesiąc">›</button></div>'
+    + '<div class="cenPrzegMiesSiatka">' + naglowki + komorki + '</div>'
+    + '<div class="cenPrzegDzienPanel"><div class="cenPrzegDzienData">' + wybrany + '</div>'
+    + '<div class="cenPrzegDzienChipy">' + chipy + '</div></div>'
+    + '</div>';
+}
+
+function _centrPrzegladRokHtml(habits){
+  const now = new Date();
+  const rok = now.getFullYear() + _centrPrzegladRokOffset;
+  const todayStr = _centrFormatujDateISO(now);
+  const skroty = ["STY","LUT","MAR","KWI","MAJ","CZE","LIP","SIE","WRZ","PAŹ","LIS","GRU"];
+  const najwczesniejsza = habits.reduce((min, c) => {
+    Object.keys(c.history || {}).forEach(d => { if(c.history[d] && (!min || d < min)) min = d; });
+    return min;
+  }, null);
+  const kafelki = skroty.map((skrot, mies) => {
+    const dniWMies = new Date(rok, mies + 1, 0).getDate();
+    const koniecMies = rok + '-' + String(mies + 1).padStart(2, '0') + '-' + String(dniWMies).padStart(2, '0');
+    const poczatekMies = rok + '-' + String(mies + 1).padStart(2, '0') + '-01';
+    let pct = null;
+    if(habits.length && poczatekMies <= todayStr && najwczesniejsza && najwczesniejsza <= koniecMies){
+      const uplynelo = koniecMies <= todayStr ? dniWMies : now.getDate();
+      let done = 0, oczekiwane = 0;
+      habits.forEach(c => {
+        const target = Math.min(7, Math.max(1, parseInt(c.habitTarget, 10) || 7));
+        oczekiwane += (target / 7) * uplynelo;
+        Object.keys(c.history || {}).forEach(d => {
+          if(c.history[d] && d >= poczatekMies && d <= koniecMies && d <= todayStr) done++;
+        });
+      });
+      pct = oczekiwane > 0 ? Math.min(100, Math.round((done / oczekiwane) * 100)) : null;
+    }
+    return '<div class="cenPrzegRokTile">'
+      + _centrPrzegladPierscien(pct, pct === null ? '—' : pct + '%', 76, 'cenGradR' + mies, 'var(--cele-akcent)')
+      + '<div class="cenPrzegRokLbl">' + skrot + '</div>'
+      + '</div>';
+  }).join('');
+  return '<div class="cenPrzegRok">'
+    + '<div class="cenPrzegNav"><button type="button" class="cenPrzegNavBtn" data-cen-przeglad-nav="rok-1" aria-label="Poprzedni rok">‹</button>'
+    + '<span class="cenPrzegNavTyt">Rok — ' + rok + '</span>'
+    + '<button type="button" class="cenPrzegNavBtn" data-cen-przeglad-nav="rok+1" aria-label="Następny rok">›</button></div>'
+    + '<div class="cenPrzegRokSiatka">' + kafelki + '</div>'
+    + '</div>';
+}
+
+function _centrPrzegladTygodniaHtml(cele){
+  const aktywne = (cele || []).filter(c => !c.completed);
+  if(!aktywne.length) return '';
+
+  const collapsed = lsGet(KP + "CentrWeekMatrixCollapsed", "0") === "1";
+  const widok = _centrPrzegladWidok();
+  const now = new Date();
+  const mon = _centrPobierzPoniedzialekTygodnia(now);
+  const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+  const todayStr = _centrFormatujDateISO(now);
+  const dayNames = ["PN", "WT", "ŚR", "CZ", "PT", "SB", "ND"];
+  const weekDates = [];
+  for(let i=0; i<7; i++){
+    const d = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i);
+    const iso = _centrFormatujDateISO(d);
+    weekDates.push({ lbl: dayNames[i], iso, isToday: iso === todayStr });
+  }
+  const habits = aktywne.filter(c => c.type === "habit");
+  const otherGoals = aktywne.filter(c => c.type !== "habit");
   const rangeStr = mon.getDate() + '–' + sun.getDate() + '.' + String(sun.getMonth() + 1).padStart(2, '0');
+  const tytul = widok === "miesiac" ? "Przegląd miesiąca" : (widok === "rok" ? "Przegląd roku" : "Przegląd tygodnia");
+  const przelacznik = [["tydzien","Tydzień"],["miesiac","Miesiąc"],["rok","Rok"]].map(([id, lbl]) =>
+    '<button type="button" class="cenPrzegSegBtn' + (widok === id ? ' on' : '') + '" data-cen-przeglad-widok="' + id + '" aria-pressed="' + (widok === id ? 'true' : 'false') + '">' + lbl + '</button>'
+  ).join('');
+  const tresc = widok === "miesiac"
+    ? _centrPrzegladMiesiacHtml(habits)
+    : (widok === "rok" ? _centrPrzegladRokHtml(habits) : _centrPrzegladTydzienHtml(habits, otherGoals, weekDates));
 
-  return '<div class="cenWeekMatrixBox' + (collapsed ? ' collapsed' : '') + '">'
-    + '<div class="cenWeekMatrixHead">'
+  return '<div class="cenWeekMatrixBox cenPrzegBox' + (collapsed ? ' collapsed' : '') + '">'
+    + '<div class="cenWeekMatrixHead cenPrzegHead">'
     + '<div class="cenWeekMatrixTitle">'
     + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px;color:var(--accent);"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>'
-    + '<span>Przegląd tygodnia</span>'
+    + '<span>' + tytul + '</span>'
     + '<span style="font-size:11px;font-weight:500;color:var(--cen-text-muted);">(' + rangeStr + ' · ' + aktywne.length + ')</span>'
     + '</div>'
+    + '<div class="cenPrzegSeg" role="group" aria-label="Widok przeglądu">' + przelacznik + '</div>'
     + '<button type="button" class="cenWeekMatrixToggle" id="cenWeekMatrixToggle">' + (collapsed ? 'Rozwiń ▾' : 'Zwiń ▴') + '</button>'
     + '</div>'
-    + (collapsed ? '' : (
-      '<div class="cenWeekRings">' + tilesHtml + '</div>'
-    ))
+    + (collapsed ? '' : tresc)
     + '</div>';
 }
 

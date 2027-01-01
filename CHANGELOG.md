@@ -1,3 +1,12 @@
+## 5.0 — 2027-01-01 (Nowoczesny przegląd nawyków: Tydzień / Miesiąc / Rok — v918)
+
+- **Zgłoszenie:** Grzegorz (ze zdjęciem okna „Duchowe cele i nawyki” z v917): „Czy możesz jeszcze łądniejzą grfikę tygodnia zrobić by to wyglądało nowocześnie i dodaj możliowśc zobaczenia miesiąc ani roku zaczerpnij pomysły z innych aplikacji - pokaż najpierw grafikę”, a po trzech makietach: „Wariant A”.
+- **Przegląd w wariancie A „Pierścienie” (`modul-centrum.js`, `style-centrum.css`):** sekcja przeglądu zastępuje „Przegląd tygodnia” z v912. Nagłówek z zakresem, przełącznikiem Tydzień / Miesiąc / Rok (jeden widok naraz, wybrany zapamiętany w `CentrPrzegladWidok`) i zwijaniem jak dotąd. Tydzień: kafelki nawyków z większym (92 px), cieńszym pierścieniem w gradiencie koloru nawyku, ułamkiem w środku, nazwą, statusem „✓ Cel osiągnięty”/„Tydzień: N%” i kropkami dni PN–ND pod spodem (dziś z obwódką); kropki zaznaczają dzień jak dotąd (jedno dotknięcie = jedno przełączenie, widok nie przewija się do góry — v906/v907 bez zmian). Cele liczbowe/etapowe zachowują kafelek z paskiem postępu i przyciskiem +1.
+- **Miesiąc:** kalendarz kropek bieżącego miesiąca ze strzałkami poprzedni/następny; natężenie koloru kropki dnia pokazuje, ile nawyków wykonano tego dnia (z prawdziwej historii), dziś z obwódką. Dotknięcie dnia wybiera go, a pod kalendarzem chipy nawyków tego dnia zaznaczają/odznaczają wykonanie tą samą logiką co kalendarz nawyku.
+- **Rok:** 12 mini-pierścieni miesięcy bieżącego roku ze strzałkami lat; procent liczony z prawdziwych danych (wykonane dni nawyków wobec oczekiwanych wg celu tygodniowego każdego nawyku, bieżący miesiąc do dziś). Miesiąc bez danych (przyszły albo sprzed pierwszej historii) ma pusty pierścień i „—” zamiast wymyślonego procentu.
+- **Testy:** regresja z nowym testem v918; praktyczny Chromium 1180 dzień i noc oraz 390: trzy widoki przełącznika, zaznaczenie dnia z kropek tygodnia i z panelu miesiąca, procenty roku z danych testowych, zapamiętany widok, brak przelewu i błędów strony; zrzut tygodnia porównany z makietą A element po elemencie. Zrzuty poza repo.
+- Bez zmian: dane nawyków i celów, format kopii/sync poza opcjonalnym kluczem widoku, aktualizacja po zgodzie użytkownika (bez `skipWaiting`).
+
 ## 5.0 — 2027-01-01 (Plany czytania w menu Studium i układanie kolejności — v917)
 
 - **Zgłoszenie:** Grzegorz (ze zdjęciem menu Centrum): „Dodaj do tej sekcji zakładkę wyboru planu czytania Biblii”, potem „Pokaż Grafikę najpierw”, a po trzech makietach: „Daj wariant A ale chce sam układać kolejność”.
