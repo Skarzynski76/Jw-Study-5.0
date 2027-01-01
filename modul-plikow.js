@@ -1837,6 +1837,13 @@ async function exportNotePdf(n){
      Dla notatek z diakrytyką używamy wektorowego druku HTML — tekst pozostaje
      ostry, a Safari/Preview dobiera poprawny font systemowy. To nadal jedna
      ścieżka PDF i nie tworzy dodatkowego pliku. */
+  /* v915: notatka z rysunkiem Pencila idzie droga druku HTML, bo tylko
+     ona niesie warstwe SVG na wierzchu tekstu (wektorowy jsPDF jej nie ma). */
+  if(n && n.rys && Array.isArray(n.rys.kreski) && n.rys.kreski.length){
+    toast("Otwieram drukowanie — wybierz „Zapisz jako PDF”");
+    printNote(n);
+    return true;
+  }
   const źródło = String(n && (n.h || n.c || n.t) || "");
   if(/[\u0100-\u017F]/.test(źródło) || /[\u0100-\u017F]/.test(String(n && n.t || ""))){
     toast("Otwieram drukowanie — wybierz „Zapisz jako PDF”");
@@ -1942,7 +1949,8 @@ function printNote(n){
   if(box) box.remove();
   box = document.createElement("div");
   box.id = "jwPrintOnly";
-  box.innerHTML = `<h1>${esc(title)}</h1><div class="meta">${exportMetaLine(n)}</div><div class="content${isPlain ? " plain-text" : ""}">${exportNoteBody(n)}</div>`;
+  const rysSvg = (typeof window!=="undefined" && typeof window.rysSvgDoDruku==="function") ? window.rysSvgDoDruku(n) : "";
+  box.innerHTML = `<h1>${esc(title)}</h1><div class="meta">${exportMetaLine(n)}</div><div class="content${isPlain ? " plain-text" : ""}" style="position:relative">${exportNoteBody(n)}${rysSvg}</div>`;
   document.body.appendChild(box);
   document.body.classList.add("jw-printing-note");
 
