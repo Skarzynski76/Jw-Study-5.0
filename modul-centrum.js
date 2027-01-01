@@ -1354,19 +1354,73 @@ function _centrPrzegladWidok(){
   return (w === "miesiac" || w === "rok") ? w : "tydzien";
 }
 
-function _centrPrzegladPierscien(pct, srodek, rozmiar, gradId, kolor){
-  const r = 27, obwod = 169.6;
-  const luk = pct === null ? 0 : (obwod * Math.max(0, Math.min(100, pct)) / 100).toFixed(1);
+/* v919: gradient pierscienia zmienia kolor im dalej postepy
+   (prosba Grzegorza 2027-01-01 ze zdjeciem FitRest „Osiagniecia
+   i rekordy” — zywe kolory kolek i paskow: blekit, magenta, roz,
+   pomarancz, zolc; nie kopiujemy wygladu FitRest, tylko zasade
+   koloru). Luk sklada sie z segmentow; kolor segmentu zalezy od
+   jego miejsca na drodze do 100%: start w kolorze nawyku, potem
+   blekit, magenta, roz, pomarancz i zolc, a przy 100% koncowka
+   zloto-zielona. Dzieki temu 1/7, 2/7, 4/7, 6/7 i 7/7 roznia sie
+   nie tylko dlugoscia luku, ale i kolorem koncowki. Ta sama zasada
+   dla mini-pierscieni roku (procent miesiaca) i paska celu. */
+function _centrPrzegladKolorPostepu(kolor, t){
+  const przystanki = [
+    [0,    kolor],
+    [0.18, 'color-mix(in srgb,' + kolor + ' 52%,#0ea5e9)'],
+    [0.38, 'color-mix(in srgb,' + kolor + ' 26%,#d946ef)'],
+    [0.58, '#f43f5e'],
+    [0.76, '#f97316'],
+    [0.90, '#facc15'],
+    [1,    'color-mix(in srgb,#facc15 42%,#22c55e)']
+  ];
+  t = Math.max(0, Math.min(1, t));
+  for(let i = 1; i < przystanki.length; i++){
+    if(t <= przystanki[i][0]){
+      const [t0, k0] = przystanki[i - 1], [t1, k1] = przystanki[i];
+      const f = t1 === t0 ? 0 : (t - t0) / (t1 - t0);
+      if(f <= 0) return k0;
+      if(f >= 1) return k1;
+      return 'color-mix(in srgb,' + k1 + ' ' + Math.round(f * 100) + '%,' + k0 + ')';
+    }
+  }
+  return przystanki[przystanki.length - 1][1];
+}
+
+/* v919 poprawka: kolko z grafik dzien/noc wybranych przez Grzegorza
+   2027-01-01 („Buduj takie kolko w v919”): grubszy luk z zaokraglonymi
+   koncami, duzy procent w srodku z ulamkiem pod spodem, troche szkla
+   (dysk z jasna krawedzia i refleksem w CSS), dzien czysty z jasnoszarym
+   torem, noc kolory swieca z lekka poswiata (CSS dark/oled). */
+function _centrPrzegladPierscien(pct, srodek, rozmiar, gradId, kolor, ulamek){
+  const r = 26, obwod = 163.4;
+  let luk = '';
+  if(pct !== null && pct > 0){
+    const czesc = Math.max(0, Math.min(100, pct)) / 100;
+    const calosc = obwod * czesc;
+    const segmenty = Math.max(2, Math.round(czesc * 48));
+    const seg = calosc / segmenty;
+    for(let i = 0; i < segmenty; i++){
+      const srodekSeg = czesc * (i + 0.5) / segmenty;
+      luk += '<circle class="cenPrzegRingLuk" cx="32" cy="32" r="' + r + '"'
+        + ' stroke="' + _centrPrzegladKolorPostepu(kolor, srodekSeg) + '"'
+        + ' stroke-dasharray="' + (seg + 0.7).toFixed(2) + ' ' + obwod + '"'
+        + ' stroke-dashoffset="' + (-(i * seg)).toFixed(2) + '"></circle>';
+    }
+    const kat = czesc * 2 * Math.PI;
+    const kx = (32 + r * Math.cos(kat)).toFixed(2), ky = (32 + r * Math.sin(kat)).toFixed(2);
+    luk += '<circle class="cenPrzegRingStart" cx="' + (32 + r) + '" cy="32" r="3.9" fill="' + _centrPrzegladKolorPostepu(kolor, 0) + '"></circle>'
+      + '<circle class="cenPrzegRingKoniec" cx="' + kx + '" cy="' + ky + '" r="3.9" fill="' + _centrPrzegladKolorPostepu(kolor, czesc) + '"></circle>';
+  }
   return '<div class="cenPrzegRingWrap" style="width:' + rozmiar + 'px;height:' + rozmiar + 'px">'
     + '<svg class="cenPrzegRingSvg" viewBox="0 0 64 64" aria-hidden="true">'
-    + '<defs><linearGradient id="' + gradId + '" x1="0" y1="1" x2="1" y2="0">'
-    + '<stop offset="0%" style="stop-color:' + kolor + '"></stop>'
-    + '<stop offset="100%" style="stop-color:color-mix(in srgb,' + kolor + ' 62%,#ffffff)"></stop>'
-    + '</linearGradient></defs>'
+    + '<circle class="cenPrzegRingDysk" cx="32" cy="32" r="30.6"></circle>'
     + '<circle class="cenPrzegRingTor" cx="32" cy="32" r="' + r + '"></circle>'
-    + (pct === null ? '' : '<circle class="cenPrzegRingLuk" cx="32" cy="32" r="' + r + '" stroke="url(#' + gradId + ')" stroke-dasharray="' + luk + ' ' + obwod + '"></circle>')
+    + luk
     + '</svg>'
-    + '<span class="cenPrzegRingSrodek">' + srodek + '</span>'
+    + '<span class="cenPrzegRingSrodek"><span class="cenPrzegRingPct">' + srodek + '</span>'
+    + (ulamek ? '<span class="cenPrzegRingUla">' + ulamek + '</span>' : '')
+    + '</span>'
     + '</div>';
 }
 
@@ -1381,7 +1435,7 @@ function _centrPrzegladTydzienHtml(habits, otherGoals, weekDates){
       return '<button type="button" class="cenPrzegKropka' + (done ? ' on' : '') + (wd.isToday ? ' today' : '') + '" data-day="' + wd.lbl + '" data-cel-habit-day="' + c.id + '" data-date="' + wd.iso + '" aria-pressed="' + (done ? 'true' : 'false') + '" title="' + esc(c.title) + ' — ' + wd.lbl + ' (' + wd.iso + ')" aria-label="' + esc(c.title) + ' — ' + wd.lbl + ' (' + wd.iso + ')"><span class="cenPrzegKropkaDot"></span><span class="cenPrzegKropkaLbl">' + wd.lbl + '</span></button>';
     }).join('');
     return '<article class="cenPrzegTile" style="--cel-color:' + color + ';">'
-      + _centrPrzegladPierscien(pct, wp.doneThisWeek + '/' + wp.target, 92, 'cenGradT' + i, color)
+      + _centrPrzegladPierscien(pct, pct + '%', 92, 'cenGradT' + i, color, wp.doneThisWeek + ' / ' + wp.target)
       + '<div class="cenPrzegTyt" data-cel-edytuj="' + c.id + '" title="' + esc(c.title) + '">' + esc(c.title) + '</div>'
       + '<div class="cenPrzegSub">' + (wp.isTargetMet ? '✓ Cel osiągnięty' : ('Tydzień: ' + pct + '%')) + '</div>'
       + '<div class="cenPrzegKropki">' + kropki + '</div>'
@@ -1402,10 +1456,10 @@ function _centrPrzegladTydzienHtml(habits, otherGoals, weekDates){
       statTxt = done + "/" + steps.length;
     }
     return '<article class="cenPrzegTile" style="--cel-color:' + color + ';">'
-      + _centrPrzegladPierscien(pct, statTxt, 92, 'cenGradG' + i, color)
+      + _centrPrzegladPierscien(pct, pct + '%', 92, 'cenGradG' + i, color, statTxt.replace('/', ' / '))
       + '<div class="cenPrzegTyt" data-cel-edytuj="' + c.id + '" title="' + esc(c.title) + '">' + esc(c.title) + '</div>'
       + '<div class="cenPrzegSub">' + (pct >= 100 ? '✓ Cel osiągnięty' : ('Postęp: ' + pct + '%')) + '</div>'
-      + '<div class="cenPrzegKropki cenPrzegGoalRow"><div class="cenProgressBar"><div class="cenProgressFill" style="width:' + pct + '%;background:' + color + ';"></div></div>'
+      + '<div class="cenPrzegKropki cenPrzegGoalRow"><div class="cenProgressBar"><div class="cenProgressFill" style="width:' + pct + '%;background:linear-gradient(90deg,' + color + ',#0ea5e9 18%,#d946ef 38%,#f43f5e 58%,#f97316 76%,#facc15 90%,color-mix(in srgb,#facc15 42%,#22c55e));background-size:' + (pct > 0 ? Math.round(10000 / pct) : 100) + '% 100%;"></div></div>'
       + (c.type === "numeric" ? '<button type="button" class="cenCelNumBtn cenWeekPlusBtn" data-cel-num-delta="' + c.id + '" data-delta="1" aria-label="Dodaj 1 do celu ' + esc(c.title) + '">+1</button>' : '')
       + '</div>'
       + '</article>';
