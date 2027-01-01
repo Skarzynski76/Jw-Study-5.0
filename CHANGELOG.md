@@ -1,3 +1,11 @@
+## 5.0 — 2027-01-01 (Plan „Nieaktywny” i pieśni tylko między punktami — v916)
+
+- **Zgłoszenie:** Grzegorz: „Zmień nazwę w planach w moje apliakcji z "Niewystartowany" na "NIeaktywny". Popracuj też nad programem zgroamdzenia - po co pieśni przy każdym punkcie skoro są one co jakiś czas jako osobny punkt”.
+- **Nazwa stanu planu (`index.html`, `modul-planow.js`):** plan jeszcze nie rozpoczęty pokazuje się teraz jako „Nieaktywny” (katalog, banner, pomoc). Konsekwencja nazwana wprost: tę samą nazwę ma plan dezaktywowany z postępem — rozróżniają je ikony (○ jeszcze nie rozpoczęty, ◐ dezaktywowany/rozpoczęty, przy postępie dopisek „(rozpoczęty)”) i zachowanie; kod stanu, logika i dane bez zmian.
+- **Przyczyna pieśni przy każdym punkcie (`modul-centrum.js`):** lista programu od v891/v892 pokazuje pieśń poprawnie, tylko jako chip między punktami, ale okno punktu doklejało do chipów wersetów najbliższą pieśń z sesji (następną, a gdy jej nie było — poprzednią), więc każdy otwarty punkt pokazywał pieśń. Usunięte w obu miejscach (render okna i odświeżanie chipów po edycji mówcy/wersetów): okno punktu pokazuje tylko wersety punktu, a pieśń zostaje wyłącznie chipem między punktami tam, gdzie występuje w programie, z linkiem do JW Library. Import PDF, migracja starych wydarzeń i notatki przy punktach bez zmian.
+- **Testy:** regresja z nowym testem v916; praktyczny Chromium 1180 i 390: katalog planów z „Nieaktywny”, stany i dezaktywacja bez regresji, program z importu (punkty i chipy pieśni policzone), okno każdego punktu bez chipa pieśni, stare wydarzenie po migracji, notatki zachowane. Zrzuty poza repo.
+- Bez zmian: dane planów i wydarzeń, format kopii/sync, aktualizacja po zgodzie użytkownika (bez `skipWaiting`).
+
 ## 5.0 — 2027-01-01 (Rysowanie Apple Pencil po tekście notatki, styl D1 — v915)
 
 - **Decyzja:** Grzegorz po makietach wybrał wariant B (tryb „Rysuj” w edytorze) z wąskim paskiem po prawej, odrzucił wygląd B2 jako „ze starego komputera”, z trzech nowoczesnych propozycji wybrał D1 „Płynące szkło” i doprecyzował: „Zbuduj D1 tylko dla rysunku” — styl D1 dotyczy tylko nowych elementów, reszta okna bez zmian.

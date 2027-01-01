@@ -1552,7 +1552,7 @@ function centrWidokMojePlany(tab){
     + '<div class="cenFruitPlanBannerIko">💡</div>'
     + '<div>'
     + '<div class="cenFruitPlanBannerTyt">Równoległe czytanie wielu planów</div>'
-    + '<div class="cenFruitPlanBannerSub">Każdy plan ma stan: <b>aktywny</b> (karta w Centrum, zaległości i przypomnienia), <b>przeczytany</b>, <b>nieaktywny</b> albo <b>niewystartowany</b>. Sam podgląd planu i lista dni niczego nie uruchamiają — plan startuje dopiero przyciskiem „Rozpocznij plan”, wyborem daty startu albo oznaczeniem dnia jako przeczytanego. Dezaktywacja usuwa kartę z Centrum i wyłącza przypomnienia, ale postęp i data startu zostają.</div>'
+    + '<div class="cenFruitPlanBannerSub">Każdy plan ma stan: <b>aktywny</b> (karta w Centrum, zaległości i przypomnienia), <b>przeczytany</b>, <b>nieaktywny</b> ◐ (dezaktywowany, z postępem) albo <b>nieaktywny</b> ○ (jeszcze nie rozpoczęty). Sam podgląd planu i lista dni niczego nie uruchamiają — plan startuje dopiero przyciskiem „Rozpocznij plan”, wyborem daty startu albo oznaczeniem dnia jako przeczytanego. Dezaktywacja usuwa kartę z Centrum i wyłącza przypomnienia, ale postęp i data startu zostają.</div>'
     + '</div></div></div>'
 
     + '<div class="cenPlanGrid">'
