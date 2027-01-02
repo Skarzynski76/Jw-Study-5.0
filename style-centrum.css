@@ -6672,3 +6672,53 @@ html[data-theme="oled"] .cenPrzegRingWrap::before{
   .cenPrzegMiesSiatka{gap:4px}
   .cenPrzegMiesDzien{min-height:38px;font-size:12.5px}
 }
+
+/* v920 wariant C „Koncentryczne luki”: miesiac jedno duze szklane
+   kolko z lukami nawykow i lista z paskami obok, rok 12 mini
+   koncentrycznych kolek; szklo i nocna poswiata jak kolka v919. */
+.cenKoncMies{display:flex;align-items:center;justify-content:center;gap:34px;flex-wrap:wrap;margin:4px 0 6px}
+.cenKoncWrap{position:relative;flex:none;border-radius:50%}
+.cenKoncWrap::before{content:"";position:absolute;inset:3% 8% auto 8%;height:42%;
+  border-radius:50%;pointer-events:none;z-index:2;
+  background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.5),rgba(255,255,255,0) 70%)}
+.cenKoncWrap::after{content:"";position:absolute;inset:0;border-radius:50%;
+  pointer-events:none;z-index:2;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.65),inset 0 -8px 14px rgba(15,23,42,.07)}
+.cenKoncSvg{width:100%;height:100%;display:block;transform:rotate(-90deg)}
+.cenKoncTor{fill:none;stroke:color-mix(in srgb,var(--cen-text) 13%,transparent)}
+.cenKoncLuk{fill:none;stroke-linecap:butt}
+.cenKoncSrodek{position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:1px;z-index:1;
+  color:var(--cen-text);font-variant-numeric:tabular-nums}
+.cenKoncPct{font-size:36px;font-weight:850;line-height:1.05;letter-spacing:-.01em}
+.cenKoncPodpis{font-size:13px;font-weight:650;color:var(--cen-text-sub)}
+.cenKoncWrap.mala .cenKoncPct{font-size:16px}
+html[data-theme="dark"] .cenKoncSvg,
+html[data-theme="oled"] .cenKoncSvg{
+  filter:drop-shadow(0 0 7px color-mix(in srgb,var(--cele-akcent) 42%,transparent))}
+html[data-theme="dark"] .cenKoncTor,
+html[data-theme="oled"] .cenKoncTor{
+  stroke:color-mix(in srgb,var(--cen-text) 17%,transparent)}
+html[data-theme="dark"] .cenKoncWrap::before,
+html[data-theme="oled"] .cenKoncWrap::before{
+  background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.28),rgba(255,255,255,0) 70%)}
+.cenKoncLista{display:flex;flex-direction:column;gap:16px;min-width:min(100%,300px);flex:0 1 340px}
+.cenKoncWiersz{display:grid;grid-template-columns:14px 1fr auto;align-items:center;column-gap:10px;row-gap:6px}
+.cenKoncKropka{width:12px;height:12px;border-radius:50%}
+.cenKoncNazwa{font-size:15px;font-weight:750;color:var(--cen-text);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cenKoncPctWiersz{font-size:15px;font-weight:800;color:var(--cen-text);font-variant-numeric:tabular-nums}
+.cenKoncPasek{grid-column:2/4;height:7px;border-radius:999px;overflow:hidden;
+  background:color-mix(in srgb,var(--cen-text) 12%,transparent)}
+.cenKoncPasekFill{display:block;height:100%;border-radius:999px}
+.cenKoncKalendarz{margin-top:16px}
+.cenPrzegRokSiatka{grid-template-columns:repeat(4,1fr);max-width:560px;gap:18px 10px}
+@media (max-width:560px){
+  .cenKoncMies{gap:18px}
+  .cenKoncWrap{width:min(72vw,264px) !important;height:min(72vw,264px) !important}
+  .cenKoncWrap.mala{width:76px !important;height:76px !important}
+  .cenKoncPct{font-size:34px}
+  .cenKoncWrap.mala .cenKoncPct{font-size:14px}
+  .cenKoncLista{flex:1 1 100%}
+  .cenPrzegRokSiatka{grid-template-columns:repeat(3,1fr)}
+}

@@ -3323,8 +3323,27 @@ test('v920: neutralne przyklady zamiast osobistych nazw',()=>{
  assert(html.includes('<span class="cl-ver-num">v920</span>'),'Historia zmian ma karte v920');
  assert(html.includes('<span class="cl-ver-num">v919</span>'),'Historia zmian zachowuje karte v919');
  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
- assert(changelog.includes('Neutralne przykłady zamiast osobistych — v920)'),'CHANGELOG ma wpis v920');
+ assert(changelog.includes('oraz neutralne przykłady — v920)'),'CHANGELOG ma wpis v920');
  assert(changelog.includes('zmieniają kolor z postępem — v919)'),'CHANGELOG zachowuje wpis v919');
+});
+
+
+test('v920: koncentryczne luki miesiaca i roku (wariant C)',()=>{
+ const centrum=fs.readFileSync(path.join(root,'modul-centrum.js'),'utf8');
+ const style=fs.readFileSync(path.join(root,'style-centrum.css'),'utf8');
+ assert(centrum.includes('_centrPrzegladKoncentryczne'),'kolko koncentryczne istnieje');
+ assert(centrum.includes('_centrPrzegladLukSegmenty'),'luki z segmentow gradientu');
+ assert(centrum.includes('_centrPrzegladPostepOkresu'),'postep okresu z prawdziwej historii');
+ assert(centrum.includes('cenKoncLista')&&centrum.includes('cenKoncPasekFill'),'lista nawykow z paskami obok kolka miesiaca');
+ assert(centrum.includes("'miesiąc'"),'procent miesiaca z podpisem w srodku kolka');
+ assert(centrum.includes('cenKoncKalendarz'),'kalendarz i zaznaczanie dni zostaja pod kolkiem');
+ assert(centrum.includes('cenPrzegDzienChipy'),'panel chipow dnia zachowany');
+ assert(style.includes('.cenKoncMies{')&&style.includes('.cenKoncTor{'),'style lukow koncentrycznych');
+ assert(style.includes('html[data-theme="dark"] .cenKoncSvg'),'nocna poswiata lukow');
+ assert(style.includes('.cenPrzegRokSiatka{grid-template-columns:repeat(4,1fr)'),'rok: 12 mini kolek 4x3');
+ const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
+ assert(changelog.includes('Koncentryczne łuki miesiąca i roku oraz neutralne przykłady — v920)'),'CHANGELOG ma wpis v920 z lukami');
+ assert(html.includes('Koncentryczne łuki miesiąca i roku:'),'historia zmian ma opis lukow v920');
 });
 
 (async()=>{let failed=0;for(const t of tests){try{let timer;try{await Promise.race([Promise.resolve().then(t.fn),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Przekroczono czas testu')),10000);})]);}finally{clearTimeout(timer);}console.log('OK  '+t.name);}catch(e){failed++;console.error('FAIL '+t.name+'\n'+e.stack);}}console.log('\n'+(tests.length-failed)+'/'+tests.length+' testów OK');if(failed)process.exitCode=1;})();
