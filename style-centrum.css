@@ -5043,7 +5043,7 @@ html[data-theme="oled"] .cenCelPrimaryBtn.done{color:#34d399}
 .cenPlanCardStart input[type="date"]{min-height:44px;padding:6px 10px;border:1px solid var(--cen-border,rgba(100,116,139,.35));border-radius:10px;background:var(--cen-btn-bg,#fff);color:var(--text,#0f172a);font:inherit;font-weight:650;color-scheme:light dark}
 
 
-/* v883: wariant B okna "Duchowe cele i nawyki" (wybor Grzegorza
+/* v883: wariant B okna "Duchowe cele i nawyki" (wybor użytkownika
    2026-12-28) — miekki gradient gornej czesci okna przechodzacy w tlo,
    unoszace sie karty z miekkimi cieniami, pastelowe kropki tygodnia,
    duze zaokraglenia, malo ramek. Kolor NIE jest staly lawendowy:
@@ -5273,7 +5273,7 @@ html[data-theme="oled"] .cenCeleWidok .btn[data-cel-cat].primary{
 
 
 /* v884: kompaktowe okno "Duchowe cele i nawyki" (zgloszenie
-   Grzegorza 2026-12-28: "Za wielkie wszystkie okna"). Mniejsze
+   użytkownika 2026-12-28: "Za wielkie wszystkie okna"). Mniejsze
    paddingi kart statystyk i nawykow, mniejsze odstepy sekcji,
    nizsze zakladki/chipy, mniejszy pierscien rytmu i ikony,
    wezsze przyciski stopki. Siatka kart min. 250 px zamiast 320,
@@ -5348,7 +5348,7 @@ html[data-theme="oled"] .cenCeleWidok .btn[data-cel-cat].primary{
 }
 
 /* v884 (dopelnienie): kompaktowa GORNA czesc okna celow
-   (zgloszenie Grzegorza 2026-12-28: "Ale te goorne okna tez
+   (zgloszenie użytkownika 2026-12-28: "Ale te goorne okna tez
    zmienisz"). Karty statystyk w jednej linii (ikona + etykieta +
    liczba), nizszy naglowek, zakladki, chipy i przeglad tygodnia,
    mniejsze odstepy sekcji. Cele dotykowe nadal >=44 px, kropki
@@ -5411,7 +5411,7 @@ html[data-theme="oled"] .cenCeleWidok .btn[data-cel-cat].primary{
 }
 
 /* v884 (dopelnienie 2): przeglad tygodnia o polowe (zgloszenie
-   Grzegorza 2026-12-28: "Przeglad tygodnia zmienisz o polowe").
+   użytkownika 2026-12-28: "Przeglad tygodnia zmienisz o polowe").
    Zamiast tabeli wiersz pod wierszem nawyki ukladaja sie w kolumny
    obok siebie (przy 1180 trzy kolumny), kazdy: nazwa + postep w
    jednej linii i rzad kropek PN-ND pod nia. Etykieta dnia jest na
@@ -5476,7 +5476,7 @@ html[data-theme="oled"] .cenCeleWidok .btn[data-cel-cat].primary{
 }
 
 /* v884 (dopelnienie 3): sekcje NAD przegladem tygodnia o ok. 30%
-   nizsze (zgloszenie Grzegorza 2026-12-28: "Wszystkie okna nad
+   nizsze (zgloszenie użytkownika 2026-12-28: "Wszystkie okna nad
    przeglad tygodnia zmniejsz o 30 procent"). Naglowek, karty
    statystyk, zakladki z wyszukiwarka i chipy kategorii oraz
    odstepy miedzy nimi. Cele dotykowe przyciskow/zakladek/chipow
@@ -5544,7 +5544,7 @@ html[data-theme="oled"] .cenCeleWidok .btn[data-cel-cat].primary{
 }
 
 
-/* v885: odstepy w gornej czesci okna celow (zgloszenie Grzegorza
+/* v885: odstepy w gornej czesci okna celow (zgloszenie użytkownika
    2026-12-28: "Strasznie gesto okna kolo siebie w gornej czesci
    ktora zmniejszales zrob odstepy miedzy liniami i poleceniami
    w lini"). Odstepy pionowe miedzy liniami sekcji 12 px,
@@ -5582,7 +5582,7 @@ html[data-theme="oled"] .cenCeleWidok .btn[data-cel-cat].primary{
 }
 
 
-/* v886: karty nawykow rownej wielkosci (zgloszenie Grzegorza
+/* v886: karty nawykow rownej wielkosci (zgloszenie użytkownika
    2026-12-28: "Czemu dolne okna nawykow sa roznej wielkosci").
    Przyczyna: wysokosc i polozenie sekcji karty zalezaly od
    tresci (opis 0/1/2 linie, pole wersetu albo pasek wyzwania,
@@ -5643,7 +5643,7 @@ html[data-theme="oled"] .cenCeleWidok .btn[data-cel-cat].primary{
 
 
 /* v887: przestawianie kolejnosci kart celow i nawykow (prosba
-   Grzegorza 2026-12-28). Uchwyt ⠿ w prawym gornym rogu karty
+   użytkownika 2026-12-28). Uchwyt ⠿ w prawym gornym rogu karty
    (cel dotykowy 44x44, touch-action:none, wiec przeciaganie nie
    przewija strony), karta przeciagana uniesiona nad siatka,
    pozostale karty przesuwaja sie, pokazujac miejsce docelowe.
@@ -5677,7 +5677,7 @@ html[data-theme="oled"] .cenCeleWidok .btn[data-cel-cat].primary{
 
 
 /* v888: pakiet 2 audytu zgodnosci stylu v887 + usterki pakietu 1
-   (prosba Grzegorza 2026-12-29: "Zrob pakiet 2 i napraw usterki").
+   (prosba użytkownika 2026-12-29: "Zrob pakiet 2 i napraw usterki").
    Wspolny kontener okna Centrum (.cenOknoWidok) z miekkim
    gradientem z koloru motywu przewodniego — te same proporcje co
    okno celow v883 (dzien 30%->16%->5%, noc 24%->12%->4%,
@@ -6159,7 +6159,7 @@ html[data-theme="dark"] .cenKlejnotNag,html[data-theme="oled"] .cenKlejnotNag{co
 
 
 /* v900: kalendarz nawyku, przycisk wykonania i mniejsze karty celow
-   (zgloszenie Grzegorza 2026-12-30 z iPada: po kliknieciu kalendarza
+   (zgloszenie użytkownika 2026-12-30 z iPada: po kliknieciu kalendarza
    pod tabelka ekran zamrazal sie rozmyty i nic nie bylo; przycisk
    wykonania ma byc mniejszy, wszystkie przyciski stopki w jednym
    rzedzie; tabelki o 30% mniejsze, bo dojda kolejne cele).
@@ -6281,7 +6281,7 @@ html[data-theme="dark"] .cenKlejnotNag,html[data-theme="oled"] .cenKlejnotNag{co
 }
 
 /* v908: kompaktowe okna menu Centrum na telefonie (zgloszenie
-   Grzegorza 2026-12-31 z iPhone'a: "Duzo miejsce na iPhonie
+   użytkownika 2026-12-31 z iPhone'a: "Duzo miejsce na iPhonie
    zajmuja okna menu" - okno celow: tytul uciety na gorze, wielkie
    kola akcji, cztery karty statystyk, zakladki, wyszukiwarka,
    trzy rzedy chipow kategorii, pierwsza karta celu dopiero przy
@@ -6290,7 +6290,7 @@ html[data-theme="dark"] .cenKlejnotNag,html[data-theme="oled"] .cenKlejnotNag{co
    (wstecz + tytul w calosci, akcje w jednym rzedzie), podtytul
    ukryty, chipy kategorii w jednym przewijanym rzedzie z
    zanikaniem prawej krawedzi zamiast zawijania w trzy rzedy.
-   Runda 2 (Grzegorz po zrzucie: "Duze te okna menu zmniejsz o
+   Runda 2 (użytkownik po zrzucie: "Duze te okna menu zmniejsz o
    polowe"; menu 576 px przed v908, 392 px po rundzie 1, cel
    ok. 288 px): statystyki w jednym przewijanym rzedzie zamiast
    2x2, zakladki i wyszukiwarka w jednym rzedzie (wyszukiwarka
@@ -6376,7 +6376,7 @@ html[data-theme="dark"] .cenKlejnotNag,html[data-theme="oled"] .cenKlejnotNag{co
 }
 
 /* v909: mniejsze marginesy boczne Centrum na telefonie
-   (zgloszenie Grzegorza 2026-12-31 z iPhone'a po v908: "Po tyle
+   (zgloszenie użytkownika 2026-12-31 z iPhone'a po v908: "Po tyle
    marginesow po bokach" - okno celow v908, szerokie marginesy
    kontenera i kart, tresc scisnieta w srodku). Pomiar 390 px
    przed: krawedz karty celu 35 px od kazdej krawedzi ekranu,
@@ -6396,7 +6396,7 @@ html[data-theme="dark"] .cenKlejnotNag,html[data-theme="oled"] .cenKlejnotNag{co
 }
 
 /* v911: kompaktowe gorne menu na iPhonie w wariancie A
-   (wybor Grzegorza 2026-12-31 z trzech makiet graficznych:
+   (wybor użytkownika 2026-12-31 z trzech makiet graficznych:
    "Wybieram wariant A: jeden pasek, reszta zwinieta"; makieta
    jest specyfikacja). Tylko <=560 px, okno celow jak makieta A:
    naglowek (wstecz-kolo, tytul w dwoch liniach, +, ...),
@@ -6479,7 +6479,7 @@ html[data-theme="dark"] .cenKlejnotNag,html[data-theme="oled"] .cenKlejnotNag{co
   .cenCeleWidok #cenCeleGridWrap{order:15;flex:1 1 100%;min-width:0}
 }
 
-/* v912: przeglad tygodnia w wariancie C (wybor Grzegorza
+/* v912: przeglad tygodnia w wariancie C (wybor użytkownika
    2026-12-31 z trzech makiet graficznych: "Wariant c ale
    rozumiem ze pokazales wersje noc a bedzie tez dzien";
    makieta nocna jest specyfikacja, wdrozenie dziala we
@@ -6488,7 +6488,7 @@ html[data-theme="dark"] .cenKlejnotNag,html[data-theme="oled"] .cenKlejnotNag{co
    podpisem "Cel osiagniety"/"Tydzien: N%" i rzedem mini-dni
    PN-ND pod spodem; przy wiekszej liczbie nawykow kafelki
    zawijaja sie w kolejne rzedy, na telefonie 2 kolumny.
-   Dodatkowa uwaga Grzegorza: "Mozesz dac te ramki z postepem
+   Dodatkowa uwaga użytkownika: "Mozesz dac te ramki z postepem
    30 procent mniejsze szczegolnie gora-dol. Ale zachowaj by
    ladnie to sie komponowalo" - pierscien 56 px zamiast ok.
    86 px z makiety, zwarte odstepy, kafelek o ok. 30% nizszy.
@@ -6567,7 +6567,7 @@ html[data-theme="dark"] .cenKlejnotNag,html[data-theme="oled"] .cenKlejnotNag{co
   .cenCeleWidok .cenWeekMiniDay{font-size:9.5px}
 }
 
-/* v918: przeglad nawykow wariant A „Pierscienie” (makieta Grzegorza):
+/* v918: przeglad nawykow wariant A „Pierscienie” (makieta użytkownika):
    wieksze, ciensze pierscienie z gradientem, kropki dni, przelacznik
    Tydzien/Miesiac/Rok, kalendarz kropek miesiaca, mini-pierscienie roku.
    Kolory z motywu przewodniego (--cele-akcent) i kolorow nawykow. */

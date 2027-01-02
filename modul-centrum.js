@@ -1334,7 +1334,7 @@ if(typeof document !== "undefined" && !window._centrKolejnoscInit){
 }
 
 /* v918: nowoczesny przeglad nawykow w wariancie A „Pierscienie”
-   (wybor Grzegorza 2027-01-01 z trzech makiet; makieta A jest
+   (wybor użytkownika 2027-01-01 z trzech makiet; makieta A jest
    specyfikacja). Przelacznik Tydzien/Miesiac/Rok w naglowku sekcji,
    jeden widok naraz, wybrany widok zapamietany. Tydzien: kafelki
    z wiekszym, cienszym pierscieniem w gradiencie koloru nawyku,
@@ -1355,7 +1355,7 @@ function _centrPrzegladWidok(){
 }
 
 /* v919: gradient pierscienia zmienia kolor im dalej postepy
-   (prosba Grzegorza 2027-01-01 ze zdjeciem FitRest „Osiagniecia
+   (prosba użytkownika 2027-01-01 ze zdjeciem FitRest „Osiagniecia
    i rekordy” — zywe kolory kolek i paskow: blekit, magenta, roz,
    pomarancz, zolc; nie kopiujemy wygladu FitRest, tylko zasade
    koloru). Luk sklada sie z segmentow; kolor segmentu zalezy od
@@ -1387,7 +1387,7 @@ function _centrPrzegladKolorPostepu(kolor, t){
   return przystanki[przystanki.length - 1][1];
 }
 
-/* v919 poprawka: kolko z grafik dzien/noc wybranych przez Grzegorza
+/* v919 poprawka: kolko z grafik dzien/noc wybranych przez użytkownika
    2027-01-01 („Buduj takie kolko w v919”): grubszy luk z zaokraglonymi
    koncami, duzy procent w srodku z ulamkiem pod spodem, troche szkla
    (dysk z jasna krawedzia i refleksem w CSS), dzien czysty z jasnoszarym
@@ -5391,7 +5391,7 @@ function _wydOknoHtml(w){
     + 'otworzy się tutaj, obok programu.</div></div>';
   const { sesja, punkt } = sel;
   /* v916: okno punktu NIE dokleja najblizszej piesni do kazdego punktu
-     (Grzegorz: „po co piesni przy kazdym punkcie skoro sa one co jakis
+     (użytkownik: „po co piesni przy kazdym punkcie skoro sa one co jakis
      czas jako osobny punkt”). Piesn istnieje wylacznie jako chip miedzy
      punktami na liscie programu, tam gdzie wystepuje w programie. */
   const chipy = _wydWersetyChipy(punkt.wersety, true);
