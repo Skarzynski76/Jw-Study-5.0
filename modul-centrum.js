@@ -5084,8 +5084,8 @@ function centrWidokPulpitGlowny(){ return renderCentrumWidok(); }
 /* =====================================================================
    v889: PROGRAM WYDARZENIA (etap 1) — widoki i obsluga.
    Lista wydarzen i program punkt po punkcie: sesje, punkty
-   (godzina, tytul, mowca, wersety jako odnosniki, pytania
-   powtorkowe, stan teraz/ukonczony), przestawianie punktow
+   (godzina, tytul, mowca, wersety jako odnosniki,
+   stan teraz/ukonczony), przestawianie punktow
    przeciąganiem za uchwyt ⠿, notatka kazdego punktu
    w istniejacym systemie notatek (etykieta wydarzenia, powiazanie
    n.wyd, powrot do programu z pelnego ekranu). Dane i synchronizacja:
@@ -5395,7 +5395,7 @@ function _wydPunktHtml(w, sesja, punkt, idx, ile){
     + '">' + esc(punkt.tytul) + '</button>' 
     + (meta.length ? '<div class="cenWydPunktMeta">' + meta.join('<span class="cenWydMetaSep">·</span>') + '</div>' : '')
     + (punkt.pytania
-      ? '<div class="cenWydPytania"><b>Pytania powtórkowe:</b> '
+      ? '<div class="cenWydPytania">'
         + esc(punkt.pytania).replace(/\n/g, "<br>") + '</div>' : '')
     + '</div>'
     + (punkt.stan === "ukonczony"
@@ -5495,15 +5495,9 @@ function centrWidokWydarzenie(id){
       html += '<div class="cenWydSesjaPusta">Brak punktów w tej sesji. Dodaj pierwszy punkt programu.</div>';
     return html + '</section>';
   }).join("");
-  tresc += '<details class="cenWydPytaniaWydarzenia">'
-    + '<summary>Pytania powtórkowe wydarzenia</summary>'
-    + '<div class="cenWydPytaniaOpis">Pytania z programu wydarzenia i miejsce na Twoje odpowiedzi w notatkach punktów.</div>'
-    + '<textarea id="wydInpPytaniaWydarzenia" rows="4" placeholder="Wpisz pytania powtórkowe z programu…">'
-    + esc(w.pytania || "") + '</textarea>'
-    + '<div class="cenWydFormAkcje">'
-    + '<button type="button" class="cenWydBtn primary" data-wyd-akcja="zapisz-pytania">Zapisz pytania</button>'
-    + '</div></details></div>'
-    + '<aside class="cenWydOkno" id="wydOknoPunktu" aria-label="Okno punktu programu">'
+  tresc += _wydPytaniaSekcjaHtml(w) + '</div>'
+    + '<aside class="cenWydOkno' + (_wydPytaniaWybrane(w) ? ' pytania-wybrane' : '')
+    + '" id="wydOknoPunktu" aria-label="Okno punktu programu">'
     + _wydOknoHtml(w) + '</aside></div>';
   return tresc;
 }
@@ -5520,7 +5514,82 @@ function _wydWybranyPunkt(w){
     if(p && !_wydCzyInfo(p) && !_wydCzySympozjum(p)) return { sesja: s, punkt: p }; }
   return null;
 }
+
+/* v921: sekcja „Pytania powtórkowe” na koncu programu (po ostatniej
+   piesni), jak makieta wybrana przez uzytkownika. Po wybraniu prawe
+   okno pokazuje pytania z chipami wersetow i aktywnym polem
+   odpowiedzi pod kazdym; odpowiedzi zapisuja sie automatycznie. */
+function _wydPytaniaWybrane(w){
+  return !!(_wydWybrany && _wydWybrany.wydId === w.id && _wydWybrany.pytania);
+}
+function _wydPytaniaPostep(w){
+  const lista = w.pytaniaPowtorkowe || [];
+  const odp = lista.filter(q => String(q.odpowiedz || "").trim()).length;
+  return { ile: lista.length, odp: odp,
+    tekst: lista.length
+      ? lista.length + " " + centrOdmiana(lista.length, "pytanie", "pytania", "pytań")
+        + " · odpowiedzi " + odp + "/" + lista.length
+      : "brak pytań — dodaj z programu" };
+}
+function _wydPytaniaSekcjaHtml(w){
+  const postep = _wydPytaniaPostep(w);
+  const wybrana = _wydPytaniaWybrane(w);
+  return '<button type="button" class="cenWydPytaniaSekcja'
+    + (wybrana ? " wybrana" : "") + '" data-wyd-akcja="wybierz-pytania"'
+    + ' data-wyd-id="' + w.id + '" aria-pressed="' + wybrana + '">'
+    + '<span class="cenWydPytaniaIko" aria-hidden="true">?</span>'
+    + '<span class="cenWydPytaniaSekcjaTresc">'
+    + '<span class="cenWydPytaniaSekcjaTyt">Pytania powtórkowe</span>'
+    + '<span class="cenWydPytaniaPostep">' + esc(postep.tekst) + '</span></span>'
+    + '<span class="cenWydPytaniaStrzalka" aria-hidden="true">›</span></button>';
+}
+function _wydPytaniaOknoHtml(w){
+  const lista = w.pytaniaPowtorkowe || [];
+  let html = '<div class="cenWydPytaniaOkno">'
+    + '<div class="cenWydPytaniaMeta">Na końcu programu · pytania i odpowiedzi zapisują się automatycznie</div>'
+    + '<div class="cenWydPytaniaPasek" aria-hidden="true"></div>'
+    + '<div class="cenWydPytaniaNaglowek">Znajdź odpowiedzi<br>na poniższe pytania:</div>';
+  if(!lista.length){
+    html += '<div class="cenWydPytaniaPusto">Ten program nie ma jeszcze pytań powtórkowych. '
+      + 'Wklej je z programu (każde pytanie w osobnej linii, werset w nawiasie), '
+      + 'a pojawią się tutaj z polem odpowiedzi pod każdym.</div>'
+      + '<textarea id="wydInpPytaniaWklej" rows="5" '
+      + 'placeholder="1. Pierwsze pytanie? (Psalm 37:4)"></textarea>'
+      + '<div class="cenWydFormAkcje">'
+      + '<button type="button" class="cenWydBtn primary" data-wyd-akcja="dodaj-pytania" '
+      + 'data-wyd-id="' + w.id + '">Dodaj pytania</button></div>';
+  } else {
+    html += lista.map((q, i) =>
+      '<div class="cenWydPytanie">'
+      + '<div class="cenWydPytanieTresc"><span class="cenWydPytanieNr">' + (i + 1) + '.</span>'
+      + '<span class="cenWydPytanieTekst">' + esc(q.tresc) + '</span>'
+      + (q.wersety ? _wydWersetyChipy(q.wersety, true) : '')
+      + '</div>'
+      + '<textarea class="cenWydOdpowiedz" data-wyd-odpowiedz="' + esc(q.id) + '"'
+      + ' rows="2" placeholder="Wpisz odpowiedź…" aria-label="Odpowiedź na pytanie '
+      + (i + 1) + '">' + esc(q.odpowiedz || "") + '</textarea></div>'
+    ).join("");
+  }
+  return html + '</div>'
+    + '<div class="cenWydOknoStopka" id="wydOknoZapis">zapisano automatycznie</div>';
+}
+function _wydOdpowiedzZapisz(el){
+  if(!el || !el.dataset || !_wydWybrany) return;
+  const lista = _centrPobierzWydarzenia();
+  const w = lista.find(x => x.id === _wydWybrany.wydId);
+  const q = w && (w.pytaniaPowtorkowe || [])
+    .find(x => x.id === el.dataset.wydOdpowiedz);
+  if(!q || q.odpowiedz === el.value) return;
+  q.odpowiedz = el.value;
+  w.modified = Date.now();
+  _centrZapiszWydarzenia(lista);
+  const postep = document.querySelector(".cenWydPytaniaPostep");
+  if(postep) postep.textContent = _wydPytaniaPostep(w).tekst;
+  const zapis = document.getElementById("wydOknoZapis");
+  if(zapis) zapis.textContent = "zapisano automatycznie";
+}
 function _wydOknoHtml(w){
+  if(_wydPytaniaWybrane(w)) return _wydPytaniaOknoHtml(w);
   const sel = _wydWybranyPunkt(w);
   if(!sel) return '<div class="cenWydOknoPusto"><div class="cenWydPustoIko">📝</div>'
     + '<div class="cenWydPustoTyt">Wybierz punkt programu</div>'
@@ -5548,8 +5617,6 @@ function _wydOknoHtml(w){
     + '</div>'
     + '<div class="cenWydOknoChipy" id="wydOknoChipy"' + (chipy ? '' : ' hidden') + '>'
     + chipy + '</div>'
-    + (punkt.pytania ? '<div class="cenWydPytania"><b>Pytania powtórkowe:</b> '
-        + esc(punkt.pytania).replace(/\n/g, "<br>") + '</div>' : '')
     + '</div><div class="cenWydOknoEdytor" id="wydOknoEdytor"></div>'
     + '<div class="cenWydOknoStopka" id="wydOknoZapis">zapisano automatycznie</div>';
 }
@@ -5617,6 +5684,7 @@ function _wydMontujOkno(){
   const pane = document.getElementById("wydOknoPunktu");
   if(!pane || !_wydSzeroki()) return;
   const w = _wydZnajdz(_centrWybraneWydarzenieId);
+  if(w && _wydPytaniaWybrane(w)) return;
   const sel = w && _wydWybranyPunkt(w);
   const host = document.getElementById("wydOknoEdytor");
   if(!sel || !host) return;
@@ -5661,8 +5729,6 @@ function _wydNotatkaPunktu(w, sesja, punkt, otworz){
   let h = '<p><br></p>'
     + '<div class="callout callout-gem"><b>Klejnot duchowy</b><br><br></div>'
     + '<div class="callout callout-conclusion"><b>Wniosek</b><br><br></div>';
-  if(punkt.pytania)
-    h += '<h3>Pytania powtórkowe</h3><p>' + esc(punkt.pytania).replace(/\n/g, "<br>") + '</p>';
   nota = createNote({
     t: punkt.tytul,
     h: h,
@@ -5746,6 +5812,9 @@ if(typeof document !== "undefined" && !window._wydarzeniaInit){
     const pole = ev.target && ev.target.closest
       ? ev.target.closest("[data-wyd-okno-pole]") : null;
     if(pole) _wydOknoPoleZapisz(pole);
+    const odp = ev.target && ev.target.closest
+      ? ev.target.closest("[data-wyd-odpowiedz]") : null;
+    if(odp) _wydOdpowiedzZapisz(odp);
   });
   document.addEventListener("click", async ev => {
     const piesnBtn = ev.target && ev.target.closest ? ev.target.closest("[data-wyd-piesn]") : null;
@@ -5964,10 +6033,19 @@ if(typeof document !== "undefined" && !window._wydarzeniaInit){
       else _wydNotatkaPunktu(w, s, p);
       return;
     }
-    if(akcja === "zapisz-pytania"){
-      const pytania = val("wydInpPytaniaWydarzenia");
-      _wydMutuj(wydId, w => { w.pytania = pytania; });
-      toast("Zapisano pytania powtórkowe", "ok");
+    if(akcja === "wybierz-pytania"){
+      const w = _wydZnajdz(wydId);
+      if(!w) return;
+      _wydZapiszOkno();
+      _wydWybrany = { wydId: w.id, pytania: true };
+      rysujCentrum();
+      return;
+    }
+    if(akcja === "dodaj-pytania"){
+      const tekst = val("wydInpPytaniaWklej");
+      if(!tekst.trim()){ toast("Wklej pytania z programu", "err"); return; }
+      _wydMutuj(wydId, w => { w.pytania = tekst; });
+      toast("Dodano pytania powtórkowe", "ok");
       return;
     }
   });
@@ -6421,17 +6499,23 @@ function _wydParsujProgramPdf(tekst, nazwaPliku){
       x.czescSympozjum && x.sympozjumTytul === p.tytul);
     if(!maCzesci) delete p.sympozjum;
   }));
-  /* Pytania powtorkowe trafiaja do ostatniego punktu programu
-     (ostatnie okno), nie jako osobne punkty ani sekcja w srodku. */
+  /* v921: pytania powtorkowe trafiaja do osobnej sekcji na koncu
+     programu (nie do ostatniego punktu): lista pytan z wersetami
+     wydzielonymi na chipy, zawiniete linie doklejone do pytania. */
+  szkic.pytaniaPowtorkowe = [];
   if(szkic.pytania){
-    const wlasciwe = szkic.sesje.flatMap(s2 => s2.punkty)
-      .filter(p => !p.info && !p.sympozjum);
-    const ostatni = wlasciwe[wlasciwe.length - 1];
-    if(ostatni){
-      ostatni.pytania = (ostatni.pytania ? ostatni.pytania + "\n" : "")
-        + szkic.pytania;
-      szkic.pytania = "";
-    }
+    const surowe = [];
+    szkic.pytania.split("\n").forEach(l => {
+      const mm = l.match(/^\d{1,2}[.)]\s+(.+)$/);
+      if(mm || !surowe.length) surowe.push(mm ? mm[1] : l);
+      else surowe[surowe.length - 1] += " " + l;
+    });
+    szkic.pytaniaPowtorkowe = surowe.map(t => {
+      const w = wyciagnijWersety(t);
+      return { tresc: w.reszta || czysc(t),
+        wersety: w.refs.join("; "), odpowiedz: "" };
+    }).filter(q => q.tresc);
+    szkic.pytania = "";
   }
   return szkic;
 }
@@ -6643,7 +6727,7 @@ function _wydUtworzZImportu(sz){
   const nowe = _centrNormWydarzenie({
     id: _centrNowyIdWydarzenia("wyd_"), nazwa: sz.nazwa, rodzaj: sz.rodzaj,
     dataOd: sz.dataOd || "", dataDo: sz.dataDo || "", miejsce: sz.miejsce || "",
-    uwagi: "", pytania: sz.pytania || "", sesje: sesje,
+    uwagi: "", pytania: "", pytaniaPowtorkowe: sz.pytaniaPowtorkowe || [], sesje: sesje,
     created: Date.now(), modified: Date.now()
   });
   if(!nowe){ toast("Nie udało się utworzyć wydarzenia z importu", "err"); return; }
