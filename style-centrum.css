@@ -6712,6 +6712,44 @@ html[data-theme="oled"] .cenKoncWrap::before{
   background:color-mix(in srgb,var(--cen-text) 12%,transparent)}
 .cenKoncPasekFill{display:block;height:100%;border-radius:999px}
 .cenKoncKalendarz{margin-top:16px}
+/* v920 wariant A „Dni jako mini kolka”: kalendarz szklanych kolek
+   zamiast zielonych kropek; numer w srodku, luk gradientu = wykonane
+   nawyki, wybrany dzien z gradientowa otoczka, dzis obwiedzione,
+   noc luki dni swieca jak duze luki. */
+.cenKoncKalendarz{max-width:760px;gap:10px 6px}
+.cenKoncKalendarz .cenPrzegMiesDzien{position:relative;width:min(100%,64px);min-height:44px;
+  background:transparent;color:var(--cen-text);padding:0}
+.cenKoncKalendarz .cenPrzegMiesDzien::before{content:"";position:absolute;inset:3% 8% auto 8%;height:42%;
+  border-radius:50%;pointer-events:none;z-index:2;
+  background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.5),rgba(255,255,255,0) 70%)}
+.cenPrzegDzienSvg{width:100%;height:100%;display:block;transform:rotate(-90deg)}
+.cenPrzegDzienTor{fill:none;stroke-width:7.8;
+  stroke:color-mix(in srgb,var(--cen-text) 13%,transparent)}
+.cenPrzegDzienLuk{fill:none;stroke-width:7.8;stroke-linecap:butt}
+.cenPrzegDzienNumer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:750;color:var(--cen-text);font-variant-numeric:tabular-nums;z-index:1}
+.cenKoncKalendarz .cenPrzegMiesDzien.wybrany{outline:none;
+  box-shadow:0 0 0 3px color-mix(in srgb,#0ea5e9 55%,transparent),
+    0 0 0 6px color-mix(in srgb,#d946ef 32%,transparent),
+    0 6px 18px color-mix(in srgb,#0ea5e9 35%,transparent)}
+.cenKoncKalendarz .cenPrzegMiesDzien.today{box-shadow:inset 0 0 0 2.5px var(--cen-text)}
+.cenKoncKalendarz .cenPrzegMiesDzien.today.wybrany{
+  box-shadow:inset 0 0 0 2.5px var(--cen-text),
+    0 0 0 3px color-mix(in srgb,#0ea5e9 55%,transparent),
+    0 0 0 6px color-mix(in srgb,#d946ef 32%,transparent)}
+html[data-theme="dark"] .cenPrzegDzienSvg,
+html[data-theme="oled"] .cenPrzegDzienSvg{
+  filter:drop-shadow(0 0 6px color-mix(in srgb,#d946ef 38%,transparent))}
+html[data-theme="dark"] .cenPrzegDzienTor,
+html[data-theme="oled"] .cenPrzegDzienTor{
+  stroke:color-mix(in srgb,var(--cen-text) 17%,transparent)}
+html[data-theme="dark"] .cenKoncKalendarz .cenPrzegMiesDzien::before,
+html[data-theme="oled"] .cenKoncKalendarz .cenPrzegMiesDzien::before{
+  background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.28),rgba(255,255,255,0) 70%)}
+@media (max-width:560px){
+  .cenKoncKalendarz{gap:7px 4px}
+  .cenPrzegDzienNumer{font-size:12.5px}
+}
 .cenPrzegRokSiatka{grid-template-columns:repeat(4,1fr);max-width:560px;gap:18px 10px}
 @media (max-width:560px){
   .cenKoncMies{gap:18px}

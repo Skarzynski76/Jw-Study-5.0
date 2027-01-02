@@ -3337,6 +3337,11 @@ test('v920: koncentryczne luki miesiaca i roku (wariant C)',()=>{
  assert(centrum.includes('cenKoncLista')&&centrum.includes('cenKoncPasekFill'),'lista nawykow z paskami obok kolka miesiaca');
  assert(centrum.includes("'miesiąc'"),'procent miesiaca z podpisem w srodku kolka');
  assert(centrum.includes('cenKoncKalendarz'),'kalendarz i zaznaczanie dni zostaja pod kolkiem');
+ assert(centrum.includes('_centrPrzegladDzienKolko'),'dni miesiaca jako mini kolka (wariant A)');
+ assert(centrum.includes('cenPrzegDzienNumer')&&centrum.includes('cenPrzegDzienLuk'),'numer dnia w srodku mini kolka i luk gradientu');
+ assert(!centrum.includes('25 + frac * 75'),'zielone kropki kalendarza usuniete');
+ assert(style.includes('.cenKoncKalendarz .cenPrzegMiesDzien.wybrany'),'wybrany dzien z gradientowa otoczka');
+ assert(style.includes('html[data-theme="dark"] .cenPrzegDzienSvg'),'nocna poswiata mini kolek dni');
  assert(centrum.includes('cenPrzegDzienChipy'),'panel chipow dnia zachowany');
  assert(style.includes('.cenKoncMies{')&&style.includes('.cenKoncTor{'),'style lukow koncentrycznych');
  assert(style.includes('html[data-theme="dark"] .cenKoncSvg'),'nocna poswiata lukow');

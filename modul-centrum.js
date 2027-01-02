@@ -1537,6 +1537,41 @@ function _centrPrzegladTydzienHtml(habits, otherGoals, weekDates){
   return '<div class="cenPrzegTiles">' + tiles + '</div>';
 }
 
+/* v920 trzecia czesc: wariant A „Dni jako mini kolka” wybrany przez
+   uzytkownika 2027-01-02 („Rok jest ok tylko ... cos nie pasuja te
+   zielone kropki”, potem „Wybieram A: dni jako mini kolka”). Kazdy
+   dzien miesiaca to male szklane kolko jak kolka tygodnia v919:
+   numer w srodku, luk gradientu = ile nawykow wykonano tego dnia
+   (pelne = wszystkie), wybrany dzien z gradientowa otoczka, dzis
+   obwiedzione, chipy zaznaczania pod kalendarzem. Zielone kropki
+   znikaja calkowicie; rok bez zmian. */
+function _centrPrzegladDzienKolko(done, total, numer){
+  const r = 26, obwod = 163.4, kolor = '#0ea5e9';
+  const czesc = total > 0 ? Math.max(0, Math.min(1, done / total)) : 0;
+  let luk = '';
+  if(czesc > 0){
+    const calosc = obwod * czesc;
+    const segmenty = Math.max(2, Math.round(czesc * 48));
+    const seg = calosc / segmenty;
+    for(let i = 0; i < segmenty; i++){
+      const srodekSeg = czesc * (i + 0.5) / segmenty;
+      luk += '<circle class="cenPrzegDzienLuk" cx="32" cy="32" r="' + r + '"'
+        + ' stroke="' + _centrPrzegladKolorPostepu(kolor, srodekSeg) + '"'
+        + ' stroke-dasharray="' + (seg + 0.7).toFixed(2) + ' ' + obwod + '"'
+        + ' stroke-dashoffset="' + (-(i * seg)).toFixed(2) + '"></circle>';
+    }
+    const kat = czesc * 2 * Math.PI;
+    const kx = (32 + r * Math.cos(kat)).toFixed(2), ky = (32 + r * Math.sin(kat)).toFixed(2);
+    luk += '<circle cx="' + (32 + r) + '" cy="32" r="3.9" fill="' + _centrPrzegladKolorPostepu(kolor, 0) + '"></circle>'
+      + '<circle cx="' + kx + '" cy="' + ky + '" r="3.9" fill="' + _centrPrzegladKolorPostepu(kolor, czesc) + '"></circle>';
+  }
+  return '<svg class="cenPrzegDzienSvg" viewBox="0 0 64 64" aria-hidden="true">'
+    + '<circle class="cenPrzegRingDysk" cx="32" cy="32" r="30.6"></circle>'
+    + '<circle class="cenPrzegDzienTor" cx="32" cy="32" r="' + r + '"></circle>'
+    + luk
+    + '</svg><span class="cenPrzegDzienNumer">' + numer + '</span>';
+}
+
 function _centrPrzegladMiesiacHtml(habits){
   const now = new Date();
   const baza = new Date(now.getFullYear(), now.getMonth() + _centrPrzegladMiesOffset, 1);
@@ -1555,12 +1590,8 @@ function _centrPrzegladMiesiacHtml(habits){
   for(let d = 1; d <= dniWMies; d++){
     const iso = prefiks + String(d).padStart(2, '0');
     const done = habits.filter(c => c.history && c.history[iso]).length;
-    const frac = habits.length ? done / habits.length : 0;
     const przyszly = iso > todayStr;
-    const tlo = frac > 0
-      ? 'background:color-mix(in srgb,var(--cele-akcent) ' + Math.round(25 + frac * 75) + '%,var(--cen-card-bg));color:#fff;'
-      : '';
-    komorki += '<button type="button" class="cenPrzegMiesDzien' + (iso === todayStr ? ' today' : '') + (iso === wybrany ? ' wybrany' : '') + (przyszly ? ' przyszly' : '') + '" data-cen-przeglad-dzien="' + iso + '" style="' + tlo + '" aria-pressed="' + (iso === wybrany ? 'true' : 'false') + '" title="' + iso + ' — wykonano ' + done + ' z ' + habits.length + '" aria-label="' + iso + ', wykonano ' + done + ' z ' + habits.length + ' nawyków">' + d + '</button>';
+    komorki += '<button type="button" class="cenPrzegMiesDzien' + (iso === todayStr ? ' today' : '') + (iso === wybrany ? ' wybrany' : '') + (przyszly ? ' przyszly' : '') + '" data-cen-przeglad-dzien="' + iso + '" aria-pressed="' + (iso === wybrany ? 'true' : 'false') + '" title="' + iso + ' — wykonano ' + done + ' z ' + habits.length + '" aria-label="' + iso + ', wykonano ' + done + ' z ' + habits.length + ' nawyków">' + _centrPrzegladDzienKolko(done, habits.length, d) + '</button>';
   }
   const naglowki = ["PN","WT","ŚR","CZ","PT","SB","ND"].map(x => '<span class="cenPrzegMiesNag">' + x + '</span>').join('');
   const chipy = habits.map(c => {
@@ -1605,9 +1636,9 @@ function _centrPrzegladMiesiacHtml(habits){
     + _centrPrzegladKoncentryczne(wpisy, 264, pctMiesiaca, 'miesiąc', false)
     + '<div class="cenKoncLista">' + lista + '</div>'
     + '</div>'
+    + '<div class="cenPrzegMiesSiatka cenKoncKalendarz">' + naglowki + komorki + '</div>'
     + '<div class="cenPrzegDzienPanel"><div class="cenPrzegDzienData">' + wybrany + '</div>'
     + '<div class="cenPrzegDzienChipy">' + chipy + '</div></div>'
-    + '<div class="cenPrzegMiesSiatka cenKoncKalendarz">' + naglowki + komorki + '</div>'
     + '</div>';
 }
 
