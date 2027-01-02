@@ -1334,7 +1334,7 @@ if(typeof document !== "undefined" && !window._centrKolejnoscInit){
 }
 
 /* v918: nowoczesny przeglad nawykow w wariancie A „Pierscienie”
-   (wybor Grzegorza 2027-01-01 z trzech makiet; makieta A jest
+   (wybor użytkownika 2027-01-01 z trzech makiet; makieta A jest
    specyfikacja). Przelacznik Tydzien/Miesiac/Rok w naglowku sekcji,
    jeden widok naraz, wybrany widok zapamietany. Tydzien: kafelki
    z wiekszym, cienszym pierscieniem w gradiencie koloru nawyku,
@@ -1355,7 +1355,7 @@ function _centrPrzegladWidok(){
 }
 
 /* v919: gradient pierscienia zmienia kolor im dalej postepy
-   (prosba Grzegorza 2027-01-01 ze zdjeciem FitRest „Osiagniecia
+   (prosba użytkownika 2027-01-01 ze zdjeciem FitRest „Osiagniecia
    i rekordy” — zywe kolory kolek i paskow: blekit, magenta, roz,
    pomarancz, zolc; nie kopiujemy wygladu FitRest, tylko zasade
    koloru). Luk sklada sie z segmentow; kolor segmentu zalezy od
@@ -1387,7 +1387,7 @@ function _centrPrzegladKolorPostepu(kolor, t){
   return przystanki[przystanki.length - 1][1];
 }
 
-/* v919 poprawka: kolko z grafik dzien/noc wybranych przez Grzegorza
+/* v919 poprawka: kolko z grafik dzien/noc wybranych przez użytkownika
    2027-01-01 („Buduj takie kolko w v919”): grubszy luk z zaokraglonymi
    koncami, duzy procent w srodku z ulamkiem pod spodem, troche szkla
    (dysk z jasna krawedzia i refleksem w CSS), dzien czysty z jasnoszarym
@@ -1422,6 +1422,76 @@ function _centrPrzegladPierscien(pct, srodek, rozmiar, gradId, kolor, ulamek){
     + (ulamek ? '<span class="cenPrzegRingUla">' + ulamek + '</span>' : '')
     + '</span>'
     + '</div>';
+}
+
+/* v920: wariant C „Koncentryczne luki” wybrany przez uzytkownika
+   2027-01-02 z grafik A/B/C (inspiracja: pierscienie aktywnosci
+   z kalendarza na zdjeciu uzytkownika; nie kopiujemy wygladu 1:1).
+   Miesiac: jedno duze szklane kolko, kazdy luk = jeden nawyk,
+   procent miesiaca w srodku, obok lista nawykow z paskami.
+   Rok: 12 mini koncentrycznych kolek miesiecy. Gradient lukow
+   zmienia kolor z postepem jak w v919, konce zaokraglone kropkami. */
+function _centrPrzegladLukSegmenty(r, pct, kolor, grubosc){
+  const obwod = 2 * Math.PI * r;
+  let luk = '';
+  if(pct !== null && pct > 0){
+    const czesc = Math.max(0, Math.min(100, pct)) / 100;
+    const calosc = obwod * czesc;
+    const segmenty = Math.max(2, Math.round(czesc * 48));
+    const seg = calosc / segmenty;
+    for(let i = 0; i < segmenty; i++){
+      const srodekSeg = czesc * (i + 0.5) / segmenty;
+      luk += '<circle class="cenKoncLuk" cx="50" cy="50" r="' + r + '"'
+        + ' stroke="' + _centrPrzegladKolorPostepu(kolor, srodekSeg) + '"'
+        + ' stroke-width="' + grubosc + '"'
+        + ' stroke-dasharray="' + (seg + 0.7).toFixed(2) + ' ' + obwod.toFixed(2) + '"'
+        + ' stroke-dashoffset="' + (-(i * seg)).toFixed(2) + '"></circle>';
+    }
+    const kat = czesc * 2 * Math.PI;
+    const kx = (50 + r * Math.cos(kat)).toFixed(2), ky = (50 + r * Math.sin(kat)).toFixed(2);
+    const kr = (grubosc / 2).toFixed(2);
+    luk += '<circle cx="' + (50 + r) + '" cy="50" r="' + kr + '" fill="' + _centrPrzegladKolorPostepu(kolor, 0) + '"></circle>'
+      + '<circle cx="' + kx + '" cy="' + ky + '" r="' + kr + '" fill="' + _centrPrzegladKolorPostepu(kolor, czesc) + '"></circle>';
+  }
+  return luk;
+}
+
+/* wpisy: [{pct, kolor}] od zewnatrz do srodka; srodekPct null = kreska */
+function _centrPrzegladKoncentryczne(wpisy, rozmiar, srodekPct, podpis, mala){
+  const n = Math.max(1, wpisy.length);
+  const krok = n <= 4 ? 10 : (n <= 6 ? 9 : Math.max(6.5, 40 / n));
+  const grubosc = Math.max(4.5, krok - 2.6);
+  let tory = '', luki = '';
+  wpisy.forEach((w, i) => {
+    const r = 44 - i * krok;
+    tory += '<circle class="cenKoncTor" cx="50" cy="50" r="' + r + '" stroke-width="' + grubosc + '"></circle>';
+    luki += _centrPrzegladLukSegmenty(r, w.pct, w.kolor, grubosc);
+  });
+  if(!wpisy.length){
+    tory = '<circle class="cenKoncTor" cx="50" cy="50" r="44" stroke-width="8.4"></circle>';
+  }
+  return '<div class="cenKoncWrap' + (mala ? ' mala' : '') + '" style="width:' + rozmiar + 'px;height:' + rozmiar + 'px">'
+    + '<svg class="cenKoncSvg" viewBox="0 0 100 100" aria-hidden="true">'
+    + '<circle class="cenPrzegRingDysk" cx="50" cy="50" r="48.6"></circle>'
+    + tory + luki
+    + '</svg>'
+    + '<span class="cenKoncSrodek"><span class="cenKoncPct">' + (srodekPct === null ? '—' : srodekPct + '%') + '</span>'
+    + (podpis ? '<span class="cenKoncPodpis">' + podpis + '</span>' : '')
+    + '</span>'
+    + '</div>';
+}
+
+/* Postep nawyku w okresie: wykonane dni wobec oczekiwanych
+   (cel tygodniowy / 7 * uplyniete dni), jak w widoku roku v918. */
+function _centrPrzegladPostepOkresu(c, poczatek, koniec, todayStr, uplyneloDni){
+  const target = Math.min(7, Math.max(1, parseInt(c.habitTarget, 10) || 7));
+  const oczekiwane = (target / 7) * uplyneloDni;
+  let done = 0;
+  Object.keys(c.history || {}).forEach(d => {
+    if(c.history[d] && d >= poczatek && d <= koniec && d <= todayStr) done++;
+  });
+  return { done, oczekiwane,
+    pct: oczekiwane > 0 ? Math.min(100, Math.round((done / oczekiwane) * 100)) : null };
 }
 
 function _centrPrzegladTydzienHtml(habits, otherGoals, weekDates){
@@ -1467,6 +1537,41 @@ function _centrPrzegladTydzienHtml(habits, otherGoals, weekDates){
   return '<div class="cenPrzegTiles">' + tiles + '</div>';
 }
 
+/* v920 trzecia czesc: wariant A „Dni jako mini kolka” wybrany przez
+   uzytkownika 2027-01-02 („Rok jest ok tylko ... cos nie pasuja te
+   zielone kropki”, potem „Wybieram A: dni jako mini kolka”). Kazdy
+   dzien miesiaca to male szklane kolko jak kolka tygodnia v919:
+   numer w srodku, luk gradientu = ile nawykow wykonano tego dnia
+   (pelne = wszystkie), wybrany dzien z gradientowa otoczka, dzis
+   obwiedzione, chipy zaznaczania pod kalendarzem. Zielone kropki
+   znikaja calkowicie; rok bez zmian. */
+function _centrPrzegladDzienKolko(done, total, numer){
+  const r = 26, obwod = 163.4, kolor = '#0ea5e9';
+  const czesc = total > 0 ? Math.max(0, Math.min(1, done / total)) : 0;
+  let luk = '';
+  if(czesc > 0){
+    const calosc = obwod * czesc;
+    const segmenty = Math.max(2, Math.round(czesc * 48));
+    const seg = calosc / segmenty;
+    for(let i = 0; i < segmenty; i++){
+      const srodekSeg = czesc * (i + 0.5) / segmenty;
+      luk += '<circle class="cenPrzegDzienLuk" cx="32" cy="32" r="' + r + '"'
+        + ' stroke="' + _centrPrzegladKolorPostepu(kolor, srodekSeg) + '"'
+        + ' stroke-dasharray="' + (seg + 0.7).toFixed(2) + ' ' + obwod + '"'
+        + ' stroke-dashoffset="' + (-(i * seg)).toFixed(2) + '"></circle>';
+    }
+    const kat = czesc * 2 * Math.PI;
+    const kx = (32 + r * Math.cos(kat)).toFixed(2), ky = (32 + r * Math.sin(kat)).toFixed(2);
+    luk += '<circle cx="' + (32 + r) + '" cy="32" r="3.9" fill="' + _centrPrzegladKolorPostepu(kolor, 0) + '"></circle>'
+      + '<circle cx="' + kx + '" cy="' + ky + '" r="3.9" fill="' + _centrPrzegladKolorPostepu(kolor, czesc) + '"></circle>';
+  }
+  return '<svg class="cenPrzegDzienSvg" viewBox="0 0 64 64" aria-hidden="true">'
+    + '<circle class="cenPrzegRingDysk" cx="32" cy="32" r="30.6"></circle>'
+    + '<circle class="cenPrzegDzienTor" cx="32" cy="32" r="' + r + '"></circle>'
+    + luk
+    + '</svg><span class="cenPrzegDzienNumer">' + numer + '</span>';
+}
+
 function _centrPrzegladMiesiacHtml(habits){
   const now = new Date();
   const baza = new Date(now.getFullYear(), now.getMonth() + _centrPrzegladMiesOffset, 1);
@@ -1485,12 +1590,8 @@ function _centrPrzegladMiesiacHtml(habits){
   for(let d = 1; d <= dniWMies; d++){
     const iso = prefiks + String(d).padStart(2, '0');
     const done = habits.filter(c => c.history && c.history[iso]).length;
-    const frac = habits.length ? done / habits.length : 0;
     const przyszly = iso > todayStr;
-    const tlo = frac > 0
-      ? 'background:color-mix(in srgb,var(--cele-akcent) ' + Math.round(25 + frac * 75) + '%,var(--cen-card-bg));color:#fff;'
-      : '';
-    komorki += '<button type="button" class="cenPrzegMiesDzien' + (iso === todayStr ? ' today' : '') + (iso === wybrany ? ' wybrany' : '') + (przyszly ? ' przyszly' : '') + '" data-cen-przeglad-dzien="' + iso + '" style="' + tlo + '" aria-pressed="' + (iso === wybrany ? 'true' : 'false') + '" title="' + iso + ' — wykonano ' + done + ' z ' + habits.length + '" aria-label="' + iso + ', wykonano ' + done + ' z ' + habits.length + ' nawyków">' + d + '</button>';
+    komorki += '<button type="button" class="cenPrzegMiesDzien' + (iso === todayStr ? ' today' : '') + (iso === wybrany ? ' wybrany' : '') + (przyszly ? ' przyszly' : '') + '" data-cen-przeglad-dzien="' + iso + '" aria-pressed="' + (iso === wybrany ? 'true' : 'false') + '" title="' + iso + ' — wykonano ' + done + ' z ' + habits.length + '" aria-label="' + iso + ', wykonano ' + done + ' z ' + habits.length + ' nawyków">' + _centrPrzegladDzienKolko(done, habits.length, d) + '</button>';
   }
   const naglowki = ["PN","WT","ŚR","CZ","PT","SB","ND"].map(x => '<span class="cenPrzegMiesNag">' + x + '</span>').join('');
   const chipy = habits.map(c => {
@@ -1499,11 +1600,43 @@ function _centrPrzegladMiesiacHtml(habits){
     const done = !!(c.history && c.history[wybrany]);
     return '<button type="button" class="cenPrzegDzienChip' + (done ? ' on' : '') + '" style="--cel-color:' + color + '" data-cel-habit-day="' + c.id + '" data-date="' + wybrany + '" aria-pressed="' + (done ? 'true' : 'false') + '">' + (done ? '✓ ' : '') + esc(c.title) + '</button>';
   }).join('');
+  /* v920 wariant C: koncentryczne luki nawykow + lista z paskami;
+     kalendarz i panel chipow dnia zostaja pod kolkiem, zeby dalej
+     mozna bylo wybierac i zaznaczac dni jak dotad. */
+  const koniecMies = prefiks + String(dniWMies).padStart(2, '0');
+  const uplynelo = koniecMies <= todayStr ? dniWMies
+    : (prefiks + '01' <= todayStr ? now.getDate() : 0);
+  let sumaDone = 0, sumaOczekiwane = 0;
+  const wpisy = habits.map(c => {
+    const cat = _centrKategorieMap[c.category] || { color: "#2946a4" };
+    const color = _centrStonujKolor(c.color || cat.color);
+    const postep = _centrPrzegladPostepOkresu(c, prefiks + '01', koniecMies, todayStr, uplynelo);
+    sumaDone += postep.done; sumaOczekiwane += postep.oczekiwane;
+    return { c, color, kolor: color, pct: uplynelo > 0 ? postep.pct : null };
+  });
+  /* procent miesiaca = srednia procentow nawykow (jak makieta C:
+     82/68/90/55 -> 74%), zeby nawyk o niskim celu tygodniowym
+     nie zawyzal calosci ponad 100% */
+  const pctMiesiaca = (uplynelo > 0 && wpisy.length)
+    ? Math.round(wpisy.reduce((s, w) => s + (w.pct || 0), 0) / wpisy.length) : null;
+  const lista = wpisy.map(w => {
+    const pct = w.pct === null ? 0 : w.pct;
+    return '<div class="cenKoncWiersz">'
+      + '<span class="cenKoncKropka" style="background:' + w.color + '"></span>'
+      + '<span class="cenKoncNazwa" title="' + esc(w.c.title) + '">' + esc(w.c.title) + '</span>'
+      + '<span class="cenKoncPctWiersz">' + (w.pct === null ? '—' : w.pct + '%') + '</span>'
+      + '<span class="cenKoncPasek"><span class="cenKoncPasekFill" style="width:' + pct + '%;background:linear-gradient(90deg,' + w.color + ',#0ea5e9 18%,#d946ef 38%,#f43f5e 58%,#f97316 76%,#facc15 90%,color-mix(in srgb,#facc15 42%,#22c55e));background-size:' + (pct > 0 ? Math.round(10000 / pct) : 100) + '% 100%;"></span></span>'
+      + '</div>';
+  }).join('');
   return '<div class="cenPrzegMies">'
     + '<div class="cenPrzegNav"><button type="button" class="cenPrzegNavBtn" data-cen-przeglad-nav="mies-1" aria-label="Poprzedni miesiąc">‹</button>'
     + '<span class="cenPrzegNavTyt">Miesiąc — ' + nazwyMies[mies] + ' ' + rok + '</span>'
     + '<button type="button" class="cenPrzegNavBtn" data-cen-przeglad-nav="mies+1" aria-label="Następny miesiąc">›</button></div>'
-    + '<div class="cenPrzegMiesSiatka">' + naglowki + komorki + '</div>'
+    + '<div class="cenKoncMies">'
+    + _centrPrzegladKoncentryczne(wpisy, 264, pctMiesiaca, 'miesiąc', false)
+    + '<div class="cenKoncLista">' + lista + '</div>'
+    + '</div>'
+    + '<div class="cenPrzegMiesSiatka cenKoncKalendarz">' + naglowki + komorki + '</div>'
     + '<div class="cenPrzegDzienPanel"><div class="cenPrzegDzienData">' + wybrany + '</div>'
     + '<div class="cenPrzegDzienChipy">' + chipy + '</div></div>'
     + '</div>';
@@ -1523,21 +1656,25 @@ function _centrPrzegladRokHtml(habits){
     const koniecMies = rok + '-' + String(mies + 1).padStart(2, '0') + '-' + String(dniWMies).padStart(2, '0');
     const poczatekMies = rok + '-' + String(mies + 1).padStart(2, '0') + '-01';
     let pct = null;
+    let wpisy = habits.map(c => {
+      const cat = _centrKategorieMap[c.category] || { color: "#2946a4" };
+      return { pct: null, color: _centrStonujKolor(c.color || cat.color), kolor: _centrStonujKolor(c.color || cat.color), c };
+    });
     if(habits.length && poczatekMies <= todayStr && najwczesniejsza && najwczesniejsza <= koniecMies){
       const uplynelo = koniecMies <= todayStr ? dniWMies : now.getDate();
       let done = 0, oczekiwane = 0;
-      habits.forEach(c => {
-        const target = Math.min(7, Math.max(1, parseInt(c.habitTarget, 10) || 7));
-        oczekiwane += (target / 7) * uplynelo;
-        Object.keys(c.history || {}).forEach(d => {
-          if(c.history[d] && d >= poczatekMies && d <= koniecMies && d <= todayStr) done++;
-        });
+      wpisy = wpisy.map(w => {
+        const postep = _centrPrzegladPostepOkresu(w.c, poczatekMies, koniecMies, todayStr, uplynelo);
+        done += postep.done; oczekiwane += postep.oczekiwane;
+        return { pct: postep.pct, color: w.color, kolor: w.color };
       });
-      pct = oczekiwane > 0 ? Math.min(100, Math.round((done / oczekiwane) * 100)) : null;
+      pct = wpisy.length ? Math.round(wpisy.reduce((s, w) => s + (w.pct || 0), 0) / wpisy.length) : null;
     }
+    /* v920 wariant C: mini koncentryczne kolko miesiaca z lukami
+       nawykow; miesiac bez danych ma puste tory i kreske. */
     return '<div class="cenPrzegRokTile">'
-      + _centrPrzegladPierscien(pct, pct === null ? '—' : pct + '%', 76, 'cenGradR' + mies, 'var(--cele-akcent)')
-      + '<div class="cenPrzegRokLbl">' + skrot + '</div>'
+      + _centrPrzegladKoncentryczne(wpisy, 92, pct, '', true)
+      + '<div class="cenPrzegRokLbl">' + skrot + (pct === null ? '' : ' · ' + pct + '%') + '</div>'
       + '</div>';
   }).join('');
   return '<div class="cenPrzegRok">'
@@ -5391,7 +5528,7 @@ function _wydOknoHtml(w){
     + 'otworzy się tutaj, obok programu.</div></div>';
   const { sesja, punkt } = sel;
   /* v916: okno punktu NIE dokleja najblizszej piesni do kazdego punktu
-     (Grzegorz: „po co piesni przy kazdym punkcie skoro sa one co jakis
+     (użytkownik: „po co piesni przy kazdym punkcie skoro sa one co jakis
      czas jako osobny punkt”). Piesn istnieje wylacznie jako chip miedzy
      punktami na liscie programu, tam gdzie wystepuje w programie. */
   const chipy = _wydWersetyChipy(punkt.wersety, true);

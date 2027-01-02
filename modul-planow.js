@@ -72,7 +72,7 @@ function _centrZsynchronizujCzytanieZNawykami(czyZaznaczono){
     cele.forEach(c => {
       if(!c || c.type !== "habit") return;
       // Synchronizujemy WYŁĄCZNIE domyślny nawyk czytania Biblii ("cel_domyslny_1") lub nawyki jawnie dotyczące czytania Biblii.
-      // NIGDY nie dotykamy własnych nawyków użytkownika (np. „Czytanie TG”, „Czytanie książki”, „Studium osobiste” itp.)!
+      // NIGDY nie dotykamy własnych nawyków użytkownika (np. „Własny nawyk” itp.)!
       const isBibleReadingHabit = (c.id === "cel_domyslny_1") ||
                                   (c.autoSyncBible === true) ||
                                   (typeof c.title === "string" && (c.title.trim().toLowerCase() === "codzienne czytanie biblii" || c.title.trim().toLowerCase() === "czytanie biblii"));
